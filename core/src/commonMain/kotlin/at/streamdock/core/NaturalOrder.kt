@@ -1,6 +1,5 @@
 package at.streamdock.core
 
-import java.text.Normalizer
 
 /**
  * Alphabetische Sortierung, wie man sie erwartet: Groß/klein und Akzente egal, Zahlen nach Wert
@@ -11,7 +10,7 @@ object NaturalOrder {
     private val NON_ALNUM = Regex("[^\\p{L}\\p{N}]+")
 
     fun key(s: String): String =
-        NON_ALNUM.replace(MARKS.replace(Normalizer.normalize(s, Normalizer.Form.NFD), "").lowercase().replace("ß", "ss"), " ").trim()
+        NON_ALNUM.replace(MARKS.replace(nfd(s), "").lowercase().replace("ß", "ss"), " ").trim()
 
     fun compareKeys(a: String, b: String): Int {
         var i = 0

@@ -1,23 +1,25 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+// Kernlogik für alle Plattformen: JVM (Android, Desktop) und iOS (iPhone/iPad).
 plugins {
-    id("org.jetbrains.kotlin.jvm")
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    id("org.jetbrains.kotlin.multiplatform")
 }
 
 kotlin {
-    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    jvm {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        jvmTest.dependencies {
+            implementation("junit:junit:4.13.2")
+        }
+    }
 }
 
-dependencies {
-    testImplementation("junit:junit:4.13.2")
-}
-
-tasks.test {
+tasks.named<Test>("jvmTest") {
     systemProperty("spec.dir", rootProject.file("spec").absolutePath)
     testLogging { events("failed"); showStandardStreams = true }
 }

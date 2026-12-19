@@ -73,7 +73,7 @@ jobs:
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Tests Kernlogik (Kotlin)
-        run: ./gradlew :core:test --stacktrace
+        run: ./gradlew :core:jvmTest --stacktrace
 
       - name: Tests Sync-Server
         run: |

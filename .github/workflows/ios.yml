@@ -1,0 +1,30 @@
+name: iOS
+
+# iPhone/iPad: Kotlin-Multiplatform-Teile für iOS übersetzen (Stand des Umbaus: siehe IPHONE.md im internen Repo).
+on:
+  push:
+    branches: [main, 'ios/**']
+    paths: ['core/**', 'shared/**', 'ios/**', 'iosApp/**', 'build.gradle.kts', 'settings.gradle.kts', 'gradle/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Xcode
+        run: xcodebuild -version
+
+      - name: Kern für iOS übersetzen und testen
+        run: ./gradlew :core:compileKotlinIosArm64 :core:iosSimulatorArm64Test :core:jvmTest --stacktrace
