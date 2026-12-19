@@ -20,8 +20,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # ------------------------------------------------------------------ Veröffentlichung anlegen
+  # Einmal vorab, damit nicht zwei Jobs gleichzeitig dieselbe Version anlegen (19.12.: v1.2.218 doppelt, Freigabe
+  # scheiterte mit „tag_name already exists“). Bei Pull-Requests passiert hier nichts, die Jobs danach laufen trotzdem.
+  release:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v5
+        if: env.HAS_KEY == 'true'
+      - name: Vorabversion anlegen
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export STREAMDOCK_VERSION="$VERSION_BASE.$(( ${{ github.run_number }} + BUILD_OFFSET ))"
+          bash .github/publish.sh
+
   # ------------------------------------------------------------------ Android, Enigma2, Sync-Server
   build:
+    needs: release
     runs-on: ubuntu-latest
     env:
       # Veröffentlicht wird nur mit Release-Schlüssel (Secrets fehlen bei Pull-Requests aus Forks)
@@ -110,6 +129,7 @@ jobs:
 
   # ------------------------------------------------------------------ Windows (MSI + portable ZIP, libmpv mitgeliefert)
   desktop-windows:
+    needs: release
     runs-on: windows-latest
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
@@ -174,6 +194,7 @@ jobs:
 
   # ------------------------------------------------------------------ Linux (deb + tar.gz; libmpv vom System)
   desktop-linux:
+    needs: release
     runs-on: ubuntu-latest
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
@@ -232,6 +253,7 @@ jobs:
 
   # ------------------------------------------------------------------ macOS (dmg; libmpv LGPL von media-kit/libmpv-darwin-build)
   desktop-mac:
+    needs: release
     runs-on: macos-latest
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
@@ -302,28 +324,33 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" > /dev/null
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
           rm -f "$RUNNER_TEMP/devid.p12"
-          echo "Signiert als: $NAME"
-          { echo "MAC_IDENTITY=$NAME"; echo "MAC_KEYCHAIN=$KC"; } >> "$GITHUB_ENV"
+          # Über den Fingerabdruck signieren: der Name enthält Umlaute (siehe scripts/mac-sign.sh)
+          HASH="$(security find-identity -v -p codesigning "$KC" | awk '/Developer ID Application/ {print $2; exit}')"
+          [ -n "$HASH" ] || { echo "::error::Keine Signatur-Identität im Schlüsselbund"; exit 1; }
+          echo "Signiert als: $NAME ($HASH)"
+          { echo "MAC_IDENTITY=$HASH"; echo "MAC_KEYCHAIN=$KC"; } >> "$GITHUB_ENV"
           if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ]; then
             mkdir -p "$RUNNER_TEMP/asc"; printf '%s\n' "$KEY" > "$RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8"
             { echo "ASC_KEY_ID=$KEY_ID"; echo "ASC_ISSUER=$ISSUER"; echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8"; } >> "$GITHUB_ENV"
           fi
           # Mitgelieferte libmpv-Bibliotheken mit derselben Identität und gehärteter Laufzeit signieren
           for f in desktop/resources/macos/*.dylib; do
-            codesign --force --options runtime --timestamp --keychain "$KC" -s "$NAME" "$f"
+            codesign --force --options runtime --timestamp --keychain "$KC" -s "$HASH" "$f"
           done
 
       - name: Mac-App bauen
         run: |
           set -e
-          SIGN=()
-          if [ -n "${MAC_IDENTITY:-}" ]; then
-            SIGN=(-Pcompose.desktop.mac.sign=true "-Pcompose.desktop.mac.signing.identity=${MAC_IDENTITY#Developer ID Application: }"
-                  "-Pcompose.desktop.mac.signing.keychain=$MAC_KEYCHAIN")
-          fi
-          ./gradlew :desktop:packageDmg -PappVersion=$STREAMDOCK_VERSION "${SIGN[@]}" --stacktrace
           mkdir -p dist
-          cp desktop/build/compose/binaries/main/dmg/*.dmg dist/StreamDock-macOS.dmg
+          if [ -n "${MAC_IDENTITY:-}" ]; then
+            # Compose baut die App (ad hoc signiert), signiert und verpackt wird mit scripts/mac-sign.sh
+            ./gradlew :desktop:createDistributable -PappVersion=$STREAMDOCK_VERSION --stacktrace
+            bash scripts/mac-sign.sh desktop/build/compose/binaries/main/app/StreamDock.app "$MAC_IDENTITY" "$MAC_KEYCHAIN" \
+              desktop/macos/entitlements.plist dist/StreamDock-macOS.dmg
+          else
+            ./gradlew :desktop:packageDmg -PappVersion=$STREAMDOCK_VERSION --stacktrace
+            cp desktop/build/compose/binaries/main/dmg/*.dmg dist/StreamDock-macOS.dmg
+          fi
           ls -la dist
 
       - name: Beglaubigen (Apple notary service)

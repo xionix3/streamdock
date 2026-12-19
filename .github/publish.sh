@@ -21,6 +21,8 @@ for i in 1 2 3 4 5; do
        --target "$GITHUB_SHA" --latest=false --prerelease; then break; fi
   sleep $((i * 3))
 done
+# Ohne Dateien nur anlegen (Job „release“)
+[ "$#" -eq 0 ] && { echo "Veröffentlichung $TAG bereit"; exit 0; }
 ls -la "$@"
 gh release upload "$TAG" -R "$R" --clobber "$@"
 if [ "$LATEST" = 1 ]; then gh release edit "$TAG" -R "$R" --prerelease=false --latest; fi
