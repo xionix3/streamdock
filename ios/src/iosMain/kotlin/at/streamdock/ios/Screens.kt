@@ -567,7 +567,8 @@ internal fun SearchScreen(s: UiState, vm: AppViewModel) {
     val sel = remember { Selection() }
     var addMany by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    // Tastatur nicht für Store-Bilder öffnen
+    LaunchedEffect(Unit) { if (!IosShots.active) runCatching { focus.requestFocus() } }
     LaunchedEffect(q, kind, s.index) {
         val index = s.index
         if (q.isBlank() || index == null) { results = emptyList(); return@LaunchedEffect }

@@ -29,6 +29,7 @@ internal object IosApp {
         val settings = Settings(UserDefaultsKv(), deviceName())
         val repo = Repository(dir, settings)
         val platform = IosPlatform(dir, settings)
+        if (IosShots.active) platform.clearCrash()
         AppViewModel(scope, repo, platform).also { vm ->
             val center = NSNotificationCenter.defaultCenter
             center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground() }
