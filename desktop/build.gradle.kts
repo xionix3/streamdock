@@ -23,7 +23,6 @@ dependencies {
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
-    implementation("com.vaadin.external.google:android-json:0.0.20131108.vaadin1")
     implementation("net.java.dev.jna:jna:5.15.0")
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     // Sortieren per Ziehen (Favoriten)

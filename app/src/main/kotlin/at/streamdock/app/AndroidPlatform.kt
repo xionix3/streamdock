@@ -38,7 +38,7 @@ class AndroidKv(private val p: SharedPreferences) : KeyValueStore {
 fun androidRepository(ctx: Context): Repository {
     val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val device = listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" ").trim().take(60)
-    return Repository(ctx.filesDir, Settings(AndroidKv(prefs), device))
+    return Repository(ctx.filesDir.path, Settings(AndroidKv(prefs), device))
 }
 
 class AndroidPlatform(private val app: Application) : Platform {
@@ -54,9 +54,9 @@ class AndroidPlatform(private val app: Application) : Platform {
     // Play-Variante: keine eigenen Updates (null), die kommen über Google Play
     override val updatePlatform: String? get() = if (UpdateInstaller.SUPPORTED) "android" else null
     override val buildNumber: Int get() = BuildConfig.VERSION_CODE
-    override fun updateFile(build: Int): java.io.File = java.io.File(app.cacheDir, "updates/StreamDock-$build.apk")
+    override fun updateFile(build: Int): String = java.io.File(app.cacheDir, "updates/StreamDock-$build.apk").path
 
-    override fun installUpdate(file: java.io.File): String? = UpdateInstaller.installApk(app, file)
+    override fun installUpdate(file: String): String? = UpdateInstaller.installApk(app, java.io.File(file))
 
     override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) {
         PlaybackQueue.items = items

@@ -34,8 +34,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import okio.Path.Companion.toOkioPath
-import org.json.JSONArray
-import org.json.JSONObject
+import at.streamdock.json.JSONArray
+import at.streamdock.json.JSONObject
 import java.awt.GraphicsEnvironment
 import java.awt.KeyboardFocusManager
 import java.io.File
@@ -150,10 +150,11 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
             else -> null
         }
 
-    override fun updateFile(build: Int): File =
-        File(dir, "updates/StreamDock-$build" + if (os.contains("win")) ".msi" else ".deb")
+    override fun updateFile(build: Int): String =
+        File(dir, "updates/StreamDock-$build" + if (os.contains("win")) ".msi" else ".deb").path
 
-    override fun installUpdate(file: File): String? {
+    override fun installUpdate(path: String): String? {
+        val file = File(path)
         val exe = appPath ?: return "Unbekannter Programmpfad"
         return if (os.contains("win")) {
             // Kleines Skript: kurz warten (App beendet sich), MSI installieren, App neu starten
@@ -214,7 +215,7 @@ fun main() {
 
     val kv = FileKv(File(dir, "settings.json"))
     val settings = Settings(kv, deviceName())
-    val repo = Repository(dir, settings)
+    val repo = Repository(dir.path, settings)
     val player = PlayerController(dir, kv) { settings.userAgent.takeIf { it.isNotBlank() } }
     val platform = DesktopPlatform(dir, player)
 

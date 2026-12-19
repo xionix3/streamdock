@@ -26,5 +26,7 @@ jobs:
       - name: Xcode
         run: xcodebuild -version
 
-      - name: Kern für iOS übersetzen und testen
-        run: ./gradlew :core:compileKotlinIosArm64 :core:iosSimulatorArm64Test :core:jvmTest --stacktrace
+      - name: Kern und gemeinsame App-Logik für iOS übersetzen und testen
+        run: >-
+          ./gradlew :core:compileKotlinIosArm64 :shared:compileKotlinIosArm64
+          :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :core:jvmTest :shared:jvmTest --stacktrace --continue
