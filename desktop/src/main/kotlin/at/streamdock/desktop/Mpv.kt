@@ -71,10 +71,10 @@ object MpvLib {
             val old = System.getProperty("jna.library.path").orEmpty()
             System.setProperty("jna.library.path", (dirs + old).filter { it.isNotBlank() }.joinToString(File.pathSeparator))
         }
-        if (JnaPlatform.isLinux()) {
-            // libmpv verweigert den Start, wenn Zahlen nicht im C-Format formatiert werden (Java setzt die System-Locale)
-            runCatching { Native.load("c", CLib::class.java).setlocale(1 /* LC_NUMERIC */, "C") }
-        }
+        // libmpv verweigert den Start (mpv_create = NULL), wenn Zahlen nicht im C-Format formatiert werden
+        // (Java setzt die System-Locale). LC_NUMERIC: Linux 1, macOS 4.
+        if (JnaPlatform.isLinux()) runCatching { Native.load("c", CLib::class.java).setlocale(1, "C") }
+        if (JnaPlatform.isMac()) runCatching { Native.load("c", CLib::class.java).setlocale(4, "C") }
         val names = when {
             JnaPlatform.isWindows() -> listOf("libmpv-2", "mpv-2", "libmpv-1", "mpv-1", "mpv")
             JnaPlatform.isMac() -> listOf("mpv", "mpv.2", "libmpv.2.dylib")
