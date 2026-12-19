@@ -1,0 +1,309 @@
+package at.streamdock.app.player
+
+import android.app.AlertDialog
+import android.app.PictureInPictureParams
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Rational
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.annotation.OptIn
+import androidx.annotation.RequiresApi
+import androidx.lifecycle.Lifecycle
+import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import at.streamdock.app.R
+import at.streamdock.app.data.PlayItem
+import at.streamdock.app.data.PlaybackQueue
+import at.streamdock.app.ui.isTvDevice
+
+/**
+ * Vollbild-Player. Live: ▲/▼ bzw. CH+/CH− schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht
+ * zügig durch die Liste), OK zeigt Infos, zweimal OK die Steuerung (dann bewegt ▲/▼ den Fokus darin),
+ * lange OK / MENÜ / lange aufs Bild tippen: laufenden Sender zu Favoriten.
+ * Hängt ein Stream, lädt zu lange oder steht das Bild, verbindet [Playback] neu (danach andere Quellen desselben Senders).
+ *
+ * Handy/Tablet: Home bzw. Wischgeste → kleines Fenster (Bild im Bild); gesperrter Bildschirm bzw. andere App →
+ * Ton läuft weiter (Benachrichtigung/Sperrbildschirm mit Pause und ⏮/⏭). Beides abschaltbar in den Einstellungen.
+ * Der Player selbst lebt in [Playback], damit er das Fenster überdauert.
+ */
+@OptIn(UnstableApi::class)
+class PlayerActivity : ComponentActivity() {
+
+    companion object {
+        /** Nur zurück zum laufenden Sender (Benachrichtigung), nicht neu starten. */
+        const val EXTRA_RESUME = "resume"
+    }
+
+    private lateinit var player: ExoPlayer
+    private lateinit var playerView: PlayerView
+    private lateinit var info: TextView
+    private lateinit var pipButton: ImageButton
+    private val handler = Handler(Looper.getMainLooper())
+    private val hideInfo = Runnable { info.visibility = View.GONE }
+    private var pausedByStop = false
+    private var isTv = false
+    /** Steuerung per OK geöffnet: ▲/▼ bewegen dann den Fokus darin statt umzuschalten. */
+    private var controllerByUser = false
+
+    private val listener = object : Player.Listener {
+        override fun onVideoSizeChanged(videoSize: VideoSize) = updatePip()
+        override fun onIsPlayingChanged(isPlaying: Boolean) = updatePip()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Playback.items.isEmpty()) { finish(); return }
+        isTv = isTvDevice(this)
+
+        val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        playerView = PlayerView(this).apply {
+            useController = true
+            controllerAutoShow = Playback.current()?.live != true     // Live: nicht von selbst einblenden
+            controllerShowTimeoutMs = 4000
+            setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
+            keepScreenOn = true
+        }
+        info = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 20f
+            setBackgroundColor(0xCC0E1013.toInt())
+            setPadding(36, 24, 36, 24)
+            visibility = View.GONE
+        }
+        val d = resources.displayMetrics.density
+        pipButton = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_pip)
+            setBackgroundColor(0x660E1013)
+            val pad = (12 * d).toInt()
+            setPadding(pad, pad, pad, pad)
+            contentDescription = "Kleines Fenster"
+            visibility = View.GONE
+            setOnClickListener { enterPip() }
+        }
+        root.addView(playerView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(
+            info,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START)
+                .apply { setMargins(48, 40, 48, 40) },
+        )
+        root.addView(
+            pipButton,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END)
+                .apply { val m = (16 * d).toInt(); setMargins(m, m, m, m) },
+        )
+        setContentView(root)
+
+        // Läuft schon (zurück aus der Benachrichtigung bzw. Fenster neu aufgebaut): nur anhängen, nicht neu starten
+        val running = Playback.player?.currentMediaItem != null
+        player = Playback.ensure(this)
+        playerView.player = player
+        playerView.setOnLongClickListener { addToFavorites(); true }
+        playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
+            pipButton.visibility = if (v == View.VISIBLE && pipAllowed() && !inPip()) View.VISIBLE else View.GONE
+            if (v != View.VISIBLE) controllerByUser = false
+        })
+        player.addListener(listener)
+        attachCallbacks()
+        liveMode()
+        val resume = running && (savedInstanceState != null || intent.getBooleanExtra(EXTRA_RESUME, false))
+        if (resume) showInfo(current().title) else Playback.playCurrent()
+        updatePip()
+    }
+
+    private fun attachCallbacks() {
+        Playback.onMessage = { text, ms -> showInfo(text, ms) }
+        Playback.onChannelChanged = { liveMode(); showInfo(current().title); updatePip() }
+        Playback.onEpg = { item, lines ->
+            if (item === Playback.current()) showInfo(item.title + "\n" + lines.joinToString("\n") + "\nLange OK / lange tippen: zu Favoriten", 6000)
+        }
+    }
+
+    /** Neuer Sender aus der App (z. B. Umschalt-Erinnerung), während der Player schon läuft. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_RESUME, false) && Playback.player?.currentMediaItem != null) return
+        if (PlaybackQueue.items.isEmpty()) return
+        Playback.playCurrent()
+    }
+
+    /** Laufenden Sender zu einer Favoriten-Gruppe (oder einer neuen) hinzufügen. */
+    private fun addToFavorites() {
+        val item = current()
+        val actions = PlaybackQueue.actions
+        if (!item.live || actions == null) { showInfo("${item.title}\nZu Favoriten geht nur bei Live-Sendern"); return }
+        val groups = actions.favoriteGroups()
+        val labels = (groups + "+ Neue Gruppe …").toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("„${item.title}“ zu Favoriten")
+            .setItems(labels) { _, which ->
+                if (which < groups.size) showInfo(actions.addToFavorites(item, groups[which]))
+                else {
+                    val input = EditText(this).apply { hint = "Name der Gruppe"; setSingleLine(true) }
+                    AlertDialog.Builder(this).setTitle("Neue Gruppe").setView(input)
+                        .setPositiveButton("Hinzufügen") { _, _ ->
+                            val name = input.text.toString().trim()
+                            if (name.isNotEmpty()) showInfo(actions.addToFavorites(item, name))
+                        }
+                        .setNegativeButton("Abbrechen", null)
+                        .show()
+                }
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    private fun current(): PlayItem = Playback.current() ?: PlayItem("", "", live = false)
+
+    /** Live: Steuerung nicht von selbst einblenden (sonst fängt sie nach Fehlern/beim Start ▲/▼ ab). */
+    private fun liveMode() {
+        playerView.controllerAutoShow = !current().live
+        if (current().live && !controllerByUser) playerView.hideController()
+    }
+
+    private fun showInfo(text: String, ms: Long = 4000) {
+        if (inPip()) return
+        info.text = if (current().live) "${Playback.index + 1}  $text" else text
+        info.visibility = View.VISIBLE
+        handler.removeCallbacks(hideInfo)
+        handler.postDelayed(hideInfo, ms)
+    }
+
+    // ------------------------------------------------ Kleines Fenster (Bild im Bild)
+    private fun pipAllowed(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isTv && PlayerPrefs.pip(this) &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun inPip(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun pipParams(): PictureInPictureParams {
+        val v = player.videoSize
+        val ratio = if (v.width > 0 && v.height > 0) {
+            val r = v.width * v.pixelWidthHeightRatio / v.height
+            Rational((r.coerceIn(1 / 2.39f, 2.39f) * 1000).toInt(), 1000)
+        } else Rational(16, 9)
+        val b = PictureInPictureParams.Builder().setAspectRatio(ratio)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Wischgeste nach Hause geht direkt ins kleine Fenster, solange etwas läuft
+            b.setAutoEnterEnabled(pipAllowed() && player.isPlaying).setSeamlessResizeEnabled(true)
+        }
+        return b.build()
+    }
+
+    private fun updatePip() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !::player.isInitialized || isTv) return
+        runCatching { setPictureInPictureParams(pipParams()) }
+    }
+
+    private fun enterPip() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !pipAllowed()) return
+        playerView.hideController()
+        runCatching { enterPictureInPictureMode(pipParams()) }
+    }
+
+    /** Home-Taste (Android 8–11; ab 12 erledigt das setAutoEnterEnabled). */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && ::player.isInitialized && player.isPlaying) enterPip()
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (isInPictureInPictureMode) {
+            playerView.useController = false
+            info.visibility = View.GONE
+            pipButton.visibility = View.GONE
+        } else {
+            playerView.useController = true
+            // Kleines Fenster weggewischt bzw. geschlossen: Wiedergabe beenden
+            if (lifecycle.currentState == Lifecycle.State.CREATED) finish()
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (Playback.items.isNotEmpty() && current().live) {
+            val center = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER
+            if (event.action == KeyEvent.ACTION_DOWN && (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_BOOKMARK ||
+                    (center && event.repeatCount == 3))) {
+                addToFavorites()
+                return true
+            }
+            if (center && event.repeatCount > 0) return true          // lange OK: nicht zusätzlich Infos zeigen
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && Playback.items.isNotEmpty() && current().live) {
+            val inController = controllerByUser && playerView.isControllerFullyVisible
+            val delta = when (event.keyCode) {
+                KeyEvent.KEYCODE_CHANNEL_UP -> +1
+                KeyEvent.KEYCODE_CHANNEL_DOWN -> -1
+                KeyEvent.KEYCODE_DPAD_UP -> if (inController) 0 else -1
+                KeyEvent.KEYCODE_DPAD_DOWN -> if (inController) 0 else +1
+                else -> 0
+            }
+            if (delta != 0) {
+                if (playerView.isControllerFullyVisible) playerView.hideController()
+                if (!Playback.zapDeferred(delta)) showInfo(current().title + "\nNur ein Sender in dieser Liste")
+                return true
+            }
+            if (!playerView.isControllerFullyVisible && (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER)) {
+                if (info.visibility == View.VISIBLE) { controllerByUser = true; playerView.showController() }
+                else { showInfo(current().title); Playback.loadEpg() }
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!::player.isInitialized) return
+        attachCallbacks()
+        if (pausedByStop) { player.playWhenReady = true; pausedByStop = false }
+        // Hintergrund-Dienst (Benachrichtigung/Sperrbildschirm) starten, solange das Fenster vorne ist – das erlaubt Android
+        if (PlayerPrefs.backgroundAllowed(this)) runCatching { startService(Intent(this, PlaybackService::class.java)) }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!::player.isInitialized || isChangingConfigurations) return
+        // Gesperrter Bildschirm bzw. andere App: mit „Ton bei gesperrtem Bildschirm“ weiterspielen, sonst Pause
+        if (!PlayerPrefs.backgroundAllowed(this) && player.playWhenReady) {
+            player.playWhenReady = false
+            pausedByStop = true
+        }
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        if (::player.isInitialized) {
+            player.removeListener(listener)
+            playerView.player = null
+            Playback.onMessage = null
+            Playback.onChannelChanged = null
+            Playback.onEpg = null
+            // Fenster wirklich zu (Zurück, kleines Fenster weggewischt) bzw. ohne Hintergrund-Wiedergabe: Schluss.
+            // Hat Android nur das Fenster im Hintergrund abgebaut, läuft der Ton über den Dienst weiter.
+            if (isFinishing || !PlayerPrefs.backgroundAllowed(this)) Playback.stop(this)
+        }
+        super.onDestroy()
+    }
+}

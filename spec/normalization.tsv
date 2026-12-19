@@ -1,0 +1,31 @@
+# Gemeinsame Testvektoren für Kotlin, Python (Enigma2) und JS (TV-Apps)
+# input	key	slotKey	quality
+DE: SKY SPORT 1 HD	de sky sport 1	-	HD
+|DE| Sky Sport 1 ᴴᴰ	de sky sport 1	-	HD
+DE ▎SKY SPORT¹ FHD	de sky sport 1	-	FHD
+DE: Sky Sport 1 RAW	de sky sport 1	-	UNKNOWN
+DE: SKY SPORT 1 HEVC 4K	de sky sport 1	-	UHD
+[DE] Sky-Sport 1 (Backup)	de sky sport 1	-	UNKNOWN
+DE: SKY SPORT 10 HD	de sky sport 10	-	HD
+AT: ORF1 HD	at orf 1	-	HD
+AT: ORF 1 FHD	at orf 1	-	FHD
+AT: ORF Eins	at orf 1	-	UNKNOWN
+DE: Kabel Eins Doku	de kabel 1 doku	-	UNKNOWN
+DE: Kabel1 Doku HD	de kabel 1 doku	-	HD
+DE: ProSieben	de prosieben	-	UNKNOWN
+DE: Sat.1 Gold	de sat 1 gold	-	UNKNOWN
+DE: n-tv	de n tv	-	UNKNOWN
+DE • VIP • SKY CINEMA PREMIERE HD	de sky cinema premiere	-	HD
+DE: Welt [Geo]	de welt	-	UNKNOWN
+Canal+ Sport	canal plus sport	-	UNKNOWN
+Ö3 Radio	o 3 radio	-	UNKNOWN
+US: NFL NETWORK	us nfl network	-	UNKNOWN
+US: NFL REDZONE	us nfl redzone	-	UNKNOWN
+NFL  | 4k - TNF Bills @ Jets	nfl tnf bills jets	nfl#4k	UHD
+NFL  | 01 - TNF Bills @ Jets	nfl 1 tnf bills jets	nfl#1	UNKNOWN
+NFL  | 01 - 1pm Chiefs vs Broncos	nfl 1 1 pm chiefs vs broncos	nfl#1	UNKNOWN
+NFL  | 14 -	nfl 14	nfl#14	UNKNOWN
+PPV: 05 | UFC 310	ppv 5 ufc 310	ppv#5	UNKNOWN
+DAZN 2 | Bayern - BVB	dazn 2 bayern bvb	dazn 2#	UNKNOWN
+DE: 13th Street HD	de 13 th street	-	HD
+4K	4k	-	UHD

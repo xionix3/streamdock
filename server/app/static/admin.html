@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>StreamDock Sync · Verwaltung</title>
+<style>
+  :root {
+    --bg: #0e1013; --panel: #171a1f; --panel2: #20252c; --line: #2a3038; --text: #e8eaed; --muted: #9aa3ad;
+    --accent: #4fc3f7; --on-accent: #071018; --warn: #ffb74d; --err: #ef5350; --ok: #81c784; --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .hidden { display: none !important; }
+  a { color: var(--accent); }
+  .center { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px; width: 100%; max-width: 440px; }
+  .brand { font-weight: 700; font-size: 22px; color: var(--accent); letter-spacing: .2px; }
+  .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; margin-top: 2px; }
+  h2 { font-size: 18px; margin: 22px 0 6px; }
+  p.muted, .muted { color: var(--muted); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input, select { width: 100%; padding: 11px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; font: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; padding: 10px 18px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--err); }
+  button.small { padding: 6px 12px; font-size: 13px; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .msg { margin-top: 14px; padding: 10px 12px; border-radius: 8px; display: none; }
+  .msg.err { display: block; background: rgba(239,83,80,.12); color: var(--err); }
+  .msg.ok { display: block; background: rgba(129,199,132,.12); color: var(--ok); }
+  .qr { background: #fff; padding: 12px; border-radius: 10px; display: inline-block; margin: 8px 0; }
+  .qr img { display: block; width: 200px; height: 200px; image-rendering: pixelated; }
+  code.secret { display: block; word-break: break-all; background: var(--bg); padding: 8px 10px; border-radius: 8px; font-size: 14px; letter-spacing: 1px; }
+  .checks { display: grid; gap: 6px; max-height: 220px; overflow: auto; padding: 4px 2px; }
+  .checks label, label.check { display: flex; gap: 10px; align-items: center; margin: 0; color: var(--text); font-size: 15px; }
+  .checks input, label.check input { width: auto; }
+  /* App-Bereich */
+  header.top { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header.top .spacer { flex: 1; }
+  nav.tabs { display: flex; gap: 6px; padding: 16px 24px 0; }
+  nav.tabs button { border-radius: 999px; }
+  nav.tabs button.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  main { padding: 16px 24px 40px; max-width: 1200px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin: 8px 0 14px; flex-wrap: wrap; }
+  .toolbar input { max-width: 320px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; background: var(--panel2); }
+  tr:last-child td { border-bottom: none; }
+  td .sub { color: var(--muted); font-size: 13px; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--panel2); margin: 2px 4px 2px 0; font-size: 13px; }
+  .chip.warn { color: var(--warn); } .chip.ok { color: var(--ok); } .chip.err { color: var(--err); } .chip.acc { color: var(--accent); }
+  td.act { white-space: nowrap; text-align: right; }
+  td.act button { margin-left: 6px; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r); }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 24px; width: min(520px, 94vw); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 4px; }
+  dialog.wide { width: min(860px, 96vw); }
+  .assign { display: grid; grid-template-columns: 28px 1.1fr 1fr 1fr; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .assign:last-child { border-bottom: none; }
+  .assign input[type=checkbox] { width: auto; }
+  .assign .name { font-weight: 500; }
+  .assign .name small { display: block; color: var(--muted); font-weight: 400; }
+  .assign input:disabled { opacity: .35; }
+  .fav-group { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
+  .fav-group header { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .fav-group header b { flex: 1; }
+  .fav-item { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .fav-item:last-child { border-bottom: none; }
+  .fav-item .lbl { flex: 1; }
+  .fav-item .lbl small { display: block; color: var(--muted); font-size: 12px; }
+  .fav-item select { width: auto; padding: 5px 8px; font-size: 13px; }
+  .iconbtn { padding: 4px 10px; border-radius: 8px; font-size: 13px; }
+  #df-hits { max-height: 260px; overflow: auto; margin-bottom: 8px; }
+  .hit { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px; }
+  .hit:hover { background: var(--panel2); }
+  .hit img { width: 34px; height: 34px; object-fit: contain; background: var(--panel2); border-radius: 6px; }
+  .hit .lbl { flex: 1; min-width: 0; }
+  .hit .lbl small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  label.chk { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px; }
+  label.chk input, .fav-item input[type=checkbox] { width: auto; }
+  .stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+  .stat b { display: block; font-size: 24px; color: var(--accent); }
+  pre.crash { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 12px; border-radius: 8px; font-size: 12px; max-height: 60vh; overflow: auto; }
+  @media (max-width: 760px) {
+    .assign { grid-template-columns: 28px 1fr; }
+    .assign input[type=text], .assign input[type=password] { grid-column: 2; }
+    th:nth-child(n+4), td:nth-child(n+4):not(.act) { display: none; }
+    header.top, nav.tabs, main { padding-left: 12px; padding-right: 12px; }
+  }
+  .reload-banner { position: sticky; top: 0; z-index: 50; background: #3a2f0b; color: #ffd76a; padding: 10px 16px;
+    display: flex; gap: 12px; align-items: center; justify-content: center; font-size: 15px; }
+  .entry { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .entry .lbl { flex: 1; min-width: 0; }
+  .entry .lbl small { display: block; color: var(--muted); font-size: 12px; }
+  .su-row { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .su-row input[type=text], .su-row input[type=password] { width: 100%; }
+  input.secret { -webkit-text-security: disc; }
+  input[type=checkbox], input[type=radio] { width: auto; padding: 0; flex: none; }
+  #dl-entries { max-height: 46vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  button.added, button.added:disabled { background: rgba(129,199,132,.18); color: var(--ok); border-color: rgba(129,199,132,.5); opacity: 1; }
+  .grip { cursor: grab; color: var(--muted); padding: 0 6px; user-select: none; font-size: 18px; line-height: 1; }
+  .dragging { opacity: .45; }
+  .drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+  .drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
+  .flash { animation: flash 1.4s ease-out; }
+  @keyframes flash { from { background: rgba(79,195,247,.28); } to { background: transparent; } }
+  .note { color: var(--ok); font-size: 13px; min-height: 18px; }
+  .selbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 0; }
+  .inrow { display: flex; gap: 8px; align-items: center; }
+  .inrow input { flex: 1; }
+  .inrow button { white-space: nowrap; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .3px; }
+  .cred { margin: 14px 0 4px; border: 1px solid var(--line); border-radius: 10px; }
+  .cred > div { display: flex; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .cred > div:last-child { border-bottom: 0; }
+  .cred span { color: var(--muted); width: 120px; flex: none; font-size: 13px; }
+  .cred b { font-weight: 600; word-break: break-all; user-select: all; }
+</style>
+</head>
+<body>
+
+<!-- Ersteinrichtung -->
+<section id="view-setup" class="center hidden">
+  <div class="card">
+    <div class="brand">StreamDock Sync<small>Ersteinrichtung der Verwaltung</small></div>
+    <div id="setup-1">
+      <h2>1 · Einrichtungscode</h2>
+      <p class="muted">Der Code steht nur auf der Server-Konsole (Proxmox: Container-Konsole oder Ausgabe des Installations-Skripts,
+        sonst <code>streamdock-sync setup-code</code>).</p>
+      <form id="f-setup-1">
+        <label for="s-code">Einrichtungscode</label>
+        <input id="s-code" autocomplete="off" placeholder="XXXXXX-XXXXXX-XXXXXX" required>
+        <div class="actions"><button class="primary" type="submit">Weiter</button></div>
+      </form>
+    </div>
+    <div id="setup-2" class="hidden">
+      <h2>2 · Authenticator-App verbinden</h2>
+      <p class="muted">QR-Code mit Google Authenticator, Microsoft Authenticator, Aegis, 1Password o. ä. scannen –
+        oder den Schlüssel von Hand eintragen.</p>
+      <div class="qr"><img id="s-qr" alt="QR-Code"></div>
+      <code class="secret" id="s-secret"></code>
+      <h2>3 · Admin-Zugang festlegen</h2>
+      <form id="f-setup-2">
+        <label for="s-user">Admin-Benutzername</label>
+        <input id="s-user" autocomplete="username" minlength="3" required>
+        <label for="s-pass">Passwort (mind. 10 Zeichen)</label>
+        <input id="s-pass" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="s-pass2">Passwort wiederholen</label>
+        <input id="s-pass2" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="s-totp">6-stelliger Code aus der App</label>
+        <input id="s-totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <div class="actions"><button class="primary" type="submit">Einrichtung abschließen</button></div>
+      </form>
+    </div>
+    <div class="msg" id="setup-msg"></div>
+  </div>
+</section>
+
+<!-- Login -->
+<section id="view-login" class="center hidden">
+  <div class="card">
+    <div class="brand">StreamDock Sync<small>Verwaltung</small></div>
+    <form id="f-login">
+      <label for="l-user">Admin-Benutzername</label>
+      <input id="l-user" autocomplete="username" required>
+      <label for="l-pass">Passwort</label>
+      <input id="l-pass" type="password" autocomplete="current-password" required>
+      <label for="l-code">Code aus der Authenticator-App</label>
+      <input id="l-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <div class="actions"><button class="primary" type="submit">Anmelden</button></div>
+    </form>
+    <div class="msg" id="login-msg"></div>
+  </div>
+</section>
+
+<!-- Verwaltung -->
+<section id="view-app" class="hidden">
+  <header class="top">
+    <div class="brand">StreamDock Sync<small>Verwaltung</small></div>
+    <div class="spacer"></div>
+    <span class="muted" id="who"></span>
+    <button class="small" id="b-pass">Passwort ändern</button>
+    <button class="small" id="b-logout">Abmelden</button>
+  </header>
+  <nav class="tabs">
+    <button class="active" data-tab="users">Benutzer</button>
+    <button data-tab="sources">Anbieter</button>
+    <button data-tab="lists">Senderlisten</button>
+    <button data-tab="epg">TV-Programm</button>
+    <button data-tab="updates">Updates</button>
+    <button data-tab="crashes">Fehlerberichte</button>
+    <button data-tab="help">Hilfe</button>
+  </nav>
+  <main>
+    <div id="tab-users">
+      <div class="toolbar">
+        <button class="primary" id="b-add-user">+ Benutzer</button>
+        <input id="q-users" type="search" name="sd-find-users" placeholder="Suchen …" aria-label="Benutzer suchen" autocomplete="off" readonly>
+      </div>
+      <div id="users"></div>
+    </div>
+    <div id="tab-sources" class="hidden">
+      <div class="toolbar">
+        <button class="primary" id="b-add-source">+ Anbieter</button>
+        <input id="q-sources" type="search" name="sd-find-sources" placeholder="Suchen …" aria-label="Anbieter suchen" autocomplete="off" readonly>
+      </div>
+      <div id="sources"></div>
+      <h2 style="margin-top:28px">Eigene Zugänge der Benutzer <span class="muted" style="font-weight:400;font-size:14px">(in der App angelegt)</span></h2>
+      <div id="own-sources"></div>
+    </div>
+    <div id="tab-lists" class="hidden">
+      <div class="toolbar">
+        <button class="primary" id="b-add-list">+ Senderliste</button>
+        <span class="muted">Einmal zusammenstellen, mehreren Benutzern zuordnen: Bei jedem erscheint sie als Favoriten-Gruppe –
+          die Sender kommen aus seinem eigenen Anbieter-Zugang. Änderungen hier gelten bei allen.</span>
+      </div>
+      <div id="lists"></div>
+    </div>
+    <div id="tab-epg" class="hidden">
+      <div class="toolbar">
+        <button class="primary" id="b-epg-refresh">Jetzt aktualisieren</button>
+        <span class="muted">Das Programm wird automatisch alle 6 Stunden geholt: vom Anbieter selbst und passend zu den Ländern deiner Sender von epgshare01.</span>
+      </div>
+      <div id="epg"></div>
+    </div>
+    <div id="tab-updates" class="hidden">
+      <div class="card" style="max-width:760px">
+        <h3 style="margin-top:0">App-Updates für alle Geräte</h3>
+        <p class="muted">Der Server holt neue Versionen aus den GitHub-Releases von StreamDock und bietet sie den Apps beim Start an –
+          Android (direkt installierte App), Windows, Linux und Enigma2 installieren dann mit einem Klick. Ein GitHub-Token ist
+          <b>nicht nötig</b>; mit einem Token (ohne Rechte) gilt nur ein höheres Abfragelimit bei GitHub.</p>
+        <div id="upd"></div>
+        <label for="upd-token">GitHub-Token (optional)</label>
+        <div class="toolbar">
+          <input id="upd-token" type="text" class="secret" name="sd-gh-token" autocomplete="off" spellcheck="false" placeholder="github_pat_… (leer lassen = unverändert)" style="max-width:420px">
+          <button id="b-upd-token">Speichern</button>
+          <button class="primary" id="b-upd-check">Jetzt prüfen</button>
+        </div>
+        <div class="msg" id="upd-msg"></div>
+      </div>
+    </div>
+    <div id="tab-crashes" class="hidden">
+      <div class="toolbar">
+        <button id="b-clear-crashes">Alle löschen</button>
+        <span class="muted">Abstürze der App werden hier automatisch gemeldet (wenn ein Konto angemeldet ist).</span>
+      </div>
+      <div id="crashes"></div>
+    </div>
+    <div id="tab-help" class="hidden">
+      <div class="card" style="max-width:760px">
+        <h2 style="margin-top:0">Zugriff auf die Verwaltung</h2>
+        <div id="access"></div>
+        <div class="msg" id="access-msg"></div>
+      </div>
+      <div class="card" style="max-width:760px">
+        <h2 style="margin-top:0">So funktioniert's</h2>
+        <p>1. <b>Anbieter</b> anlegen – nur Name und Server-Adresse. Ändert der Anbieter seine Adresse, trägst du sie hier
+          einmal um und alle Benutzer haben sie automatisch.</p>
+        <p>2. <b>Benutzer</b> anlegen und beim Benutzer die Anbieter mit seinen <b>persönlichen Zugangsdaten</b> zuweisen.
+          Ein kompletter Xtream-Link (<code>…/get.php?username=…&amp;password=…</code>) kann ins Benutzername-Feld kopiert werden.</p>
+        <p>3. Unter <b>Favoriten</b> (beim Benutzer) siehst du seine Favoriten, kannst sie sortieren, verschieben, kopieren und
+          neue per Sendername anlegen – die App findet den passenden Sender selbst.</p>
+        <p>3. In der App unter <i>Einstellungen → Konto</i> die Server-Adresse dieses Servers sowie Benutzername und Passwort eintragen.
+          Anbieter und Favoriten sind dann auf jedem Gerät gleich. Auf dem Gerät wird nur gewählt, welche Anbieter aktiv sind.</p>
+        <p class="muted">Admin-Konten (wie deines) funktionieren nur hier in der Verwaltung – für deine eigenen Geräte leg dir einen
+          normalen Benutzer an. Diese Seite verlangt immer Passwort + Code; erreichbar ist sie nur aus dem Heimnetz
+          oder – wenn oben eingeschaltet – von überall.</p>
+        <p class="muted">Admin-Zugang vergessen? In der Container-Konsole <code>streamdock-sync reset-admin</code> ausführen.</p>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- Dialoge -->
+<dialog id="d-user" class="wide">
+  <form id="f-user" method="dialog">
+    <h3 id="du-title">Benutzer</h3>
+    <label for="u-display">Anzeigename</label>
+    <input id="u-display" name="sd-display" autocomplete="off" placeholder="z. B. Oma Erna">
+    <label for="u-name">Benutzername (für die App-Anmeldung)</label>
+    <div class="inrow">
+      <input id="u-name" name="sd-login" autocomplete="off" spellcheck="false" placeholder="leer = wird erzeugt">
+      <button type="button" class="small" id="u-name-gen" title="Benutzernamen vorschlagen (aus dem Anzeigenamen)">🎲 Vorschlag</button>
+    </div>
+    <div id="u-pass-new">
+      <label for="u-pass">Passwort (mind. 6 Zeichen)</label>
+      <div class="inrow">
+        <input id="u-pass" class="mono" name="sd-initial" autocomplete="off" spellcheck="false" minlength="6">
+        <button type="button" class="small" id="u-pass-gen" title="Neues Passwort erzeugen">🎲 Neu</button>
+      </div>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Vorgeschlagen – du kannst es übernehmen oder ändern. Nach dem Speichern zeigt die Verwaltung die Zugangsdaten
+        einmal zum Kopieren; der Benutzer kann sein Passwort danach in der App ändern (Einstellungen → Konto → Passwort ändern).</p>
+    </div>
+    <div id="u-pass-edit" class="hidden">
+      <label>Passwort</label>
+      <div class="inrow">
+        <button type="button" id="u-pass-reset">Passwort zurücksetzen …</button>
+        <span class="muted" style="font-size:13px">Das aktuelle Passwort ist nicht einsehbar. Zurücksetzen erzeugt ein neues.</span>
+      </div>
+    </div>
+    <label>Anbieter &amp; persönliche Zugangsdaten</label>
+    <div id="u-assign"></div>
+    <label class="check" style="margin-top:14px"><input type="checkbox" id="u-canadd"> darf eigene Anbieter in der App hinzufügen</label>
+    <label class="check" style="margin-top:8px"><input type="checkbox" id="u-disabled"> gesperrt</label>
+    <div class="actions"><button class="primary" value="save">Speichern</button><button value="cancel" formnovalidate>Abbrechen</button></div>
+    <div class="msg" id="du-msg"></div>
+  </form>
+</dialog>
+
+<dialog id="d-reset">
+  <h3>Passwort zurücksetzen</h3>
+  <p class="muted" id="dr-text"></p>
+  <label class="check"><input type="checkbox" id="dr-logout"> außerdem alle Geräte abmelden (dort neu anmelden nötig)</label>
+  <div class="actions"><button class="primary" id="dr-ok">Zurücksetzen</button><button id="dr-cancel">Abbrechen</button></div>
+  <div class="msg" id="dr-msg"></div>
+</dialog>
+
+<dialog id="d-cred">
+  <h3 id="dc-title">Zugangsdaten</h3>
+  <p class="muted" style="margin-top:4px">Das Passwort wird nur jetzt angezeigt. Am besten gleich kopieren und weitergeben.</p>
+  <div class="cred">
+    <div><span>Server</span><b id="dc-server"></b></div>
+    <div><span>Benutzername</span><b id="dc-user"></b></div>
+    <div><span>Passwort</span><b id="dc-pass" class="mono"></b></div>
+  </div>
+  <div class="actions"><button class="primary" id="dc-copy">📋 Kopieren</button><button id="dc-close">Fertig</button></div>
+  <div class="note" id="dc-note"></div>
+</dialog>
+
+<dialog id="d-source">
+  <form id="f-source" method="dialog">
+    <h3 id="ds-title">Anbieter</h3>
+    <label for="so-name">Name</label>
+    <input id="so-name" autocomplete="off" required>
+    <label for="so-type">Art</label>
+    <select id="so-type"><option value="xtream">Xtream Codes</option><option value="m3u">M3U-Link</option></select>
+    <div id="so-xtream">
+      <label for="so-server">Server-Adresse (http://host:port) – oder einen kompletten Xtream-Link einfügen</label>
+      <input id="so-server" autocomplete="off">
+    </div>
+    <div id="so-m3u" class="hidden">
+      <label for="so-url">M3U-Link – mit Platzhaltern {username} und {password} für die persönlichen Zugangsdaten</label>
+      <input id="so-url" autocomplete="off" placeholder="http://host/get.php?username={username}&amp;password={password}&amp;type=m3u_plus">
+    </div>
+    <p class="muted" style="font-size:13px;margin-top:12px">Benutzername und Passwort trägst du beim jeweiligen Benutzer ein.</p>
+    <div class="actions"><button class="primary" value="save">Speichern</button><button value="cancel" formnovalidate>Abbrechen</button></div>
+    <div class="msg" id="ds-msg"></div>
+  </form>
+</dialog>
+
+<dialog id="d-favs" class="wide">
+  <h3 id="df-title">Favoriten</h3>
+  <p class="muted" style="margin:4px 0 0">Änderungen erscheinen auf den Geräten beim nächsten Abgleich (App-Start oder „Jetzt synchronisieren“).</p>
+  <div class="toolbar" style="margin-top:14px">
+    <input id="df-name" type="search" name="sd-find-ch" placeholder="Sender suchen, z. B. ORF 1" style="max-width:280px" autocomplete="off">
+    <select id="df-group" style="max-width:200px"></select>
+    <button id="df-add" title="Ohne Treffer aus der Liste: per Name anlegen (die App ordnet zu)">+ per Name</button>
+    <button id="df-add-group">+ Gruppe</button>
+  </div>
+  <div class="note" id="df-note"></div>
+  <div id="df-hits"></div>
+  <div class="toolbar">
+    <label class="chk"><input type="checkbox" id="df-all"> alle auswählen</label>
+    <span class="muted" id="df-selcount"></span>
+    <span id="df-selacts" class="selbar"></span>
+    <span style="flex:1"></span>
+    <button class="small" id="df-export">Exportieren (Datei)</button>
+    <button class="small" id="df-import">Importieren …</button>
+    <select id="df-copy-user" class="small" style="width:auto"><option value="">Auswahl kopieren zu …</option></select>
+    <input type="file" id="df-file" accept="application/json,.json" class="hidden">
+  </div>
+  <div id="df-list"></div>
+  <div class="actions"><button class="primary" id="df-save">Speichern</button><button id="df-close">Schließen</button></div>
+  <div class="msg" id="df-msg"></div>
+</dialog>
+
+<dialog id="d-list" class="wide">
+  <h3 id="dl-title">Senderliste</h3>
+  <div class="toolbar" style="margin-top:10px">
+    <input id="dl-name" placeholder="Name, z. B. NFL" style="max-width:240px" autocomplete="off">
+    <select id="dl-order" style="max-width:300px">
+      <option value="own">Reihenfolge: wie hinzugefügt / selbst sortiert</option>
+      <option value="az">Reihenfolge: automatisch A–Z</option>
+    </select>
+  </div>
+  <div class="toolbar">
+    <input id="dl-q" type="search" name="sd-find-list" placeholder="Sender suchen und mit + hinzufügen, z. B. NFL" style="max-width:340px" autocomplete="off">
+    <span class="muted">oder</span>
+    <select id="dl-imp-user" style="width:auto"><option value="">aus Favoriten eines Benutzers übernehmen …</option></select>
+    <select id="dl-imp-group" style="width:auto" class="hidden"></select>
+  </div>
+  <div class="note" id="dl-note"></div>
+  <div id="dl-hits"></div>
+  <div class="selbar" style="margin-top:12px">
+    <b>Sender</b> <span class="muted" id="dl-count"></span>
+    <label class="chk" style="margin:0 0 0 12px"><input type="checkbox" id="dl-all"> alle auswählen</label>
+    <span id="dl-selacts" class="selbar"></span>
+  </div>
+  <p class="muted" id="dl-hint" style="font-size:13px;margin:2px 0 6px"></p>
+  <div id="dl-entries"></div>
+  <h4 style="margin:18px 0 6px">Benutzer, die diese Liste bekommen</h4>
+  <div id="dl-users" class="toolbar"></div>
+  <div class="actions"><button class="primary" id="dl-save">Speichern</button><button id="dl-close">Schließen</button></div>
+  <div class="msg" id="dl-msg"></div>
+</dialog>
+
+<dialog id="d-srcusers" class="wide">
+  <h3 id="dsu-title">Benutzer</h3>
+  <p class="muted" style="margin:4px 0 10px">Haken = Benutzer bekommt diesen Anbieter. Jeder mit seinen eigenen Zugangsdaten.</p>
+  <div id="dsu-list"></div>
+  <div class="actions"><button class="primary" id="dsu-save">Speichern</button><button id="dsu-close">Schließen</button></div>
+  <div class="msg" id="dsu-msg"></div>
+</dialog>
+
+<dialog id="d-devices">
+  <h3 id="dd-title">Geräte</h3>
+  <div id="dd-list"></div>
+  <div class="actions"><button class="danger" id="dd-all">Alle abmelden</button><button id="dd-close">Schließen</button></div>
+  <div class="msg" id="dd-msg"></div>
+</dialog>
+
+<dialog id="d-crash" class="wide">
+  <h3 id="dcr-title">Fehlerbericht</h3>
+  <pre class="crash" id="dcr-text"></pre>
+  <div class="actions"><button id="dcr-close">Schließen</button></div>
+</dialog>
+
+<dialog id="d-pass">
+  <form id="f-pass" method="dialog">
+    <h3>Admin-Passwort ändern</h3>
+    <label for="p-old">Aktuelles Passwort</label><input id="p-old" type="password" autocomplete="current-password" required>
+    <label for="p-new">Neues Passwort (mind. 10 Zeichen)</label><input id="p-new" type="password" autocomplete="new-password" minlength="10" required>
+    <label for="p-code">Code aus der Authenticator-App</label><input id="p-code" inputmode="numeric" maxlength="6" required>
+    <div class="actions"><button class="primary" value="save">Ändern</button><button value="cancel" formnovalidate>Abbrechen</button></div>
+    <div class="msg" id="dp-msg"></div>
+  </form>
+</dialog>
+
+<dialog id="d-confirm">
+  <form method="dialog">
+    <h3 id="dc-title">Sicher?</h3>
+    <p class="muted" id="dc-text"></p>
+    <div class="actions"><button class="primary danger" value="yes">Ja</button><button value="no">Abbrechen</button></div>
+  </form>
+</dialog>
+
+<script src="/admin/qrcode.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+.gradle/
+build/
+/dist/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+__pycache__/
+*.pyc
+
+# Signaturschlüssel nie einchecken
+*.jks
+*.keystore
+signing.properties

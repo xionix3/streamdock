@@ -1,0 +1,672 @@
+"""Tests für StreamDock Sync. Aufruf: python3 server/tests/test_server.py (braucht fastapi + httpx)."""
+import json
+import re
+import os
+import sys
+import tempfile
+import time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
+TMP = tempfile.mkdtemp()
+os.environ["STREAMDOCK_DB"] = os.path.join(TMP, "sd.db")
+os.environ["STREAMDOCK_ADMIN_NETWORKS"] = "127.0.0.0/8,10.0.0.0/8"   # Test-Client kommt als 'testclient'
+os.environ["STREAMDOCK_TRUSTED_PROXIES"] = "10.9.9.9"
+os.environ["STREAMDOCK_EPG"] = "0"          # EPG-Dienst im Test nicht automatisch starten
+os.environ["STREAMDOCK_UPDATES"] = "0"      # Update-Prüfung ebenso
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import epg, main, picons, security, updates  # noqa: E402
+from app.security import totp_at  # noqa: E402
+
+fails = []
+
+
+def check(cond, msg):
+    if not cond:
+        fails.append(msg)
+
+
+class Peer:
+    """TestClient meldet sich als 'testclient' – für Netzwerkregeln eine echte IP vortäuschen."""
+
+    def __init__(self, ip):
+        self.ip = ip
+
+    def __enter__(self):
+        self.orig = main._client_ip
+        main._client_ip = lambda request: self.ip
+        return self
+
+    def __exit__(self, *a):
+        main._client_ip = self.orig
+
+
+# ------------------------------------------------------------------ Attrappe: IPTV-Anbieter + epgshare01
+
+def fake_provider():
+    """Kleiner HTTP-Server: player_api.php, xmltv.php und ein epgshare01-Verzeichnis."""
+    import gzip
+    import json
+    import threading
+    import urllib.parse
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    now = int(time.time())
+
+    def t(x):
+        return time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(x))
+
+    def xml(channels, progs):
+        out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE tv SYSTEM "xmltv.dtd">', "<tv>"]
+        for cid, name in channels:
+            out.append('<channel id="%s"><display-name>%s</display-name></channel>' % (cid, name))
+        for cid, title in progs:
+            out.append('<programme start="%s" stop="%s" channel="%s"><title>%s</title><desc>Beschreibung</desc></programme>'
+                       % (t(now - 600), t(now + 3000), cid, title))
+            out.append('<programme start="%s" stop="%s" channel="%s"><title>Danach</title></programme>' % (t(now + 3000), t(now + 6600), cid))
+            out.append('<programme start="%s" stop="%s" channel="%s"><title>Alt</title></programme>' % (t(now - 9 * 86400), t(now - 9 * 86400 + 60), cid))
+        out.append("</tv>")
+        return "\n".join(out).encode("utf-8")
+
+    streams = [
+        {"stream_id": 101, "name": "DE: Das Erste HD", "category_id": "1", "epg_channel_id": ""},
+        {"stream_id": 102, "name": "AT: ORF 1 FHD", "category_id": "2", "epg_channel_id": "orf1.at"},
+        {"stream_id": 103, "name": "DE: ZDF", "category_id": "1", "epg_channel_id": None},
+        {"stream_id": 104, "name": "DE: RTL", "category_id": "1"},
+        {"stream_id": 105, "name": "DE: Unbekannt 77", "category_id": "1"},
+        {"stream_id": 106, "name": "AT: ORF 2 HD", "category_id": "2"},
+    ]
+    files = {
+        "/xmltv.php": xml([("orf1.at", "ORF 1")], [("orf1.at", "ZIB")]),
+        "/epgshare/epg_ripper_DE1.xml.gz": gzip.compress(xml(
+            [("Das.Erste.HD.de", "Das Erste HD"), ("ZDF.HD.de", "ZDF HD"), ("RTL.HD.de", "RTL HD"), ("ORF1.HD.at", "ORF 1")],
+            [("Das.Erste.HD.de", "Tagesschau"), ("ZDF.HD.de", "heute"), ("RTL.HD.de", "Punkt 12")])),
+        "/epgshare/epg_ripper_AT1.xml.gz": gzip.compress(xml([("ORF2.at", "ORF 2")], [])),
+        "/epgshare/": b'<a href="epg_ripper_DE1.xml.gz">x</a><a href="epg_ripper_AT1.xml.gz">x</a><a href="epg_ripper_DE_SPORT1.xml.gz">x</a>',
+    }
+
+    live_hits = []
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            u = urllib.parse.urlparse(self.path)
+            qs = dict(urllib.parse.parse_qsl(u.query))
+            if u.path == "/player_api.php":
+                if qs.get("username") != "oma_x":
+                    body = b'{"user_info":{"auth":0}}'
+                elif qs.get("action") == "get_live_categories":
+                    body = json.dumps([{"category_id": "1", "category_name": "DE | Vollprogramm"},
+                                       {"category_id": "2", "category_name": "AT | Österreich"}]).encode()
+                else:
+                    body = json.dumps(streams).encode()
+            elif u.path.startswith("/live/"):
+                live_hits.append(u.path)
+                body = b"\x47" + b"\x00" * 187
+                body = body * 20
+            elif u.path in files:
+                body = files[u.path]
+            else:
+                self.send_response(404); self.end_headers(); return
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    srv.live_hits = live_hits
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, "http://127.0.0.1:%d" % srv.server_address[1]
+
+
+def fake_github():
+    """GitHub-API-Attrappe: Release mit Dateien, Download leitet auf einen anderen Host um (ohne Token!)."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    seen = {}
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            port = self.server.server_address[1]
+            if self.path.endswith("/releases/latest"):
+                ok = self.headers.get("Authorization") == "Bearer ghp_test"
+                body = json.dumps({"tag_name": "build-42", "body": "Neu: alles", "assets": [
+                    {"name": "StreamDock.apk", "url": "http://127.0.0.1:%d/asset/apk" % port},
+                    {"name": "StreamDock-Windows-Setup.msi", "url": "http://127.0.0.1:%d/asset/msi" % port},
+                ]}).encode() if ok else b'{"message":"Bad credentials"}'
+                self.send_response(200 if ok else 401)
+            elif self.path.startswith("/asset/"):
+                self.send_response(302)
+                self.send_header("Location", "http://localhost:%d/s3/%s" % (port, self.path.rsplit("/", 1)[1]))
+                self.end_headers()
+                return
+            elif self.path.startswith("/s3/"):
+                seen[self.path] = self.headers.get("Authorization")
+                body = b"APKDATA" if self.path.endswith("apk") else b"MSIDATA!"
+                self.send_response(400 if self.headers.get("Authorization") else 200)
+            else:
+                self.send_response(404); self.end_headers(); return
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, "http://127.0.0.1:%d" % srv.server_address[1], seen
+
+
+def only_local(real):
+    """Im Test keine echten Server ansprechen."""
+    def opener(req, *a, **kw):
+        url = req.full_url if hasattr(req, "full_url") else req
+        if not url.startswith("http://127.0.0.1:"):
+            raise OSError("im Test gesperrt: " + url)
+        return real(req, *a, **kw)
+    return opener
+
+
+def code_now(secret, offset=0):
+    return totp_at(secret, int(time.time() // 30) + offset)
+
+
+def run():
+    with TestClient(main.app) as web, Peer("127.0.0.1"):
+        H = {"X-StreamDock-Admin": "1"}
+        check(web.get("/api/v1/health").json()["ok"], "health")
+        setup_code = open(os.path.join(TMP, "setup-code.txt")).read().strip()
+
+        st = web.get("/api/admin/state").json()
+        check(st["setupRequired"] is True and st["user"] is None, "setup nötig: %r" % st)
+        check(web.post("/api/admin/setup/start", json={"setupCode": "FALSCH"}).status_code == 403, "falscher Setup-Code")
+        r = web.post("/api/admin/setup/start", json={"setupCode": setup_code}).json()
+        secret = r["secret"]
+        check(r["uri"].startswith("otpauth://totp/"), "otpauth-URI")
+        bad = web.post("/api/admin/setup/finish", json={"setupCode": setup_code, "username": "patrick-admin",
+                                                         "password": "sehr-geheim-123", "code": "000000"})
+        check(bad.status_code == 400, "falscher TOTP bei Einrichtung")
+        ok = web.post("/api/admin/setup/finish", json={"setupCode": setup_code, "username": "patrick-admin",
+                                                        "password": "sehr-geheim-123", "code": code_now(secret)})
+        check(ok.status_code == 200 and main.ADMIN_COOKIE in ok.cookies, "Einrichtung: %s %s" % (ok.status_code, ok.text))
+        check(not os.path.exists(os.path.join(TMP, "setup-code.txt")), "Setup-Code-Datei gelöscht")
+        check(web.post("/api/admin/setup/start", json={"setupCode": setup_code}).status_code in (403, 409), "Setup nur einmal")
+        check(web.get("/api/admin/state").json()["user"]["username"] == "patrick-admin", "eingeloggt nach Setup")
+        ui = web.get("/api/admin/state").headers.get("X-StreamDock-UI")
+        js = web.get("/admin/admin.js").text
+        check(ui and len(ui) == 12 and ('const UI_HASH = "%s"' % ui) in js, "Oberflächen-Kennung %r" % ui)
+
+        # CSRF: ohne Header keine Änderungen
+        check(web.post("/api/admin/users", json={"username": "x", "password": "123456"}).status_code == 403, "CSRF-Header nötig")
+        # Anbieter + Benutzer anlegen
+        src = web.post("/api/admin/sources", headers=H, json={"name": "Anbieter A", "type": "xtream",
+                                                             "server": "http://a.tv:8080", "username": "ua", "password": "pa"}).json()
+        u = web.post("/api/admin/users", headers=H, json={"username": "papa", "password": "papa123",
+                                                         "canAddSources": False, "sourceIds": [src["id"]]}).json()
+        check(u["sourceIds"] == [src["id"]], "Zuweisung: %r" % u)
+        check(len(web.get("/api/admin/users").json()) == 1, "Admin erscheint nicht in Benutzerliste")
+
+        # Admin-Konto darf sich NICHT in der App anmelden
+        check(web.post("/api/v1/auth/login", json={"username": "patrick-admin", "password": "sehr-geheim-123"}).status_code == 403,
+              "Admin-Login in App gesperrt")
+
+        # Gerät: Login mit Benutzer/Passwort
+        app_login = web.post("/api/v1/auth/login", json={"username": "papa", "password": "papa123", "device": "Wohnzimmer-TV"})
+        check(app_login.status_code == 200, "App-Login: %s" % app_login.text)
+        tok = {"Authorization": "Bearer " + app_login.json()["token"]}
+        me = web.get("/api/v1/me", headers=tok).json()
+        check(len(me["sources"]) == 1 and me["sources"][0]["managed"] and me["sources"][0]["password"] == "pa", "me: %r" % me)
+        check(web.post("/api/v1/sources", headers=tok, json={"name": "Eigener", "type": "m3u", "m3uUrl": "http://x"}).status_code == 403,
+              "eigene Quellen verboten")
+        check(web.put("/api/v1/sources/" + src["id"], headers=tok, json={"name": "X", "type": "m3u"}).status_code == 403,
+              "verwaltete Quelle nicht änderbar")
+        # Geräte-Token hat keinen Admin-Zugriff (auch nicht als Bearer)
+        saved = dict(web.cookies)
+        web.cookies.clear()
+        check(web.get("/api/admin/users", headers=tok).status_code == 401, "Geräte-Token öffnet keine Admin-API")
+        web.cookies.update(saved)
+
+        # Zentraler Anbieter: Adresse am Anbieter, Zugangsdaten pro Benutzer
+        central = web.post("/api/admin/sources", headers=H, json={"name": "Zentral", "type": "xtream", "server": "http://alt.tv:80"}).json()
+        tpl = web.post("/api/admin/sources", headers=H, json={"name": "M3U-Vorlage", "type": "m3u",
+                                                             "m3uUrl": "http://m.tv/get.php?username={username}&password={password}"}).json()
+        u2 = web.post("/api/admin/users", headers=H, json={"username": "oma", "password": "oma12345", "assignments": [
+            {"sourceId": central["id"], "username": "oma_x", "password": "geheim1"},
+            {"sourceId": tpl["id"], "username": "oma_m", "password": "geheim2"}]}).json()
+        check(len(u2["assignments"]) == 2 and u2["assignments"][0]["username"], "Zuweisung mit Zugangsdaten: %r" % u2)
+        tk2 = {"Authorization": "Bearer " + web.post("/api/v1/auth/login", json={"username": "oma", "password": "oma12345"}).json()["token"]}
+        srcs = {x["name"]: x for x in web.get("/api/v1/me", headers=tk2).json()["sources"]}
+        check(srcs["Zentral"]["username"] == "oma_x" and srcs["Zentral"]["password"] == "geheim1", "persönliche Zugangsdaten: %r" % srcs)
+        check(srcs["M3U-Vorlage"]["m3uUrl"] == "http://m.tv/get.php?username=oma_m&password=geheim2", "M3U-Vorlage: %r" % srcs["M3U-Vorlage"])
+        web.put("/api/admin/sources/" + central["id"], headers=H, json={"name": "Zentral", "type": "xtream", "server": "http://neu.tv:8080"})
+        srcs = {x["name"]: x for x in web.get("/api/v1/me", headers=tk2).json()["sources"]}
+        check(srcs["Zentral"]["server"] == "http://neu.tv:8080" and srcs["Zentral"]["username"] == "oma_x", "Adresse zentral geändert")
+        # nur sourceIds (ohne Zugangsdaten) ändert vorhandene Zugangsdaten nicht
+        web.put("/api/admin/users/%d" % u2["id"], headers=H, json={"sourceIds": [central["id"]]})
+        srcs = {x["name"]: x for x in web.get("/api/v1/me", headers=tk2).json()["sources"]}
+        check(list(srcs) == ["Zentral"] and srcs["Zentral"]["password"] == "geheim1", "Zugangsdaten bleiben bei sourceIds: %r" % srcs)
+
+        # EPG-Dienst: Senderliste holen, Länder erkennen, Programm automatisch zuordnen
+        srv, base = fake_provider()
+        epg.EPGSHARE = base + "/epgshare/"
+        epg.urllib.request.urlopen = only_local(epg.urllib.request.urlopen)
+        web.put("/api/admin/sources/" + central["id"], headers=H, json={"name": "Zentral", "type": "xtream", "server": base})
+        web.delete("/api/admin/sources/" + tpl["id"], headers=H)
+        st = epg.run_once()
+        check(st["state"] == "done" and st["matched"] == 5, "EPG zugeordnet: %r" % st)
+        check({f["name"] for f in st["files"]} >= {"epgshare01 DE1", "epgshare01 AT1"} and
+              "epgshare01 DE_SPORT1" not in {f["name"] for f in st["files"]}, "Länderdateien automatisch: %r" % st["files"])
+        g = web.get("/api/v1/epg", headers=tk2).json()
+        got = {x["i"]: x["p"] for x in g["items"]}
+        check(set(got) == {"101", "102", "103", "104"} and "106" not in got, "EPG je Sender: %r" % sorted(got))
+        check(got.get("102", [[0, 0, ""]])[0][2] == "ZIB", "Anbieter-EPG (tvg-id) hat Vorrang: %r" % got.get("102"))
+        check(got.get("101", [[0, 0, ""]])[0][2] == "Tagesschau", "per Name zugeordnet: %r" % got.get("101"))
+        check(all(p[1] > time.time() - 3 * 3600 for v in got.values() for p in v), "alte Sendungen weggelassen")
+        check(web.get("/api/v1/epg/info", headers=tk2).json()["generatedAt"] > 0, "EPG-Stand")
+        check(len(got["101"][0]) == 3, "kompakt ohne Beschreibung: %r" % got["101"][0])
+        det = web.get("/api/v1/epg/detail", headers=tk2, params={"s": central["id"], "i": "101", "start": got["101"][0][0]}).json()
+        check(det.get("desc") == "Beschreibung", "Beschreibung auf Abruf: %r" % det)
+        sr = web.get("/api/v1/epg/search", headers=tk2, params={"q": "tagesschau"}).json()
+        check(len(sr) == 1 and sr[0]["i"] == "101" and sr[0]["desc"] == "Beschreibung", "Programmsuche: %r" % sr)
+        sr2 = web.get("/api/v1/epg/search", headers=tk2, params={"q": "beschreibung zib"}).json()
+        check([x["i"] for x in sr2] == ["102"], "Suche in Titel+Text: %r" % sr2)
+        ch = web.get("/api/v1/epg/channel", headers=tk2, params={"s": central["id"], "i": "101"}).json()
+        check(ch and ch[0]["title"] == "Tagesschau" and ch[0]["desc"] == "Beschreibung", "Programm eines Senders: %r" % ch)
+        nn = web.get("/api/v1/epg/nownext", headers=tk2, params={"s": central["id"], "ids": "101,102,999"}).json()
+        check(set(nn) == {"101", "102"} and nn["102"][0][2] == "ZIB" and len(nn["101"]) <= 2, "Jetzt/danach: %r" % nn)
+        check(web.get("/api/v1/epg/channel", headers=tk2, params={"s": "fremd", "i": "101"}).status_code == 404, "fremde Quelle")
+        many = web.get("/api/v1/epg/channels", headers=tk2, params={"s": central["id"], "ids": "101,102,999"}).json()
+        check(set(many) == {"101", "102"} and many["101"][0][2] == "Tagesschau" and many["101"][0][3] == "Beschreibung",
+              "Programm mehrerer Sender: %r" % many)
+        check(web.get("/api/v1/epg").status_code == 401, "EPG nur angemeldet")
+        # Fernseher im Browser (/tv): Seite, Senderliste, Kategorien, Suche, Favoriten, Stream durchreichen
+        page = web.get("/tv")
+        check(page.status_code == 200 and "tv.js" in page.text and "script-src 'self'" in page.headers.get("content-security-policy", ""),
+              "TV-Seite: %s" % page.status_code)
+        check(web.get("/tv/tv.js").status_code == 200 and web.get("/tv/mpegts.js").status_code == 200 and
+              web.get("/tv/geheim.py").status_code == 404, "TV-Dateien")
+        check(web.get("/api/v1/tv/sources").status_code == 401, "TV-Schnittstelle nur angemeldet")
+        S_ = central["id"]
+        check([x["name"] for x in web.get("/api/v1/tv/sources", headers=tk2).json()] == ["Zentral"], "TV: Anbieter")
+        tcats = web.get("/api/v1/tv/categories", headers=tk2, params={"s": S_}).json()
+        check([x["n"] for x in tcats] == ["DE | Vollprogramm", "AT | Österreich"] and tcats[0]["k"] == 4, "TV: Kategorien %r" % tcats)
+        tch = web.get("/api/v1/tv/category", headers=tk2, params={"s": S_, "c": "AT | Österreich"}).json()
+        check([x["i"] for x in tch] == ["102", "106"] and not tch[0].get("g"), "TV: Sender der Kategorie %r" % tch)
+        tsr = web.get("/api/v1/tv/search", headers=tk2, params={"s": S_, "q": "orf"}).json()
+        check(sorted(x["i"] for x in tsr) == ["102", "106"], "TV: Suche %r" % tsr)
+        add = web.post("/api/v1/tv/favorites/add", headers=tk2, json={"s": S_, "ids": ["102", "106"], "group": "Österreich"}).json()
+        again = web.post("/api/v1/tv/favorites/add", headers=tk2, json={"s": S_, "ids": ["102"], "group": "Österreich"}).json()
+        check(add == {"added": 2, "existed": 0} and again == {"added": 0, "existed": 1}, "TV: Favoriten hinzufügen %r %r" % (add, again))
+        home = web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json()
+        g0 = home["groups"][0] if home.get("groups") else {}
+        check(g0.get("name") == "Österreich" and [x["i"] for x in g0.get("items", [])] == ["102", "106"] and g0["items"][0].get("f"),
+              "TV: Favoriten-Gruppen %r" % home)
+        favd = web.get("/api/v1/data/favorites", headers=tk2).json()
+        check(favd["data"]["groups"] == ["Österreich"] and favd["data"]["favorites"][0]["anchorKey"] and
+              favd["data"]["favorites"][0]["lastSource"] == S_, "TV: Favoriten im App-Format %r" % favd)
+        # Ohne eigene Reihenfolge A–Z, selbst sortiert (customOrder) nach Position
+        fd = favd["data"]
+        for f in fd["favorites"]:
+            f["position"] = 0 if f["lastStreamId"] == "106" else 1
+        names_az = [x["n"] for x in web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json()["groups"][0]["items"]]
+        check(names_az == sorted(names_az, key=lambda n: n.lower()), "TV: A–Z %r" % names_az)
+        fd["customOrder"] = ["Österreich"]
+        web.put("/api/v1/data/favorites", headers=tk2, json={"baseVersion": favd["version"], "data": fd})
+        own = [x["i"] for x in web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json()["groups"][0]["items"]]
+        check(own == ["106", "102"], "TV: eigene Reihenfolge %r" % own)
+        # Ausgeblendete bzw. Erwachsenen-Gruppen zeigt der Browser nicht
+        for key in ("hiddenGroups", "adultGroups"):
+            cur = web.get("/api/v1/data/favorites", headers=tk2).json()
+            cur["data"][key] = ["Österreich"]
+            web.put("/api/v1/data/favorites", headers=tk2, json={"baseVersion": cur["version"], "data": cur["data"]})
+            hg = web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json().get("groups")
+            check(not hg, "TV: %s ausgeblendet %r" % (key, hg))
+            cur = web.get("/api/v1/data/favorites", headers=tk2).json()
+            cur["data"][key] = []
+            web.put("/api/v1/data/favorites", headers=tk2, json={"baseVersion": cur["version"], "data": cur["data"]})
+        tch = web.get("/api/v1/tv/category", headers=tk2, params={"s": S_, "c": "AT | Österreich"}).json()
+        check(tch[0].get("g") == ["Österreich"], "TV: Stern bei Favoriten %r" % tch)
+        rm = web.post("/api/v1/tv/favorites/remove", headers=tk2, json={"group": "Österreich", "ids": [g0["items"][1]["f"]]}).json()
+        home = web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json()
+        check(rm == {"removed": 1} and len(home["groups"][0]["items"]) == 1, "TV: entfernen %r" % home)
+        pinfo = web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json()
+        direct = pinfo.get("direct") or []
+        check(len(direct) == 2 and direct[0].endswith("/live/oma_x/geheim1/102.m3u8") and direct[1].endswith("/102.ts") and
+              direct[0].startswith("http://127.0.0.1:"), "TV: Bild direkt vom Anbieter %r" % pinfo)
+        purl = pinfo.get("proxy")
+        check(bool(purl), "TV: im Heimnetz zusätzlich durchreichen möglich")
+        stream = web.get(purl)
+        check(stream.status_code == 200 and stream.content[:1] == b"\x47" and len(stream.content) == 188 * 20 and
+              stream.headers.get("content-type") == "video/mp2t" and srv.live_hits[-1] == "/live/oma_x/geheim1/102.ts",
+              "TV: Stream durchgereicht %s %r" % (stream.status_code, srv.live_hits[-1:]))
+        check(web.get(purl.replace("&g=", "&g=0")).status_code == 403 and
+              web.get(purl.replace("/102.ts", "/106.ts")).status_code == 403, "TV: Stream-Adresse signiert")
+        check(web.get("/api/v1/tv/playurl", headers=tk2, params={"s": "fremd", "i": "102"}).status_code == 404, "TV: fremder Anbieter")
+        # Von außen (über den Reverse-Proxy bzw. fremde Adresse): nur direkt, nichts über die eigene Leitung
+        hits = len(srv.live_hits)
+        out = web.get("/api/v1/tv/playurl", headers=dict(tk2, **{"X-Forwarded-For": "8.8.8.8"}), params={"s": S_, "i": "102"}).json()
+        check(out.get("proxy") is None and len(out.get("direct") or []) == 2, "TV: von außen kein Durchreichen %r" % out)
+        check(web.get(purl, headers={"X-Forwarded-For": "8.8.8.8"}).status_code == 403 and len(srv.live_hits) == hits,
+              "TV: Durchreichen von außen gesperrt")
+        with Peer("8.8.8.8"):
+            check(web.get("/api/admin/state").status_code == 403, "Verwaltung von außen gesperrt")
+            check(web.put("/api/admin/access", headers=H, json={"anywhere": False}).status_code == 403, "Umschalten von außen gesperrt")
+        acc = web.get("/api/admin/access").json()
+        check(acc["anywhere"] is False and acc["home"] is True, "Zugriff: %r" % acc)
+        # Anbieter mehreren Benutzern auf einmal zuweisen (jeder mit eigenen Zugangsdaten)
+        su = web.get("/api/admin/sources/" + central["id"] + "/users", headers=H).json()
+        ids = {x["user"]: x["userId"] for x in su}
+        check(len(su) >= 2 and all("assigned" in x for x in su), "Anbieter-Benutzer: %r" % su)
+        items = [{"userId": x["userId"], "username": x["username"] or "neu_" + x["user"], "password": x["password"] or "pw"} for x in su]
+        su2 = web.put("/api/admin/sources/" + central["id"] + "/users", headers=H, json={"items": items}).json()
+        check(all(x["assigned"] for x in su2), "alle zugewiesen")
+        keep = [i for i in items if i["userId"] == ids["oma"]]
+        su3 = web.put("/api/admin/sources/" + central["id"] + "/users", headers=H, json={"items": keep}).json()
+        check([x["user"] for x in su3 if x["assigned"]] == ["oma"] and [x["username"] for x in su3 if x["assigned"]] == ["oma_x"],
+              "nur noch oma, Zugangsdaten bleiben: %r" % su3)
+        orig = [{"userId": x["userId"], "username": x["username"], "password": x["password"], "m3uUrl": x["m3uUrl"]} for x in su if x["assigned"]]
+        web.put("/api/admin/sources/" + central["id"] + "/users", headers=H, json={"items": orig})
+        # Gemeinsame Senderliste: bei zugeordneten Benutzern als Gruppe, Änderungen kommen bei allen an
+        for nm in ("lisa", "max"):
+            ids[nm] = web.post("/api/admin/users", headers=H, json={"username": nm, "password": nm + "12345"}).json()["id"]
+        lisa_tok = {"Authorization": "Bearer " + web.post("/api/v1/auth/login", json={"username": "lisa", "password": "lisa12345"}).json()["token"]}
+        web.put("/api/v1/data/favorites", headers=lisa_tok, json={"baseVersion": 0, "data": {
+            "version": 1, "groups": ["Favoriten"], "smartLists": [],
+            "favorites": [{"id": "own1", "kind": "LIVE", "label": "ServusTV", "anchorKey": "servustv", "group": "Favoriten", "position": 0}]}})
+        entry = {"id": "e1", "kind": "LIVE", "label": "AT: ORF 1 HD", "anchorKey": "orf 1", "quality": "HD", "lastStreamId": "101"}
+        lst = web.post("/api/admin/lists", headers=H, json={"name": "NFL", "entries": [entry, dict(entry, id="e2", label="ZDF")],
+                                                              "sortedAz": False, "userIds": [ids["lisa"], ids["max"]]}).json()
+        check(lst["count"] == 2 and sorted(lst["userIds"]) == sorted([ids["lisa"], ids["max"]]) and not lst["problems"], "Liste: %r" % lst)
+
+        def favs_of(name):
+            return web.get("/api/admin/users/%d/favorites" % ids[name], headers=H).json()
+        fo = favs_of("lisa")
+        nfl = [f for f in fo["data"]["favorites"] if f["group"] == "NFL"]
+        check("NFL" in fo["data"]["groups"] and [f["label"] for f in nfl] == ["AT: ORF 1 HD", "ZDF"] and
+              all(f["id"].startswith("sl:") for f in nfl) and "NFL" in fo["data"]["customOrder"], "Liste bei lisa: %r" % fo["data"])
+        own_before = [f for f in fo["data"]["favorites"] if not f["id"].startswith("sl:")]
+        v1 = fo["version"]
+        lst = web.put("/api/admin/lists/" + lst["id"], headers=H, json={"name": "Football", "entries": [entry],
+                                                                         "sortedAz": True, "userIds": [ids["lisa"]]}).json()
+        fo, fp = favs_of("lisa"), favs_of("max")
+        check(fo["version"] > v1 and "Football" in fo["data"]["groups"] and "NFL" not in fo["data"]["groups"] and
+              [f["label"] for f in fo["data"]["favorites"] if f["group"] == "Football"] == ["AT: ORF 1 HD"] and
+              "Football" not in fo["data"]["customOrder"], "Liste umbenannt/geändert: %r" % fo["data"])
+        check([f for f in fo["data"]["favorites"] if not f["id"].startswith("sl:")] == own_before and
+              [f["label"] for f in own_before] == ["ServusTV"], "eigene Favoriten bleiben: %r" % own_before)
+        check(not any(f["id"].startswith("sl:") for f in fp["data"]["favorites"]) and "NFL" not in fp["data"]["groups"],
+              "max nicht mehr zugeordnet: %r" % fp["data"])
+        check(web.delete("/api/admin/lists/" + lst["id"], headers=H).status_code == 204, "Liste löschen")
+        fo = favs_of("lisa")
+        check("Football" not in fo["data"]["groups"] and not any(f["id"].startswith("sl:") for f in fo["data"]["favorites"]),
+              "Liste beim Löschen entfernt")
+        # Benutzer anlegen mit erzeugtem Namen/Passwort, zurücksetzen, selbst ändern
+        sg = web.get("/api/admin/suggest", params={"name": "Oma Erna"}, headers=H).json()
+        check(sg["username"] == "oma.erna" and re.match(r"^[a-z]+-[a-z]+-\d{4}$", sg["password"]), "Vorschlag: %r" % sg)
+        nu = web.post("/api/admin/users", headers=H, json={"displayName": "Oma Erna"}).json()
+        check(nu["username"] == "oma.erna" and len(nu.get("password", "")) >= 10, "erzeugt beim Anlegen: %r" % nu)
+        check(web.get("/api/admin/suggest", params={"name": "Oma Erna"}, headers=H).json()["username"] == "oma.erna2", "vergebener Name → oma.erna2")
+        nu2 = web.post("/api/admin/users", headers=H, json={}).json()
+        check(re.match(r"^[a-z]+\d{2}$", nu2["username"]) is not None, "ohne Anzeigename → Tier + Zahl: %r" % nu2["username"])
+        login = lambda pw: web.post("/api/v1/auth/login", json={"username": "oma.erna", "password": pw, "device": "Tablet"})
+        t1 = {"Authorization": "Bearer " + login(nu["password"]).json()["token"]}
+        t2 = {"Authorization": "Bearer " + login(nu["password"]).json()["token"]}
+        rp = web.post("/api/admin/users/%d/password" % nu["id"], headers=H, json={}).json()
+        check(rp["username"] == "oma.erna" and rp["password"] != nu["password"], "zurückgesetzt: %r" % rp)
+        check(login(nu["password"]).status_code == 401 and login(rp["password"]).status_code == 200, "altes Passwort ungültig, neues gilt")
+        check(web.get("/api/v1/me", headers=t1).status_code == 200, "Geräte bleiben beim Zurücksetzen angemeldet")
+        check(web.post("/api/v1/me/password", headers=t1, json={"old": "falsch", "new": "omas-eigenes"}).status_code == 400, "falsches altes Passwort")
+        check(web.post("/api/v1/me/password", headers=t1, json={"old": rp["password"], "new": "omas-eigenes"}).status_code == 204, "selbst ändern")
+        check(login("omas-eigenes").status_code == 200 and web.get("/api/v1/me", headers=t2).status_code == 200, "eigenes Passwort, andere Geräte bleiben")
+        check(web.post("/api/v1/me/password", headers=t1, json={"old": "omas-eigenes", "new": "noch-ein-anderes", "logoutOthers": True}).status_code == 204,
+              "ändern + andere abmelden")
+        check(web.get("/api/v1/me", headers=t2).status_code == 401 and web.get("/api/v1/me", headers=t1).status_code == 200, "nur andere abgemeldet")
+        web.post("/api/admin/users/%d/password" % nu["id"], headers=H, json={"logoutDevices": True})
+        check(web.get("/api/v1/me", headers=t1).status_code == 401, "Zurücksetzen mit Abmelden")
+        # Gerät hinzufügen: Einladung (Handy -> neues Gerät übers Heimnetz) und Kopplung (/tv wartet auf Freigabe)
+        pu = web.post("/api/admin/users", headers=H, json={"username": "kopplung", "password": "kopplung-123"}).json()
+        th = {"Authorization": "Bearer " + web.post("/api/v1/auth/login", json={"username": "kopplung", "password": "kopplung-123", "device": "Handy"}).json()["token"]}
+        inv = web.post("/api/v1/pair/invite", headers=th).json()
+        check(len(inv["code"]) == 8 and inv["expiresIn"] == 600, "Einladung: %r" % inv)
+        rd = web.post("/api/v1/auth/redeem", json={"code": inv["code"].lower()[:4] + "-" + inv["code"][4:], "device": "Wohnzimmer-TV"})
+        check(rd.status_code == 200 and rd.json()["user"]["username"] == "kopplung", "Einladung einlösen: %s" % rd.text)
+        check(web.get("/api/v1/me", headers={"Authorization": "Bearer " + rd.json()["token"]}).status_code == 200, "eingelöste Sitzung gilt")
+        check(web.post("/api/v1/auth/redeem", json={"code": inv["code"], "device": "x"}).status_code == 401, "Einladung nur einmal")
+        st = web.post("/api/v1/pair/start", json={"device": "LG Schlafzimmer"}).json()
+        check(len(st["code"]) == 6 and st["secret"], "Kopplung starten: %r" % st)
+        check(web.get("/api/v1/pair/poll", params={"code": st["code"], "secret": "falsch"}).status_code == 404, "falsches Geheimnis")
+        check(web.get("/api/v1/pair/poll", params=st).json()["status"] == "waiting", "wartet auf Freigabe")
+        ap = web.post("/api/v1/pair/approve", headers=th, json={"code": st["code"]})
+        check(ap.status_code == 200 and ap.json()["device"] == "LG Schlafzimmer", "Freigabe: %s" % ap.text)
+        check(web.post("/api/v1/pair/approve", headers=th, json={"code": st["code"]}).status_code == 409, "zweite Freigabe")
+        done = web.get("/api/v1/pair/poll", params=st).json()
+        check(done["status"] == "done" and done["user"]["username"] == "kopplung", "abgeholt: %r" % done)
+        check(web.get("/api/v1/me", headers={"Authorization": "Bearer " + done["token"]}).status_code == 200, "Kopplungs-Sitzung gilt")
+        check(web.get("/api/v1/pair/poll", params=st).status_code == 404, "nur einmal abholbar")
+        st2 = web.post("/api/v1/pair/start", json={"device": "Samsung"}).json()
+        check(web.post("/api/v1/pair/login", json={"code": st2["code"], "username": "kopplung", "password": "falsch"}).status_code == 401,
+              "Browser-Freigabe mit falschem Passwort")
+        check(web.post("/api/v1/pair/login", json={"code": st2["code"], "username": "kopplung", "password": "kopplung-123"}).json()["device"] == "Samsung",
+              "Browser-Freigabe")
+        check(web.get("/api/v1/pair/poll", params=st2).json()["status"] == "done", "nach Browser-Freigabe abholbar")
+        check(web.post("/api/v1/pair/approve", headers=th, json={"code": "ZZZZZZ"}).status_code == 404, "unbekannter Code")
+        qr = web.get("/api/v1/pair/qr.svg", params={"d": "http://example/pair?c=ABC234"})
+        check(qr.status_code == 200 and qr.text.lstrip().startswith("<svg"), "QR-Code als SVG")
+        check("Gerät bei StreamDock anmelden" in web.get("/pair?c=ABC234").text, "Freigabe-Seite")
+        web.delete("/api/admin/users/%d" % pu["id"], headers=H)
+        for x in (nu, nu2):
+            web.delete("/api/admin/users/%d" % x["id"], headers=H)
+        check(web.put("/api/admin/access", headers=H, json={"anywhere": True}).json()["anywhere"] is True, "von überall einschalten")
+        with Peer("8.8.8.8"):
+            check(web.get("/api/admin/state").json()["user"]["username"] == "patrick-admin", "Verwaltung von außen erreichbar")
+            check(web.get("/api/admin/users", headers={"X-Forwarded-For": "8.8.4.4"}).status_code == 200, "auch über fremden Proxy")
+            r = web.put("/api/admin/access", headers=H, json={"anywhere": False})
+            check(r.status_code == 409 and "aussperren" in r.text, "nicht selbst aussperren: %s" % r.text)
+        check(web.put("/api/admin/access", headers=H, json={"anywhere": False}).json()["anywhere"] is False, "wieder nur Heimnetz")
+        with Peer("8.8.8.8"):
+            check(web.get("/api/admin/state").status_code == 403, "wieder gesperrt")
+        with Peer("8.8.8.8"):
+            out = web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json()
+            check(out.get("proxy") is None and web.get(purl).status_code == 403 and len(srv.live_hits) == hits,
+                  "TV: fremde Adresse ohne Durchreichen %r" % out)
+        # Picons: Logo (JPEG, ohne Rand) -> PNG 220x132, transparent, zentriert; Cache; Fehlerfälle
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (400, 400), (200, 30, 40)).save(buf, "JPEG")
+        orig_fetch, calls = picons.fetch, []
+        picons.fetch = lambda url: calls.append(url) or buf.getvalue()
+        r = web.get("/api/v1/picon", headers=tk2, params={"url": "http://logos.example/orf1.jpg"})
+        pic = Image.open(io.BytesIO(r.content)) if r.status_code == 200 else None
+        check(pic is not None and r.content[:4] == b"\x89PNG" and pic.size == (220, 132) and pic.convert("RGBA").getpixel((2, 2))[3] == 0
+              and pic.convert("RGBA").getpixel((110, 66))[3] == 255, "Picon: %s" % r.status_code)
+        web.get("/api/v1/picon", headers=tk2, params={"url": "http://logos.example/orf1.jpg"})
+        check(len(calls) == 1, "Picon aus dem Zwischenspeicher")
+        picons.fetch = lambda url: b"kein bild"
+        check(web.get("/api/v1/picon", headers=tk2, params={"url": "http://logos.example/x.png"}).status_code == 415, "kein Bild")
+        picons.fetch = orig_fetch
+        check(web.get("/api/v1/picon", params={"url": "http://logos.example/a.png"}).status_code == 401, "Picon nur angemeldet")
+        check(web.get("/api/v1/picon", headers=tk2, params={"url": "http://127.0.0.1:8787/x.png"}).status_code == 400,
+              "Picon: keine Adressen im Heimnetz")
+        check(not picons.public_http_url("ftp://logos.example/a.png") and not picons.public_http_url("http://192.168.1.40/a.png"),
+              "nur öffentliches http(s)")
+        xt = web.get("/api/v1/epg/xmltv", params={"token": tk2["Authorization"][7:]})
+        check(xt.status_code == 200 and '<programme start=' in xt.text and 'channel="101@%s"' % central["id"] in xt.text
+              and "<title>Tagesschau</title>" in xt.text and "<desc>Beschreibung</desc>" in xt.text, "XMLTV für Enigma2: %r" % xt.text[:300])
+        check(web.get("/api/v1/epg/xmltv", params={"token": "falsch"}).status_code == 401, "XMLTV nur mit Token")
+        hits = web.get("/api/admin/channels", params={"q": "orf 1", "uid": u2["id"]}).json()
+        check(len(hits) == 1 and hits[0]["streamId"] == "102" and hits[0]["anchorKey"] == "at orf 1" and hits[0]["quality"] == "FHD"
+              and hits[0]["now"] == "ZIB", "Sendersuche in der Verwaltung: %r" % hits)
+        check(web.get("/api/admin/channels", params={"q": "zdf"}).json()[0]["name"] == "DE: ZDF", "Sendersuche ohne Benutzer")
+        check(web.get("/api/admin/epg").json()["stored"] > 0, "EPG-Status")
+        # Quellen gestört: nichts Neues -> bisheriges Programm bleibt, früher neuer Versuch
+        stored = web.get("/api/admin/epg").json()["stored"]
+        orig_prog = epg.Guide.programmes
+        epg.Guide.programmes = lambda self, wanted, lo, hi: iter(())
+        st = epg.run_once()
+        epg.Guide.programmes = orig_prog
+        check(st.get("kept") and st.get("retry") and web.get("/api/admin/epg").json()["stored"] == stored,
+              "EPG bleibt bei leerem Lauf: %r" % st)
+        # epgshare01-Verzeichnis gesperrt: übliche Dateinamen direkt versuchen
+        orig_open = epg.urllib.request.urlopen
+
+        def listing_blocked(req, *a, **k):
+            url = getattr(req, "full_url", req)
+            if url.endswith("/epgshare/"):
+                raise OSError("HTTP Error 403: Forbidden")
+            return orig_open(req, *a, **k)
+        epg.urllib.request.urlopen = listing_blocked
+        notes = []
+        files = epg._country_files({"DE": 3, "AT": 2, "XX": 1}, [], 6, notes)
+        check(files == ["DE1", "AT1"] and notes and "403" in notes[0], "epgshare01 ohne Verzeichnis: %r %r" % (files, notes))
+        st = epg.run_once()
+        epg.urllib.request.urlopen = orig_open
+        check(st["state"] == "done" and not st.get("retry") and {"epgshare01 DE1", "epgshare01 AT1"} <= {f["name"] for f in st["files"]},
+              "EPG ohne epgshare01-Verzeichnis: %r" % st)
+        # Anbieter nicht erreichbar: Senderliste und Programm bleiben
+        web.put("/api/admin/sources/" + central["id"], headers=H, json={"name": "Zentral", "type": "xtream", "server": "http://127.0.0.1:9"})
+        st = epg.run_once()
+        check(st.get("retry") and web.get("/api/admin/epg").json()["stored"] > 0 and web.get("/api/admin/epg").json()["channelCount"] > 0,
+              "Anbieter weg: Programm bleibt %r" % st)
+        web.put("/api/admin/sources/" + central["id"], headers=H, json={"name": "Zentral", "type": "xtream", "server": base})
+        # Konsole: Status mit TV-Programm
+        import contextlib
+        from app import cli
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            cli.main(["status"])
+        check("TV-Programm: Stand" in out.getvalue() and "nur aus dem Heimnetz" in out.getvalue(), "Konsole: %s" % out.getvalue())
+        srv.shutdown()
+
+        # App-Updates über den Server (privates Repo: Token nur am Server, Geräte laden vom Server)
+        gh, gh_base, seen = fake_github()
+        updates.API = gh_base
+        check(web.get("/api/v1/update/android", headers=tk2).json()["available"] is False, "ohne Update nichts da")
+        check(web.put("/api/admin/updates/token", headers=H, json={"token": "ghp_test"}).status_code == 200, "Token setzen")
+        check(web.get("/api/admin/updates").json()["tokenSet"] is True, "Token gesetzt")
+        ust = updates.check_once()
+        check(ust.get("build") == 42 and not ust.get("error"), "Update geholt: %r" % ust)
+        check(all(v is None for v in seen.values()) and len(seen) == 2, "Token nicht an Umleitungsziel: %r" % seen)
+        ui = web.get("/api/v1/update/android", headers=tk2, params={"build": 41}).json()
+        check(ui["available"] is True and ui["build"] == 42 and ui["size"] == 7, "Update angeboten: %r" % ui)
+        check(web.get("/api/v1/update/android", headers=tk2, params={"build": 42}).json()["available"] is False, "aktuell")
+        f = web.get("/api/v1/update/android/file", headers=dict(tk2, **{"Accept-Encoding": "gzip"}))
+        check(f.status_code == 200 and f.content == b"APKDATA", "APK-Download: %r" % f.content[:20])
+        check(web.get("/api/v1/update/android/file").status_code == 401, "Download nur angemeldet")
+        check(web.get("/api/v1/update/linux", headers=tk2).json()["available"] is False, "Linux nicht im Release")
+        check("path" not in json.dumps(web.get("/api/admin/updates").json()), "keine Pfade an die Verwaltung")
+        updates._wake.clear()
+        check(web.post("/api/v1/updates/notify").status_code == 202 and updates._wake.is_set(), "Build meldet neue Version")
+        updates._wake.clear()
+        gh.shutdown()
+
+        # Fehlerbericht vom Gerät -> in der Verwaltung sichtbar
+        check(web.post("/api/v1/crash", headers=dict(tk2, **{"X-Device": "Pixel"}), json={"text": "boom", "version": "0.1.9"}).status_code == 204, "Crash-Upload")
+        cr = web.get("/api/admin/crashes").json()
+        check(len(cr) == 1 and cr[0]["user"] == "oma" and cr[0]["device"] == "Pixel", "Crash-Liste: %r" % cr)
+        check(web.delete("/api/admin/crashes", headers=H).status_code == 204 and web.get("/api/admin/crashes").json() == [], "Crashes löschen")
+
+        # Favoriten-Sync mit Versionen
+        check(web.get("/api/v1/data/favorites", headers=tok).json()["version"] == 0, "leer")
+        v1 = web.put("/api/v1/data/favorites", headers=tok, json={"baseVersion": 0, "data": {"favorites": [1]}}).json()
+        check(v1["version"] == 1, "v1")
+        conflict = web.put("/api/v1/data/favorites", headers=tok, json={"baseVersion": 0, "data": {"favorites": [2]}})
+        check(conflict.status_code == 409 and conflict.json()["data"] == {"favorites": [1]}, "Konflikt erkannt")
+        check(web.put("/api/v1/data/favorites", headers=tok, json={"baseVersion": 1, "data": {"favorites": [3]}}).json()["version"] == 2, "v2")
+
+        # zweites Gerät sieht alles
+        t2 = {"Authorization": "Bearer " + web.post("/api/v1/auth/login", json={"username": "papa", "password": "papa123"}).json()["token"]}
+        check(web.get("/api/v1/data/favorites", headers=t2).json()["data"] == {"favorites": [3]}, "Gerät 2 synchron")
+
+        # Einstellungs-Abgleich pro Gerät: anfangs ungefragt, dann für dieses und ein anderes Gerät schaltbar
+        m1 = web.get("/api/v1/me", headers=tok).json()
+        check(m1["device"]["current"] and m1["device"]["settingsSync"] is None and len(m1["devices"]) >= 2, "Geräteliste: %r" % m1.get("devices"))
+        other = next(d for d in m1["devices"] if not d["current"])
+        check(web.put("/api/v1/devices/" + m1["device"]["id"], headers=tok, json={"settingsSync": True}).status_code == 200, "eigenes Gerät an")
+        check(web.put("/api/v1/devices/" + other["id"], headers=tok, json={"settingsSync": False}).status_code == 200, "anderes Gerät aus")
+        m2 = web.get("/api/v1/me", headers=t2).json()
+        check(m2["device"]["settingsSync"] is False, "anderes Gerät sieht seinen Schalter: %r" % m2["device"])
+        check(web.put("/api/v1/devices/0123456789abcdef", headers=tok, json={"settingsSync": True}).status_code == 404, "fremdes Gerät")
+        check(web.put("/api/v1/devices/" + m1["device"]["id"], headers=tk2, json={"settingsSync": True}).status_code == 404, "Gerät eines anderen Benutzers")
+        # Gerät entfernen (eigenes Konto) und in der Verwaltung
+        extra = {"Authorization": "Bearer " + web.post("/api/v1/auth/login", json={"username": "papa", "password": "papa123", "device": "Alte Box"}).json()["token"]}
+        did = next(d["id"] for d in web.get("/api/v1/me", headers=tok).json()["devices"] if d["name"] == "Alte Box")
+        check(web.delete("/api/v1/devices/" + did, headers=tok).status_code == 204 and web.get("/api/v1/me", headers=extra).status_code == 401,
+              "Gerät entfernt -> abgemeldet")
+        check(web.delete("/api/v1/devices/" + did, headers=tok).status_code == 404, "schon weg")
+        extra = {"Authorization": "Bearer " + web.post("/api/v1/auth/login", json={"username": "papa", "password": "papa123", "device": "Alte Box 2"}).json()["token"]}
+        adev = web.get("/api/admin/users/%d/devices" % u["id"]).json()
+        did2 = next(d["id"] for d in adev if d["name"] == "Alte Box 2")
+        check(web.delete("/api/admin/users/%d/devices/%s" % (u["id"], did2), headers=H).status_code == 204
+              and web.get("/api/v1/me", headers=extra).status_code == 401, "Verwaltung entfernt Gerät")
+        st1 = web.put("/api/v1/data/settings", headers=tok, json={"baseVersion": 0, "data": {"quality": "UHD"}}).json()
+        check(st1["version"] == 1 and web.get("/api/v1/data/settings", headers=t2).json()["data"] == {"quality": "UHD"}, "Einstellungen als Datenblock")
+
+        # Verwaltung sieht und ändert die Favoriten des Benutzers (gleiche Versionierung wie die Geräte)
+        af = web.get("/api/admin/users/%d/favorites" % u["id"]).json()
+        check(af["version"] == 2 and af["data"] == {"favorites": [3]}, "Admin sieht Favoriten: %r" % af)
+        check(web.put("/api/admin/users/%d/favorites" % u["id"], headers=H, json={"baseVersion": 1, "data": {}}).status_code == 409, "Admin-Konflikt")
+        check(web.put("/api/admin/users/%d/favorites" % u["id"], headers=H, json={"baseVersion": 2, "data": {"favorites": [4]}}).json()["version"] == 3, "Admin speichert")
+        check(web.get("/api/v1/data/favorites", headers=t2).json()["device"] == "Verwaltung", "Gerät sieht Änderung der Verwaltung")
+
+        # Admin sperrt Benutzer -> Geräte sofort abgemeldet
+        web.put("/api/admin/users/%d" % u["id"], headers=H, json={"disabled": True})
+        check(web.get("/api/v1/me", headers=tok).status_code == 401, "gesperrt -> abgemeldet")
+
+        # Admin-Logout, dann Login nur mit Passwort + Code
+        web.post("/api/admin/logout", headers=H)
+        web.cookies.clear()
+        check(web.get("/api/admin/users").status_code == 401, "nach Logout gesperrt")
+        check(web.post("/api/admin/login", json={"username": "patrick-admin", "password": "sehr-geheim-123", "code": "123456"}).status_code == 401,
+              "falscher Code")
+        # derselbe Code wie bei der Einrichtung darf nicht noch einmal funktionieren (Replay)
+        used = code_now(secret)
+        r1 = web.post("/api/admin/login", json={"username": "patrick-admin", "password": "sehr-geheim-123", "code": used})
+        if r1.status_code == 200:
+            web.post("/api/admin/logout", headers=H); web.cookies.clear()
+            r2 = web.post("/api/admin/login", json={"username": "patrick-admin", "password": "sehr-geheim-123", "code": used})
+            check(r2.status_code == 401, "Code-Wiederverwendung abgelehnt")
+        nxt = web.post("/api/admin/login", json={"username": "patrick-admin", "password": "sehr-geheim-123", "code": code_now(secret, 1)})
+        check(nxt.status_code == 200, "Login mit Passwort + Code: %s" % nxt.text)
+
+    # Netzwerk-Sperre: aus dem Internet ist die Verwaltung nicht erreichbar
+    with TestClient(main.app) as web, Peer("8.8.8.8"):
+        check(web.get("/admin").status_code == 403, "Admin-Seite von außen gesperrt")
+        check(web.post("/api/admin/login", json={"username": "a", "password": "b", "code": "1"}).status_code == 403, "Admin-API von außen gesperrt")
+        check(web.get("/api/v1/health").status_code == 200, "App-API von außen erreichbar")
+
+    # Nicht eingetragener Reverse-Proxy im Heimnetz: Verwaltung trotzdem gesperrt
+    with TestClient(main.app) as web:
+        r = web.get("/admin", headers={"X-Forwarded-For": "8.8.8.8"})
+        check(r.status_code == 403, "Proxy ohne Eintrag darf Verwaltung nicht öffnen (%s)" % r.status_code)
+        check(web.get("/api/v1/health", headers={"X-Forwarded-For": "8.8.8.8"}).status_code == 200, "App-API über Proxy ok")
+
+    # Reverse-Proxy: X-Forwarded-For nur vom eingetragenen Proxy
+    p = security.NetworkPolicy("192.168.0.0/16", "10.9.9.9")
+    check(p.client_ip("10.9.9.9", "8.8.8.8") == "8.8.8.8", "XFF vom Proxy")
+    check(p.client_ip("192.168.1.5", "8.8.8.8") == "192.168.1.5", "XFF von Fremden ignoriert")
+
+    # Throttle
+    t = security.Throttle(limit=2, lock_seconds=60)
+    t.fail("k"); t.fail("k")
+    check(t.blocked("k"), "Sperre nach Fehlversuchen")
+
+
+if __name__ == "__main__":
+    # Normalisierung muss mit dem Enigma2-Plugin (und damit mit der App) identisch sein
+    here = os.path.join(ROOT, "app", "sdcore.py")
+    there = os.path.join(ROOT, "..", "enigma2", "StreamDock", "sdcore.py")
+    if os.path.exists(there):
+        check(open(here, encoding="utf-8").read() == open(there, encoding="utf-8").read(),
+              "server/app/sdcore.py weicht von enigma2/StreamDock/sdcore.py ab – bitte kopieren")
+    run()
+    for f in fails:
+        print("FEHLER:", f)
+    print("OK – Sync-Server-Tests bestanden" if not fails else "%d Fehler" % len(fails))
+    sys.exit(1 if fails else 0)

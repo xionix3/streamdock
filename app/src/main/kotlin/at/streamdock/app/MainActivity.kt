@@ -1,0 +1,71 @@
+package at.streamdock.app
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import at.streamdock.app.data.PlayItem
+import at.streamdock.app.data.PlaybackQueue
+import at.streamdock.app.data.PlayerActions
+import at.streamdock.app.reminders.Reminders
+import at.streamdock.app.ui.AppRoot
+import at.streamdock.app.ui.AppViewModel
+import at.streamdock.app.ui.StreamDockTheme
+import at.streamdock.app.ui.editableGroups
+
+class MainActivity : ComponentActivity() {
+
+    private val holder: MainViewModel by viewModels()
+    private val vm: AppViewModel get() = holder.vm
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        handlePlayIntent(intent)
+        handlePairIntent(intent)
+        // Der Player (eigenes Fenster) kann so Sender zu Favoriten hinzufügen
+        PlaybackQueue.actions = object : PlayerActions {
+            override fun favoriteGroups(): List<String> = vm.state.value.editableGroups()
+            override fun addToFavorites(item: PlayItem, group: String): String = vm.addPlayingToFavorites(item, group)
+        }
+        setContent {
+            StreamDockTheme {
+                AppRoot(vm)
+            }
+        }
+    }
+
+    /** Wieder vorne (z. B. nach dem Entsperren): Favoriten anderer Geräte holen bzw. eigene hochladen. */
+    override fun onStart() {
+        super.onStart()
+        vm.onForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        vm.onBackground()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handlePlayIntent(intent)
+        handlePairIntent(intent)
+    }
+
+    /** streamdock://pair?u=<Adresse des neuen Geräts> – von dessen Seite (Handy-Kamera → „Mit der StreamDock-App übernehmen“). */
+    private fun handlePairIntent(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme != "streamdock" || data.host != "pair") return
+        vm.requestPair(data.getQueryParameter("u"))
+        intent.data = null
+    }
+
+    /** Aus einer Erinnerung geöffnet: Sender abspielen, sobald die Senderliste geladen ist. */
+    private fun handlePlayIntent(intent: Intent?) {
+        val stream = intent?.getStringExtra(Reminders.EXTRA_STREAM) ?: return
+        vm.requestPlay(intent.getStringExtra(Reminders.EXTRA_SOURCE), stream)
+        intent.removeExtra(Reminders.EXTRA_STREAM)
+    }
+}

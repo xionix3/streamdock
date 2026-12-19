@@ -1,0 +1,5 @@
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+defusedxml>=0.7,<1
+pillow>=10,<13
+segno>=1.5,<2

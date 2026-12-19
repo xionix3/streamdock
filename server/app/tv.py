@@ -1,0 +1,402 @@
+"""
+StreamDock im Browser des Fernsehers (/tv): LG webOS, Samsung Tizen, Hisense VIDAA und jeder andere Browser.
+
+Vom Server kommen nur Seite, Senderliste, Favoriten (aufgelöst wie in den Apps), Kategorien, Suche und Programm –
+wenige KB. Das Bild kommt direkt vom Anbieter auf den Fernseher (wie in den Apps), läuft also über die Leitung dort,
+wo der Fernseher steht. Nur für Geräte im eigenen Heimnetz kann der Server den Stream ersatzweise durchreichen
+(signierte, zeitlich begrenzte Adresse), falls der Browser die Anbieter-Adresse nicht selbst abspielen kann.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import threading
+import time
+import urllib.parse
+import urllib.request
+import uuid
+from typing import Callable, Dict, List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+
+from . import db, epg, sdcore
+
+PLAY_HOURS = 12
+UPSTREAM_UA = "VLC/3.0.20 LibVLC/3.0.20"
+CACHE_SECONDS = 6 * 3600
+
+_cache: Dict[str, dict] = {}
+_locks: Dict[str, threading.Lock] = {}
+_locks_guard = threading.Lock()
+
+
+# ------------------------------------------------------------------ Senderliste je Anbieter
+
+def _lock(sid: str) -> threading.Lock:
+    with _locks_guard:
+        return _locks.setdefault(sid, threading.Lock())
+
+
+def _stamp(c) -> str:
+    r = c.execute("SELECT value FROM settings WHERE key = 'epg_generated'").fetchone()
+    return r[0] if r else "0"
+
+
+def _creds(src: dict):
+    return src.get("username") or "", src.get("password") or "", src.get("m3uUrl") or ""
+
+
+def _m3u_urls(src_row, m3u: str) -> Dict[str, str]:
+    if not m3u:
+        return {}
+    path = epg._fetch(m3u, os.path.join(epg.cache_dir(), "m3u-%s" % re.sub(r"[^A-Za-z0-9_-]", "_", src_row["id"])),
+                      max_age=CACHE_SECONDS)
+    with epg._open(path) as fh:
+        lines = fh.read().decode("utf-8", "replace").splitlines()
+    return dict((ch.stream_id, ch.url) for ch in sdcore.parse_m3u(lines) if ch.kind == sdcore.LIVE)
+
+
+def catalog(src_row, src: dict) -> dict:
+    """
+    Senderliste eines Anbieters (aus der Senderliste des EPG-Dienstes, sonst direkt vom Anbieter), mit der gleichen
+    Namens-Aufbereitung wie in den Apps. Zwischengespeichert, bis der EPG-Dienst neu eingelesen hat.
+    """
+    sid = src_row["id"]
+    c = db.connect()
+    try:
+        stamp = _stamp(c)
+        hit = _cache.get(sid)
+        if hit and hit["stamp"] == stamp and (hit["from_db"] or time.time() - hit["time"] < CACHE_SECONDS):
+            return hit
+        with _lock(sid):
+            hit = _cache.get(sid)
+            if hit and hit["stamp"] == stamp and (hit["from_db"] or time.time() - hit["time"] < CACHE_SECONDS):
+                return hit
+            rows = c.execute("SELECT stream_id, name, category, epg_id, logo, num FROM channels WHERE source_id = ? "
+                             "ORDER BY rowid", (sid,)).fetchall()
+            from_db = bool(rows)
+            if not rows:
+                user, pw, m3u = _creds(src)
+                chans, _ = epg.load_channels(src_row, user, pw, m3u)
+                rows = [(ch.stream, ch.name, ch.category, ch.epg, ch.logo, ch.num) for ch in chans]
+            chans = [sdcore.Channel(r[0], r[1] or "", sdcore.LIVE, None, r[2] or None, r[3], r[4] or None, r[5])
+                     for r in rows]
+            by_cat: Dict[str, List[sdcore.Channel]] = {}
+            for ch in chans:
+                by_cat.setdefault(ch.category_name or "Ohne Kategorie", []).append(ch)
+            entry = {"stamp": stamp, "time": time.time(), "from_db": from_db, "chans": chans,
+                     "catalog": sdcore.Catalog(chans), "by_id": dict((ch.stream_id, ch) for ch in chans),
+                     "by_cat": by_cat, "sorted": set(), "urls": None}
+            _cache[sid] = entry
+            return entry
+    finally:
+        c.close()
+
+
+def channel_json(ch, groups=None, fav_id=None) -> dict:
+    d = {"i": ch.stream_id, "n": ch.name, "l": ch.logo or "", "c": ch.category_name or ""}
+    if groups:
+        d["g"] = groups
+    if fav_id:
+        d["f"] = fav_id
+    return d
+
+
+# ------------------------------------------------------------------ Favoriten (gleiches Format wie die Apps)
+
+def favorites_from_app(data):
+    """App-Format -> (Gruppen-Reihenfolge, [(Favorit, Roh-Eintrag)]) – nur Live-Sender."""
+    out = []
+    for d in (data or {}).get("favorites") or []:
+        if not isinstance(d, dict) or (d.get("kind") or "LIVE") != "LIVE":
+            continue
+        label = d.get("label") or ""
+        anchor, slot, quality = d.get("anchorKey") or "", d.get("slotKey"), d.get("quality") or "UNKNOWN"
+        if not anchor:
+            n = sdcore.normalize(label)
+            anchor, slot = n.key, slot or n.slot_key
+            if quality == "UNKNOWN":
+                quality = n.quality
+        out.append((sdcore.Favorite(
+            id=d.get("id"), kind="LIVE", label=label, anchor_key=anchor, slot_key=slot, epg_id=d.get("epgId"),
+            category_key=d.get("categoryKey"), quality=quality, last_stream_id=d.get("lastStreamId"),
+            position=d.get("position") or 0, group=d.get("group") or "Favoriten", preset_id=d.get("presetId")), d))
+    order = [g for g in ((data or {}).get("groups") or []) if any(f.group == g for f, _ in out)]
+    order += sorted(set(f.group for f, _ in out) - set(order))
+    return order, out
+
+
+def _load_favorites(c, user_id: int):
+    r = c.execute("SELECT version, data FROM user_data WHERE user_id = ? AND name = 'favorites'", (user_id,)).fetchone()
+    if r is None:
+        return 0, {"version": 1, "groups": [], "favorites": [], "smartLists": []}
+    data = json.loads(r["data"]) if r["data"] else {}
+    if not isinstance(data, dict):
+        data = {}
+    for k, v in (("version", 1), ("groups", []), ("favorites", []), ("smartLists", [])):
+        data.setdefault(k, v)
+    return r["version"], data
+
+
+def _save_favorites(c, user_id: int, version: int, data: dict) -> int:
+    nv = version + 1
+    c.execute("INSERT INTO user_data (user_id, name, version, data, device, updated_at) VALUES (?, 'favorites', ?, ?, ?, ?) "
+              "ON CONFLICT(user_id, name) DO UPDATE SET version=excluded.version, data=excluded.data, "
+              "device=excluded.device, updated_at=excluded.updated_at",
+              (user_id, nv, json.dumps(data, ensure_ascii=False, separators=(",", ":")), "Fernseher (Browser)", db.now()))
+    return nv
+
+
+def resolved_groups(cat: dict, data: dict):
+    """-> [(Gruppe, [(Sender, Favoriten-ID)])] und {stream_id: [Gruppen]}"""
+    order, favs = favorites_from_app(data)
+    # Ausgeblendete und Erwachsenen-Gruppen zeigt der Browser nicht (dort gibt es noch keine PIN-Freischaltung)
+    order = sdcore.visible_groups(data, order)
+    custom = sdcore.custom_groups(data)
+    groups, favmap = [], {}
+    for g in order:
+        items, seen = [], set()
+        for f, _raw in sdcore.ordered_in_group(favs, g, custom, key=lambda x: x[0]):
+            ch, _, _ = sdcore.resolve(f, cat["catalog"])
+            if ch is not None and ch.stream_id not in seen:
+                seen.add(ch.stream_id)
+                items.append((ch, f.id))
+                if g not in favmap.setdefault(ch.stream_id, []):
+                    favmap[ch.stream_id].append(g)
+        groups.append((g, items))
+    return groups, favmap
+
+
+# ------------------------------------------------------------------ signierte Stream-Adressen
+
+def _secret() -> bytes:
+    with db.tx() as c:
+        r = c.execute("SELECT value FROM settings WHERE key = 'tv_secret'").fetchone()
+        if r:
+            return bytes.fromhex(r[0])
+        s = secrets.token_hex(32)
+        c.execute("INSERT INTO settings (key, value) VALUES ('tv_secret', ?)", (s,))
+        return bytes.fromhex(s)
+
+
+def sign(user_id: int, source: str, stream: str, expires: int) -> str:
+    msg = ("%d|%s|%s|%d" % (user_id, source, stream, expires)).encode("utf-8")
+    return hmac.new(_secret(), msg, hashlib.sha256).hexdigest()[:40]
+
+
+def play_path(user_id: int, source: str, stream: str, now: Optional[int] = None) -> str:
+    exp = int(now or time.time()) + PLAY_HOURS * 3600
+    q = urllib.parse.urlencode({"u": user_id, "e": exp, "g": sign(user_id, source, stream, exp)})
+    return "/tv/play/%s/%s.ts?%s" % (urllib.parse.quote(source, safe=""), urllib.parse.quote(stream, safe=""), q)
+
+
+def direct_urls(src_row, src: dict, stream: str) -> List[str]:
+    """Adressen beim Anbieter, die der Fernseher selbst abspielt: HLS zuerst (TV-Browser können das ohne Hilfe), dann TS."""
+    user, pw, _m3u = _creds(src)
+    if src["type"] == "xtream":
+        base = epg.xtream_base(src["server"])
+        if not base or not user:
+            return []
+        stem = "%s/live/%s/%s/%s" % (base, urllib.parse.quote(user, safe=""), urllib.parse.quote(pw, safe=""),
+                                     urllib.parse.quote(stream, safe=""))
+        return [stem + ".m3u8", stem + ".ts"]
+    url = upstream_url(src_row, src, stream)
+    return [url] if url else []
+
+
+def upstream_url(src_row, src: dict, stream: str) -> Optional[str]:
+    user, pw, m3u = _creds(src)
+    if src["type"] == "xtream":
+        base = epg.xtream_base(src["server"])
+        if not base or not user:
+            return None
+        return "%s/live/%s/%s/%s.ts" % (base, urllib.parse.quote(user, safe=""), urllib.parse.quote(pw, safe=""),
+                                        urllib.parse.quote(stream, safe=""))
+    cat = catalog(src_row, src)
+    if cat["urls"] is None:
+        cat["urls"] = _m3u_urls(src_row, m3u)
+    return cat["urls"].get(stream)
+
+
+# ------------------------------------------------------------------ Schnittstelle
+
+class AddIn(BaseModel):
+    s: str
+    ids: List[str]
+    group: str
+
+
+class RemoveIn(BaseModel):
+    group: str
+    ids: List[str]
+
+
+def make_router(current_user: Callable, visible_sources: Callable, source_json: Callable,
+                is_home: Callable[[Request], bool] = lambda req: False) -> APIRouter:
+    """is_home(request): Gerät direkt im Heimnetz des Servers (nicht über den Reverse-Proxy von außen)."""
+    r = APIRouter()
+
+    def source_of(c, user_id: int, sid: str):
+        for row in visible_sources(c, user_id):
+            if row["id"] == sid:
+                return row, source_json(row, user_id)
+        raise HTTPException(404, "Anbieter nicht gefunden")
+
+    def cat_for(user_id: int, sid: str) -> dict:
+        c = db.connect()
+        try:
+            row, src = source_of(c, user_id, sid)
+        finally:
+            c.close()
+        try:
+            return catalog(row, src)
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(502, "Senderliste vom Anbieter nicht erreichbar: %s" % e)
+
+    def favmap_for(user_id: int, cat: dict):
+        c = db.connect()
+        try:
+            _v, data = _load_favorites(c, user_id)
+        finally:
+            c.close()
+        return resolved_groups(cat, data)
+
+    @r.get("/api/v1/tv/sources")
+    def tv_sources(u=Depends(current_user)):
+        c = db.connect()
+        try:
+            return [{"id": s["id"], "name": s["name"]} for s in visible_sources(c, u["id"])]
+        finally:
+            c.close()
+
+    @r.get("/api/v1/tv/home")
+    def tv_home(s: str, u=Depends(current_user)):
+        """Favoriten-Gruppen mit den aufgelösten Sendern dieses Anbieters."""
+        cat = cat_for(u["id"], s)
+        groups, favmap = favmap_for(u["id"], cat)
+        return {"groups": [{"name": g, "items": [channel_json(ch, favmap.get(ch.stream_id), fid) for ch, fid in items]}
+                           for g, items in groups], "channels": len(cat["chans"])}
+
+    @r.get("/api/v1/tv/categories")
+    def tv_categories(s: str, u=Depends(current_user)):
+        cat = cat_for(u["id"], s)
+        return [{"n": name, "k": len(lst)} for name, lst in cat["by_cat"].items()]
+
+    @r.get("/api/v1/tv/category")
+    def tv_category(s: str, c: str, u=Depends(current_user)):
+        cat = cat_for(u["id"], s)
+        lst = cat["by_cat"].get(c, [])
+        if c not in cat["sorted"]:
+            lst.sort(key=sdcore.natural_key)
+            cat["sorted"].add(c)
+        _groups, favmap = favmap_for(u["id"], cat)
+        return [channel_json(ch, favmap.get(ch.stream_id)) for ch in lst]
+
+    @r.get("/api/v1/tv/search")
+    def tv_search(s: str, q: str, limit: int = 300, u=Depends(current_user)):
+        cat = cat_for(u["id"], s)
+        _groups, favmap = favmap_for(u["id"], cat)
+        return [channel_json(ch, favmap.get(ch.stream_id)) for ch in sdcore.search(cat["catalog"], q)[:max(1, min(limit, 1000))]]
+
+    @r.post("/api/v1/tv/favorites/add")
+    def tv_add(body: AddIn, u=Depends(current_user)):
+        group = (body.group or "").strip()[:60]
+        if not group:
+            raise HTTPException(400, "Gruppe fehlt")
+        cat = cat_for(u["id"], body.s)
+        chans = [cat["by_id"][i] for i in body.ids if i in cat["by_id"]]
+        added = existed = 0
+        with db.tx() as c:
+            version, data = _load_favorites(c, u["id"])
+            favs = data["favorites"]
+            same = [f for f in favs if isinstance(f, dict) and f.get("group") == group and (f.get("kind") or "LIVE") == "LIVE"]
+            keys = set(f.get("anchorKey") or sdcore.normalize(f.get("label") or "").key for f in same)
+            pos = max([f.get("position") or 0 for f in same] + [-1]) + 1
+            for ch in chans:
+                if ch.norm.key in keys:
+                    existed += 1
+                    continue
+                keys.add(ch.norm.key)
+                favs.append({"id": str(uuid.uuid4()), "kind": "LIVE", "label": ch.name, "anchorKey": ch.norm.key,
+                             "slotKey": ch.norm.slot_key, "epgId": ch.epg_id or None, "categoryKey": ch.category_key,
+                             "quality": ch.norm.quality, "lastStreamId": ch.stream_id, "position": pos, "group": group,
+                             "presetId": None, "lastSource": body.s})
+                pos += 1
+                added += 1
+            if added:
+                if group not in data["groups"]:
+                    data["groups"].append(group)
+                _save_favorites(c, u["id"], version, data)
+        return {"added": added, "existed": existed}
+
+    @r.post("/api/v1/tv/favorites/remove")
+    def tv_remove(body: RemoveIn, u=Depends(current_user)):
+        ids = set(body.ids)
+        with db.tx() as c:
+            version, data = _load_favorites(c, u["id"])
+            keep = [f for f in data["favorites"] if not (isinstance(f, dict) and f.get("group") == body.group and f.get("id") in ids)]
+            removed = len(data["favorites"]) - len(keep)
+            if removed:
+                data["favorites"] = keep
+                _save_favorites(c, u["id"], version, data)
+        return {"removed": removed}
+
+    @r.get("/api/v1/tv/playurl")
+    def tv_playurl(request: Request, s: str, i: str, u=Depends(current_user)):
+        """Wie spielt der Fernseher den Sender ab: direkt beim Anbieter; durchreichen nur im eigenen Heimnetz."""
+        c = db.connect()
+        try:
+            row, src = source_of(c, u["id"], s)
+        finally:
+            c.close()
+        try:
+            direct = direct_urls(row, src, i)
+        except Exception:
+            direct = []
+        proxy = play_path(u["id"], s, i) if is_home(request) else None
+        return {"direct": direct, "proxy": proxy}
+
+    @r.get("/tv/play/{source}/{stream}.ts", include_in_schema=False)
+    def tv_play(request: Request, source: str, stream: str, u: int, e: int, g: str):
+        if not is_home(request):
+            raise HTTPException(403, "Durchreichen nur im Heimnetz des Servers – von außen spielt der Fernseher direkt beim Anbieter")
+        if e < time.time() or not hmac.compare_digest(sign(u, source, stream, e), g):
+            raise HTTPException(403, "Adresse abgelaufen – Sender neu wählen")
+        c = db.connect()
+        try:
+            row = c.execute("SELECT * FROM users WHERE id = ?", (u,)).fetchone()
+            if row is None or row["disabled"]:
+                raise HTTPException(403, "Konto gesperrt")
+            src_row, src = source_of(c, u, source)
+        finally:
+            c.close()
+        url = upstream_url(src_row, src, stream)
+        if not url:
+            raise HTTPException(404, "Sender nicht gefunden")
+        try:
+            resp = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UPSTREAM_UA}), timeout=15)
+        except Exception as ex:
+            code = getattr(ex, "code", None)
+            raise HTTPException(502, "Anbieter liefert den Sender nicht%s" % ((" (%s)" % code) if code else ""))
+
+        def body():
+            try:
+                while True:
+                    chunk = resp.read(64 * 1024)
+                    if not chunk:
+                        break
+                    yield chunk
+            finally:
+                resp.close()
+
+        return StreamingResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
+
+    return r

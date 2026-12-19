@@ -1,0 +1,275 @@
+package at.streamdock.desktop
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import at.streamdock.app.data.KeyValueStore
+import at.streamdock.app.data.PlayItem
+import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.data.Repository
+import at.streamdock.app.data.Settings
+import at.streamdock.app.reminders.Reminder
+import at.streamdock.app.ui.AppViewModel
+import at.streamdock.app.ui.Platform
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
+import coil3.disk.DiskCache
+import coil3.request.crossfade
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import okio.Path.Companion.toOkioPath
+import org.json.JSONArray
+import org.json.JSONObject
+import java.awt.GraphicsEnvironment
+import java.awt.KeyboardFocusManager
+import java.io.File
+import java.net.InetAddress
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Privater Datenordner: Windows %APPDATA%\StreamDock, Linux ~/.local/share/streamdock. */
+fun appDir(): File {
+    val os = System.getProperty("os.name").lowercase()
+    val home = System.getProperty("user.home")
+    val dir = when {
+        os.contains("win") -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "StreamDock")
+        os.contains("mac") -> File(home, "Library/Application Support/StreamDock")
+        else -> File(System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() } ?: "$home/.local/share", "streamdock")
+    }
+    dir.mkdirs()
+    return dir
+}
+
+fun deviceName(): String {
+    val host = System.getenv("COMPUTERNAME") ?: System.getenv("HOSTNAME")
+        ?: runCatching { InetAddress.getLocalHost().hostName }.getOrNull() ?: "PC"
+    val os = System.getProperty("os.name").let { if (it.startsWith("Linux")) "Linux" else it }
+    return "$os - $host".take(60)
+}
+
+/** Einstellungen als JSON-Datei (atomar geschrieben). */
+class FileKv(private val file: File) : KeyValueStore {
+    private var o: JSONObject = runCatching { JSONObject(file.readText()) }.getOrElse { JSONObject() }
+
+    @Synchronized private fun save() {
+        val tmp = File(file.path + ".tmp")
+        tmp.writeText(o.toString())
+        try {
+            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        } catch (_: Exception) {
+            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+
+    @Synchronized override fun getString(key: String, def: String?): String? = if (o.has(key) && !o.isNull(key)) o.optString(key) else def
+    @Synchronized override fun putString(key: String, value: String?) { if (value == null) o.remove(key) else o.put(key, value); save() }
+    @Synchronized override fun getStringSet(key: String): Set<String>? =
+        o.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() }
+    @Synchronized override fun putStringSet(key: String, value: Set<String>) {
+        val a = JSONArray()
+        value.forEach { a.put(it) }
+        o.put(key, a); save()
+    }
+    @Synchronized override fun getInt(key: String, def: Int): Int = if (o.has(key)) o.optInt(key, def) else def
+    @Synchronized override fun putInt(key: String, value: Int) { o.put(key, value); save() }
+    @Synchronized override fun getLong(key: String, def: Long): Long = if (o.has(key)) o.optLong(key, def) else def
+    @Synchronized override fun putLong(key: String, value: Long) { o.put(key, value); save() }
+    @Synchronized override fun getBoolean(key: String, def: Boolean): Boolean = if (o.has(key)) o.optBoolean(key, def) else def
+    @Synchronized override fun putBoolean(key: String, value: Boolean) { o.put(key, value); save() }
+    @Synchronized override fun clear() { o = JSONObject(); save() }
+}
+
+class DesktopPlatform(private val dir: File, private val player: PlayerController) : Platform {
+    private val crashFile = File(dir, "crash-last.txt")
+    private val reminderFile = File(dir, "reminders.json")
+
+    override val versionName: String get() = System.getProperty("jpackage.app-version") ?: "dev"
+
+    override fun writeCrash(title: String, e: Throwable) = writeCrashFile(crashFile, title, e)
+    override fun readCrash(): String? = crashFile.takeIf { it.exists() }?.readText()
+    override fun clearCrash() { crashFile.delete() }
+
+    @Synchronized private fun all(): List<Reminder> = runCatching {
+        val a = JSONArray(reminderFile.readText())
+        (0 until a.length()).map { Reminder.fromJson(a.getJSONObject(it)) }
+    }.getOrDefault(emptyList())
+
+    @Synchronized private fun save(list: List<Reminder>) {
+        val a = JSONArray()
+        list.forEach { a.put(it.toJson()) }
+        reminderFile.writeText(a.toString())
+    }
+
+    override fun addReminder(r: Reminder) = save(all().filterNot { it.id == r.id } + r)
+    override fun removeReminder(id: String) = save(all().filterNot { it.id == id })
+    override fun upcomingReminders(): List<Reminder> {
+        val now = System.currentTimeMillis() / 1000
+        val list = all()
+        val keep = list.filter { it.end > now || it.start > now }
+        if (keep.size != list.size) save(keep)
+        return keep.sortedBy { it.start }
+    }
+
+    override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) =
+        player.open(items, index, playlists)
+
+    // ------------------------------------------------ App-Updates über den eigenen Server
+    private val os = System.getProperty("os.name").lowercase()
+    private val appPath: String? = System.getProperty("jpackage.app-path")
+
+    override val buildNumber: Int
+        get() = System.getProperty("jpackage.app-version")?.substringAfterLast('.')?.toIntOrNull() ?: 0
+
+    /** Windows: MSI. Linux: nur die deb-Installation (/opt/streamdock), nicht das entpackte tar.gz. */
+    override val updatePlatform: String?
+        get() = when {
+            appPath == null -> null
+            os.contains("win") -> "windows"
+            os.contains("linux") && appPath.startsWith("/opt/") -> "linux"
+            else -> null
+        }
+
+    override fun updateFile(build: Int): File =
+        File(dir, "updates/StreamDock-$build" + if (os.contains("win")) ".msi" else ".deb")
+
+    override fun installUpdate(file: File): String? {
+        val exe = appPath ?: return "Unbekannter Programmpfad"
+        return if (os.contains("win")) {
+            // Kleines Skript: kurz warten (App beendet sich), MSI installieren, App neu starten
+            val cmd = File(file.parentFile, "update.cmd")
+            cmd.writeText(
+                "@echo off\r\n" +
+                    "ping -n 3 127.0.0.1 >nul\r\n" +
+                    "msiexec /i \"${file.absolutePath}\" /passive /norestart\r\n" +
+                    "start \"\" \"$exe\"\r\n",
+            )
+            ProcessBuilder("cmd", "/c", cmd.absolutePath).start()
+            exitSoon()
+            null
+        } else {
+            val p = ProcessBuilder("pkexec", "dpkg", "-i", file.absolutePath).redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText()
+            if (p.waitFor() != 0) return "Installation abgebrochen: " + out.lines().lastOrNull { it.isNotBlank() }.orEmpty()
+            ProcessBuilder(exe).start()
+            exitSoon()
+            null
+        }
+    }
+
+    private fun exitSoon() {
+        Thread {
+            Thread.sleep(600)
+            runCatching { player.close() }
+            System.exit(0)
+        }.apply { isDaemon = true }.start()
+    }
+}
+
+fun writeCrashFile(file: File, title: String, e: Throwable) {
+    val rt = Runtime.getRuntime()
+    val mb = { b: Long -> b / (1024 * 1024) }
+    val text = buildString {
+        appendLine(title)
+        appendLine("Zeit: " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.GERMANY).format(Date()))
+        appendLine("App: StreamDock Desktop ${System.getProperty("jpackage.app-version") ?: "dev"}")
+        appendLine("System: ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}), Java ${System.getProperty("java.version")}")
+        appendLine("Speicher: ${mb(rt.totalMemory() - rt.freeMemory())} / ${mb(rt.maxMemory())} MB")
+        appendLine("Wiedergabe: ${MpvLib.versionText}")
+        appendLine()
+        append(e.stackTraceToString().take(12_000))
+    }
+    runCatching { file.writeText(text) }
+}
+
+fun main() {
+    System.setProperty("jna.encoding", "UTF-8")
+    val dir = appDir()
+    val crashFile = File(dir, "crash-last.txt")
+    val previous = Thread.getDefaultUncaughtExceptionHandler()
+    Thread.setDefaultUncaughtExceptionHandler { t, e ->
+        writeCrashFile(crashFile, "Absturz in Thread ${t.name}", e)
+        previous?.uncaughtException(t, e)
+    }
+
+    val kv = FileKv(File(dir, "settings.json"))
+    val settings = Settings(kv, deviceName())
+    val repo = Repository(dir, settings)
+    val player = PlayerController(dir, kv) { settings.userAgent.takeIf { it.isNotBlank() } }
+    val platform = DesktopPlatform(dir, player)
+
+    // Tasten für den Player an einer Stelle abfangen – egal ob Oberfläche oder Videofenster den Fokus hat
+    KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher { e -> player.onKey(e) }
+
+    application {
+        setSingletonImageLoaderFactory { ctx ->
+            ImageLoader.Builder(ctx)
+                .diskCache { DiskCache.Builder().directory(File(dir, "images").toOkioPath()).maxSizeBytes(300L * 1024 * 1024).build() }
+                .crossfade(true)
+                .build()
+        }
+        val vm = remember { AppViewModel(CoroutineScope(SupervisorJob() + Dispatchers.Main), repo, platform) }
+        remember { player.epgFetcher = { item -> vm.epgFor(item, 12) } }
+        val ws = rememberWindowState(size = DpSize(1360.dp, 860.dp), position = WindowPosition(Alignment.Center))
+        var mainWindow by remember { mutableStateOf<java.awt.Window?>(null) }
+
+        Window(
+            onCloseRequest = { player.close(); exitApplication() },
+            state = ws,
+            title = "StreamDock",
+            icon = painterResource("icon.png"),
+        ) {
+            LaunchedEffect(Unit) {
+                mainWindow = window
+                window.minimumSize = java.awt.Dimension(960, 620)
+                // Fenster wieder aktiv: Favoriten anderer Geräte holen bzw. offene hochladen
+                window.addWindowFocusListener(object : java.awt.event.WindowFocusListener {
+                    override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = vm.onForeground()
+                    override fun windowLostFocus(e: java.awt.event.WindowEvent?) {}
+                })
+            }
+            StreamDockTheme {
+                DesktopRoot(vm, player, dir, onAttention = { window.toFront(); window.requestFocus() })
+            }
+        }
+
+        // Echtes Vollbild: eigenes randloses Fenster über den ganzen Bildschirm (ohne Titelleiste und Taskleiste)
+        if (player.session != null && player.fullscreen) {
+            val b = remember {
+                (mainWindow?.graphicsConfiguration ?: GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration).bounds
+            }
+            Window(
+                onCloseRequest = { player.fullscreen = false },
+                state = rememberWindowState(position = WindowPosition(b.x.dp, b.y.dp), size = DpSize(b.width.dp, b.height.dp)),
+                title = "StreamDock",
+                icon = painterResource("icon.png"),
+                undecorated = true,
+                resizable = false,
+            ) {
+                LaunchedEffect(Unit) {
+                    window.toFront()
+                    window.requestFocus()
+                }
+                StreamDockTheme { PlayerScreen(player, vm) }
+            }
+        }
+    }
+}

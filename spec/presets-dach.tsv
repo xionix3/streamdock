@@ -1,0 +1,122 @@
+# Senderpaket Österreich/Deutschland – generiert aus core/Presets.kt, NICHT von Hand ändern
+# id	group	country	name(=alias1)	alias2	...
+dach:orf-1	Österreich	at	ORF 1	ORF eins
+dach:orf-2	Österreich	at	ORF 2	ORF 2 Wien	ORF 2 W	ORF 2 Europe	ORF 2 E
+dach:orf-iii	Österreich	at	ORF III	ORF 3	ORF III Kultur und Information
+dach:orf-sport-plus	Österreich	at	ORF Sport+	ORF Sport Plus	ORF Sport
+dach:orf-kids	Österreich	at	ORF Kids
+dach:servustv	Österreich	at	ServusTV	Servus TV	ServusTV Österreich	Servus TV Oesterreich
+dach:atv	Österreich	at	ATV
+dach:atv-2	Österreich	at	ATV2	ATV 2
+dach:puls-4	Österreich	at	PULS 4	Puls4
+dach:puls-24	Österreich	at	PULS 24	Puls24
+dach:oe-24-tv	Österreich	at	oe24 TV	oe24	oe 24
+dach:prosieben-austria	Österreich	at	ProSieben Austria	ProSieben AT	Pro7 Austria	ProSieben Österreich
+dach:sat-1-osterreich	Österreich	at	SAT.1 Österreich	SAT.1 Austria	SAT.1 AT	SAT1 Österreich
+dach:rtl-austria	Österreich	at	RTL Austria	RTL AT	RTL Österreich
+dach:vox-austria	Österreich	at	VOX Austria	VOX AT	VOX Österreich
+dach:kabel-1-austria	Österreich	at	Kabel Eins Austria	Kabel1 Austria	Kabel Eins AT
+dach:rtlzwei-austria	Österreich	at	RTLZWEI Austria	RTL2 Austria	RTL II Austria
+dach:w-24	Österreich	at	W24
+dach:r-9	Österreich	at	R9	R9 Österreich
+dach:schau-tv	Österreich	at	Schau TV	SchauTV
+dach:das-erste	Deutschland	de	Das Erste	ARD	ARD Das Erste	Das Erste HD
+dach:zdf	Deutschland	de	ZDF
+dach:rtl	Deutschland	de	RTL
+dach:sat-1	Deutschland	de	SAT.1	Sat1
+dach:prosieben	Deutschland	de	ProSieben	Pro7	Pro 7
+dach:vox	Deutschland	de	VOX
+dach:kabel-1	Deutschland	de	Kabel Eins	Kabel1
+dach:rtlzwei	Deutschland	de	RTLZWEI	RTL2	RTL II	RTL Zwei
+dach:3-sat	Deutschland	de	3sat
+dach:arte	Deutschland	de	arte
+dach:zdfneo	Deutschland	de	ZDFneo	ZDF neo
+dach:zdfinfo	Deutschland	de	ZDFinfo	ZDF info
+dach:tagesschau-24	Deutschland	de	tagesschau24	tagesschau 24
+dach:phoenix	Deutschland	de	phoenix
+dach:kika	Deutschland	de	KiKA	Kinderkanal
+dach:super-rtl	Deutschland	de	Super RTL	SuperRTL
+dach:nitro	Deutschland	de	Nitro	RTL Nitro	RTLup Nitro
+dach:rtlup	Deutschland	de	RTLup	RTL up	RTLplus
+dach:voxup	Deutschland	de	VOXup	VOX up
+dach:dmax	Deutschland	de	DMAX
+dach:tlc	Deutschland	de	TLC
+dach:sixx	Deutschland	de	sixx
+dach:prosieben-maxx	Deutschland	de	ProSieben MAXX	Pro7 MAXX	ProSiebenMaxx
+dach:sat-1-gold	Deutschland	de	SAT.1 Gold	Sat1 Gold
+dach:kabel-1-doku	Deutschland	de	Kabel Eins Doku	Kabel1 Doku
+dach:tele-5	Deutschland	de	Tele 5	Tele5
+dach:n-tv	Deutschland	de	n-tv	ntv
+dach:welt	Deutschland	de	WELT	Welt TV	N24
+dach:comedy-central	Deutschland	de	Comedy Central
+dach:disney-channel	Deutschland	de	Disney Channel
+dach:br-fernsehen	Deutschland	de	BR Fernsehen	BR	BR Süd	Bayerisches Fernsehen
+dach:wdr	Deutschland	de	WDR	WDR Köln
+dach:ndr	Deutschland	de	NDR	NDR Hamburg	NDR Niedersachsen
+dach:mdr	Deutschland	de	MDR	MDR Sachsen
+dach:swr	Deutschland	de	SWR	SWR BW	SWR RP
+dach:hr	Deutschland	de	HR	HR Fernsehen	hr-fernsehen
+dach:rbb	Deutschland	de	rbb	rbb Berlin
+dach:sky-sport-news	Sky Sport	de	Sky Sport News	Sky Sport News HD
+dach:sky-sport-top-event	Sky Sport	de	Sky Sport Top Event	Sky Sport Topevent
+dach:sky-sport-mix	Sky Sport	de	Sky Sport Mix	Sky Sport Mix HD
+dach:sky-sport-bundesliga	Sky Sport	de	Sky Sport Bundesliga	Sky Bundesliga
+dach:sky-sport-bundesliga-1	Sky Sport	de	Sky Sport Bundesliga 1	Sky Bundesliga 1
+dach:sky-sport-bundesliga-2	Sky Sport	de	Sky Sport Bundesliga 2	Sky Bundesliga 2
+dach:sky-sport-bundesliga-3	Sky Sport	de	Sky Sport Bundesliga 3	Sky Bundesliga 3
+dach:sky-sport-bundesliga-4	Sky Sport	de	Sky Sport Bundesliga 4	Sky Bundesliga 4
+dach:sky-sport-bundesliga-5	Sky Sport	de	Sky Sport Bundesliga 5	Sky Bundesliga 5
+dach:sky-sport-bundesliga-6	Sky Sport	de	Sky Sport Bundesliga 6	Sky Bundesliga 6
+dach:sky-sport-bundesliga-7	Sky Sport	de	Sky Sport Bundesliga 7	Sky Bundesliga 7
+dach:sky-sport-bundesliga-8	Sky Sport	de	Sky Sport Bundesliga 8	Sky Bundesliga 8
+dach:sky-sport-bundesliga-9	Sky Sport	de	Sky Sport Bundesliga 9	Sky Bundesliga 9
+dach:sky-sport-bundesliga-10	Sky Sport	de	Sky Sport Bundesliga 10	Sky Bundesliga 10
+dach:sky-sport-premier-league	Sky Sport	de	Sky Sport Premier League	Sky Premier League
+dach:sky-sport-f-1	Sky Sport	de	Sky Sport F1	Sky Sport Formel 1	Sky F1
+dach:sky-sport-tennis	Sky Sport	de	Sky Sport Tennis	Sky Tennis
+dach:sky-sport-golf	Sky Sport	de	Sky Sport Golf	Sky Golf
+dach:sky-sport-1	Sky Sport	de	Sky Sport 1
+dach:sky-sport-2	Sky Sport	de	Sky Sport 2
+dach:sky-sport-3	Sky Sport	de	Sky Sport 3
+dach:sky-sport-4	Sky Sport	de	Sky Sport 4
+dach:sky-sport-5	Sky Sport	de	Sky Sport 5
+dach:sky-sport-6	Sky Sport	de	Sky Sport 6
+dach:sky-sport-7	Sky Sport	de	Sky Sport 7
+dach:sky-sport-8	Sky Sport	de	Sky Sport 8
+dach:sky-sport-9	Sky Sport	de	Sky Sport 9
+dach:sky-sport-10	Sky Sport	de	Sky Sport 10
+dach:sky-sport-austria	Sky Sport	at	Sky Sport Austria	Sky Austria
+dach:sky-sport-austria-1	Sky Sport	at	Sky Sport Austria 1	Sky Austria 1
+dach:sky-sport-austria-2	Sky Sport	at	Sky Sport Austria 2	Sky Austria 2
+dach:sky-sport-austria-3	Sky Sport	at	Sky Sport Austria 3	Sky Austria 3
+dach:sky-sport-austria-4	Sky Sport	at	Sky Sport Austria 4	Sky Austria 4
+dach:sky-sport-austria-5	Sky Sport	at	Sky Sport Austria 5	Sky Austria 5
+dach:sky-sport-austria-6	Sky Sport	at	Sky Sport Austria 6	Sky Austria 6
+dach:sky-1	Sky Serien & Filme	de	Sky One	Sky 1
+dach:sky-atlantic	Sky Serien & Filme	de	Sky Atlantic
+dach:sky-crime	Sky Serien & Filme	de	Sky Crime
+dach:sky-showcase	Sky Serien & Filme	de	Sky Showcase
+dach:sky-comedy	Sky Serien & Filme	de	Sky Comedy
+dach:sky-replay	Sky Serien & Filme	de	Sky Replay
+dach:sky-documentaries	Sky Serien & Filme	de	Sky Documentaries	Sky Docs
+dach:sky-nature	Sky Serien & Filme	de	Sky Nature
+dach:sky-krimi	Sky Serien & Filme	de	Sky Krimi
+dach:sky-cinema-premieren	Sky Serien & Filme	de	Sky Cinema Premieren	Sky Cinema Premiere
+dach:sky-cinema-premieren-plus-24	Sky Serien & Filme	de	Sky Cinema Premieren +24	Sky Cinema Premiere +24	Sky Cinema Premieren plus 24
+dach:sky-cinema-highlights	Sky Serien & Filme	de	Sky Cinema Highlights	Sky Cinema Hits
+dach:sky-cinema-action	Sky Serien & Filme	de	Sky Cinema Action
+dach:sky-cinema-family	Sky Serien & Filme	de	Sky Cinema Family
+dach:sky-cinema-classics	Sky Serien & Filme	de	Sky Cinema Classics
+dach:sky-cinema-special	Sky Serien & Filme	de	Sky Cinema Special
+dach:sky-cinema-thriller	Sky Serien & Filme	de	Sky Cinema Thriller
+dach:sky-cinema-fun	Sky Serien & Filme	de	Sky Cinema Fun	Sky Cinema Comedy
+dach:dazn-1	Sport	de	DAZN 1	DAZN1
+dach:dazn-2	Sport	de	DAZN 2	DAZN2
+dach:dazn-rise	Sport	de	DAZN Rise
+dach:eurosport-1	Sport	de	Eurosport 1	Eurosport
+dach:eurosport-2	Sport	de	Eurosport 2
+dach:sport-1	Sport	de	Sport1	Sport 1
+dach:sport-1-plus	Sport	de	Sport1+	Sport1 Plus	Sport 1 Plus
+dach:sportdigital	Sport	de	sportdigital	sportdigital Fussball	sportdigital1+
+dach:magenta-sport	Sport	de	Magenta Sport	MagentaSport
+dach:laola-1	Sport	at	LAOLA1	Laola 1

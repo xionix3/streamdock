@@ -1,0 +1,338 @@
+package at.streamdock.app.player
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.SystemClock
+import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import at.streamdock.app.StreamDockApp
+import at.streamdock.app.data.PlayItem
+import at.streamdock.app.data.PlaybackQueue
+import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.ui.isTvDevice
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Wiedergabe-Einstellungen nur für dieses Gerät (Handy/Tablet). */
+object PlayerPrefs {
+    private fun p(ctx: Context) = ctx.getSharedPreferences("player", Context.MODE_PRIVATE)
+    fun background(ctx: Context) = p(ctx).getBoolean("background", true)
+    fun setBackground(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("background", on).apply()
+    fun pip(ctx: Context) = p(ctx).getBoolean("pip", true)
+    fun setPip(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("pip", on).apply()
+
+    /** Ton läuft weiter, wenn der Bildschirm gesperrt bzw. die App verlassen wird (nicht am Fernseher). */
+    fun backgroundAllowed(ctx: Context) = !isTvDevice(ctx) && background(ctx)
+}
+
+/**
+ * Der Player lebt hier statt im Fenster: So läuft der Ton weiter, wenn das Fenster im Hintergrund ist
+ * (gesperrter Bildschirm, kleines Fenster), und Sperrbildschirm/Benachrichtigung können umschalten.
+ * Das Fenster ([PlayerActivity]) ist nur die Oberfläche dazu.
+ */
+@OptIn(UnstableApi::class)
+object Playback {
+    var player: ExoPlayer? = null
+        private set
+    private lateinit var app: Context
+    private var altIndex = 0
+    private var currentUrl: String? = null
+    private var pausedAt = 0L
+    private val scope = MainScope()
+    private var epgJob: Job? = null
+    private val time = SimpleDateFormat("HH:mm", Locale.GERMANY)
+
+    // Überwachung (Live): hängt der Stream, lädt er zu lange, steht das Bild oder endet er, wird neu verbunden –
+    // erst dieselbe Adresse, dann andere Quellen desselben Senders, danach immer wieder mit wachsender Pause.
+    private var watchJob: Job? = null
+    private var retryJob: Job? = null
+    private var zapJob: Job? = null
+    private var urlRetries = 0
+    private var rounds = 0
+    private var bufferingSince = 0L
+    private var lastPos = -1L
+    private var lastProgressAt = 0L
+    private var stableSince = 0L
+    private const val BUFFERING_LIMIT_MS = 15_000L
+    private const val FROZEN_LIMIT_MS = 12_000L
+    private const val STABLE_MS = 30_000L
+
+    /** Meldung für die Oberfläche (Text, Anzeigedauer in ms) – nur solange ein Fenster offen ist. */
+    var onMessage: ((String, Long) -> Unit)? = null
+    /** Anderer Sender läuft (Umschalten, auch vom Sperrbildschirm). */
+    var onChannelChanged: (() -> Unit)? = null
+    /** Jetzt/Danach des laufenden Senders. */
+    var onEpg: ((PlayItem, List<String>) -> Unit)? = null
+
+    val items: List<PlayItem> get() = PlaybackQueue.items
+    val index: Int get() = PlaybackQueue.index.coerceIn(0, (items.size - 1).coerceAtLeast(0))
+    fun current(): PlayItem? = items.getOrNull(index)
+    fun canZap() = items.size > 1 && current()?.live == true
+
+    fun ensure(ctx: Context): ExoPlayer {
+        app = ctx.applicationContext
+        return player ?: build(app).also { player = it }
+    }
+
+    private fun build(ctx: Context): ExoPlayer {
+        val repo = (ctx as StreamDockApp).repo
+        val http = DefaultHttpDataSource.Factory()
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(15_000)
+            .setReadTimeoutMs(20_000)
+        repo.settings.userAgent.takeIf { it.isNotBlank() }?.let { http.setUserAgent(it) }
+        val renderers = DefaultRenderersFactory(ctx)
+            .setEnableDecoderFallback(true)
+            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+        val p = ExoPlayer.Builder(ctx, renderers)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(ctx, http)))
+            // Anruf/andere App: leiser bzw. Pause; Kopfhörer raus: Pause; WLAN und CPU bleiben bei gesperrtem Bildschirm wach
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+            .setHandleAudioBecomingNoisy(true)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .build()
+        p.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) = handleError(error)
+            override fun onPlaybackStateChanged(state: Int) {
+                // Live-Stream „zu Ende“ heißt: Anbieter hat die Verbindung geschlossen
+                if (state == Player.STATE_ENDED && current()?.live == true && player?.playWhenReady == true) recover("Stream unterbrochen")
+            }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (!playWhenReady) { pausedAt = SystemClock.elapsedRealtime(); return }
+                // Live nach längerer Pause: neu verbinden statt alten Puffer abzuspielen (bzw. an der toten Verbindung zu hängen)
+                val item = current()
+                if (pausedAt > 0 && item?.live == true && SystemClock.elapsedRealtime() - pausedAt > 10_000) {
+                    currentUrl?.let { start(item, it) }
+                }
+                pausedAt = 0
+            }
+        })
+        watchJob?.cancel()
+        watchJob = scope.launch { while (isActive) { delay(2_000); watch() } }
+        return p
+    }
+
+    fun playCurrent() {
+        val item = current() ?: return
+        zapJob?.cancel()
+        retryJob?.cancel()
+        altIndex = 0
+        urlRetries = 0
+        rounds = 0
+        start(item, item.url)
+        onChannelChanged?.invoke()
+        loadEpg()
+    }
+
+    /** Sofort umschalten (Sperrbildschirm, Benachrichtigung). */
+    fun zap(delta: Int): Boolean {
+        if (items.size < 2) return false
+        PlaybackQueue.index = (index + delta).mod(items.size)
+        playCurrent()
+        return true
+    }
+
+    /**
+     * Umschalten mit der Fernbedienung: Name/Nummer sofort zeigen, den Sender erst starten, wenn ~½ s keine Taste
+     * mehr kommt – so kann man mit ▲/▼ (auch gedrückt halten) zügig durch die Liste gehen.
+     */
+    fun zapDeferred(delta: Int): Boolean {
+        if (items.size < 2) return false
+        PlaybackQueue.index = (index + delta).mod(items.size)
+        retryJob?.cancel()
+        zapJob?.cancel()
+        onChannelChanged?.invoke()
+        zapJob = scope.launch { delay(450); zapJob = null; playCurrent() }
+        return true
+    }
+
+    private fun switching() = zapJob?.isActive == true
+
+    /** Alle 2 s: lädt der Live-Stream zu lange oder steht das Bild, neu verbinden. */
+    private fun watch() {
+        val p = player ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (current()?.live != true || !p.playWhenReady || switching() || retryJob?.isActive == true) {
+            bufferingSince = 0; lastProgressAt = now; stableSince = 0
+            return
+        }
+        when (p.playbackState) {
+            Player.STATE_BUFFERING -> {
+                stableSince = 0
+                if (bufferingSince == 0L) bufferingSince = now
+                else if (now - bufferingSince > BUFFERING_LIMIT_MS) recover("lädt seit ${BUFFERING_LIMIT_MS / 1000} s nicht")
+            }
+            Player.STATE_READY -> {
+                bufferingSince = 0
+                val pos = p.currentPosition
+                if (!p.isPlaying) { lastProgressAt = now; return }       // z. B. Ton kurz an andere App abgegeben
+                if (pos != lastPos) {
+                    lastPos = pos
+                    lastProgressAt = now
+                    if (stableSince == 0L) stableSince = now
+                    if (now - stableSince > STABLE_MS) { urlRetries = 0; rounds = 0 }
+                } else if (now - lastProgressAt > FROZEN_LIMIT_MS) recover("Bild steht")
+            }
+            else -> bufferingSince = 0
+        }
+    }
+
+    /** Neu verbinden: dieselbe Adresse (2×), dann Alternativen, dann immer wieder mit wachsender Pause (max. 30 s). */
+    private fun recover(reason: String) {
+        val item = current() ?: return
+        if (!item.live || switching()) return
+        retryJob?.cancel()
+        bufferingSince = 0; stableSince = 0; lastPos = -1; lastProgressAt = SystemClock.elapsedRealtime()
+        val url: String
+        val wait: Long
+        when {
+            urlRetries < 2 -> {
+                urlRetries++
+                url = currentUrl ?: item.url
+                wait = if (urlRetries == 1) 300L else 2_000L
+                onMessage?.invoke("${item.title}\n$reason – verbinde neu …", 4000)
+            }
+            altIndex < item.alternatives.size -> {
+                url = item.alternatives[altIndex++]
+                urlRetries = 0
+                wait = 0L
+                onMessage?.invoke("${item.title}\nQuelle gestört – versuche Alternative $altIndex …", 4000)
+            }
+            else -> {
+                rounds++
+                altIndex = 0
+                urlRetries = 0
+                url = item.url
+                wait = (5_000L * rounds).coerceAtMost(30_000L)
+                onMessage?.invoke("${item.title}\nStream nicht erreichbar – neuer Versuch in ${wait / 1000} s" +
+                    if (items.size > 1) "\n▲/▼: anderer Sender" else "", wait.coerceAtLeast(6_000L))
+            }
+        }
+        retryJob = scope.launch {
+            delay(wait)
+            retryJob = null
+            if (current() === item && player?.playWhenReady == true) start(item, url)
+        }
+    }
+
+    private fun metadata(item: PlayItem, subtitle: String?): MediaMetadata =
+        MediaMetadata.Builder()
+            .setTitle(item.title)
+            .setDisplayTitle(item.title)
+            .setArtist(subtitle ?: if (item.live) "Live-TV · StreamDock" else "StreamDock")
+            .apply { item.logo?.takeIf { it.startsWith("http") }?.let { setArtworkUri(Uri.parse(it)) } }
+            .build()
+
+    private fun start(item: PlayItem, url: String) {
+        val p = player ?: return
+        currentUrl = url
+        pausedAt = 0
+        bufferingSince = 0; lastPos = -1; stableSince = 0; lastProgressAt = SystemClock.elapsedRealtime()
+        p.setMediaItem(MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null)).build())
+        p.prepare()
+        p.playWhenReady = true
+    }
+
+    private fun handleError(e: PlaybackException) {
+        val p = player ?: return
+        if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+            p.seekToDefaultPosition()
+            p.prepare()
+            return
+        }
+        if (switching()) return                      // gleich startet ohnehin ein anderer Sender
+        val item = current() ?: return
+        if (item.live) { recover("Verbindung unterbrochen (${e.errorCodeName.removePrefix("ERROR_CODE_")})"); return }
+        if (altIndex < item.alternatives.size) {
+            val url = item.alternatives[altIndex++]
+            onMessage?.invoke("${item.title}\nQuelle gestört – versuche Alternative $altIndex …", 4000)
+            start(item, url)
+            return
+        }
+        onMessage?.invoke("${item.title}\nStream nicht verfügbar (${e.errorCodeName})", 8000)
+    }
+
+    /** Jetzt/Danach holen – fürs Fenster und für Sperrbildschirm/Benachrichtigung. */
+    fun loadEpg() {
+        val item = current() ?: return
+        val pl: PlaylistConfig = PlaybackQueue.playlists[item.sourceId] ?: return
+        val id = item.streamId ?: return
+        if (!item.live || pl.type != PlaylistConfig.Type.XTREAM || !::app.isInitialized) return
+        val repo = (app as StreamDockApp).repo
+        epgJob?.cancel()
+        epgJob = scope.launch {
+            val epg = withContext(Dispatchers.IO) { runCatching { repo.xtream(pl).shortEpg(id) }.getOrNull() }
+            if (epg.isNullOrEmpty() || current() !== item) return@launch
+            val now = System.currentTimeMillis() / 1000
+            val lines = epg.filter { it.end == 0L || it.end > now }.take(2).mapIndexed { i, e ->
+                val span = if (e.start > 0) "${time.format(Date(e.start * 1000))}–${time.format(Date(e.end * 1000))}  " else ""
+                (if (i == 0) "Jetzt: " else "Danach: ") + span + e.title
+            }
+            if (lines.isEmpty()) return@launch
+            onEpg?.invoke(item, lines)
+            // Sendung auch am Sperrbildschirm zeigen (gleiche Adresse → läuft ohne Unterbrechung weiter)
+            val p = player ?: return@launch
+            val mi = p.currentMediaItem ?: return@launch
+            if (p.mediaItemCount == 1 && mi.localConfiguration?.uri?.toString() == currentUrl) {
+                p.replaceMediaItem(0, mi.buildUpon().setMediaMetadata(metadata(item, lines[0].removePrefix("Jetzt: "))).build())
+            }
+        }
+    }
+
+    /** Wiedergabe ganz beenden: Player freigeben, Hintergrund-Dienst und Benachrichtigung weg. */
+    fun stop(ctx: Context) {
+        epgJob?.cancel()
+        watchJob?.cancel()
+        retryJob?.cancel()
+        zapJob?.cancel()
+        player?.let { it.stop(); it.release() }
+        player = null
+        currentUrl = null
+        ctx.applicationContext.stopService(Intent(ctx.applicationContext, PlaybackService::class.java))
+    }
+}
+
+/** Für Sperrbildschirm, Benachrichtigung und Bild-im-Bild: ⏮/⏭ schalten bei Live-TV den Sender um. */
+@OptIn(UnstableApi::class)
+class ZapPlayer(player: Player) : ForwardingPlayer(player) {
+    private val zapCommands = intArrayOf(
+        Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,
+        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+    )
+
+    override fun getAvailableCommands(): Player.Commands {
+        val c = super.getAvailableCommands()
+        return if (Playback.canZap()) c.buildUpon().addAll(*zapCommands).build() else c
+    }
+
+    override fun isCommandAvailable(command: Int): Boolean =
+        (Playback.canZap() && command in zapCommands) || super.isCommandAvailable(command)
+
+    override fun hasNextMediaItem() = Playback.canZap() || super.hasNextMediaItem()
+    override fun hasPreviousMediaItem() = Playback.canZap() || super.hasPreviousMediaItem()
+    override fun seekToNext() { if (!Playback.zap(+1)) super.seekToNext() }
+    override fun seekToPrevious() { if (!Playback.zap(-1)) super.seekToPrevious() }
+    override fun seekToNextMediaItem() { if (!Playback.zap(+1)) super.seekToNextMediaItem() }
+    override fun seekToPreviousMediaItem() { if (!Playback.zap(-1)) super.seekToPreviousMediaItem() }
+}

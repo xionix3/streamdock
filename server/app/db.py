@@ -1,0 +1,197 @@
+"""SQLite-Speicher für StreamDock Sync. Eine Datei, keine weiteren Dienste nötig."""
+from __future__ import annotations
+
+import os
+import sqlite3
+import threading
+import time
+
+SCHEMA = """
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS users (
+    id              INTEGER PRIMARY KEY,
+    username        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    display_name    TEXT,
+    password_hash   TEXT NOT NULL,
+    is_admin        INTEGER NOT NULL DEFAULT 0,
+    can_add_sources INTEGER NOT NULL DEFAULT 1,
+    disabled        INTEGER NOT NULL DEFAULT 0,
+    totp_secret     TEXT,
+    totp_last_step  INTEGER NOT NULL DEFAULT 0,
+    created_at      INTEGER NOT NULL
+);
+-- owner_id NULL = vom Admin verwaltete Quelle (kann Benutzern zugewiesen werden)
+CREATE TABLE IF NOT EXISTS sources (
+    id          TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    type        TEXT NOT NULL CHECK (type IN ('xtream', 'm3u')),
+    server      TEXT NOT NULL DEFAULT '',
+    username    TEXT NOT NULL DEFAULT '',
+    password    TEXT NOT NULL DEFAULT '',
+    m3u_url     TEXT NOT NULL DEFAULT '',
+    owner_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS assignments (
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    source_id TEXT NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, source_id)
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    device     TEXT,
+    created_at INTEGER NOT NULL,
+    last_seen  INTEGER NOT NULL
+);
+-- Sitzungen der Weboberfläche (nur Admins, getrennt von Geräte-Sitzungen)
+CREATE TABLE IF NOT EXISTS admin_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    ip         TEXT,
+    created_at INTEGER NOT NULL,
+    last_seen  INTEGER NOT NULL
+);
+-- Gerät hinzufügen ohne Tippen: 'invite' = ein angemeldetes Gerät lädt ein (Code einmal einlösbar),
+-- 'pair' = ein neues Gerät (z. B. /tv) wartet auf Freigabe von einem angemeldeten Gerät
+CREATE TABLE IF NOT EXISTS pairings (
+    code        TEXT PRIMARY KEY,
+    kind        TEXT NOT NULL,
+    secret_hash TEXT,
+    user_id     INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    device      TEXT,
+    token       TEXT,
+    created_at  INTEGER NOT NULL,
+    expires_at  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS crash_reports (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    device     TEXT,
+    version    TEXT,
+    text       TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+-- Senderlisten der Anbieter (vom EPG-Dienst gefüllt, für die Suche in der Verwaltung)
+CREATE TABLE IF NOT EXISTS channels (
+    source_id TEXT NOT NULL,
+    stream_id TEXT NOT NULL,
+    name      TEXT NOT NULL,
+    key       TEXT NOT NULL,
+    epg_id    TEXT,
+    category  TEXT,
+    logo      TEXT,
+    num       INTEGER,
+    PRIMARY KEY (source_id, stream_id)
+);
+-- Gemeinsame Senderlisten: vom Admin zusammengestellt, bei zugeordneten Benutzern als Favoriten-Gruppe
+CREATE TABLE IF NOT EXISTS shared_lists (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    entries    TEXT NOT NULL DEFAULT '[]',
+    sorted_az  INTEGER NOT NULL DEFAULT 1,
+    updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS shared_list_users (
+    list_id    TEXT NOT NULL REFERENCES shared_lists(id) ON DELETE CASCADE,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    group_name TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (list_id, user_id)
+);
+-- Fernsehprogramm, bereits den Sendern zugeordnet
+CREATE TABLE IF NOT EXISTS epg (
+    source_id TEXT NOT NULL,
+    stream_id TEXT NOT NULL,
+    start     INTEGER NOT NULL,
+    stop      INTEGER NOT NULL,
+    title     TEXT NOT NULL,
+    descr     TEXT NOT NULL DEFAULT '',
+    ft        TEXT NOT NULL DEFAULT ''   -- für die Suche: Titel + Text ohne Akzente, klein
+);
+CREATE INDEX IF NOT EXISTS epg_by_channel ON epg (source_id, stream_id, start);
+CREATE TABLE IF NOT EXISTS user_data (
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       TEXT NOT NULL,
+    version    INTEGER NOT NULL,
+    data       TEXT NOT NULL,
+    device     TEXT,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, name)
+);
+"""
+
+_lock = threading.Lock()
+_path = None
+
+
+def init(path: str) -> None:
+    global _path
+    _path = path
+    d = os.path.dirname(os.path.abspath(path))
+    os.makedirs(d, exist_ok=True)
+    # Temp-Dateien von SQLite (Sortieren, Index bauen) neben die Datenbank statt nach /tmp:
+    # /tmp ist im Container oft ein kleines tmpfs (Debian 13) bzw. per PrivateTmp abgeschottet
+    tmp = os.path.join(d, "tmp")
+    os.makedirs(tmp, exist_ok=True)
+    os.environ.setdefault("SQLITE_TMPDIR", tmp)
+    c = connect()
+    try:
+        c.execute("PRAGMA journal_mode = WAL")
+        c.executescript(SCHEMA)
+        migrate(c)
+    finally:
+        c.close()
+
+
+def migrate(c: sqlite3.Connection) -> None:
+    """Ältere Datenbanken anheben. Zugangsdaten liegen jetzt pro Benutzer in der Zuweisung."""
+    # Pro Gerät: Einstellungen mit den anderen Geräten abgleichen? (NULL = noch nicht gefragt)
+    if "settings_sync" not in {r[1] for r in c.execute("PRAGMA table_info(sessions)")}:
+        c.execute("ALTER TABLE sessions ADD COLUMN settings_sync INTEGER")
+    if "ft" not in {r[1] for r in c.execute("PRAGMA table_info(epg)")}:
+        c.execute("ALTER TABLE epg ADD COLUMN ft TEXT NOT NULL DEFAULT ''")
+    cols = {r[1] for r in c.execute("PRAGMA table_info(assignments)")}
+    if "username" not in cols:
+        c.execute("ALTER TABLE assignments ADD COLUMN username TEXT NOT NULL DEFAULT ''")
+        c.execute("ALTER TABLE assignments ADD COLUMN password TEXT NOT NULL DEFAULT ''")
+        c.execute("ALTER TABLE assignments ADD COLUMN m3u_url TEXT NOT NULL DEFAULT ''")
+        # Bisher standen die Zugangsdaten am Anbieter -> in jede Zuweisung übernehmen
+        c.execute(
+            "UPDATE assignments SET "
+            "username = (SELECT s.username FROM sources s WHERE s.id = assignments.source_id), "
+            "password = (SELECT s.password FROM sources s WHERE s.id = assignments.source_id)"
+        )
+
+
+def connect() -> sqlite3.Connection:
+    c = sqlite3.connect(_path, timeout=10, isolation_level=None)
+    c.row_factory = sqlite3.Row
+    c.execute("PRAGMA foreign_keys = ON")
+    return c
+
+
+class tx:
+    """Schreibtransaktion (seriell, damit SQLite nie 'database is locked' meldet)."""
+
+    def __enter__(self) -> sqlite3.Connection:
+        _lock.acquire()
+        self.c = connect()
+        self.c.execute("BEGIN IMMEDIATE")
+        return self.c
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            self.c.execute("ROLLBACK" if exc_type else "COMMIT")
+        finally:
+            self.c.close()
+            _lock.release()
+        return False
+
+
+def now() -> int:
+    return int(time.time())

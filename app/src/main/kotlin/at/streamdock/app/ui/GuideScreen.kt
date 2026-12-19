@@ -1,0 +1,338 @@
+@file:OptIn(ExperimentalTvMaterial3Api::class)
+
+package at.streamdock.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Text
+import at.streamdock.app.data.Guide
+import at.streamdock.app.data.XtreamClient.EpgEntry
+import at.streamdock.core.IndexedChannel
+import at.streamdock.core.MediaKind
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.material3.Text as M3Text
+
+private const val HOURS = 36
+
+/** TV-Programm: Raster (Sender × Zeit), scrollbar, plus Suche über alle Sendungen. */
+@Composable
+fun GuideScreen(s: UiState, vm: AppViewModel) {
+    val ui = LocalUi.current
+    val guide by vm.guide.collectAsStateWithLifecycle()
+    val loading by vm.guideLoading.collectAsStateWithLifecycle()
+    val keyboard = LocalSoftwareKeyboardController.current
+    var query by rememberSaveable { mutableStateOf("") }
+    val groups = remember(s.favorites, s.groups) { vm.liveFavoriteGroups() }
+    var chosen by rememberSaveable { mutableStateOf(groups.firstOrNull()?.let { "g:$it" } ?: "all") }
+    val selection = if (chosen.startsWith("g:") && chosen.removePrefix("g:") !in groups) "all" else chosen
+    var pickCategory by remember { mutableStateOf(false) }
+    var detail by remember { mutableStateOf<Pair<IndexedChannel, EpgEntry>?>(null) }
+    var channelFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    val channels = remember(guide, s.catalog, s.resolutions, selection) { vm.guideChannelsFor(selection) }
+    val liveCats = s.categories[MediaKind.LIVE].orEmpty().filter { it.key != "*" }
+
+    Column(Modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = query, onValueChange = { query = it }, singleLine = true,
+            placeholder = { M3Text("Sender oder Sendung suchen …") },
+            leadingIcon = { SdIcon(Icons.Rounded.Search, tint = Palette.Muted) },
+            trailingIcon = if (query.isNotEmpty()) ({ IconAction(Icons.Rounded.Close, onClick = { query = "" }) }) else null,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Palette.Accent, unfocusedBorderColor = Palette.Line,
+                focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
+                focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+        if (query.isBlank()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            groups.forEach { g -> FocusChip(g, selection == "g:$g", icon = Icons.Rounded.Star) { chosen = "g:$g" } }
+            FocusChip("Alle Sender", selection == "all") { chosen = "all" }
+            val cat = liveCats.firstOrNull { "c:${it.key}" == selection }
+            FocusChip(cat?.name ?: "Kategorie …", cat != null, icon = Icons.Rounded.Folder) { pickCategory = true }
+            if (s.account != null) FocusChip(if (loading) "Lädt …" else "Neu laden", false, icon = Icons.Rounded.Refresh) { vm.refreshGuideNow() }
+        }
+        val g = guide
+        when {
+            g == null && s.account == null -> EmptyState(
+                Icons.Rounded.CalendarMonth, "Programm kommt vom StreamDock-Server",
+                "Melde dich in den Einstellungen an deinem Server an – er sammelt das Programm aller Sender automatisch.",
+            )
+            g == null -> EmptyState(
+                Icons.Rounded.CalendarMonth, if (loading) "Programm wird geladen …" else "Noch kein Programm",
+                "Der Server holt das Programm automatisch. Beim ersten Mal kann das ein paar Minuten dauern.",
+            )
+            query.isNotBlank() -> GuideSearch(vm, g, query, onChannel = { channelFor = it }) { c, e -> detail = c to e }
+            channels.isEmpty() -> EmptyState(Icons.Rounded.CalendarMonth, "Keine Sender", "In dieser Auswahl ist kein Live-Sender.")
+            else -> GuideGrid(vm, channels, g, nameWidth = if (ui.phone) 92.dp else 200.dp, dpPerMin = if (ui.phone) 3f else 4f) { c, e -> detail = c to e }
+        }
+    }
+    if (pickCategory) {
+        ActionDialog("Kategorie wählen", liveCats.map { c -> c.name to { chosen = "c:${c.key}" } }) { pickCategory = false }
+    }
+    channelFor?.let { c -> guide?.let { g -> ChannelProgrammeDialog(vm, g, c, onPick = { e -> detail = c to e }) { channelFor = null } } }
+    detail?.let { (c, e) -> ProgrammeDetail(s, vm, c, e) { detail = null } }
+}
+
+/** Programm eines Senders (aus der Suche). */
+@Composable
+private fun ChannelProgrammeDialog(vm: AppViewModel, guide: Guide, c: IndexedChannel, onPick: (EpgEntry) -> Unit, onDismiss: () -> Unit) {
+    val now = System.currentTimeMillis() / 1000
+    val list = guide.forChannel(c.channel.uid).filter { it.end == 0L || it.end > now }
+    DialogFrame(c.channel.name, onDismiss) {
+        ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
+        Spacer(Modifier.height(10.dp))
+        if (list.isEmpty()) Hint("Für diesen Sender gibt es kein Programm.")
+        var lastDay = ""
+        list.forEach { e ->
+            val day = Guide.dayLabel(e.start)
+            if (day != lastDay) {
+                lastDay = day
+                Text(day, fontSize = 13.sp, color = Palette.Accent, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+            }
+            val running = e.start <= now && now < e.end
+            FocusItem(onClick = { onPick(e) }) {
+                Text("${hm(e.start)}–${hm(e.end)}", fontSize = 13.sp, color = if (running) Palette.Accent else LocalMuted(), modifier = Modifier.width(92.dp))
+                Text(e.title, fontSize = 14.sp, fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (running) Badge("läuft", Palette.Ok)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideGrid(
+    vm: AppViewModel, channels: List<IndexedChannel>, guide: Guide, nameWidth: Dp, dpPerMin: Float,
+    onPick: (IndexedChannel, EpgEntry) -> Unit,
+) {
+    val ui = LocalUi.current
+    var now by remember { mutableLongStateOf(System.currentTimeMillis() / 1000) }
+    LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() / 1000 } }
+    val start = remember { (System.currentTimeMillis() / 1000 / 1800) * 1800 - 1800 }
+    val end = start + HOURS * 3600L
+    val h = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val pxPerSec = with(LocalDensity.current) { dpPerMin.dp.toPx() } / 60f
+    fun xOf(t: Long): Dp = ((t - start) / 60f * dpPerMin).dp
+    val total = xOf(end)
+    LaunchedEffect(Unit) { h.scrollTo(((now - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)) }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(nameWidth)) {
+                FocusChip("Jetzt", false) { scope.launch { h.animateScrollTo(((now - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)) } }
+            }
+            Box(Modifier.weight(1f).horizontalScroll(h)) {
+                Box(Modifier.width(total).height(26.dp)) {
+                    var t = start
+                    while (t < end) {
+                        val label = if (hm(t) == "00:00" || t == start) "${Guide.dayLabel(t)} ${hm(t)}" else hm(t)
+                        Text(label, color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.offset(x = xOf(t) + 4.dp).padding(top = 5.dp))
+                        t += 1800
+                    }
+                    Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent))
+                }
+            }
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = ContentPadding) {
+            items(channels, key = { it.channel.uid }) { c ->
+                val entries = guide.forChannel(c.channel.uid)
+                Row(Modifier.fillMaxWidth().height(if (ui.phone) 66.dp else 60.dp).padding(vertical = 2.dp)) {
+                    Pressable(
+                        onClick = { vm.play(listOf(c), 0) },
+                        modifier = Modifier.width(nameWidth).fillMaxHeight(),
+                        shape = RoundedCornerShape(8.dp), container = Palette.Panel, focusScale = 1f,
+                    ) {
+                        Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (ui.phone) {
+                                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Logo(c.channel.logo, c.channel.name)
+                                    Text(c.channel.name, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            } else {
+                                Logo(c.channel.logo, c.channel.name)
+                                Spacer(Modifier.width(8.dp))
+                                Text(c.channel.name, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(h)) {
+                        Box(Modifier.width(total).fillMaxHeight()) {
+                            for (e in entries) {
+                                val s0 = maxOf(e.start, start)
+                                val e0 = minOf(if (e.end > 0) e.end else e.start + 1800, end)
+                                if (e0 <= s0) continue
+                                val running = e.start <= now && now < e.end
+                                val past = e.end in 1..now
+                                Pressable(
+                                    onClick = { onPick(c, e) },
+                                    modifier = Modifier.offset(x = xOf(s0)).width(xOf(e0) - xOf(s0)).fillMaxHeight().padding(horizontal = 1.dp),
+                                    shape = RoundedCornerShape(6.dp), focusScale = 1f,
+                                    container = when {
+                                        running -> Palette.Accent.copy(alpha = 0.20f)
+                                        past -> Palette.Panel
+                                        else -> Palette.PanelHigh
+                                    },
+                                    contentColor = if (past) Palette.Muted else Palette.Text,
+                                ) {
+                                    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 5.dp)) {
+                                        Text(e.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal)
+                                        Text(hm(e.start), fontSize = 11.sp, maxLines = 1, color = LocalMuted())
+                                    }
+                                }
+                            }
+                            Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent.copy(alpha = 0.8f)))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideSearch(vm: AppViewModel, guide: Guide, query: String, onChannel: (IndexedChannel) -> Unit, onPick: (IndexedChannel, EpgEntry) -> Unit) {
+    var hits by remember { mutableStateOf<List<Guide.Hit>?>(null) }
+    var chans by remember { mutableStateOf<List<IndexedChannel>>(emptyList()) }
+    LaunchedEffect(query) {
+        delay(200)
+        chans = vm.searchChannels(query, 8)
+        hits = vm.searchGuide(query)
+    }
+    val list = hits
+    val now = System.currentTimeMillis() / 1000
+    LazyColumn(contentPadding = ContentPadding) {
+        if (chans.isNotEmpty()) {
+            item { Hint("Sender") }
+            items(chans) { c ->
+                val cur = guide.forChannel(c.channel.uid).firstOrNull { it.start <= now && now < it.end }
+                FocusItem(onClick = { onChannel(c) }, onLongClick = { vm.play(listOf(c), 0) }) {
+                    Logo(c.channel.logo, c.channel.name)
+                    Spacer(Modifier.width(10.dp))
+                    TwoLines(c.channel.name, cur?.let { "Jetzt: ${it.title}" } ?: c.channel.categoryName.orEmpty())
+                }
+            }
+            item { Spacer(Modifier.height(10.dp)) }
+        }
+        item {
+            Hint(when {
+                list == null -> "Sendungen: Suche …"
+                list.isEmpty() -> "Keine Sendung gefunden."
+                else -> "Sendungen (${list.size})"
+            })
+        }
+        items(list.orEmpty()) { hit ->
+            val e = hit.entry
+            val running = e.start <= now && now < e.end
+            FocusItem(onClick = { onPick(hit.channel, e) }) {
+                Column(Modifier.width(86.dp)) {
+                    Text(Guide.dayLabel(e.start), fontSize = 12.sp, color = if (running) Palette.Accent else LocalMuted())
+                    Text("${hm(e.start)}–${hm(e.end)}", fontSize = 13.sp)
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(e.title, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(listOf(hit.channel.channel.name, e.desc).filter { it.isNotBlank() }.joinToString(" · "),
+                        fontSize = 13.sp, color = LocalMuted(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (running) Badge("läuft", Palette.Ok)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: EpgEntry, onDismiss: () -> Unit) {
+    val now = System.currentTimeMillis() / 1000
+    val running = e.start <= now && now < e.end
+    val id = "${c.channel.uid}@${e.start}"
+    val has = s.reminders.any { it.id == id }
+    var desc by remember(e) { mutableStateOf(e.desc) }
+    LaunchedEffect(e) { if (desc.isBlank()) desc = vm.programmeDescription(c, e) }
+    DialogFrame(e.title, onDismiss) {
+        Text(
+            "${c.channel.name} · ${Guide.dayLabel(e.start)}, ${hm(e.start)}–${hm(e.end)}" + if (running) " · läuft" else "",
+            fontSize = 14.sp, color = if (running) Palette.Ok else Palette.Muted,
+        )
+        if (running && e.end > e.start) {
+            val f = ((now - e.start).toFloat() / (e.end - e.start)).coerceIn(0f, 1f)
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Palette.Line)) {
+                Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Palette.Accent))
+            }
+        }
+        if (desc.isNotBlank()) {
+            Spacer(Modifier.height(12.dp))
+            Text(desc, fontSize = 14.sp, color = Palette.Text, lineHeight = 21.sp)
+        }
+        Spacer(Modifier.height(18.dp))
+        Row {
+            when {
+                running -> ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
+                e.start > now && has -> ActionButton("Erinnerung entfernen") { vm.removeReminder(id); onDismiss() }
+                e.start > now -> {
+                    ActionButton("Erinnern") { vm.addReminder(c, e, c.channel.name); onDismiss() }
+                    Spacer(Modifier.width(10.dp))
+                    ActionButton("Umschalten", primary = false) { vm.addReminder(c, e, c.channel.name, switch = true); onDismiss() }
+                }
+                else -> {}
+            }
+            Spacer(Modifier.width(10.dp))
+            ActionButton("Schließen", primary = false) { onDismiss() }
+        }
+    }
+}

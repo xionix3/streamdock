@@ -1,0 +1,87 @@
+# Szenarien für die Favoriten-Zuordnung (identisch in allen Implementierungen)
+# Zeilen: title<TAB>Text | old/new<TAB>id<TAB>name<TAB>kategorie<TAB>epg | fav<TAB>id | expect<TAB>id-oder--<TAB>METHODE
+
+title	Qualitätszusatz geändert (HD -> ᴴᴰ)
+old	100	DE: SKY SPORT 1 HD	DE Sport	
+new	200	DE: SKY SPORT 1 ᴴᴰ	DE Sport	
+new	201	DE: SKY SPORT 2 HD	DE Sport	
+fav	100
+expect	200	SAME_KEY
+
+title	Präfix-Schreibweise geändert ('DE:' -> '|DE|')
+old	100	DE: Sky Sport Bundesliga 1	DE Sport	
+new	300	|DE| SKY SPORT BUNDESLIGA 1 FHD	DE Sport	
+new	301	|DE| SKY SPORT BUNDESLIGA 10 FHD	DE Sport	
+fav	100
+expect	300	SAME_KEY
+
+title	Mehrere Quellen: gleiche Qualität bevorzugen
+old	100	DE: SKY SPORT 1 FHD	DE Sport	
+new	400	DE: SKY SPORT 1 HD	DE Sport	
+new	401	DE: SKY SPORT 1 FHD	DE Sport	
+new	402	DE: SKY SPORT 1 4K	DE Sport	
+fav	100
+expect	401	SAME_KEY
+
+title	Alte ID existiert noch -> bleibt
+old	100	DE: SKY SPORT 1 HD	DE Sport	
+new	100	DE: SKY SPORT 1 HD	DE Sport	
+new	200	DE: SKY SPORT 1 HD	DE Sport	
+fav	100
+expect	100	SAME_ID
+
+title	Event-Kanal: Event wechselt, Platz bleibt
+old	41788	NFL  | 01 - 1pm Chiefs vs Broncos	NFL	
+new	51788	NFL  | 01 - TNF Bills @ Jets	NFL	
+new	51789	NFL  | 02 - 1pm Rams vs Seahawks	NFL	
+fav	41788
+expect	51788	SLOT
+
+title	Event-Kanal: leerer Platz bekommt Event
+old	41801	NFL  | 14 -	NFL	
+new	51801	NFL  | 14 - SNF Eagles vs Cowboys	NFL	
+new	51800	NFL  | 13 - MNF	NFL	
+fav	41801
+expect	51801	SLOT
+
+title	Nummern werden nie verwechselt
+old	100	DE: SKY SPORT 1 HD	DE Sport	
+new	201	DE: SKY SPORT 2 HD	DE Sport	
+new	210	DE: SKY SPORT 10 HD	DE Sport	
+fav	100
+expect	-	NONE
+
+title	EPG-ID verbindet umbenannten Sender
+old	100	DE: RTL Nitro HD	DE Unterhaltung	rtlnitro.de
+new	600	DE: NITRO HD	DE Unterhaltung	rtlnitro.de
+new	601	DE: RTL HD	DE Unterhaltung	rtl.de
+fav	100
+expect	600	EPG_ID
+
+title	Abkürzung beim Anbieter -> ähnlicher Name (zur Prüfung markiert)
+old	100	DE: Sky Sport Bundesliga 1 HD	DE Sport	
+new	700	DE: Sky Sport Bundesl. 1 HD	DE Sport	
+new	701	DE: Sky Sport Bundesl. 2 HD	DE Sport	
+fav	100
+expect	700	FUZZY
+
+title	Gleiche ID, Sender leicht umbenannt
+old	100	DE: Disney Channel HD	DE Kinder	
+new	100	DE: Disney Chanel HD	DE Kinder	
+fav	100
+expect	100	RENAMED_SAME_ID
+
+title	In der Verwaltung per Name angelegt ("ORF 1") findet "AT: ORF 1 HD"
+old	1	ORF 1	Verwaltung	
+new	500	AT: ORF 1 HD	AT| Österreich	
+new	501	DE: ORF 1	DE Sonstige	
+new	502	AT: ORF 2 HD	AT| Österreich	
+fav	1
+expect	500	NAME
+
+title	Per Name "ServusTV" findet "|AT| SERVUS TV HD" (Leerzeichen egal)
+old	1	ServusTV	Verwaltung	
+new	600	|AT| SERVUS TV HD	AT| Österreich	
+new	601	|AT| ORF 1 HD	AT| Österreich	
+fav	1
+expect	600	NAME

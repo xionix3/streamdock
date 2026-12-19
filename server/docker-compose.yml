@@ -1,0 +1,16 @@
+# Alternative zu Proxmox: docker compose up -d --build
+# Einrichtungscode danach: docker compose exec sync python -m app.cli setup-code
+services:
+  sync:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./data:/data
+    environment:
+      # Verwaltung nur aus diesen Netzen erreichbar (Standard: private Netze). "*" = überall (nicht empfohlen)
+      # STREAMDOCK_ADMIN_NETWORKS: "192.168.0.0/16"
+      # IP deines Reverse-Proxys (z. B. Nginx Proxy Manager), damit die echte Client-IP erkannt wird
+      # STREAMDOCK_TRUSTED_PROXIES: "192.168.1.10"
+      STREAMDOCK_DB: /data/streamdock.db

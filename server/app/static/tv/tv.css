@@ -1,0 +1,137 @@
+/* StreamDock im Browser des Fernsehers – entworfen für 1920x1080, wird auf die Fenstergröße skaliert. */
+html, body { margin: 0; padding: 0; background: #0d0f13; overflow: hidden; width: 100%; height: 100%; }
+body { font-family: "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; color: #eef0f3; }
+#root { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+  background: radial-gradient(ellipse at 88% 4%, rgba(79,195,247,0.14), rgba(13,15,19,0) 55%), #0d0f13; overflow: hidden; }
+.hidden { display: none !important; }
+.dim { color: #8e98a3; }
+.small { font-size: 22px; }
+.accent { color: #4fc3f7; }
+.err { color: #ff8a80; font-size: 26px; min-height: 36px; margin-top: 18px; }
+
+/* Anmeldung */
+#login { position: absolute; left: 160px; top: 150px; width: 1600px; height: 800px; }
+#lform { position: absolute; left: 0; top: 0; width: 760px; }
+#lpair { position: absolute; left: 900px; top: 10px; width: 640px; }
+#lpair h2 { font-size: 34px; font-weight: 500; margin: 0 0 22px; }
+#lqrbox { width: 340px; height: 340px; background: #fff; border-radius: 16px; padding: 10px; box-sizing: border-box; }
+#lqr { width: 320px; height: 320px; display: block; }
+#lcode { font-size: 54px; letter-spacing: 8px; margin: 18px 0 8px; font-family: monospace; }
+#lpair p { font-size: 22px; }
+#login h1 { font-size: 56px; font-weight: 500; margin: 8px 0 10px; }
+#login p { font-size: 26px; margin: 0 0 30px; }
+.brand { color: #4fc3f7; font-size: 24px; letter-spacing: 2px; }
+.field { display: block; width: 760px; box-sizing: border-box; font-size: 32px; padding: 18px 22px; margin: 0 0 18px;
+  background: #171a20; color: #eef0f3; border: 2px solid #2a3038; border-radius: 14px; outline: none; }
+.field.focus, .field:focus { border-color: #4fc3f7; }
+.button { display: inline-block; font-size: 30px; padding: 16px 40px; border-radius: 40px; background: #263040; color: #eef0f3; }
+.button.focus { background: #4fc3f7; color: #0d0f13; }
+
+/* Kopf, Seitenleiste */
+#head { position: absolute; left: 160px; right: 60px; top: 26px; height: 50px; font-size: 24px; }
+#brand { color: #4fc3f7; letter-spacing: 1px; position: absolute; left: 0; top: 10px; }
+#acct { color: #8e98a3; position: absolute; right: 230px; top: 12px; font-size: 22px; }
+#clock { position: absolute; right: 0; top: 0; font-size: 38px; }
+#rail { position: absolute; left: 0; top: 0; width: 120px; height: 1080px; z-index: 5; }
+#rail.open { width: 520px; background: linear-gradient(90deg, rgba(13,15,19,0.97) 60%, rgba(13,15,19,0)); }
+.ritem { position: absolute; left: 34px; height: 64px; width: 460px; border-radius: 32px; }
+.ritem svg { position: absolute; left: 10px; top: 10px; width: 44px; height: 44px; fill: none; stroke: #eef0f3; stroke-width: 2.4; }
+.ritem span { position: absolute; left: 86px; top: 14px; font-size: 30px; color: #8e98a3; display: none; white-space: nowrap; }
+#rail.open .ritem span { display: block; }
+.ritem.cur svg { stroke: #0d0f13; }
+.ritem .dot { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 32px; background: #4fc3f7; }
+.ritem svg, .ritem span { z-index: 1; }
+#rail.open .ritem.sel span { color: #fff; }
+#rail.open .ritem.sel { background: rgba(255,255,255,0.08); }
+
+/* Infofläche oben */
+#hero { position: absolute; left: 160px; top: 92px; width: 1030px; height: 380px; }
+.logo { background: rgba(255,255,255,0.07); border-radius: 10px; overflow: hidden; text-align: center; color: #8e98a3;
+  font-weight: 600; }
+.logo img { width: 100%; height: 100%; object-fit: contain; }
+.logo.big { position: absolute; left: 0; top: 4px; width: 220px; height: 124px; line-height: 124px; font-size: 40px; }
+#htitle { position: absolute; left: 244px; top: 0; width: 786px; font-size: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hsub { position: absolute; left: 244px; top: 74px; width: 786px; font-size: 25px; color: #8e98a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hwhen { position: absolute; left: 0; top: 150px; font-size: 25px; color: #4fc3f7; }
+#hnow { position: absolute; left: 0; top: 186px; width: 1030px; font-size: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hbar { position: absolute; left: 0; top: 248px; width: 560px; }
+#hnext { position: absolute; left: 0; top: 274px; width: 1030px; font-size: 25px; color: #b8c0c8; }
+.bar { height: 6px; background: #262c35; border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: #4fc3f7; }
+
+/* Vorschau oben rechts */
+#pv { position: absolute; left: 1220px; top: 92px; width: 636px; height: 356px; border: 2px solid rgba(255,255,255,0.18);
+  border-radius: 18px; background: #000; color: #626b75; font-size: 26px; text-align: center; line-height: 356px; }
+#pvlabel { position: absolute; left: 1220px; top: 456px; width: 640px; text-align: right; font-size: 23px; color: #8e98a3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#video { position: absolute; background: #000; z-index: 3; }
+#video.preview { left: 1222px; top: 94px; width: 636px; height: 356px; border-radius: 16px; }
+#video.full { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; }
+
+/* Reiter */
+#tabs { position: absolute; left: 160px; top: 498px; width: 1700px; height: 52px; white-space: nowrap; overflow: hidden; }
+.tab { display: inline-block; height: 52px; line-height: 52px; padding: 0 30px; margin-right: 10px; border-radius: 26px;
+  font-size: 26px; color: #8e98a3; }
+.tab.cur { background: #4fc3f7; color: #0d0f13; }
+.tabmore { float: right; line-height: 52px; font-size: 24px; color: #8e98a3; }
+
+/* Listen */
+#content { position: absolute; left: 140px; top: 556px; width: 1760px; height: 464px; }
+.glass { position: absolute; background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+  border: 2px solid rgba(255,255,255,0.12); border-radius: 22px; overflow: hidden; }
+.list { position: absolute; overflow: hidden; }
+.row { position: absolute; left: 0; right: 0; white-space: nowrap; overflow: hidden; border-radius: 8px; }
+.row.sel { background: #203c4c; }
+.row.sel.off { background: rgba(255,255,255,0.05); }
+.row .num { position: absolute; left: 8px; width: 54px; text-align: right; color: #626b75; font-size: 23px; }
+.row .lg { position: absolute; width: 96px; height: 54px; line-height: 54px; font-size: 18px; }
+.row .nm { position: absolute; font-size: 30px; overflow: hidden; text-overflow: ellipsis; }
+.row .pt { position: absolute; font-size: 27px; overflow: hidden; text-overflow: ellipsis; }
+.row .sm { position: absolute; font-size: 23px; color: #8e98a3; overflow: hidden; text-overflow: ellipsis; }
+.row .bar { position: absolute; width: 150px; }
+.row .star { position: absolute; color: #ffb74d; font-size: 28px; }
+.row .chk { position: absolute; width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.6); border-radius: 8px; }
+.row .chk.on { background: #4fc3f7; border-color: #4fc3f7; }
+.row .chk.on:after { content: "✓"; position: absolute; left: 4px; top: -4px; color: #0d0f13; font-size: 28px; font-weight: 700; }
+.row .acc { color: #4fc3f7; }
+.empty { position: absolute; left: 30px; top: 30px; font-size: 28px; color: #8e98a3; }
+.scroll { position: absolute; right: 4px; width: 4px; border-radius: 2px; background: rgba(255,255,255,0.25); }
+.coltitle { position: absolute; top: -50px; font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coltitle .dim { font-size: 22px; }
+.act { position: absolute; left: 14px; right: 14px; height: 58px; line-height: 58px; padding: 0 20px; border-radius: 29px;
+  font-size: 26px; background: rgba(255,255,255,0.06); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act.sel { background: #4fc3f7; color: #0d0f13; }
+.act.sel.off { background: rgba(79,195,247,0.25); color: #eef0f3; }
+.marked { position: absolute; left: 20px; right: 14px; font-size: 22px; color: #b8c0c8; line-height: 30px; }
+
+/* Tastenzeile */
+#keys { position: absolute; left: 60px; right: 60px; top: 1030px; height: 40px; font-size: 24px; white-space: nowrap; }
+#keys .k { display: inline-block; margin-right: 46px; }
+#keys .k i { display: inline-block; width: 6px; height: 28px; vertical-align: middle; margin-right: 10px; }
+#keys .hint { position: absolute; right: 0; top: 2px; color: #8e98a3; font-size: 22px; }
+
+/* Vollbild-Einblendung */
+#osd { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 30; }
+#oinfo { position: absolute; left: 80px; right: 80px; bottom: 60px; height: 220px; border-radius: 24px;
+  background: rgba(13,15,19,0.86); border: 2px solid rgba(255,255,255,0.12); }
+#ologo { position: absolute; left: 30px; top: 30px; width: 220px; height: 124px; line-height: 124px; font-size: 40px; }
+#otitle { position: absolute; left: 280px; top: 26px; right: 30px; font-size: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#onow { position: absolute; left: 280px; top: 92px; right: 30px; font-size: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#obar { position: absolute; left: 280px; top: 140px; width: 600px; }
+#onext { position: absolute; left: 280px; top: 158px; right: 30px; font-size: 25px; color: #b8c0c8; }
+#ohint { position: absolute; right: 30px; top: 190px; font-size: 20px; color: #8e98a3; }
+#olist { position: absolute; left: 60px; top: 60px; width: 760px; height: 700px; border-radius: 24px;
+  background: rgba(13,15,19,0.9); border: 2px solid rgba(255,255,255,0.12); }
+
+/* Auswahl-Fenster, Meldungen */
+#modal { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: rgba(0,0,0,0.55); z-index: 40; }
+#modal .box { position: absolute; left: 560px; top: 160px; width: 800px; min-height: 200px; border-radius: 24px; padding: 30px;
+  box-sizing: border-box; background: #171a20; border: 2px solid rgba(255,255,255,0.14); }
+#modal h2 { margin: 0 0 16px; font-size: 34px; font-weight: 500; }
+#mtext { font-size: 26px; color: #b8c0c8; margin-bottom: 14px; }
+#mlist { position: relative; height: 620px; }
+#modal .field { width: 740px; }
+#toast { position: absolute; left: 310px; width: 1300px; top: 930px; min-height: 60px; padding: 14px 24px; box-sizing: border-box;
+  background: #263040; border-radius: 16px; font-size: 26px; text-align: center; z-index: 50; }
+#busy { position: absolute; left: 760px; top: 440px; width: 400px; height: 120px; line-height: 120px; text-align: center;
+  font-size: 30px; background: #171a20; border-radius: 20px; z-index: 45; }

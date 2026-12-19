@@ -1,0 +1,217 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Version 1.2.<Build>: Build = Laufnummer + 200. Liegt über allen Builds aus der Zeit vor dem öffentlichen Repository
+# (bis 1.1.16x), damit Updates darüber installiert werden und Google Play eine steigende Versionsnummer bekommt.
+env:
+  VERSION_BASE: "1.2"
+  BUILD_OFFSET: "200"
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ------------------------------------------------------------------ Android, Enigma2, Sync-Server
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Veröffentlicht wird nur mit Release-Schlüssel (Secrets fehlen bei Pull-Requests aus Forks)
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version festlegen
+        run: |
+          B=$(( ${{ github.run_number }} + BUILD_OFFSET ))
+          echo "STREAMDOCK_BUILD=$B" >> "$GITHUB_ENV"
+          echo "STREAMDOCK_VERSION=$VERSION_BASE.$B" >> "$GITHUB_ENV"
+          echo "Version $VERSION_BASE.$B"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Release-Schlüssel (aus Secrets)
+        if: env.HAS_KEY == 'true'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Tests Kernlogik (Kotlin)
+        run: ./gradlew :core:test --stacktrace
+
+      - name: Tests Sync-Server
+        run: |
+          python3 -m venv /tmp/sv
+          /tmp/sv/bin/pip install -q -r server/requirements.txt httpx
+          /tmp/sv/bin/python server/tests/test_server.py
+
+      - name: Tests Enigma2-Plugin (Python)
+        run: |
+          python3 enigma2/tests/test_spec.py
+          python3 enigma2/tests/test_update.py
+          python3 enigma2/tests/test_account.py
+          python3 -m venv /tmp/e2
+          /tmp/e2/bin/pip install -q pillow pyflakes
+          /tmp/e2/bin/python enigma2/tests/test_ui.py
+          /tmp/e2/bin/python -m pyflakes enigma2/StreamDock enigma2/tests/*.py enigma2/scripts/make_assets.py
+          /tmp/e2/bin/python enigma2/tests/screenshots.py /tmp/enigma2-screens
+
+      - name: Android bauen (APK direkt, App-Bundle für Google Play)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleDirectRelease :app:bundlePlayRelease --stacktrace
+          python3 scripts/check-16kb.py app/build/outputs/apk/direct/release/app-direct-release.apk app/build/outputs/bundle/playRelease/app-play-release.aab
+
+      - name: Enigma2-Paket + Proxmox-Installer bauen
+        run: |
+          python3 enigma2/build_ipk.py dist
+          python3 server/deploy/build_proxmox.py dist /tmp/sv/bin/python   # prüft: eingepackter Server startet
+          bash -n dist/streamdock-sync-proxmox.sh
+          cp app/build/outputs/apk/direct/release/app-direct-release.apk dist/StreamDock.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab dist/StreamDock-GooglePlay.aab
+          ls -la dist
+
+      - name: Veröffentlichen (Android, Enigma2, Sync-Server) und als neueste markieren
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STREAMDOCK_NOTIFY_URL: ${{ vars.STREAMDOCK_NOTIFY_URL }}
+        run: bash .github/publish.sh --latest dist/StreamDock.apk dist/StreamDock-GooglePlay.aab dist/StreamDock-enigma2.ipk dist/streamdock-sync-proxmox.sh
+
+      - name: Aufräumen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+  # ------------------------------------------------------------------ Windows (MSI + portable ZIP, libmpv mitgeliefert)
+  desktop-windows:
+    runs-on: windows-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version festlegen
+        run: |
+          B=$(( ${{ github.run_number }} + BUILD_OFFSET ))
+          echo "STREAMDOCK_BUILD=$B" >> "$GITHUB_ENV"
+          echo "STREAMDOCK_VERSION=$VERSION_BASE.$B" >> "$GITHUB_ENV"
+          echo "Version $VERSION_BASE.$B"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: libmpv holen (shinchiro/mpv-winbuild-cmake)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          NAME=$(gh release view -R shinchiro/mpv-winbuild-cmake --json assets -q '.assets[].name' \
+            | grep -E '^mpv-dev-x86_64-[0-9]{8}-git-[0-9a-f]+\.7z$' | head -1)
+          echo "libmpv: $NAME"
+          test -n "$NAME"
+          mkdir -p "$RUNNER_TEMP/mpv"
+          gh release download -R shinchiro/mpv-winbuild-cmake -p "$NAME" -D "$RUNNER_TEMP/mpv"
+          7z x "$RUNNER_TEMP/mpv/$NAME" -o"$RUNNER_TEMP/mpv/x" -y > /dev/null
+          DLL=$(find "$RUNNER_TEMP/mpv/x" -iname 'libmpv-2.dll' | head -1)
+          test -n "$DLL"
+          mkdir -p desktop/resources/windows
+          cp "$DLL" desktop/resources/windows/libmpv-2.dll
+          echo "$NAME" > desktop/resources/windows/libmpv-quelle.txt
+          ls -la desktop/resources/windows
+
+      - name: Windows-App bauen
+        run: ./gradlew :desktop:packageMsi :desktop:createDistributable -PappVersion=$STREAMDOCK_VERSION --stacktrace
+
+      - name: Dateien bereitstellen
+        run: |
+          set -e
+          mkdir -p dist
+          cp desktop/build/compose/binaries/main/msi/*.msi dist/StreamDock-Windows-Setup.msi
+          (cd desktop/build/compose/binaries/main/app && 7z a -tzip "$GITHUB_WORKSPACE/dist/StreamDock-Windows-portable.zip" StreamDock > /dev/null)
+          ls -la dist
+
+      - name: Veröffentlichen (Windows)
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STREAMDOCK_NOTIFY_URL: ${{ vars.STREAMDOCK_NOTIFY_URL }}
+        run: bash .github/publish.sh dist/*
+
+  # ------------------------------------------------------------------ Linux (deb + tar.gz; libmpv vom System)
+  desktop-linux:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version festlegen
+        run: |
+          B=$(( ${{ github.run_number }} + BUILD_OFFSET ))
+          echo "STREAMDOCK_BUILD=$B" >> "$GITHUB_ENV"
+          echo "STREAMDOCK_VERSION=$VERSION_BASE.$B" >> "$GITHUB_ENV"
+          echo "Version $VERSION_BASE.$B"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Werkzeuge
+        run: sudo apt-get update -q && sudo apt-get install -y -q fakeroot
+
+      - name: Linux-App bauen
+        run: ./gradlew :desktop:packageDeb :desktop:createDistributable -PappVersion=$STREAMDOCK_VERSION --stacktrace
+
+      - name: Dateien bereitstellen
+        run: |
+          set -e
+          mkdir -p dist
+          # libmpv als Abhängigkeit eintragen, damit "apt install ./StreamDock-Linux-amd64.deb" sie mitinstalliert
+          D=$(mktemp -d)
+          dpkg-deb -R desktop/build/compose/binaries/main/deb/*.deb "$D"
+          if grep -q '^Depends:' "$D/DEBIAN/control"; then
+            sed -i 's/^Depends: \(.*\)$/Depends: \1, libmpv2 | libmpv1/' "$D/DEBIAN/control"
+          else
+            sed -i '/^Package:/a Depends: libmpv2 | libmpv1' "$D/DEBIAN/control"
+          fi
+          # Ubuntu-24.04-Namen (…t64) auch für Debian 12 / Ubuntu 22.04 erfüllbar machen
+          sed -i -E '/^Depends:/ s/([a-z0-9.+-]+)t64/\1t64 | \1/g' "$D/DEBIAN/control"
+          cat "$D/DEBIAN/control"
+          fakeroot dpkg-deb -b "$D" dist/StreamDock-Linux-amd64.deb
+          tar -C desktop/build/compose/binaries/main/app -czf dist/StreamDock-Linux.tar.gz StreamDock
+          ls -la dist
+
+      - name: Veröffentlichen (Linux)
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STREAMDOCK_NOTIFY_URL: ${{ vars.STREAMDOCK_NOTIFY_URL }}
+        run: bash .github/publish.sh dist/*

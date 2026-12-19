@@ -1,0 +1,147 @@
+package at.streamdock.app.reminders
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import at.streamdock.app.MainActivity
+import at.streamdock.app.R
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+object Reminders {
+
+    const val CHANNEL_ID = "reminders"
+    const val EXTRA_SOURCE = "play_source"
+    const val EXTRA_STREAM = "play_stream"
+    const val EXTRA_TITLE = "play_title"
+    private const val ACTION_FIRE = "at.streamdock.app.REMINDER"
+    private const val LEAD_SECONDS = 60L          // eine Minute vor Beginn erinnern
+
+    private val time = SimpleDateFormat("HH:mm", Locale.GERMANY)
+
+    // ------------------------------------------------------------ Speicher
+
+    fun all(ctx: Context): List<Reminder> {
+        val raw = ctx.getSharedPreferences("reminders", Context.MODE_PRIVATE).getString("list", "[]")
+        return runCatching {
+            val a = JSONArray(raw)
+            (0 until a.length()).map { Reminder.fromJson(a.getJSONObject(it)) }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun save(ctx: Context, list: List<Reminder>) {
+        val a = JSONArray()
+        list.forEach { a.put(it.toJson()) }
+        ctx.getSharedPreferences("reminders", Context.MODE_PRIVATE).edit().putString("list", a.toString()).apply()
+    }
+
+    /** Abgelaufene entfernen und zurückgeben, was noch kommt. */
+    fun upcoming(ctx: Context): List<Reminder> {
+        val now = System.currentTimeMillis() / 1000
+        val list = all(ctx)
+        val keep = list.filter { it.end > now || it.start > now }
+        if (keep.size != list.size) save(ctx, keep)
+        return keep.sortedBy { it.start }
+    }
+
+    fun add(ctx: Context, r: Reminder) {
+        save(ctx, all(ctx).filterNot { it.id == r.id } + r)
+        schedule(ctx, r)
+    }
+
+    fun remove(ctx: Context, id: String) {
+        all(ctx).firstOrNull { it.id == id }?.let { cancel(ctx, it) }
+        save(ctx, all(ctx).filterNot { it.id == id })
+    }
+
+    // ------------------------------------------------------------ Planen
+
+    private fun firePending(ctx: Context, r: Reminder): PendingIntent {
+        val i = Intent(ctx, ReminderReceiver::class.java).setAction(ACTION_FIRE).putExtra("id", r.id)
+        return PendingIntent.getBroadcast(ctx, r.id.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    fun schedule(ctx: Context, r: Reminder) {
+        val at = (r.start - LEAD_SECONDS) * 1000
+        if (at < System.currentTimeMillis() - 60_000) return
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = firePending(ctx, r)
+        val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
+        try {
+            if (exactAllowed) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            else am.setWindow(AlarmManager.RTC_WAKEUP, at - 90_000, 90_000, pi)   // höchstens 1,5 Min. früher, nie zu spät
+        } catch (e: SecurityException) {
+            am.setWindow(AlarmManager.RTC_WAKEUP, at - 90_000, 90_000, pi)
+        }
+    }
+
+    private fun cancel(ctx: Context, r: Reminder) {
+        (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(firePending(ctx, r))
+    }
+
+    fun rescheduleAll(ctx: Context) = upcoming(ctx).forEach { schedule(ctx, it) }
+
+    // ------------------------------------------------------------ Benachrichtigung
+
+    fun createChannel(ctx: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ch = NotificationChannel(CHANNEL_ID, "Erinnerungen an Sendungen", NotificationManager.IMPORTANCE_HIGH)
+            ch.description = "Kurz bevor eine vorgemerkte Sendung beginnt"
+            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(ch)
+        }
+    }
+
+    fun playIntent(ctx: Context, r: Reminder): Intent = Intent(ctx, MainActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .putExtra(EXTRA_SOURCE, r.source).putExtra(EXTRA_STREAM, r.streamId).putExtra(EXTRA_TITLE, r.channel)
+
+    fun notify(ctx: Context, r: Reminder) {
+        val pi = PendingIntent.getActivity(ctx, r.id.hashCode(), playIntent(ctx, r), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        if (r.switch) {
+            // Ist die App offen, schaltet sie selbst um. Sonst versuchen, sie direkt zu öffnen;
+            // geht das nicht (System-Sperre), bringt die Benachrichtigung (Vollbild-Hinweis) sie nach vorne.
+            if (at.streamdock.app.StreamDockApp.visibleActivities > 0) return
+            runCatching { ctx.startActivity(playIntent(ctx, r)) }
+        }
+        val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(if (r.switch) "Umschalten: ${r.title}" else "Gleich: ${r.title}")
+            .setContentText(if (r.switch) "${time.format(Date(r.start * 1000))} auf ${r.channel} – tippen, falls nicht umgeschaltet wurde"
+                            else "${time.format(Date(r.start * 1000))} auf ${r.channel} – tippen zum Ansehen")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(pi)
+            .setFullScreenIntent(pi, true)
+            .setAutoCancel(true)
+            .build()
+        runCatching { NotificationManagerCompat.from(ctx).notify(r.id.hashCode(), n) }
+    }
+
+    fun format(r: Reminder): String = "${time.format(Date(r.start * 1000))} · ${r.channel}" + if (r.switch) " · Umschalten" else ""
+}
+
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED -> Reminders.rescheduleAll(ctx)
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                Reminders.rescheduleAll(ctx)
+                at.streamdock.app.UpdateInstaller.afterUpdate(ctx)
+            }
+            else -> {
+                val id = intent.getStringExtra("id") ?: return
+                Reminders.all(ctx).firstOrNull { it.id == id }?.let { Reminders.notify(ctx, it) }
+            }
+        }
+    }
+}

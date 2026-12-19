@@ -1,0 +1,414 @@
+#!/usr/bin/env bash
+# =====================================================================================
+#  StreamDock Sync – Proxmox VE Installer (im Stil der Proxmox VE Helper-Scripts)
+#
+#  Auf dem Proxmox-HOST als root ausführen:
+#     bash streamdock-sync-proxmox.sh            # neuen LXC-Container anlegen
+#     bash streamdock-sync-proxmox.sh update 123 # bestehenden Container 123 aktualisieren
+#
+#  Legt einen unprivilegierten Debian-Container an, installiert den Sync-Server als
+#  gehärteten systemd-Dienst und zeigt am Ende Adresse + Einrichtungscode an.
+#  Das Skript ist eigenständig (Server-Code ist eingebettet) – kein Zugriff aufs Repo nötig.
+#  Version: __VERSION__
+# =====================================================================================
+set -Eeuo pipefail
+
+APP="StreamDock Sync"
+NSAPP="streamdock-sync"
+VERSION="__VERSION__"
+var_disk="8"
+var_cpu="1"
+var_ram="1024"
+var_port="8787"
+
+# --------------------------------------------------------------------- Optik
+YW=$(echo "\033[33m"); BL=$(echo "\033[36m"); RD=$(echo "\033[01;31m"); GN=$(echo "\033[1;92m")
+CL=$(echo "\033[m"); TAB="  "
+CM="${TAB}✔  "; CROSS="${TAB}✖  "; INFO="${TAB}💡 "
+
+header_info() {
+  clear
+  cat <<"EOF"
+   _____ __                            ____             __
+  / ___// /_________  ____ _____ ___  / __ \____  _____/ /__
+  \__ \/ __/ ___/ _ \/ __ `/ __ `__ \/ / / / __ \/ ___/ //_/
+ ___/ / /_/ /  /  __/ /_/ / / / / / / /_/ / /_/ / /__/ ,<
+/____/\__/_/   \___/\__,_/_/ /_/ /_/_____/\____/\___/_/|_|  Sync
+EOF
+  echo -e "${BL}  Konten, Anbieter und Favoriten für alle deine StreamDock-Geräte${CL}\n"
+}
+
+LOG="/tmp/streamdock-sync-install.log"
+SPINNER_PID=""
+SPIN_MSG=""
+
+spinner() {
+  local frames='|/-\' i=0
+  while true; do
+    printf "\r${TAB}${YW}%s  %s${CL}\033[K" "${frames:i++%4:1}" "$SPIN_MSG"
+    sleep 0.15
+  done
+}
+stop_spinner() {
+  if [[ -n "$SPINNER_PID" ]]; then
+    kill "$SPINNER_PID" 2>/dev/null || true
+    wait "$SPINNER_PID" 2>/dev/null || true
+    SPINNER_PID=""
+    printf "\r\033[K"
+  fi
+}
+msg_info()  {
+  stop_spinner
+  SPIN_MSG="$1"
+  if [[ -t 1 ]]; then spinner & SPINNER_PID=$!; else echo -e "${TAB}${YW}${SPIN_MSG} …${CL}"; fi
+}
+msg_ok()    { stop_spinner; echo -e "${CM}${GN}${1}${CL}"; }
+msg_error() { stop_spinner; echo -e "${CROSS}${RD}${1}${CL}"; }
+msg_note()  { echo -e "${INFO}${1}"; }
+show_log()  {
+  echo -e "${TAB}${YW}Letzte Zeilen aus ${LOG}:${CL}"
+  tail -n 25 "$LOG" 2>/dev/null | sed "s/^/${TAB}${TAB}/"
+}
+trap stop_spinner EXIT
+
+# Befehle im Container mit sauberer Umgebung ausführen (keine Locale-Warnungen vom Host)
+ct() {
+  pct exec "$CTID" -- env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
+    LANG=C.UTF-8 LC_ALL=C.UTF-8 TERM=dumb DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none "$@"
+}
+
+CT_CREATED=0
+REPORTED=0
+on_error() {
+  [[ "$REPORTED" -eq 1 ]] || msg_error "Fehler in Zeile $1: $2"
+  # Halb angelegten Container wieder entfernen, damit ein neuer Versuch sauber startet
+  if [[ "$CT_CREATED" -eq 1 && -n "${CTID:-}" ]]; then
+    pct stop "$CTID" >/dev/null 2>&1 || true
+    pct destroy "$CTID" --purge >/dev/null 2>&1 || true
+    msg_note "Container $CTID wurde wieder entfernt."
+  fi
+  exit 1
+}
+trap 'on_error "$LINENO" "$BASH_COMMAND"' ERR
+
+# --------------------------------------------------------------------- Prüfungen
+check_host() {
+  if [[ $EUID -ne 0 ]]; then msg_error "Bitte als root ausführen"; exit 1; fi
+  if ! command -v pveversion >/dev/null 2>&1; then msg_error "Kein Proxmox VE gefunden – dieses Skript läuft auf dem Proxmox-Host"; exit 1; fi
+  ARCH=$(dpkg --print-architecture)
+  if [[ "$ARCH" != "amd64" && "$ARCH" != "arm64" ]]; then msg_error "Architektur $ARCH wird nicht unterstützt (amd64/arm64)"; exit 1; fi
+  command -v whiptail >/dev/null 2>&1 || apt-get install -y whiptail >/dev/null
+}
+
+payload() {
+  # Eingebetteter Server-Code (tar.gz, base64) folgt nach der Markierung am Dateiende
+  sed -n '/^__PAYLOAD_BELOW__$/,$p' "$0" | tail -n +2 | base64 -d
+}
+
+# --------------------------------------------------------------------- Einstellungen
+pick_storage() { # $1 = content (rootdir|vztmpl)
+  local content=$1 list=() line name type free
+  while read -r line; do
+    name=$(awk '{print $1}' <<<"$line"); type=$(awk '{print $2}' <<<"$line")
+    free=$(awk '{printf "%.1f GB frei", $6/1024/1024}' <<<"$line")
+    list+=("$name" "$type – $free" "OFF")
+  done < <(pvesm status -content "$content" | awk 'NR>1')
+  if [[ ${#list[@]} -eq 0 ]]; then msg_error "Kein Speicher für '$content' gefunden"; exit 1; fi
+  if [[ ${#list[@]} -eq 3 ]]; then echo "${list[0]}"; return; fi
+  list[2]="ON"
+  whiptail --backtitle "$APP" --title "Speicher" --radiolist "Speicher für ${content} wählen:" 16 64 6 "${list[@]}" 3>&1 1>&2 2>&3
+}
+
+default_settings() {
+  CTID=$(pvesh get /cluster/nextid)
+  HN="$NSAPP"; DISK="$var_disk"; CORES="$var_cpu"; RAM="$var_ram"; BRG="vmbr0"; NET="dhcp"; GW=""
+  PORT="$var_port"; ADMIN_NETS=""; PROXIES=""
+}
+
+advanced_settings() {
+  default_settings
+  CTID=$(whiptail --backtitle "$APP" --inputbox "Container-ID" 8 58 "$CTID" --title "CONTAINER ID" 3>&1 1>&2 2>&3)
+  HN=$(whiptail --backtitle "$APP" --inputbox "Hostname" 8 58 "$HN" --title "HOSTNAME" 3>&1 1>&2 2>&3)
+  DISK=$(whiptail --backtitle "$APP" --inputbox "Festplatte (GB)" 8 58 "$DISK" --title "DISK" 3>&1 1>&2 2>&3)
+  CORES=$(whiptail --backtitle "$APP" --inputbox "CPU-Kerne" 8 58 "$CORES" --title "CPU" 3>&1 1>&2 2>&3)
+  RAM=$(whiptail --backtitle "$APP" --inputbox "RAM (MB)" 8 58 "$RAM" --title "RAM" 3>&1 1>&2 2>&3)
+  BRG=$(whiptail --backtitle "$APP" --inputbox "Netzwerk-Bridge" 8 58 "$BRG" --title "BRIDGE" 3>&1 1>&2 2>&3)
+  NET=$(whiptail --backtitle "$APP" --inputbox "IP-Adresse mit Präfix (z. B. 192.168.1.50/24) oder dhcp" 8 64 "$NET" --title "IP" 3>&1 1>&2 2>&3)
+  if [[ "$NET" != "dhcp" ]]; then
+    GW=$(whiptail --backtitle "$APP" --inputbox "Gateway (z. B. 192.168.1.1)" 8 58 "" --title "GATEWAY" 3>&1 1>&2 2>&3)
+  fi
+  PORT=$(whiptail --backtitle "$APP" --inputbox "Port des Servers" 8 58 "$PORT" --title "PORT" 3>&1 1>&2 2>&3)
+  ADMIN_NETS=$(whiptail --backtitle "$APP" --inputbox \
+    "Aus welchen Netzen darf die VERWALTUNG geöffnet werden?\n(leer = alle privaten Netze/VPN; z. B. 192.168.1.0/24)\nDie App-Anmeldung der Geräte ist davon nicht betroffen." \
+    12 70 "" --title "ADMIN-ZUGRIFF" 3>&1 1>&2 2>&3)
+  PROXIES=$(whiptail --backtitle "$APP" --inputbox \
+    "IP deines Reverse-Proxys (z. B. Nginx Proxy Manager), falls du den Server über eine Domain/HTTPS erreichbar machst.\n(leer = keiner)" \
+    12 70 "" --title "REVERSE-PROXY" 3>&1 1>&2 2>&3)
+}
+
+# --------------------------------------------------------------------- Container
+create_container() {
+  local tstore rstore template
+  tstore=$(pick_storage vztmpl)
+  rstore=$(pick_storage rootdir)
+
+  msg_info "Aktualisiere Vorlagen-Liste"
+  pveam update >/dev/null 2>&1 || true
+  # Nur Vorlagen für die Architektur DIESES Hosts (sonst startet der Container nicht)
+  template=$(pveam available -section system | awk '{print $2}' | grep -E "^debian-13-standard_.*_${ARCH}\.tar" | sort -V | tail -n1 || true)
+  [[ -z "$template" ]] && template=$(pveam available -section system | awk '{print $2}' | grep -E "^debian-12-standard_.*_${ARCH}\.tar" | sort -V | tail -n1 || true)
+  [[ -z "$template" ]] && { msg_error "Keine Debian-Vorlage für ${ARCH} gefunden"; exit 1; }
+  msg_ok "Vorlage: $template"
+
+  if ! pveam list "$tstore" | grep -q "$template"; then
+    msg_info "Lade $template"
+    pveam download "$tstore" "$template" >/dev/null
+    msg_ok "Vorlage geladen"
+  fi
+
+  local net="name=eth0,bridge=${BRG},ip=${NET}"
+  [[ -n "$GW" ]] && net+=",gw=${GW}"
+  msg_info "Erstelle LXC-Container $CTID"
+  pct create "$CTID" "${tstore}:vztmpl/${template}" \
+    -hostname "$HN" -cores "$CORES" -memory "$RAM" -swap 256 \
+    -rootfs "${rstore}:${DISK}" -net0 "$net" \
+    -unprivileged 1 -features nesting=1 -onboot 1 -tags "streamdock" \
+    -description "StreamDock Sync ${VERSION} – Verwaltung: http://<IP>:${PORT}/admin" >/dev/null
+  CT_CREATED=1
+  msg_ok "Container $CTID erstellt"
+
+  msg_info "Starte Container"
+  pct start "$CTID" >>"$LOG" 2>&1
+  for _ in $(seq 1 60); do
+    if ct sh -c 'getent hosts deb.debian.org >/dev/null 2>&1'; then break; fi
+    sleep 1
+  done
+  ct sh -c 'getent hosts deb.debian.org >/dev/null 2>&1' || { msg_error "Container hat kein Internet (DNS/Netz prüfen)"; exit 1; }
+  msg_ok "Container läuft und ist online"
+}
+
+# --------------------------------------------------------------------- Installation im Container
+push_payload() {
+  local tmp; tmp=$(mktemp)
+  payload > "$tmp"
+  pct push "$CTID" "$tmp" /tmp/streamdock-sync.tar.gz
+  rm -f "$tmp"
+}
+
+install_inside() {
+  local tz
+  tz=$(timedatectl show -p Timezone --value 2>/dev/null || true)
+  [[ -z "$tz" ]] && tz="Europe/Vienna"
+  msg_info "Richte Container ein (Sprache, Zeitzone ${tz})"
+  ct sh -c "echo 'LANG=C.UTF-8' > /etc/default/locale; [ -e /usr/share/zoneinfo/${tz} ] && ln -sf /usr/share/zoneinfo/${tz} /etc/localtime && echo ${tz} > /etc/timezone; true" >>"$LOG" 2>&1
+  msg_ok "Container eingerichtet"
+
+  msg_info "Installiere Pakete (python3, venv) – dauert etwa eine Minute"
+  if ! ct sh -c "apt-get update -qq && apt-get install -y -qq -o Dpkg::Options::=--force-confold python3 python3-venv ca-certificates curl unattended-upgrades" >>"$LOG" 2>&1; then
+    msg_error "Paketinstallation fehlgeschlagen"; show_log; REPORTED=1; return 1
+  fi
+  msg_ok "Pakete installiert"
+
+  msg_info "Installiere ${APP}"
+  push_payload
+  local inner; inner=$(mktemp)
+  cat > "$inner" <<'INNER'
+set -euo pipefail
+PORT="$1"; ADMIN_NETS="$2"; PROXIES="$3"
+id streamdock >/dev/null 2>&1 || useradd --system --home /var/lib/streamdock-sync --shell /usr/sbin/nologin streamdock
+install -d -o streamdock -g streamdock -m 0700 /var/lib/streamdock-sync
+rm -rf /opt/streamdock-sync.new && mkdir -p /opt/streamdock-sync.new
+tar -xzf /tmp/streamdock-sync.tar.gz -C /opt/streamdock-sync.new && rm -f /tmp/streamdock-sync.tar.gz
+python3 -m venv /opt/streamdock-sync.new/venv
+/opt/streamdock-sync.new/venv/bin/pip install -q --disable-pip-version-check -r /opt/streamdock-sync.new/requirements.txt
+rm -rf /opt/streamdock-sync.old; [ -d /opt/streamdock-sync ] && mv /opt/streamdock-sync /opt/streamdock-sync.old
+mv /opt/streamdock-sync.new /opt/streamdock-sync
+chown -R root:root /opt/streamdock-sync
+
+if [ ! -f /etc/streamdock-sync.env ]; then
+  cat > /etc/streamdock-sync.env <<ENV
+# StreamDock Sync – Einstellungen (nach Änderung: systemctl restart streamdock-sync)
+STREAMDOCK_DB=/var/lib/streamdock-sync/streamdock.db
+STREAMDOCK_PORT=${PORT}
+# Netze, aus denen die Verwaltung (/admin) erreichbar ist. Leer = private Netze/VPN. "*" = überall (NICHT empfohlen)
+STREAMDOCK_ADMIN_NETWORKS=${ADMIN_NETS}
+# IP(s) des Reverse-Proxys – nur dann wird X-Forwarded-For ausgewertet
+STREAMDOCK_TRUSTED_PROXIES=${PROXIES}
+ENV
+  chmod 0640 /etc/streamdock-sync.env; chgrp streamdock /etc/streamdock-sync.env
+fi
+
+cat > /etc/systemd/system/streamdock-sync.service <<'UNIT'
+[Unit]
+Description=StreamDock Sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=streamdock
+Group=streamdock
+EnvironmentFile=/etc/streamdock-sync.env
+WorkingDirectory=/opt/streamdock-sync
+ExecStart=/bin/sh -c 'exec /opt/streamdock-sync/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port "${STREAMDOCK_PORT:-8787}" --no-proxy-headers --no-server-header --log-level warning'
+Restart=always
+RestartSec=3
+# Härtung
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/streamdock-sync
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat > /usr/local/bin/streamdock-sync <<'CLI'
+#!/bin/sh
+# Verwaltungsbefehle: status | epg | admin-access anywhere|home | reset-admin | setup-code
+# (pct exec startet ohne PATH – deshalb hier selbst setzen)
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+set -a; . /etc/streamdock-sync.env; set +a
+cd /opt/streamdock-sync
+exec runuser -u streamdock -- env STREAMDOCK_DB="$STREAMDOCK_DB" /opt/streamdock-sync/venv/bin/python -m app.cli "$@"
+CLI
+chmod 0755 /usr/local/bin/streamdock-sync
+
+# Sicherheitsupdates automatisch einspielen
+echo 'APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";' > /etc/apt/apt.conf.d/20auto-upgrades
+
+systemctl daemon-reload
+systemctl enable -q streamdock-sync
+systemctl restart streamdock-sync
+for _ in $(seq 1 30); do
+  curl -fsS "http://127.0.0.1:${PORT}/api/v1/health" >/dev/null 2>&1 && exit 0
+  sleep 1
+done
+journalctl -u streamdock-sync -n 30 --no-pager
+exit 1
+INNER
+  pct push "$CTID" "$inner" /tmp/streamdock-install.sh
+  rm -f "$inner"
+  if ! ct bash /tmp/streamdock-install.sh "$PORT" "$ADMIN_NETS" "$PROXIES" >>"$LOG" 2>&1; then
+    msg_error "Installation im Container fehlgeschlagen"; show_log; REPORTED=1; return 1
+  fi
+  ct rm -f /tmp/streamdock-install.sh
+  msg_ok "${APP} installiert und gestartet"
+}
+
+show_result() {
+  local ip code
+  ip=$(ct sh -c "hostname -I | awk '{print \$1}'")
+  code=$(ct sh -c "cat /var/lib/streamdock-sync/setup-code.txt 2>/dev/null || true")
+  echo
+  msg_ok "Fertig!"
+  echo -e "${TAB}${BL}Verwaltung:${CL}        http://${ip}:${PORT}/admin"
+  echo -e "${TAB}${BL}Server für die App:${CL} http://${ip}:${PORT}"
+  if [[ -n "$code" ]]; then
+    echo -e "${TAB}${BL}Einrichtungscode:${CL}   ${YW}${code}${CL}   (einmalig – damit legst du deinen Admin + 2FA an)"
+  fi
+  echo
+  msg_note "Admin-Zugang vergessen?  pct exec ${CTID} -- streamdock-sync reset-admin"
+  msg_note "Protokoll der Installation: ${LOG}"
+  msg_note "Aktualisieren:            streamdock-sync-update"
+  msg_note "Von unterwegs (HTTPS):   Reverse-Proxy (z. B. Nginx Proxy Manager) auf Port ${PORT}; die Verwaltung bleibt aufs Heimnetz beschränkt."
+}
+
+update_container() {
+  CTID="$1"
+  pct status "$CTID" >/dev/null 2>&1 || { msg_error "Container $CTID gibt es nicht"; exit 1; }
+  [[ "$(pct status "$CTID" | awk '{print $2}')" == "running" ]] || pct start "$CTID" >>"$LOG" 2>&1
+  PORT=$(ct sh -c '. /etc/streamdock-sync.env; echo ${STREAMDOCK_PORT:-8787}')
+  ADMIN_NETS=""; PROXIES=""
+  install_inside
+  install_host_helper
+  # Optionaler GitHub-Token (höheres Abfragelimit); App-Updates gehen auch ohne
+  if [[ -s /root/.streamdock-github-token ]]; then
+    ct sh -c 'umask 077; cat > /var/lib/streamdock-sync/github-token; chown streamdock /var/lib/streamdock-sync/github-token' \
+      < /root/.streamdock-github-token >>"$LOG" 2>&1 && msg_ok "GitHub-Token für App-Updates übernommen"
+  fi
+  msg_ok "Aktualisiert auf ${VERSION}"
+}
+
+# --------------------------------------------------------------------- Update-Befehl auf dem Host
+HOST_BIN="${STREAMDOCK_HOST_BIN:-/usr/local/bin}"
+install_host_helper() {
+  mkdir -p "$HOST_BIN"
+  echo "CTID=${CTID}" > /etc/streamdock-sync-host.conf 2>/dev/null || true
+  cat > "${HOST_BIN}/streamdock-sync-update" <<'HELPER'
+#!/usr/bin/env bash
+# StreamDock Sync auf die neueste Version bringen – auf dem Proxmox-HOST ausführen.
+# Daten (Benutzer, Anbieter, Favoriten) und Einstellungen bleiben erhalten.
+#   streamdock-sync-update          # Container aus /etc/streamdock-sync-host.conf
+#   streamdock-sync-update 120      # bestimmter Container
+set -euo pipefail
+REPO="${STREAMDOCK_REPO:-xionix3/StreamDock}"
+CTID=""
+[[ -f /etc/streamdock-sync-host.conf ]] && . /etc/streamdock-sync-host.conf
+[[ -n "${1:-}" ]] && CTID="$1"
+[[ -n "$CTID" ]] || { echo "Aufruf: streamdock-sync-update <CTID>"; exit 1; }
+# Öffentliches Repository: kein Token nötig. Liegt einer in /root/.streamdock-github-token, wird er verwendet.
+AUTH=()
+[[ -s /root/.streamdock-github-token ]] && AUTH=(-H "Authorization: Bearer $(cat /root/.streamdock-github-token)")
+URL=$(curl -fsSL "${AUTH[@]}" "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null \
+  | perl -MJSON::PP -0777 -ne '$d=decode_json($_); for(@{$d->{assets}||[]}){print $_->{url} if $_->{name} eq "streamdock-sync-proxmox.sh"}') || true
+if [[ -z "$URL" ]]; then
+  echo "Konnte die neueste Version nicht finden (GitHub nicht erreichbar?)"
+  exit 1
+fi
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+curl -fsSL "${AUTH[@]}" -H "Accept: application/octet-stream" "$URL" -o "$tmp"
+bash "$tmp" update "$CTID"
+HELPER
+  chmod 0755 "${HOST_BIN}/streamdock-sync-update"
+  # Verwaltungsbefehle direkt auf dem Host: streamdock-sync status | epg | admin-access anywhere|home | reset-admin
+  cat > "${HOST_BIN}/streamdock-sync" <<'HOSTCLI'
+#!/usr/bin/env bash
+# Befehle im StreamDock-Container ausführen – auf dem Proxmox-HOST.
+#   streamdock-sync status | epg | admin-access anywhere|home | reset-admin | setup-code
+set -euo pipefail
+CTID=""
+[[ -f /etc/streamdock-sync-host.conf ]] && . /etc/streamdock-sync-host.conf
+[[ -n "$CTID" ]] || { echo "Container unbekannt – /etc/streamdock-sync-host.conf mit CTID=<Nummer> anlegen"; exit 1; }
+exec pct exec "$CTID" -- /usr/local/bin/streamdock-sync "$@"
+HOSTCLI
+  chmod 0755 "${HOST_BIN}/streamdock-sync"
+}
+
+# --------------------------------------------------------------------- Ablauf
+main() {
+  header_info
+  : > "$LOG"
+  check_host
+  if [[ "${1:-}" == "update" ]]; then
+    [[ -n "${2:-}" ]] || { msg_error "Aufruf: bash $0 update <CTID>"; exit 1; }
+    update_container "$2"; exit 0
+  fi
+  if ! whiptail --backtitle "$APP" --title "$APP ${VERSION}" --yesno \
+    "Neuen LXC-Container für ${APP} anlegen?\n\nStandard: Debian, ${var_cpu} CPU, ${var_ram} MB RAM, ${var_disk} GB, DHCP, Port ${var_port}" 12 64; then
+    echo "Abgebrochen."; exit 0
+  fi
+  if whiptail --backtitle "$APP" --title "Einstellungen" --yesno "Standard-Einstellungen verwenden?" --yes-button "Standard" --no-button "Erweitert" 10 58; then
+    default_settings
+  else
+    advanced_settings
+  fi
+  create_container
+  install_inside
+  CT_CREATED=0
+  install_host_helper
+  show_result
+}
+
+main "$@"
+exit 0
+__PAYLOAD_BELOW__

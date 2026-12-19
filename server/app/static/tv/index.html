@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>StreamDock</title>
+<link rel="stylesheet" href="/tv/tv.css">
+</head>
+<body>
+<div id="root">
+  <div id="login" class="hidden">
+    <div id="lform">
+      <div class="brand">STREAMDOCK</div>
+      <h1>Anmelden</h1>
+      <p class="dim">Mit deinem StreamDock-Konto – Favoriten und Anbieter sind dann wie in den Apps.</p>
+      <input id="lu" class="field" placeholder="Benutzername" autocomplete="username" autocapitalize="off">
+      <input id="lp" class="field" type="password" placeholder="Passwort" autocomplete="current-password">
+      <div id="lgo" class="button" tabindex="0">Anmelden</div>
+      <div id="lerr" class="err"></div>
+      <p class="dim small">Bedienung mit den Pfeiltasten und OK. Zurück-Taste = zurück.</p>
+    </div>
+    <div id="lpair">
+      <h2>Oder mit dem Handy – nichts eintippen</h2>
+      <div id="lqrbox"><img id="lqr" alt=""></div>
+      <div id="lcode"></div>
+      <p class="dim">QR-Code mit der StreamDock-App scannen (Einstellungen → Konto → Gerät hinzufügen) oder mit der Handy-Kamera.
+        Am PC: dort „Gerät hinzufügen“ und den Code eingeben.</p>
+    </div>
+  </div>
+
+  <div id="main" class="hidden">
+    <div id="rail"></div>
+    <div id="head"><span id="brand"></span><span id="acct"></span><span id="clock"></span></div>
+    <div id="hero">
+      <div id="hlogo" class="logo big"></div>
+      <div id="htitle"></div>
+      <div id="hsub"></div>
+      <div id="hwhen"></div>
+      <div id="hnow"></div>
+      <div id="hbar" class="bar"><i></i></div>
+      <div id="hnext"></div>
+    </div>
+    <div id="pv"><span>Kein Sender gewählt</span></div>
+    <div id="pvlabel"></div>
+    <div id="tabs"></div>
+    <div id="content"></div>
+    <div id="keys"></div>
+  </div>
+
+  <video id="video" class="hidden"></video>
+
+  <div id="osd" class="hidden">
+    <div id="olist" class="hidden"></div>
+    <div id="oinfo">
+      <div id="ologo" class="logo"></div>
+      <div id="otitle"></div>
+      <div id="onow"></div>
+      <div id="obar" class="bar"><i></i></div>
+      <div id="onext"></div>
+      <div id="ohint">▲▼ Sender wechseln · OK Senderliste · Zurück = Übersicht</div>
+    </div>
+  </div>
+
+  <div id="modal" class="hidden">
+    <div class="box">
+      <h2 id="mtitle"></h2>
+      <div id="mtext"></div>
+      <input id="minput" class="field hidden">
+      <div id="mlist"></div>
+    </div>
+  </div>
+  <div id="toast" class="hidden"></div>
+  <div id="busy" class="hidden"></div>
+</div>
+<script src="/tv/mpegts.js"></script>
+<script src="/tv/tv.js"></script>
+</body>
+</html>

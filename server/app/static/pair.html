@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamDock – Gerät anmelden</title>
+<style>
+  :root { color-scheme: dark; --bg: #0e1013; --panel: #171a1f; --line: #2a2f37; --text: #e8eaed; --muted: #9aa0a6; --accent: #4fc3f7; --ok: #81c784; --err: #ef9a9a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 440px; margin: 0 auto; padding: 28px 18px 40px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { color: var(--muted); margin: 6px 0 14px; }
+  .code { font: 600 28px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 4px; padding: 14px; text-align: center;
+          background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 14px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 16px; }
+  a.btn, button { display: block; width: 100%; padding: 14px; border-radius: 10px; border: 0; font: 600 16px system-ui, sans-serif;
+                  text-align: center; text-decoration: none; background: var(--accent); color: #062433; cursor: pointer; }
+  button.sec { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+  input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #0b0d10; color: var(--text); font-size: 16px; }
+  .msg { margin-top: 12px; min-height: 22px; }
+  .ok { color: var(--ok); } .err { color: var(--err); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gerät bei StreamDock anmelden</h1>
+  <p>Ein Fernseher bzw. Gerät wartet auf die Freigabe mit diesem Code:</p>
+  <div class="code" id="code">–</div>
+
+  <div id="app" class="hidden">
+    <a class="btn" id="open">In der StreamDock-App bestätigen</a>
+    <p style="font-size:14px;margin-top:8px">Die App übernimmt die Anmeldung von diesem Handy – nichts eintippen.</p>
+  </div>
+
+  <div class="card">
+    <b>Ohne App: mit deinem StreamDock-Konto</b>
+    <label for="u">Benutzername</label>
+    <input id="u" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="p">Passwort</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <div style="height:14px"></div>
+    <button id="go">Gerät freigeben</button>
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = (q.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var $ = function (id) { return document.getElementById(id); };
+  $("code").textContent = code ? code.slice(0, 3) + " " + code.slice(3) : "–";
+  if (/Android/i.test(navigator.userAgent) && code) {
+    $("open").href = "intent://pair?u=" + encodeURIComponent(location.href) + "#Intent;scheme=streamdock;package=at.streamdock.app;end";
+    $("app").classList.remove("hidden");
+  }
+  function say(text, ok) { var m = $("msg"); m.textContent = text; m.className = "msg " + (ok ? "ok" : "err"); }
+  $("go").addEventListener("click", function () {
+    if (!code) return say("Kein Code – bitte den QR-Code am Gerät nochmal scannen.");
+    var u = $("u").value.trim(), p = $("p").value;
+    if (!u || !p) return say("Bitte Benutzername und Passwort eingeben.");
+    $("go").disabled = true;
+    fetch("/api/v1/pair/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code, username: u, password: p }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        $("go").disabled = false;
+        if (res.ok) { $("p").value = ""; say("✓ „" + res.j.device + "“ ist freigegeben und meldet sich gleich an.", true); }
+        else say(res.j.detail || "Freigabe fehlgeschlagen");
+      })
+      .catch(function () { $("go").disabled = false; say("Server nicht erreichbar"); });
+  });
+})();
+</script>
+</body>
+</html>
