@@ -277,13 +277,75 @@ jobs:
       - name: Selbsttest Bildausgabe (libmpv laden, Stream abspielen, Bilder prüfen)
         run: ./gradlew :desktop:mpvSmoke -PmpvDir=macos --stacktrace
 
+      # Mit „Developer ID“ signieren und von Apple beglaubigen lassen, wenn die Secrets da sind (wie bei Netzblick:
+      # APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD; für die Beglaubigung APPLE_API_KEY_ID, APPLE_API_ISSUER_ID,
+      # APPLE_API_KEY). Ohne Secrets bleibt die App ad hoc signiert (Rechtsklick → Öffnen beim ersten Start).
+      - name: Signatur vorbereiten (macOS)
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          CERT_PW: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          if [ -z "$CERT" ] || [ -z "$CERT_PW" ]; then echo "::notice::Kein Developer-ID-Zertifikat: macOS nur ad hoc signiert."; exit 0; fi
+          set -e
+          echo "$CERT" | base64 -d > "$RUNNER_TEMP/devid.p12"
+          NAME="$(/usr/bin/openssl pkcs12 -in "$RUNNER_TEMP/devid.p12" -nokeys -clcerts -passin env:CERT_PW 2>/dev/null \
+            | /usr/bin/openssl x509 -noout -subject -nameopt multiline,utf8,-esc_msb | sed -n 's/^ *commonName *= *//p')"
+          case "$NAME" in "Developer ID Application:"*) ;; *) echo "::error::APPLE_CERTIFICATE ist kein Developer-ID-Zertifikat"; exit 1 ;; esac
+          KC="$RUNNER_TEMP/sd.keychain-db"; KCPW="$(openssl rand -hex 16)"
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          security import "$RUNNER_TEMP/devid.p12" -k "$KC" -P "$CERT_PW" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/devid.p12"
+          echo "Signiert als: $NAME"
+          { echo "MAC_IDENTITY=$NAME"; echo "MAC_KEYCHAIN=$KC"; } >> "$GITHUB_ENV"
+          if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ]; then
+            mkdir -p "$RUNNER_TEMP/asc"; printf '%s\n' "$KEY" > "$RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8"
+            { echo "ASC_KEY_ID=$KEY_ID"; echo "ASC_ISSUER=$ISSUER"; echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8"; } >> "$GITHUB_ENV"
+          fi
+          # Mitgelieferte libmpv-Bibliotheken mit derselben Identität und gehärteter Laufzeit signieren
+          for f in desktop/resources/macos/*.dylib; do
+            codesign --force --options runtime --timestamp --keychain "$KC" -s "$NAME" "$f"
+          done
+
       - name: Mac-App bauen
         run: |
           set -e
-          ./gradlew :desktop:packageDmg -PappVersion=$STREAMDOCK_VERSION --stacktrace
+          SIGN=()
+          if [ -n "${MAC_IDENTITY:-}" ]; then
+            SIGN=(-Pcompose.desktop.mac.sign=true "-Pcompose.desktop.mac.signing.identity=${MAC_IDENTITY#Developer ID Application: }"
+                  "-Pcompose.desktop.mac.signing.keychain=$MAC_KEYCHAIN")
+          fi
+          ./gradlew :desktop:packageDmg -PappVersion=$STREAMDOCK_VERSION "${SIGN[@]}" --stacktrace
           mkdir -p dist
           cp desktop/build/compose/binaries/main/dmg/*.dmg dist/StreamDock-macOS.dmg
           ls -la dist
+
+      - name: Beglaubigen (Apple notary service)
+        if: env.ASC_KEY_ID != ''
+        run: |
+          set -e
+          xcrun notarytool submit dist/StreamDock-macOS.dmg --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER" \
+            --wait --timeout 60m --output-format json | tee "$RUNNER_TEMP/notary.json"
+          ID=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['id'])" "$RUNNER_TEMP/notary.json")
+          STATUS=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['status'])" "$RUNNER_TEMP/notary.json")
+          if [ "$STATUS" != "Accepted" ]; then
+            xcrun notarytool log "$ID" --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER"
+            exit 1
+          fi
+          xcrun stapler staple dist/StreamDock-macOS.dmg
+          spctl --assess --type open --context context:primary-signature --verbose=2 dist/StreamDock-macOS.dmg || true
+
+      - name: Aufräumen (macOS)
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/asc"
+          [ -n "${MAC_KEYCHAIN:-}" ] && security delete-keychain "$MAC_KEYCHAIN" || true
 
       - name: Veröffentlichen (macOS)
         if: env.HAS_KEY == 'true'
