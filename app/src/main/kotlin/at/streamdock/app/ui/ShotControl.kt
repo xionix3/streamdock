@@ -8,4 +8,5 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 object ShotControl {
     val screen = MutableStateFlow<Screen?>(null)
+    val query = MutableStateFlow<String?>(null)
 }

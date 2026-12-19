@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,6 +54,8 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     val ctx = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
     var query by rememberSaveable { mutableStateOf("") }
+    val shotQuery by ShotControl.query.collectAsStateWithLifecycle()
+    LaunchedEffect(shotQuery) { shotQuery?.let { query = it; ShotControl.query.value = null } }
     var filterName by rememberSaveable { mutableStateOf<String?>(null) }
     val filter = filterName?.let { MediaKind.valueOf(it) }
     var results by remember { mutableStateOf<List<SearchIndex.Hit>>(emptyList()) }
@@ -111,7 +114,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
         }
         SourceFilterRow(s, vm)
         if (query.isBlank()) {
-            Hint("Tippfehler, Bindestriche und Abkürzungen sind egal: „sky sprot 1“, „orf1“, „skysport“ finden alle den richtigen Sender.")
+            Hint("Tippfehler, Bindestriche und Abkürzungen sind egal: „sprot eins“, „sport1“, „sport-eins“ finden alle den richtigen Sender.")
         } else {
             Hint("${results.size} Treffer · $tookMs ms")
         }

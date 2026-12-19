@@ -32,7 +32,7 @@ data class PlaylistConfig(
     }
 
     val subtitle: String
-        get() = if (type == Type.XTREAM) "Xtream · " + server.removePrefix("http://").removePrefix("https://")
+        get() = if (m3uUrl == Demo.URL) "Demo · freie Teststreams" else if (type == Type.XTREAM) "Xtream · " + server.removePrefix("http://").removePrefix("https://")
         else "M3U · " + m3uUrl.removePrefix("http://").removePrefix("https://").take(48)
 
     fun toJson(): JSONObject = JSONObject()

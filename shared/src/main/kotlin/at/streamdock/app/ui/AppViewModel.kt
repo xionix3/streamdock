@@ -197,7 +197,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         )
         applyAdult(rebuild = false)
         load(force = false)
-        viewModelScope.launch(safe) { _guide.value = withContext(Dispatchers.IO) { repo.loadGuide() } }
+        viewModelScope.launch(safe) { _guide.value = withContext(Dispatchers.IO) { repo.loadGuide() } ?: demoGuide() }
         // Leichter Abgleich bei jedem Start (nur Konto + Favoriten, wenige KB) – damit Änderungen aus der
         // Verwaltung ankommen. Die großen Senderlisten lädt das Gerät weiterhin nur laut „Aktualisieren alle …“.
         if (settings.account != null) {
@@ -612,6 +612,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             }
         }
     }
+
+    /** Programm für die Demo (ohne Konto), damit „TV-Programm“ auch ohne Sync-Server etwas zeigt. */
+    private fun demoGuide(): Guide? =
+        if (settings.account == null && settings.playlists.any { at.streamdock.app.data.Demo.isDemo(it) }) at.streamdock.app.data.Demo.guide() else null
 
     /** Demo-Anbieter und Demo-Gruppen entfernen (vor der Anmeldung an einem Konto, damit nichts davon hochgeht). */
     private suspend fun dropDemo() {
@@ -1257,6 +1261,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             settings.activeIds = settings.activeIds + demo.id
             _state.update { it.copy(playlists = list, activeIds = settings.activeIds) }
             load(force = false)
+            if (_guide.value == null) _guide.value = demoGuide()
             val ready = withTimeoutOrNull(30_000) { state.first { s -> !s.busy && s.catalog?.items?.any { c -> c.channel.source == demo.id } == true } } ?: return@launch
             if (ready.favorites.isNotEmpty()) return@launch
             val byId = ready.catalog?.items.orEmpty().filter { it.channel.source == demo.id }.associateBy { it.channel.streamId }

@@ -51,6 +51,17 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Teststreams der Demo erreichbar?
+        run: |
+          grep -o 'https://[^"]*' shared/src/main/kotlin/at/streamdock/app/data/Demo.kt | sed 's/" + "//' | sort -u | while read -r u; do
+            case "$u" in */sample/) continue;; esac
+            printf '%s  %s\n' "$(curl -s -o /dev/null -r 0-1023 -w '%{http_code}' --max-time 20 "$u")" "$u"
+          done
+          for f in BigBuckBunny Sintel TearsOfSteel ElephantsDream; do
+            u="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/$f.mp4"
+            printf '%s  %s\n' "$(curl -s -o /dev/null -r 0-1023 -w '%{http_code}' --max-time 20 "$u")" "$u"
+          done
+
       - name: Debug-APK bauen
         run: ./gradlew :app:assembleDirectDebug --stacktrace
 

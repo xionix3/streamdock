@@ -60,10 +60,13 @@ class MainActivity : ComponentActivity() {
     private fun handleShotIntent(intent: Intent?) {
         if (!BuildConfig.DEBUG || intent == null) return
         if (intent.getBooleanExtra("sd_demo", false) && vm.state.value.playlists.isEmpty()) vm.startDemo()
+        intent.getStringExtra("sd_query")?.let { at.streamdock.app.ui.ShotControl.query.value = it }
         intent.getStringExtra("sd_screen")?.let { name ->
+            vm.dismissNotice()
             at.streamdock.app.ui.ShotControl.screen.value = runCatching { at.streamdock.app.ui.Screen.valueOf(name) }.getOrNull()
         }
         intent.removeExtra("sd_demo")
+        intent.removeExtra("sd_query")
         intent.removeExtra("sd_screen")
     }
 

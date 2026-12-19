@@ -22,11 +22,11 @@ start --ez sd_demo true
 sleep 20
 for s in "FAVORITES 1-favoriten" "GUIDE 2-programm" "LIVE 3-live" "MOVIES 4-filme" "SEARCH 5-suche" "SETTINGS 6-einstellungen"; do
   set -- $s
-  start --es sd_screen "$1"
+  if [ "$1" = SEARCH ]; then start --es sd_query sport --es sd_screen SEARCH; else start --es sd_screen "$1"; fi
   sleep 6
   shot "$2"
 done
-# Wiedergabe: Sender „Kino Klassik“ (Sintel, CC BY)
+# Wiedergabe: Sender „Kino Klassik“ (Sintel, Blender Foundation, CC BY)
 start --es play_source demo --es play_stream k1
 sleep 25
 shot 7-wiedergabe

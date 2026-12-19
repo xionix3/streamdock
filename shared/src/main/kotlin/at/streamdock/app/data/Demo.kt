@@ -5,7 +5,7 @@ import at.streamdock.core.MediaKind
 
 /**
  * Demo ohne eigenen Anbieter: erfundene Sender mit frei verfügbaren Teststreams (Open-Movie-Projekte der Blender
- * Foundation unter CC BY, Testsignale von Apple, Mux, Akamai, Unified Streaming) und einem erzeugten Programm.
+ * Foundation unter CC BY aus Googles Beispiel-Videos, Testsignale von Apple und Akamai) und einem erzeugten Programm.
  * Für Store-Prüfer, Store-Bilder und zum Ausprobieren. Wird nie mit einem Sync-Server abgeglichen.
  */
 object Demo {
@@ -18,11 +18,15 @@ object Demo {
 
     fun config(): PlaylistConfig = PlaylistConfig(ID, "Demo", PlaylistConfig.Type.M3U, m3uUrl = URL)
 
-    private const val BUNNY = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"                       // Big Buck Bunny, CC BY
-    private const val SINTEL = "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"          // Sintel, CC BY
-    private const val TEARS = "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" // CC BY
-    private const val BIPBOP = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
-    private const val LIVE = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"        // Live-Testsignal
+    // Blender Foundation, CC BY 3.0 – Beispiel-Videos von Google
+    private const val SAMPLES = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/"
+    private const val BUNNY = SAMPLES + "BigBuckBunny.mp4"
+    private const val SINTEL = SAMPLES + "Sintel.mp4"
+    private const val TEARS = SAMPLES + "TearsOfSteel.mp4"
+    private const val ELEPHANTS = SAMPLES + "ElephantsDream.mp4"
+    // Testsignale (HLS)
+    private const val BIPBOP = "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8"
+    private const val LIVE = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
 
     private data class Def(val id: String, val name: String, val category: String, val url: String, val theme: Theme)
 
@@ -66,7 +70,7 @@ object Demo {
         Def("d1", "Demo Eins HD", "Allgemein", LIVE, Theme.NEWS),
         Def("d2", "Demo Zwei HD", "Allgemein", BIPBOP, Theme.DOCS),
         Def("d3", "Nachrichten 24", "Allgemein", LIVE, Theme.NEWS),
-        Def("d4", "Doku Welt", "Allgemein", TEARS, Theme.DOCS),
+        Def("d4", "Doku Welt", "Allgemein", ELEPHANTS, Theme.DOCS),
         Def("d5", "Kinder TV", "Allgemein", BUNNY, Theme.KIDS),
         Def("d6", "Musik Live", "Allgemein", BIPBOP, Theme.MUSIC),
         Def("s1", "Sport Eins HD", "Sport", LIVE, Theme.SPORT),
@@ -80,9 +84,10 @@ object Demo {
     )
 
     private val movies = listOf(
-        Triple("m1", "Big Buck Bunny (2008)", BUNNY),
-        Triple("m2", "Sintel (2010)", SINTEL),
-        Triple("m3", "Tears of Steel (2012)", TEARS),
+        Triple("m1", "Big Buck Bunny", BUNNY),
+        Triple("m2", "Sintel", SINTEL),
+        Triple("m3", "Tears of Steel", TEARS),
+        Triple("m4", "Elephants Dream", ELEPHANTS),
     )
 
     /** Senderliste der Demo (Live-Sender und einige Filme). */
@@ -92,7 +97,7 @@ object Demo {
                 epgId = "demo." + d.id, number = i + 1, url = d.url)
         } + movies.map { (id, name, url) ->
             Channel(streamId = id, name = name, kind = MediaKind.MOVIE, categoryId = "Open Movies", categoryName = "Open Movies (CC BY)",
-                url = url, extension = "m3u8")
+                url = url, extension = "mp4")
         }
 
     /** Sender, die beim ersten Start der Demo als Favoriten-Gruppen angelegt werden. */
@@ -100,6 +105,15 @@ object Demo {
         GROUP_PREFIX + "Meine Sender" to listOf("d1", "d2", "d3", "d4", "k1", "d5"),
         GROUP_PREFIX + "Sport" to listOf("s1", "s2", "s3", "s4", "s5"),
     )
+
+    /** Programm aller Demo-Sender (2 h zurück bis 36 h voraus) als Ersatz für das Programm vom Sync-Server. */
+    fun guide(nowSeconds: Long = System.currentTimeMillis() / 1000): Guide {
+        val from = nowSeconds - 2 * 3600
+        val byUid = defs.associate { d ->
+            "$ID|${d.id}" to epg(d.id, (38 * 60) / d.theme.minutes + 2, from)
+        }
+        return Guide(nowSeconds, byUid)
+    }
 
     /** Erzeugtes Programm: [count] Sendungen ab der laufenden, für jeden Tag gleich und ohne Netz. */
     fun epg(streamId: String, count: Int, nowSeconds: Long = System.currentTimeMillis() / 1000): List<XtreamClient.EpgEntry> {
