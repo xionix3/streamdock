@@ -87,6 +87,8 @@ fun AppRoot(vm: AppViewModel) {
     val ctx = LocalContext.current
     val isTv = remember { isTvDevice(ctx) }
     var chosen by rememberSaveable { mutableStateOf(Screen.FAVORITES) }
+    val shot by ShotControl.screen.collectAsStateWithLifecycle()
+    LaunchedEffect(shot) { shot?.let { chosen = it; ShotControl.screen.value = null } }
     val screen = if (chosen in visibleScreens(s)) chosen else Screen.FAVORITES
     // Zurück-Taste: erst zu den Favoriten, dann App verlassen
     BackHandler(enabled = screen != Screen.FAVORITES) { chosen = Screen.FAVORITES }

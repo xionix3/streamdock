@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        handleShotIntent(intent)
         handlePlayIntent(intent)
         handlePairIntent(intent)
         // Der Player (eigenes Fenster) kann so Sender zu Favoriten hinzufügen
@@ -50,8 +51,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handleShotIntent(intent)
         handlePlayIntent(intent)
         handlePairIntent(intent)
+    }
+
+    /** Nur Debug-Build: Demo starten und Bereich wählen, für automatische Store-Bilder (adb am Emulator). */
+    private fun handleShotIntent(intent: Intent?) {
+        if (!BuildConfig.DEBUG || intent == null) return
+        if (intent.getBooleanExtra("sd_demo", false) && vm.state.value.playlists.isEmpty()) vm.startDemo()
+        intent.getStringExtra("sd_screen")?.let { name ->
+            at.streamdock.app.ui.ShotControl.screen.value = runCatching { at.streamdock.app.ui.Screen.valueOf(name) }.getOrNull()
+        }
+        intent.removeExtra("sd_demo")
+        intent.removeExtra("sd_screen")
     }
 
     /** streamdock://pair?u=<Adresse des neuen Geräts> – von dessen Seite (Handy-Kamera → „Mit der StreamDock-App übernehmen“). */
