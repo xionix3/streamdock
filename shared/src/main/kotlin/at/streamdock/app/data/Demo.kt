@@ -21,7 +21,7 @@ object Demo {
 
     // Blender Foundation, CC BY 3.0 (Big Buck Bunny, Tears of Steel, Elephants Dream)
     private const val BUNNY = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-    private const val TEARS = "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    private const val TEARS = "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
     private const val ELEPHANTS = "https://download.blender.org/ED/ED_1024.avi"
     // Testsignale (HLS)
     private const val BIPBOP = "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8"
@@ -95,7 +95,7 @@ object Demo {
                 epgId = "demo." + d.id, number = i + 1, url = d.url)
         } + movies.map { (id, name, url) ->
             Channel(streamId = id, name = name, kind = MediaKind.MOVIE, categoryId = "Open Movies", categoryName = "Open Movies (CC BY)",
-                url = url, extension = if (url.endsWith(".avi")) "avi" else "m3u8")
+                url = url, extension = url.substringAfterLast('.').takeIf { it.length <= 4 } ?: "m3u8")
         }
 
     /** Sender, die beim ersten Start der Demo als Favoriten-Gruppen angelegt werden. */
