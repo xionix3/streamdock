@@ -1,0 +1,124 @@
+name: Mac App Store
+
+# Baut StreamDock für den Mac App Store (Sandbox, App-ID at.streamdock.app wie iPhone/iPad), signiert mit Zertifikaten,
+# die nur für diesen Lauf über die App-Store-Connect-API entstehen (scripts/apple-signing.mjs), und lädt das .pkg hoch.
+# Braucht die Secrets APPLE_API_KEY_ID, APPLE_API_ISSUER_ID, APPLE_API_KEY (Rolle Admin).
+#   Branch macstore/…          nur bauen und signieren
+#   Branch macstore/upload…    auch hochladen
+#   Aufruf aus build.yml       mit Version des Releases, lädt hoch
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      build:
+        type: string
+        required: true
+  workflow_dispatch:
+  push:
+    branches: ['macstore/**']
+
+permissions:
+  contents: read
+
+jobs:
+  macstore:
+    name: Mac App Store (pkg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version festlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ inputs.version }}"; B="${{ inputs.build }}"
+          if [ -z "$V" ]; then
+            V="$(gh api repos/${{ github.repository }}/releases/latest -q .tag_name)"; V="${V#v}"
+            B="${V##*.}"
+          fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          # Build-Nummer muss bei jedem Hochladen steigen: Build des Releases + Lauf dieses Workflows
+          echo "ASC_BUILD=$B.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "Version $V, Build $B.$GITHUB_RUN_NUMBER"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: libmpv holen (LGPL-Build von media-kit/libmpv-darwin-build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG=$(gh api repos/media-kit/libmpv-darwin-build/releases/latest -q .tag_name)
+          gh release download "$TAG" -R media-kit/libmpv-darwin-build -p "libmpv-libs_${TAG}_macos-universal-video-default.tar.gz" -D "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/mpv" desktop/resources/macos
+          tar -xzf "$RUNNER_TEMP"/libmpv-libs_*.tar.gz -C "$RUNNER_TEMP/mpv"
+          find "$RUNNER_TEMP/mpv" -name '*.dylib' -exec cp {} desktop/resources/macos/ \;
+          echo "$TAG" > desktop/resources/macos/libmpv-quelle.txt
+          for f in desktop/resources/macos/*.dylib; do install_name_tool -add_rpath @loader_path "$f" 2>/dev/null || true; done
+
+      - name: Mac-App bauen (App-ID at.streamdock.app)
+        run: ./gradlew :desktop:createDistributable -PappVersion=$VERSION -Pmac.bundleId=at.streamdock.app --stacktrace
+
+      - name: Schlüssel für App Store Connect bereitstellen
+        id: asc
+        env:
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          if [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$KEY" ]; then
+            echo "::notice::Kein Schlüssel für App Store Connect hinterlegt: nur gebaut, nicht signiert."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$KEY" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Zertifikate und Profil für diesen Lauf holen
+        if: steps.asc.outputs.ok == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          PLATFORM: mac
+          BUNDLE_ID: at.streamdock.app
+        run: ASC_KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" node scripts/apple-signing.mjs setup
+
+      - name: Für die Sandbox signieren und verpacken
+        if: steps.asc.outputs.ok == 'true'
+        run: |
+          bash scripts/macstore.sh desktop/build/compose/binaries/main/app/StreamDock.app "$VERSION" "$ASC_BUILD" "out/StreamDock-$VERSION-MacAppStore.pkg"
+          shasum -a 256 out/*.pkg
+
+      - name: Zu App Store Connect hochladen
+        if: steps.asc.outputs.ok == 'true' && (inputs.version != '' || github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'macstore/upload'))
+        env:
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          PKG="$(ls out/*.pkg | head -1)"
+          set -o pipefail
+          # altool meldet Fehler nicht immer über den Rückgabewert: Ausgabe mitprüfen
+          xcrun altool --upload-app --type macos --file "$PKG" --apiKey "$KEY_ID" --apiIssuer "$ISSUER" 2>&1 | tee "$RUNNER_TEMP/upload.log"
+          if grep -qE 'ERROR|Failed to upload|ExitFailure' "$RUNNER_TEMP/upload.log"; then
+            echo "::error::Upload zu App Store Connect fehlgeschlagen"; exit 1
+          fi
+          echo "::notice::StreamDock $VERSION ($ASC_BUILD) für den Mac ist zu App Store Connect hochgeladen."
+
+      - name: Zertifikate widerrufen, Profil und Schlüssel entfernen
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          PLATFORM: mac
+        run: |
+          F="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          if [ -n "$ASC_KEY_ID" ] && [ -f "$F" ]; then ASC_KEY_FILE="$F" node scripts/apple-signing.mjs cleanup || true; fi
+          rm -rf ~/.appstoreconnect

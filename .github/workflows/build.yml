@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # Nur Website/Texte geändert: kein neues Release
-    paths-ignore: ['site/**', 'docs/**', '*.md', '.github/workflows/pages.yml', '.github/workflows/store-bilder.yml']
+    paths-ignore: ['site/**', 'docs/**', '*.md', '.github/workflows/pages.yml', '.github/workflows/store-bilder.yml', '.github/workflows/macstore.yml']
   pull_request:
   workflow_dispatch:
 

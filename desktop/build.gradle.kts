@@ -65,7 +65,8 @@ compose.desktop {
                 iconFile.set(project.file("icons/streamdock.ico"))
             }
             macOS {
-                bundleID = "at.streamdock.desktop"
+                // Mac App Store: gleiche App-ID wie iPhone/iPad (eine App in App Store Connect), sonst die eigene des dmg
+                bundleID = (findProperty("mac.bundleId") as String?) ?: "at.streamdock.desktop"
                 packageName = "StreamDock"
                 dockName = "StreamDock"
                 appCategory = "public.app-category.entertainment"
