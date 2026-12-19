@@ -80,7 +80,7 @@ import at.streamdock.app.ui.UiState
 import at.streamdock.core.MediaKind
 import kotlinx.coroutines.delay
 
-enum class Screen(val label: String, val icon: ImageVector, val shortLabel: String = label) {
+internal enum class Screen(val label: String, val icon: ImageVector, val shortLabel: String = label) {
     FAVORITES("Favoriten", Icons.Rounded.Star),
     LIVE("Live-TV", Icons.Rounded.LiveTv),
     GUIDE("TV-Programm", Icons.Rounded.CalendarMonth, "Programm"),
@@ -91,7 +91,7 @@ enum class Screen(val label: String, val icon: ImageVector, val shortLabel: Stri
 }
 
 /** Menüpunkte für ausgeschaltete Inhalte (Einstellungen → Inhalte) ausblenden. */
-fun visibleScreens(s: UiState): List<Screen> = Screen.entries.filter {
+internal fun visibleScreens(s: UiState): List<Screen> = Screen.entries.filter {
     when (it) {
         Screen.LIVE, Screen.GUIDE -> s.prefs.loadLive
         Screen.MOVIES -> s.prefs.loadMovies
@@ -101,7 +101,7 @@ fun visibleScreens(s: UiState): List<Screen> = Screen.entries.filter {
 }
 
 @Composable
-fun IosRoot(vm: AppViewModel) {
+internal fun IosRoot(vm: AppViewModel) {
     val s by vm.state.collectAsState()
     var screen by remember { mutableStateOf(Screen.FAVORITES) }
     var showReminders by remember { mutableStateOf(false) }
@@ -362,7 +362,7 @@ private fun CrashDialog(report: String, sent: Boolean, onDismiss: () -> Unit) {
 }
 
 @Composable
-fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
+internal fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { vm.refreshReminders() }
     SimpleDialog("Erinnerungen", onDismiss) {
         if (s.reminders.isEmpty()) {

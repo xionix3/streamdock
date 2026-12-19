@@ -21,7 +21,7 @@ import platform.UIKit.UIDevice
 import platform.UIKit.UIViewController
 
 /** Wird einmal pro App-Start angelegt (die Oberfläche kann neu erzeugt werden, die Logik bleibt). */
-object IosApp {
+internal object IosApp {
     val dir: String by lazy { IosFiles.appDir() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 

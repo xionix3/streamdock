@@ -73,7 +73,7 @@ import at.streamdock.app.sys.hhmm
 import at.streamdock.app.sys.localTime
 import at.streamdock.app.sys.pad2
 
-object Palette {
+internal object Palette {
     val Background = Color(0xFF0B0D10)
     val Panel = Color(0xFF14171C)
     val PanelHigh = Color(0xFF1D2229)
@@ -87,13 +87,13 @@ object Palette {
     val Ok = Color(0xFF81C784)
 }
 
-fun hm(epochSeconds: Long): String = hhmm(epochSeconds * 1000)
+internal fun hm(epochSeconds: Long): String = hhmm(epochSeconds * 1000)
 
 /** "21.11. 20:15" */
-fun dayTime(epochMillis: Long): String = localTime(epochMillis).let { "${pad2(it.day)}.${pad2(it.month)}. ${pad2(it.hour)}:${pad2(it.minute)}" }
+internal fun dayTime(epochMillis: Long): String = localTime(epochMillis).let { "${pad2(it.day)}.${pad2(it.month)}. ${pad2(it.hour)}:${pad2(it.minute)}" }
 
 @Composable
-fun StreamDockTheme(content: @Composable () -> Unit) {
+internal fun StreamDockTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Palette.Accent, onPrimary = Palette.OnAccent,
@@ -110,12 +110,12 @@ fun StreamDockTheme(content: @Composable () -> Unit) {
 }
 
 /** Menüeintrag: (Text, Aktion). */
-typealias MenuAction = Pair<String, () -> Unit>
+internal typealias MenuAction = Pair<String, () -> Unit>
 
 /** Listenzeile: Tippen = Aktion, lange drücken oder ⋮ = Menü. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ListRow(
+internal fun ListRow(
     onClick: () -> Unit,
     menu: List<MenuAction> = emptyList(),
     selected: Boolean = false,
@@ -162,7 +162,7 @@ fun ListRow(
 }
 
 @Composable
-fun Logo(url: String?, name: String, size: Dp = 44.dp) {
+internal fun Logo(url: String?, name: String, size: Dp = 44.dp) {
     Box(
         Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(Palette.PanelHigh),
         contentAlignment = Alignment.Center,
@@ -174,12 +174,12 @@ fun Logo(url: String?, name: String, size: Dp = 44.dp) {
     }
 }
 
-fun initials(name: String): String =
+internal fun initials(name: String): String =
     name.split(' ', '-', '|', ':').filter { it.isNotBlank() && it[0].isLetterOrDigit() }.take(2)
         .joinToString("") { it.take(1).uppercase() }.ifEmpty { "?" }
 
 @Composable
-fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
+internal fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
     Box(modifier.clip(RoundedCornerShape(10.dp)).background(Palette.PanelHigh), contentAlignment = Alignment.Center) {
         Text(name, color = Palette.Muted, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 4, modifier = Modifier.padding(8.dp))
         if (!url.isNullOrBlank()) {
@@ -189,7 +189,7 @@ fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier) {
+internal fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -197,7 +197,7 @@ fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Badge(text: String, color: Color) {
+internal fun Badge(text: String, color: Color) {
     Box(
         Modifier.padding(start = 6.dp).clip(RoundedCornerShape(6.dp)).background(color.copy(alpha = 0.16f))
             .padding(horizontal = 8.dp, vertical = 3.dp),
@@ -205,17 +205,17 @@ fun Badge(text: String, color: Color) {
 }
 
 @Composable
-fun Hint(text: String, modifier: Modifier = Modifier, color: Color = Palette.Muted) {
+internal fun Hint(text: String, modifier: Modifier = Modifier, color: Color = Palette.Muted) {
     Text(text, color = color, fontSize = 14.sp, lineHeight = 20.sp, modifier = modifier)
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = modifier.padding(bottom = 12.dp))
 }
 
 @Composable
-fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
+internal fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
     Row(
         Modifier.padding(end = 6.dp, bottom = 6.dp).clip(RoundedCornerShape(50))
             .background(if (selected) Palette.Accent.copy(alpha = 0.18f) else Palette.PanelHigh)
@@ -228,7 +228,7 @@ fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, onClick: ()
 }
 
 @Composable
-fun PrimaryButton(text: String, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun PrimaryButton(text: String, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) {
     Button(onClick = onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
         Text(text)
@@ -236,7 +236,7 @@ fun PrimaryButton(text: String, icon: ImageVector? = null, enabled: Boolean = tr
 }
 
 @Composable
-fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Boolean = false, onClick: () -> Unit) {
+internal fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Boolean = false, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = if (danger) Palette.Error else Palette.Text),
@@ -247,7 +247,7 @@ fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Boolean = f
 }
 
 @Composable
-fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composable ColumnScope.() -> Unit = {}) {
+internal fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composable ColumnScope.() -> Unit = {}) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 520.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, Modifier.size(56.dp), tint = Palette.Accent)
@@ -263,7 +263,7 @@ fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composa
 
 /** Einfacher Dialog mit Inhalt und Schließen. */
 @Composable
-fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -276,7 +276,7 @@ fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Composable () 
 
 /** Auswahl aus einer Liste von Aktionen. */
 @Composable
-fun ActionDialog(title: String, actions: List<MenuAction>, onDismiss: () -> Unit) {
+internal fun ActionDialog(title: String, actions: List<MenuAction>, onDismiss: () -> Unit) {
     SimpleDialog(title, onDismiss) {
         LazyColumn(Modifier.heightIn(max = 420.dp)) {
             items(actions) { (label, action) ->
@@ -287,7 +287,7 @@ fun ActionDialog(title: String, actions: List<MenuAction>, onDismiss: () -> Unit
 }
 
 @Composable
-fun TextInputDialog(title: String, label: String, initial: String = "", onDismiss: () -> Unit, onOk: (String) -> Unit) {
+internal fun TextInputDialog(title: String, label: String, initial: String = "", onDismiss: () -> Unit, onOk: (String) -> Unit) {
     var v by remember { mutableStateOf(initial) }
     SimpleDialog(
         title, onDismiss,
@@ -298,7 +298,7 @@ fun TextInputDialog(title: String, label: String, initial: String = "", onDismis
 }
 
 @Composable
-fun ChooseGroupDialog(title: String, groups: List<String>, onDismiss: () -> Unit, onChoose: (String) -> Unit) {
+internal fun ChooseGroupDialog(title: String, groups: List<String>, onDismiss: () -> Unit, onChoose: (String) -> Unit) {
     var creating by remember { mutableStateOf(false) }
     if (creating) {
         TextInputDialog("Neue Gruppe", "Name der Gruppe", onDismiss = onDismiss) { onChoose(it) }
@@ -310,7 +310,7 @@ fun ChooseGroupDialog(title: String, groups: List<String>, onDismiss: () -> Unit
 }
 
 @Composable
-fun Field(value: String, onChange: (String) -> Unit, label: String, password: Boolean = false, placeholder: String? = null) {
+internal fun Field(value: String, onChange: (String) -> Unit, label: String, password: Boolean = false, placeholder: String? = null) {
     OutlinedTextField(
         value, onChange, label = { Text(label) }, singleLine = true,
         placeholder = placeholder?.let { { Text(it, color = Palette.Muted) } },
@@ -320,7 +320,7 @@ fun Field(value: String, onChange: (String) -> Unit, label: String, password: Bo
 }
 
 @Composable
-fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(14.dp)).background(Palette.Panel).padding(18.dp),
         content = content,
@@ -328,24 +328,24 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
 }
 
 @Composable
-fun ScrollColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun ScrollColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = content)
 }
 
 @Composable
-fun SideList(width: Dp = 260.dp, content: @Composable ColumnScope.() -> Unit) {
+internal fun SideList(width: Dp = 260.dp, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.width(width).fillMaxHeight().padding(end = 16.dp), verticalArrangement = Arrangement.Top, content = content)
 }
 
 /** true = breiter Bildschirm (iPad quer): Listen nebeneinander; sonst übereinander mit Auswahl-Knopf. */
-val LocalWide = compositionLocalOf { true }
+internal val LocalWide = compositionLocalOf { true }
 
 /**
  * Liste + Inhalt: breit nebeneinander, schmal (iPhone) übereinander – oben ein Knopf mit der aktuellen Auswahl,
  * der die Liste aufklappt; nach einer Auswahl ([selectionKey] ändert sich) klappt sie wieder zu.
  */
 @Composable
-fun SplitPane(
+internal fun SplitPane(
     selectionKey: Any?,
     label: String,
     sideWidth: Dp = 260.dp,

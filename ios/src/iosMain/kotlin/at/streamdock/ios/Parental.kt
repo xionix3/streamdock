@@ -20,7 +20,7 @@ import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
 
 /** Wie lange Erwachsenen-Inhalte nach der PIN frei bleiben (null = dauerhaft, d. h. Ausblenden aus). */
-val UNLOCK_TIMES: List<Pair<String, Long?>> = listOf(
+internal val UNLOCK_TIMES: List<Pair<String, Long?>> = listOf(
     "1 Stunde" to 3_600_000L,
     "4 Stunden" to 4 * 3_600_000L,
     "24 Stunden" to 24 * 3_600_000L,
@@ -31,7 +31,7 @@ private fun digits(v: String) = v.filter(Char::isDigit).take(8)
 
 /** Erwachsenen-Inhalte (Kategorien und Erwachsenen-Gruppen) freischalten – mit PIN, falls festgelegt. */
 @Composable
-fun UnlockAdultDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
+internal fun UnlockAdultDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
     var pin by remember { mutableStateOf("") }
     var choice by remember { mutableStateOf(0) }
     SimpleDialog(
@@ -54,7 +54,7 @@ fun UnlockAdultDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
 
 /** PIN abfragen; [onPin] gibt true zurück, wenn sie gestimmt hat (dann schließt der Dialog). */
 @Composable
-fun PinDialog(title: String, text: String? = null, onDismiss: () -> Unit, onPin: (String) -> Boolean) {
+internal fun PinDialog(title: String, text: String? = null, onDismiss: () -> Unit, onPin: (String) -> Boolean) {
     var pin by remember { mutableStateOf("") }
     SimpleDialog(title, onDismiss, confirm = { TextButton(onClick = { if (onPin(pin)) onDismiss() else pin = "" }) { Text("OK") } }) {
         text?.let { Hint(it); Spacer(Modifier.height(8.dp)) }
@@ -64,7 +64,7 @@ fun PinDialog(title: String, text: String? = null, onDismiss: () -> Unit, onPin:
 
 /** Jugendschutz-PIN festlegen, ändern oder entfernen (gilt für das ganze Konto). */
 @Composable
-fun PinSetupDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
+internal fun PinSetupDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
     val has = s.parentalPin != null
     var old by remember { mutableStateOf("") }
     var new1 by remember { mutableStateOf("") }

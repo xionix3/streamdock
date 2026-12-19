@@ -15,13 +15,13 @@ import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSUserDomainMask
 
-object IosInfo {
+internal object IosInfo {
     val version: String
         get() = (NSBundle.mainBundle.infoDictionary?.get("CFBundleShortVersionString") as? String ?: "dev") +
             " (" + (NSBundle.mainBundle.infoDictionary?.get("CFBundleVersion") as? String ?: "0") + ")"
 }
 
-object IosFiles {
+internal object IosFiles {
     /** Application Support/StreamDock – wird nicht in „Dateien“ angezeigt, aber gesichert. */
     fun appDir(): String {
         val base = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).firstOrNull() as? String
@@ -32,7 +32,7 @@ object IosFiles {
     }
 }
 
-class IosPlatform(private val dir: String, private val settings: Settings) : Platform {
+internal class IosPlatform(private val dir: String, private val settings: Settings) : Platform {
     private val crashFile = "$dir/crash-last.txt".toPath()
     private val reminderFile = "$dir/reminders.json".toPath()
 

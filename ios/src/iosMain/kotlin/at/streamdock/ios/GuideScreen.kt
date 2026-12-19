@@ -73,7 +73,7 @@ private const val HOURS = 36
 /** TV-Programm: Raster (Sender × Zeit) und Suche über Sender und Sendungen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun GuideScreen(s: UiState, vm: AppViewModel) {
+internal fun GuideScreen(s: UiState, vm: AppViewModel) {
     val guide by vm.guide.collectAsState()
     val loading by vm.guideLoading.collectAsState()
     var query by remember { mutableStateOf("") }
@@ -322,7 +322,7 @@ private fun GuideSearch(vm: AppViewModel, guide: Guide, query: String, onChannel
 }
 
 @Composable
-fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: EpgEntry, onDismiss: () -> Unit) {
+internal fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: EpgEntry, onDismiss: () -> Unit) {
     val now = currentTimeMillis() / 1000
     val running = e.start <= now && now < e.end
     val id = "${c.channel.uid}@${e.start}"

@@ -11,7 +11,7 @@ import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 
 /** Erinnerungen an Sendungen als Mitteilung (auch wenn die App geschlossen ist). */
-object IosNotifications {
+internal object IosNotifications {
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
     private var asked = false
 

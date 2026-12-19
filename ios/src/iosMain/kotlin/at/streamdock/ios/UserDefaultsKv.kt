@@ -4,7 +4,7 @@ import at.streamdock.app.data.KeyValueStore
 import platform.Foundation.NSUserDefaults
 
 /** Einstellungen in NSUserDefaults (Schlüssel mit Präfix, damit „Zurücksetzen“ nur unsere löscht). */
-class UserDefaultsKv : KeyValueStore {
+internal class UserDefaultsKv : KeyValueStore {
     private val d = NSUserDefaults.standardUserDefaults
     private fun k(key: String) = "sd.$key"
 

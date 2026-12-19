@@ -29,7 +29,7 @@ import at.streamdock.app.ui.AppViewModel
 
 /** Anderes Gerät mit diesem Konto anmelden: Code vom Fernseher-Browser (/tv) eingeben. */
 @Composable
-fun AddDeviceDialog(vm: AppViewModel, onDismiss: () -> Unit) {
+internal fun AddDeviceDialog(vm: AppViewModel, onDismiss: () -> Unit) {
     var code by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<Pair<Boolean, String>?>(null) }

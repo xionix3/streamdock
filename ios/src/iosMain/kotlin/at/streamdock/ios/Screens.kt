@@ -95,7 +95,7 @@ import kotlinx.coroutines.withContext
 
 /** Live-Sender mit Logo, Jetzt/Danach und Fortschritt. */
 @Composable
-fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, fallback: String?, favorite: Boolean = false) {
+internal fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, fallback: String?, favorite: Boolean = false) {
     val epgMap by vm.epg.collectAsState()
     LaunchedEffect(c.channel.uid) { vm.requestEpg(c) }
     val nowS = currentTimeMillis() / 1000
@@ -136,7 +136,7 @@ private fun StatusBadge(r: Resolution?) {
 // ====================================================================== Favoriten
 
 @Composable
-fun FavoritesScreen(s: UiState, vm: AppViewModel) {
+internal fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     var selected by remember { mutableStateOf("") }
     var renameGroup by remember { mutableStateOf<String?>(null) }
     var newGroup by remember { mutableStateOf(false) }
@@ -386,7 +386,7 @@ private fun SmartListContent(s: UiState, vm: AppViewModel, id: String) {
 // ====================================================================== Live / Filme / Serien
 
 /** Mehrfachauswahl in Listen (mehrere Sender/Filme auf einmal zu Favoriten). */
-class Selection {
+internal class Selection {
     var active by mutableStateOf(false)
     val items = mutableStateMapOf<String, IndexedChannel>()
     operator fun contains(c: IndexedChannel) = c.channel.uid in items
@@ -396,7 +396,7 @@ class Selection {
 }
 
 @Composable
-fun SelectionBar(sel: Selection, all: List<IndexedChannel>, onAdd: () -> Unit) {
+internal fun SelectionBar(sel: Selection, all: List<IndexedChannel>, onAdd: () -> Unit) {
     if (!sel.active) return
     Row(
         Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Accent.copy(alpha = 0.12f))
@@ -414,7 +414,7 @@ fun SelectionBar(sel: Selection, all: List<IndexedChannel>, onAdd: () -> Unit) {
 }
 
 @Composable
-fun SelectMark(sel: Selection, c: IndexedChannel) {
+internal fun SelectMark(sel: Selection, c: IndexedChannel) {
     if (!sel.active) return
     Icon(if (c in sel) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
         tint = if (c in sel) Palette.Accent else Palette.Muted, modifier = Modifier.padding(end = 10.dp).size(22.dp))
@@ -422,7 +422,7 @@ fun SelectMark(sel: Selection, c: IndexedChannel) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
+internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     val all = s.categories[kind].orEmpty().filter { s.sourceFilter == null || it.source == null || it.source == s.sourceFilter }
     var catKey by remember(kind) { mutableStateOf<String?>(null) }
     var catFilter by remember(kind) { mutableStateOf("") }
@@ -552,7 +552,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SearchScreen(s: UiState, vm: AppViewModel) {
+internal fun SearchScreen(s: UiState, vm: AppViewModel) {
     var q by remember { mutableStateOf("") }
     val enabled = buildList {
         if (s.prefs.loadLive) add(MediaKind.LIVE)
@@ -638,12 +638,12 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     programmeFor?.let { c -> ProgrammeDialog(vm, c, c.channel.name) { programmeFor = null } }
 }
 
-fun kindLabel(k: MediaKind) = when (k) { MediaKind.LIVE -> "Live"; MediaKind.MOVIE -> "Film"; MediaKind.SERIES -> "Serie" }
+internal fun kindLabel(k: MediaKind) = when (k) { MediaKind.LIVE -> "Live"; MediaKind.MOVIE -> "Film"; MediaKind.SERIES -> "Serie" }
 
 // ====================================================================== Dialoge
 
 @Composable
-fun ProgrammeDialog(vm: AppViewModel, c: IndexedChannel, label: String, onDismiss: () -> Unit) {
+internal fun ProgrammeDialog(vm: AppViewModel, c: IndexedChannel, label: String, onDismiss: () -> Unit) {
     val s by vm.state.collectAsState()
     var list by remember { mutableStateOf<List<XtreamClient.EpgEntry>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -678,7 +678,7 @@ fun ProgrammeDialog(vm: AppViewModel, c: IndexedChannel, label: String, onDismis
  * zeigt ein Symbol den Modus und ein Klick entfernt es.
  */
 @Composable
-fun ReminderButtons(s: UiState, vm: AppViewModel, c: IndexedChannel, e: XtreamClient.EpgEntry, label: String = c.channel.name) {
+internal fun ReminderButtons(s: UiState, vm: AppViewModel, c: IndexedChannel, e: XtreamClient.EpgEntry, label: String = c.channel.name) {
     val r = s.reminders.firstOrNull { it.id == "${c.channel.uid}@${e.start}" }
     if (r != null) {
         IconButton(onClick = { vm.removeReminder(r.id) }) {
@@ -696,7 +696,7 @@ fun ReminderButtons(s: UiState, vm: AppViewModel, c: IndexedChannel, e: XtreamCl
 }
 
 @Composable
-fun AlternativesDialog(s: UiState, vm: AppViewModel, f: Favorite, onDismiss: () -> Unit) {
+internal fun AlternativesDialog(s: UiState, vm: AppViewModel, f: Favorite, onDismiss: () -> Unit) {
     var options by remember(f) { mutableStateOf<List<IndexedChannel>?>(null) }
     LaunchedEffect(f, s.catalog) {
         options = withContext(Dispatchers.Default) {
@@ -724,7 +724,7 @@ fun AlternativesDialog(s: UiState, vm: AppViewModel, f: Favorite, onDismiss: () 
 }
 
 @Composable
-fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Unit) {
+internal fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Unit) {
     var list by remember { mutableStateOf<List<XtreamClient.Episode>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(series.channel.uid) {

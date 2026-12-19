@@ -48,7 +48,7 @@ import at.streamdock.core.Quality
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Unit) {
+internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Unit) {
     var login by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<PlaylistConfig?>(null) }
     var add by remember { mutableStateOf(false) }
@@ -272,14 +272,14 @@ private fun SwitchRow(title: String, on: Boolean, sub: String? = null, onChange:
 }
 
 @Composable
-fun ConfirmDialog(title: String, text: String, action: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+internal fun ConfirmDialog(title: String, text: String, action: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     SimpleDialog(title, onDismiss, confirm = { TextButton(onClick = { onDismiss(); onConfirm() }) { Text(action, color = Palette.Error) } }) {
         Hint(text)
     }
 }
 
 @Composable
-fun LoginDialog(vm: AppViewModel, onDismiss: () -> Unit) {
+internal fun LoginDialog(vm: AppViewModel, onDismiss: () -> Unit) {
     var server by remember { mutableStateOf(vm.lastServerUrl) }
     var user by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
@@ -305,7 +305,7 @@ fun LoginDialog(vm: AppViewModel, onDismiss: () -> Unit) {
 }
 
 @Composable
-fun ProviderDialog(existing: PlaylistConfig?, vm: AppViewModel, onDismiss: () -> Unit) {
+internal fun ProviderDialog(existing: PlaylistConfig?, vm: AppViewModel, onDismiss: () -> Unit) {
     var type by remember { mutableStateOf(existing?.type ?: PlaylistConfig.Type.XTREAM) }
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var server by remember { mutableStateOf(existing?.server ?: "") }

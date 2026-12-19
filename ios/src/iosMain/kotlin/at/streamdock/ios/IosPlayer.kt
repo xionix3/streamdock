@@ -14,7 +14,7 @@ import platform.UIKit.UIViewController
  * Wiedergabe mit dem System-Player (AVPlayer): Bild-in-Bild, AirPlay, Sperrbildschirm.
  * AVPlayer spielt HLS (.m3u8) und MP4 – kein MPEG-TS über HTTP, deshalb werden Xtream-Live-Streams als HLS angefordert.
  */
-object IosPlayer {
+internal object IosPlayer {
 
     fun play(items: List<PlayItem>, index: Int, userAgent: String?) {
         val item = items.getOrNull(index) ?: return
