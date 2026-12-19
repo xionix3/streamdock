@@ -1,0 +1,37 @@
+name: Website
+
+# Website unter https://xionix3.github.io/streamdock (GitHub Pages, Quelle „GitHub Actions“).
+# datenschutz.html entsteht aus DATENSCHUTZ.md – die Datenschutz-URL für alle Stores.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'DATENSCHUTZ.md', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Website bauen
+        run: |
+          pip install markdown
+          python3 site/build.py _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

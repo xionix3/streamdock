@@ -2,8 +2,9 @@
 
 Stand: 19. Dezember 2026
 
-StreamDock ist ein Abspielprogramm für IPTV-Zugänge (Xtream Codes, M3U) für Android, Google TV, Windows, Linux
-und Enigma2. Diese Erklärung gilt für die Apps aus den App-Stores und aus den GitHub-Releases.
+StreamDock ist ein Abspielprogramm für IPTV-Zugänge (Xtream Codes, M3U) für Android, Google TV, iPhone, iPad,
+Windows, macOS, Linux, Enigma2 und Fernseher (LG, Samsung). Diese Erklärung gilt für die Apps aus den App-Stores,
+aus den GitHub-Releases und für die Website xionix3.github.io/streamdock.
 
 **Kurz:** Der Entwickler betreibt keinen Server für die App und erhält von ihr keine Daten. Es gibt keine
 Werbung, keine Analyse- oder Tracking-Dienste und kein Nutzerkonto beim Entwickler. Die App spricht nur mit den
@@ -11,8 +12,9 @@ Adressen, die du selbst einträgst.
 
 ## Verantwortlich
 
-Patrick Schlögl (geister-it), Österreich. Kontakt: über
-[github.com/xionix3/StreamDock/issues](https://github.com/xionix3/StreamDock/issues).
+Patrick Schlögl (geister-it), Günstalstraße 25, 7442 Hammerteich, Österreich.
+Kontakt: [streamdock@geister-it.at](mailto:streamdock@geister-it.at) oder über
+[github.com/xionix3/streamdock/issues](https://github.com/xionix3/streamdock/issues).
 
 ## Welche Daten wohin gehen
 
@@ -42,6 +44,21 @@ Google-Scanner, StreamDock selbst hat kein Kamera-Recht.
 
 „Abmelden“ bzw. „Alle Daten löschen“ in den Einstellungen löscht die Daten auf dem Gerät, Deinstallieren löscht
 alles. Daten auf einem Sync-Server löscht dessen Betreiber (Verwaltung → Benutzer).
+
+## App-Stores
+
+Wenn du StreamDock aus Google Play, dem Microsoft Store oder dem App Store lädst, verarbeitet der jeweilige Store
+Daten zu Kauf, Installation und Updates nach seinen eigenen Datenschutzbestimmungen. Die Stores zeigen dem
+Entwickler zusammengefasste Zahlen ohne Personenbezug (zum Beispiel Installationen und Abstürze); er nutzt sie nur,
+um Fehler zu beheben.
+
+## Website
+
+Die Website liegt bei GitHub Pages (GitHub Inc., USA). GitHub speichert beim Aufruf technisch nötige Daten wie die
+IP-Adresse in Server-Protokollen (siehe GitHub-Datenschutzerklärung). Die Website setzt keine Cookies, lädt keine
+Schriften oder Skripte von fremden Servern und enthält keine Analyse. Downloads kommen direkt von GitHub.
+Wenn du eine E-Mail schreibst, verarbeite ich Adresse und Nachricht, um zu antworten, und lösche sie, wenn sie dafür
+nicht mehr nötig sind.
 
 ## Kinder
 
