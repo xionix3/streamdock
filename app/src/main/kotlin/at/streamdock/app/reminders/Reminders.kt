@@ -12,8 +12,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import at.streamdock.app.MainActivity
 import at.streamdock.app.R
-import org.json.JSONArray
-import org.json.JSONObject
+import at.streamdock.json.JSONArray
+import at.streamdock.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,7 +34,7 @@ object Reminders {
     fun all(ctx: Context): List<Reminder> {
         val raw = ctx.getSharedPreferences("reminders", Context.MODE_PRIVATE).getString("list", "[]")
         return runCatching {
-            val a = JSONArray(raw)
+            val a = JSONArray(raw ?: "[]")
             (0 until a.length()).map { Reminder.fromJson(a.getJSONObject(it)) }
         }.getOrDefault(emptyList())
     }

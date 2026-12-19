@@ -1,0 +1,58 @@
+package at.streamdock.ios
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.window.ComposeUIViewController
+import at.streamdock.app.data.Repository
+import at.streamdock.app.data.Settings
+import at.streamdock.app.ui.AppViewModel
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.compose.setSingletonImageLoaderFactory
+import coil3.network.ktor3.KtorNetworkFetcherFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
+import platform.UIKit.UIApplicationDidBecomeActiveNotification
+import platform.UIKit.UIApplicationDidEnterBackgroundNotification
+import platform.UIKit.UIDevice
+import platform.UIKit.UIViewController
+
+/** Wird einmal pro App-Start angelegt (die Oberfläche kann neu erzeugt werden, die Logik bleibt). */
+internal object IosApp {
+    val dir: String by lazy { IosFiles.appDir() }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    val vm: AppViewModel by lazy {
+        val settings = Settings(UserDefaultsKv(), deviceName())
+        val repo = Repository(dir, settings)
+        val platform = IosPlatform(dir, settings)
+        AppViewModel(scope, repo, platform).also { vm ->
+            val center = NSNotificationCenter.defaultCenter
+            center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground() }
+            center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onBackground() }
+        }
+    }
+
+    private fun deviceName(): String {
+        val d = UIDevice.currentDevice
+        return "${d.model} – ${d.name}".take(60)
+    }
+}
+
+/** Einstieg für SwiftUI (iosApp/StreamDockApp.swift). */
+@Suppress("FunctionName", "unused")
+fun MainViewController(): UIViewController = ComposeUIViewController {
+    App()
+}
+
+@Composable
+private fun App() {
+    setSingletonImageLoaderFactory { ctx: PlatformContext ->
+        ImageLoader.Builder(ctx).components { add(KtorNetworkFetcherFactory()) }.build()
+    }
+    val vm = remember { IosApp.vm }
+    StreamDockTheme { IosRoot(vm) }
+}

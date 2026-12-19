@@ -1,0 +1,127 @@
+package at.streamdock.app.data
+
+import at.streamdock.app.sys.LocalTime
+import at.streamdock.app.sys.currentTimeMillis
+import at.streamdock.app.sys.fileSystem
+import at.streamdock.app.sys.localTime
+import at.streamdock.app.sys.pad2
+import at.streamdock.app.sys.utf8Chars
+import at.streamdock.core.IndexedChannel
+import at.streamdock.core.nfd
+import at.streamdock.json.JsonReader
+import at.streamdock.json.JsonToken
+import okio.Path
+import okio.buffer
+
+/**
+ * Fernsehprogramm vom eigenen Sync-Server: bereits den Sendern zugeordnet
+ * (Schlüssel = Channel.uid, also "Quelle|Stream-ID").
+ */
+class Guide(val generatedAt: Long, val byUid: Map<String, List<XtreamClient.EpgEntry>>) {
+
+    val programmeCount: Int get() = byUid.values.sumOf { it.size }
+
+    fun forChannel(uid: String): List<XtreamClient.EpgEntry> = byUid[uid].orEmpty()
+
+    data class Hit(val channel: IndexedChannel, val entry: XtreamClient.EpgEntry)
+
+    /** Sendungen suchen (Titel und Beschreibung), nur was noch läuft oder kommt. */
+    fun search(query: String, channels: List<IndexedChannel>, limit: Int = 300): List<Hit> {
+        val q = fold(query).split(' ').filter { it.isNotBlank() }
+        if (q.isEmpty()) return emptyList()
+        val now = currentTimeMillis() / 1000
+        val out = ArrayList<Pair<Int, Hit>>()
+        val seen = HashSet<String>()
+        for (c in channels) {
+            if (!seen.add(c.channel.uid)) continue
+            for (e in byUid[c.channel.uid] ?: continue) {
+                if (e.end in 1..now) continue
+                val title = fold(e.title)
+                val score = when {
+                    q.all { title.contains(it) } -> if (title.startsWith(q.first())) 0 else 1
+                    q.all { title.contains(it) || fold(e.desc).contains(it) } -> 2
+                    else -> continue
+                }
+                out += score to Hit(c, e)
+            }
+        }
+        return out.sortedWith(compareBy({ it.first }, { it.second.entry.start })).take(limit).map { it.second }
+    }
+
+    companion object {
+        private val MARKS = Regex("\\p{M}+")
+
+        fun fold(s: String): String =
+            MARKS.replace(nfd(s), "").lowercase().replace('ß', 's')
+
+        /** Liest die Antwort von /api/v1/epg gestreamt (Android-TV-Boxen haben wenig Speicher). */
+        fun read(file: Path): Guide? {
+            val size = runCatching { fileSystem.metadataOrNull(file)?.size }.getOrNull() ?: return null
+            if (size == 0L) return null
+            return runCatching {
+                JsonReader(utf8Chars(fileSystem.source(file).buffer())).use { r ->
+                    var generated = 0L
+                    val map = HashMap<String, List<XtreamClient.EpgEntry>>()
+                    r.beginObject()
+                    while (r.hasNext()) {
+                        when (r.nextName()) {
+                            "generatedAt" -> generated = r.nextLong()
+                            "items" -> {
+                                r.beginArray()
+                                while (r.hasNext()) {
+                                    var src = ""
+                                    var id = ""
+                                    val list = ArrayList<XtreamClient.EpgEntry>()
+                                    r.beginObject()
+                                    while (r.hasNext()) {
+                                        when (r.nextName()) {
+                                            "s" -> src = r.nextString()
+                                            "i" -> id = r.nextString()
+                                            "p" -> {
+                                                r.beginArray()
+                                                while (r.hasNext()) {
+                                                    r.beginArray()
+                                                    val start = r.nextLong()
+                                                    val end = r.nextLong()
+                                                    val title = r.nextString()
+                                                    val desc = if (r.hasNext() && r.peek() == JsonToken.STRING) r.nextString() else ""
+                                                    while (r.hasNext()) r.skipValue()
+                                                    r.endArray()
+                                                    list += XtreamClient.EpgEntry(title, start, end, desc)
+                                                }
+                                                r.endArray()
+                                            }
+                                            else -> r.skipValue()
+                                        }
+                                    }
+                                    r.endObject()
+                                    if (id.isNotEmpty() && list.isNotEmpty()) map["$src|$id"] = list
+                                }
+                                r.endArray()
+                            }
+                            else -> r.skipValue()
+                        }
+                    }
+                    r.endObject()
+                    Guide(generated, map)
+                }
+            }.getOrNull()
+        }
+
+        private val DAYS = arrayOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+
+        /** "Heute", "Morgen" oder "Do 21.11." */
+        fun dayLabel(epochSeconds: Long): String {
+            val c = localTime(epochSeconds * 1000)
+            val diff = dayIndex(c) - dayIndex(localTime(currentTimeMillis()))
+            return when (diff) {
+                0 -> "Heute"
+                1 -> "Morgen"
+                -1 -> "Gestern"
+                else -> "${DAYS[c.dayOfWeek - 1]} ${pad2(c.day)}.${pad2(c.month)}."
+            }
+        }
+
+        private fun dayIndex(c: LocalTime): Int = c.year * 400 + c.dayOfYear
+    }
+}

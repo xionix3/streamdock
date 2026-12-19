@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "StreamDock"
-include(":core", ":shared", ":app", ":desktop")
+include(":core", ":shared", ":app", ":desktop", ":ios")
