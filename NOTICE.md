@@ -35,15 +35,16 @@ nutzen, für die du die nötigen Rechte hast.
 |---|---|---|
 | AndroidX, Jetpack Compose, Media3 (ExoPlayer), Compose for TV | Android | Apache-2.0 |
 | Google Code Scanner (Google Play-Dienste) | Android | Nutzungsbedingungen von Google |
-| Compose Multiplatform (JetBrains) | Windows, Linux | Apache-2.0 |
+| Compose Multiplatform (JetBrains) | Windows, macOS, Linux | Apache-2.0 |
 | Kotlin, kotlinx.coroutines | alle Apps | Apache-2.0 |
 | OkHttp, Okio (Square) | alle Apps | Apache-2.0 |
 | Coil | alle Apps | Apache-2.0 |
 | ZXing core | alle Apps | Apache-2.0 |
 | Reorderable (Calvin Liang) | alle Apps | Apache-2.0 |
-| JNA | Windows, Linux | Apache-2.0 oder LGPL-2.1 |
+| JNA | Windows, macOS, Linux | Apache-2.0 oder LGPL-2.1 |
 | libmpv / mpv mit FFmpeg (Windows-Paket: Build von shinchiro/mpv-winbuild-cmake) | Windows | GPL-2.0-or-later bzw. GPL-3.0; Quelltext: github.com/mpv-player/mpv, ffmpeg.org, github.com/shinchiro/mpv-winbuild-cmake |
 | libmpv (Linux: aus der Distribution) | Linux | wie von der Distribution geliefert |
+| libmpv mit FFmpeg u. a. (macOS-Paket: LGPL-Build von media-kit/libmpv-darwin-build) | macOS | LGPL-2.1-or-later bzw. LGPL-3.0; Quelltext: github.com/media-kit/libmpv-darwin-build |
 | FastAPI, Starlette, Pydantic, Uvicorn | Sync-Server | MIT bzw. BSD-3-Clause |
 | segno | Sync-Server, Enigma2 | BSD-3-Clause |
 | Pillow | Sync-Server | MIT-CMU (HPND) |

@@ -1,7 +1,7 @@
 # StreamDock
 
-IPTV-Player für Xtream Codes und M3U – für Android, Google TV, Handy, Tablet, Windows, Linux, Enigma2 und den Browser
-des Fernsehers. Das Wichtigste: **Favoriten bleiben erhalten**, auch wenn der Anbieter seine Senderliste umbaut.
+IPTV-Player für Xtream Codes und M3U – für Android, Google TV, Handy, Tablet, Windows, macOS, Linux, Enigma2 und den
+Browser des Fernsehers. Das Wichtigste: **Favoriten bleiben erhalten**, auch wenn der Anbieter seine Senderliste umbaut.
 
 > **Keine Inhalte.** StreamDock ist nur ein Abspielprogramm. Es enthält keine Sender, Streams, Zugänge oder Listen.
 > Du trägst die Zugangsdaten deines eigenen Anbieters ein. Nutze StreamDock nur mit Angeboten, für die du die Rechte hast.
@@ -44,6 +44,7 @@ Zahlen müssen immer exakt übereinstimmen: Aus „ORF 1“ wird nie „ORF 2“
 |---|---|
 | Android, Google TV | Google Play (in Vorbereitung) oder `StreamDock.apk` aus den [Releases](https://github.com/xionix3/StreamDock/releases) |
 | Windows | Microsoft Store (in Vorbereitung) oder `StreamDock-Windows-Setup.msi` aus den Releases |
+| macOS (ab 12) | `StreamDock-macOS.dmg` aus den Releases (noch nicht von Apple beglaubigt: beim ersten Start Rechtsklick → Öffnen) |
 | Linux | `StreamDock-Linux-amd64.deb` (`sudo apt install ./StreamDock-Linux-amd64.deb`, zieht libmpv mit) oder `StreamDock-Linux.tar.gz` |
 | Enigma2 (OpenPLi) | `StreamDock-enigma2.ipk`, siehe unten |
 | Sync-Server (Proxmox) | `streamdock-sync-proxmox.sh`, siehe unten |
@@ -119,7 +120,7 @@ Der Sync-Server liefert StreamDock auch als Seite für den Browser des Fernseher
 core/     Kernlogik: Normalisierung, Favoriten-Zuordnung, Suchindex, Senderpaket, M3U
 shared/   App-Logik für Android und Desktop (Anbieter, Sync, Programm, Abgleich)
 app/      Android / Google TV (Jetpack Compose, Compose for TV, Media3)
-desktop/  Windows / Linux (Compose Multiplatform, Wiedergabe mit libmpv)
+desktop/  Windows / macOS / Linux (Compose Multiplatform, Wiedergabe mit libmpv)
 enigma2/  Enigma2-Plugin (Python 3) – dieselbe Logik, geprüft mit denselben Testvektoren
 server/   Sync-Server (FastAPI + SQLite), Verwaltung, Browser-App für Fernseher, Proxmox-Installer
 spec/     gemeinsame Testvektoren
