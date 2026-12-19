@@ -80,6 +80,13 @@ jobs:
         run: |
           ./gradlew :app:assembleDirectRelease :app:bundlePlayRelease --stacktrace
           python3 scripts/check-16kb.py app/build/outputs/apk/direct/release/app-direct-release.apk app/build/outputs/bundle/playRelease/app-play-release.aab
+          # Mit Release-Schlüssel: Zertifikat muss das bisherige sein, sonst gehen Updates nicht über installierte Apps
+          if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
+            AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+            "$AS" verify --print-certs app/build/outputs/apk/direct/release/app-direct-release.apk | tee /tmp/certs.txt
+            grep -qi "SHA-256 digest: 06d0a7b3777c7e04edeb10b7d6c6fd5753a1e821ef6eadf2a0a156872276dff4" /tmp/certs.txt \
+              || { echo "::error::APK ist nicht mit dem StreamDock-Release-Schlüssel signiert (Secrets prüfen)"; exit 1; }
+          fi
 
       - name: Enigma2-Paket + Proxmox-Installer bauen
         run: |
