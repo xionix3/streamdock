@@ -93,7 +93,7 @@ fun GuideScreen(s: UiState, vm: AppViewModel) {
             OutlinedTextField(
                 query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = if (query.isNotEmpty()) ({ IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Leeren") } }) else null,
-                placeholder = { Text("Sender oder Sendung suchen – z. B. ORF 1, Tatort, Champions League", color = Palette.Muted) },
+                placeholder = { Text("Sender oder Sendung suchen – z. B. Nachrichten, Krimi, Fußball", color = Palette.Muted) },
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { vm.refreshGuideNow() }, enabled = !loading && s.account != null) {
