@@ -26,7 +26,7 @@ for s in "FAVORITES 1-favoriten" "GUIDE 2-programm" "LIVE 3-live" "MOVIES 4-film
   sleep 6
   shot "$2"
 done
-# Wiedergabe: Sender „Kino Klassik“ (Sintel, Blender Foundation, CC BY)
+# Wiedergabe: Sender „Kino Klassik“ (Tears of Steel, Blender Foundation, CC BY)
 start --es play_source demo --es play_stream k1
 sleep 25
 shot 7-wiedergabe

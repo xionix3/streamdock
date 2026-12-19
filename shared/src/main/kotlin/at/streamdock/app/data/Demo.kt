@@ -5,7 +5,8 @@ import at.streamdock.core.MediaKind
 
 /**
  * Demo ohne eigenen Anbieter: erfundene Sender mit frei verfügbaren Teststreams (Open-Movie-Projekte der Blender
- * Foundation unter CC BY aus Googles Beispiel-Videos, Testsignale von Apple und Akamai) und einem erzeugten Programm.
+ * Foundation unter CC BY, Testsignale von Apple und Akamai) und einem erzeugten Programm.
+ * Erreichbarkeit prüft der Workflow „Store-Bilder“ (Schritt „Teststreams der Demo erreichbar?“).
  * Für Store-Prüfer, Store-Bilder und zum Ausprobieren. Wird nie mit einem Sync-Server abgeglichen.
  */
 object Demo {
@@ -18,12 +19,10 @@ object Demo {
 
     fun config(): PlaylistConfig = PlaylistConfig(ID, "Demo", PlaylistConfig.Type.M3U, m3uUrl = URL)
 
-    // Blender Foundation, CC BY 3.0 – Beispiel-Videos von Google
-    private const val SAMPLES = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/"
-    private const val BUNNY = SAMPLES + "BigBuckBunny.mp4"
-    private const val SINTEL = SAMPLES + "Sintel.mp4"
-    private const val TEARS = SAMPLES + "TearsOfSteel.mp4"
-    private const val ELEPHANTS = SAMPLES + "ElephantsDream.mp4"
+    // Blender Foundation, CC BY 3.0 (Big Buck Bunny, Tears of Steel, Elephants Dream)
+    private const val BUNNY = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    private const val TEARS = "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    private const val ELEPHANTS = "https://download.blender.org/ED/ED_1024.avi"
     // Testsignale (HLS)
     private const val BIPBOP = "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8"
     private const val LIVE = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
@@ -45,7 +44,7 @@ object Demo {
         ), 60),
         MOVIES(listOf(
             "Big Buck Bunny" to "Ein großer Hase nimmt es mit drei Störenfrieden auf. Blender Foundation, CC BY 3.0.",
-            "Sintel" to "Eine junge Frau sucht ihren Drachen. Blender Foundation, CC BY 3.0.",
+            "Elephants Dream" to "Zwei Männer in einer rätselhaften Maschinenwelt. Blender Foundation, CC BY 2.5.",
             "Tears of Steel" to "Science-Fiction in Amsterdam. Blender Foundation, CC BY 3.0.",
         ), 90),
         DOCS(listOf(
@@ -78,14 +77,13 @@ object Demo {
         Def("s3", "Sport Extra", "Sport", LIVE, Theme.SPORT),
         Def("s4", "Event 01", "Sport-Events", LIVE, Theme.SPORT),
         Def("s5", "Event 02", "Sport-Events", BIPBOP, Theme.SPORT),
-        Def("k1", "Kino Klassik", "Film", SINTEL, Theme.MOVIES),
-        Def("k2", "Kino Neu HD", "Film", TEARS, Theme.MOVIES),
-        Def("k3", "Familienkino", "Film", BUNNY, Theme.MOVIES),
+        Def("k1", "Kino Klassik", "Film", TEARS, Theme.MOVIES),
+        Def("k2", "Kino Neu HD", "Film", BUNNY, Theme.MOVIES),
+        Def("k3", "Familienkino", "Film", ELEPHANTS, Theme.MOVIES),
     )
 
     private val movies = listOf(
         Triple("m1", "Big Buck Bunny", BUNNY),
-        Triple("m2", "Sintel", SINTEL),
         Triple("m3", "Tears of Steel", TEARS),
         Triple("m4", "Elephants Dream", ELEPHANTS),
     )
@@ -97,7 +95,7 @@ object Demo {
                 epgId = "demo." + d.id, number = i + 1, url = d.url)
         } + movies.map { (id, name, url) ->
             Channel(streamId = id, name = name, kind = MediaKind.MOVIE, categoryId = "Open Movies", categoryName = "Open Movies (CC BY)",
-                url = url, extension = "mp4")
+                url = url, extension = if (url.endsWith(".avi")) "avi" else "m3u8")
         }
 
     /** Sender, die beim ersten Start der Demo als Favoriten-Gruppen angelegt werden. */
