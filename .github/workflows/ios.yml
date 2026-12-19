@@ -1,17 +1,26 @@
 name: iOS
 
-# iPhone/iPad: Kotlin-Multiplatform-Teile für iOS übersetzen (Stand des Umbaus: siehe IPHONE.md im internen Repo).
+# iPhone/iPad (Stand des Umbaus: siehe IPHONE.md im internen Repo).
+#   kern: Kern und gemeinsame App-Logik für iOS übersetzen und testen (JVM + iOS-Simulator).
+#   app:  Kotlin-Framework StreamDockKit bauen, Xcode-Projekt mit XcodeGen erzeugen, App bauen.
+#         Auf Branches ios/testflight… oder per Hand (upload = true) signiert und zu TestFlight hochgeladen –
+#         Zertifikat und Profil entstehen dafür je Lauf neu (scripts/apple-signing.mjs) und werden danach widerrufen.
 on:
   push:
     branches: [main, 'ios/**']
-    paths: ['core/**', 'shared/**', 'ios/**', 'iosApp/**', 'build.gradle.kts', 'settings.gradle.kts', 'gradle/**', '.github/workflows/ios.yml']
+    paths: ['core/**', 'shared/**', 'ios/**', 'iosApp/**', 'build.gradle.kts', 'settings.gradle.kts', 'gradle/**', '.github/workflows/ios.yml', 'scripts/apple-signing.mjs']
   workflow_dispatch:
+    inputs:
+      upload:
+        description: Zu TestFlight hochladen
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  ios:
+  kern:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -23,10 +32,162 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Xcode
-        run: xcodebuild -version
-
       - name: Kern und gemeinsame App-Logik für iOS übersetzen und testen
         run: >-
           ./gradlew :core:compileKotlinIosArm64 :shared:compileKotlinIosArm64
           :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :core:jvmTest :shared:jvmTest --stacktrace --continue
+
+  app:
+    runs-on: macos-latest
+    env:
+      UPLOAD: ${{ (github.event_name == 'workflow_dispatch' && inputs.upload) || startsWith(github.ref_name, 'ios/testflight') }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Neuestes Xcode wählen
+        run: |
+          X="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: Version bestimmen
+        run: |
+          # wie die anderen Plattformen: 1.2.<Build> aus dem neuesten Release, dahinter die Nummer dieses Laufs
+          T="$(git tag --list 'v1.2.*' --sort=-v:refname | head -1)"
+          V="${T#v}"; [ -n "$V" ] || V="1.2.0"
+          B="${V##*.}"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "ASC_BUILD=$B.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "Version $V, Build $B.$GITHUB_RUN_NUMBER"
+
+      - name: Kotlin-Framework bauen
+        run: ./gradlew :ios:linkReleaseFrameworkIosArm64 --stacktrace
+
+      - name: Xcode-Projekt erzeugen
+        run: |
+          brew install xcodegen >/dev/null
+          cd iosApp
+          KOTLIN_FRAMEWORK="../ios/build/bin/iosArm64/releaseFramework/StreamDockKit.framework" xcodegen generate
+          ls -la
+
+      - name: App bauen (ohne Signatur)
+        run: |
+          xcodebuild \
+            -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$ASC_BUILD" \
+            build > "$RUNNER_TEMP/build.log" 2>&1 || {
+              grep -E ' error: |error: |Undefined symbol|ld: ' "$RUNNER_TEMP/build.log" | head -n 60
+              tail -n 80 "$RUNNER_TEMP/build.log"
+              exit 1
+            }
+          tail -n 5 "$RUNNER_TEMP/build.log"
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/StreamDock.app"
+          du -sh "$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+
+      - name: Schlüssel für App Store Connect bereitstellen
+        id: asc
+        if: env.UPLOAD == 'true'
+        env:
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          if [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$KEY" ]; then
+            echo "::notice::Kein Schlüssel für App Store Connect hinterlegt: TestFlight wird übersprungen."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$KEY" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          grep -q 'BEGIN PRIVATE KEY' ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8 || { echo "::error::APPLE_API_KEY ist nicht der Inhalt einer .p8-Datei"; exit 1; }
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Zertifikat und Profil für diesen Lauf holen
+        if: steps.asc.outputs.ok == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          BUNDLE_ID: at.streamdock.app
+        run: ASC_KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" node scripts/apple-signing.mjs setup
+
+      - name: Archiv bauen (für den App Store)
+        if: steps.asc.outputs.ok == 'true'
+        run: |
+          xcodebuild archive \
+            -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd-store" \
+            -archivePath "$RUNNER_TEMP/StreamDock.xcarchive" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" DEVELOPMENT_TEAM=D2LY2ZKN5Y \
+            PROVISIONING_PROFILE_SPECIFIER="$SIGN_PROFILE" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$ASC_BUILD" \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              grep -E ' error: |error: ' "$RUNNER_TEMP/archive.log" | head -n 60
+              tail -n 80 "$RUNNER_TEMP/archive.log"
+              exit 1
+            }
+          tail -n 5 "$RUNNER_TEMP/archive.log"
+          codesign -dvv "$RUNNER_TEMP/StreamDock.xcarchive/Products/Applications/StreamDock.app" 2>&1 | grep -E 'Authority|TeamIdentifier|Identifier' | head -n 6
+
+      - name: IPA für den App Store erzeugen
+        if: steps.asc.outputs.ok == 'true'
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>D2LY2ZKN5Y</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>at.streamdock.app</key><string>$SIGN_PROFILE</string></dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/StreamDock.xcarchive" -exportPath "$RUNNER_TEMP/store" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            > "$RUNNER_TEMP/export.log" 2>&1 || { tail -n 120 "$RUNNER_TEMP/export.log"; exit 1; }
+          tail -n 4 "$RUNNER_TEMP/export.log"
+          ls -la "$RUNNER_TEMP/store"
+
+      - name: Zu TestFlight hochladen
+        if: steps.asc.outputs.ok == 'true'
+        env:
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          IPA="$(ls "$RUNNER_TEMP"/store/*.ipa | head -1)"
+          set -o pipefail
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$KEY_ID" --apiIssuer "$ISSUER" 2>&1 | tee "$RUNNER_TEMP/upload.log"
+          if grep -qE 'ERROR|Failed to upload|ExitFailure' "$RUNNER_TEMP/upload.log"; then
+            echo "::error::Upload zu App Store Connect fehlgeschlagen"; exit 1
+          fi
+          echo "::notice::StreamDock $VERSION ($ASC_BUILD) ist zu App Store Connect hochgeladen."
+
+      - name: Zertifikat widerrufen, Profil und Schlüssel entfernen
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          F="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          if [ -n "$ASC_KEY_ID" ] && [ -f "$F" ]; then ASC_KEY_FILE="$F" node scripts/apple-signing.mjs cleanup || true; fi
+          rm -rf ~/.appstoreconnect

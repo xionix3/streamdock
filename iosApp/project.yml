@@ -1,0 +1,65 @@
+# Xcode-Projekt für iPhone/iPad (wird in der CI mit XcodeGen erzeugt: `xcodegen generate` in iosApp/).
+# Die Oberfläche und Logik steckt im Kotlin-Framework StreamDockKit (Gradle-Modul :ios).
+name: StreamDock
+options:
+  bundleIdPrefix: at.streamdock
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: D2LY2ZKN5Y
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+targets:
+  StreamDock:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+    dependencies:
+      - framework: ${KOTLIN_FRAMEWORK}
+        embed: false
+        link: true
+      - sdk: AVKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: UserNotifications.framework
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: StreamDock
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIRequiresFullScreen: false
+        UIBackgroundModes: [audio]
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        CADisableMinimumFrameDurationOnPhone: true
+        ITSAppUsesNonExemptEncryption: false
+        # IPTV-Anbieter liefern oft nur http://; der Sync-Server läuft im Heimnetz
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: StreamDock verbindet sich mit deinem Sync-Server und Senderlisten im Heimnetz.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: at.streamdock.app
+        PRODUCT_NAME: StreamDock
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CODE_SIGN_STYLE: Automatic
+        OTHER_LDFLAGS: ["$(inherited)", "-lc++"]
