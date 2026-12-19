@@ -26,6 +26,7 @@ body = markdown.markdown((root.parent / "DATENSCHUTZ.md").read_text(encoding="ut
 <a class="back" href="./">← Zurück zu StreamDock</a>
 {body}
 <p><a href="impressum.html">Impressum</a></p>
+<p><a class="maker" href="https://www.geister-it.at/"><img src="img/geister-it-64.webp" width="44" height="44" alt="">Geister-IT</a></p>
 </article>
 </body>
 </html>

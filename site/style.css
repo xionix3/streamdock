@@ -76,3 +76,24 @@ footer p { margin: 4px 0; }
   .shots { grid-template-columns: 1fr 1fr; }
   .top nav a { margin-left: 14px; }
 }
+
+/* Geister-IT */
+.support { display: flex; align-items: center; gap: 40px; padding: 34px 38px; margin: 0 0 64px;
+  background: linear-gradient(135deg, rgba(60, 172, 240, .10), rgba(60, 172, 240, .02)); border: 1px solid var(--line); border-radius: 18px; }
+.support > a { flex: none; }
+.support img { display: block; width: 160px; height: 160px; border-radius: 50%; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+.support small { color: var(--accent-2); font-size: 14px; letter-spacing: .02em; }
+.support h2 { margin: 6px 0 10px; }
+.support p { color: var(--muted); margin: 0 0 18px; }
+.support .cta { margin-bottom: 0; }
+.maker { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; text-decoration: none; margin-bottom: 8px; }
+.maker img { border-radius: 50%; }
+@media (max-width: 720px) {
+  .support { display: block; padding: 24px; }
+  .support img { width: 108px; height: 108px; margin-bottom: 16px; }
+}
+@media (max-width: 560px) {
+  .top { flex-wrap: wrap; gap: 6px 0; }
+  .top nav a { margin-left: 0; margin-right: 18px; }
+  .top nav { width: 100%; }
+}
