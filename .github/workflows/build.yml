@@ -258,8 +258,14 @@ jobs:
           mkdir -p desktop/resources/macos
           find "$RUNNER_TEMP/mpv" -name '*.dylib' -exec cp {} desktop/resources/macos/ \;
           echo "$TAG" > desktop/resources/macos/libmpv-quelle.txt
+          # Die Bibliotheken verweisen über @rpath aufeinander: Suchpfad = eigener Ordner, danach neu (ad hoc) signieren
+          for f in desktop/resources/macos/*.dylib; do
+            install_name_tool -add_rpath @loader_path "$f" 2>/dev/null || true
+            codesign --force -s - "$f"
+          done
           ls -la desktop/resources/macos
-          for f in desktop/resources/macos/libmpv*.dylib; do otool -L "$f"; done
+          otool -L desktop/resources/macos/libmpv.dylib
+          otool -l desktop/resources/macos/libmpv.dylib | grep -A2 LC_RPATH
 
       - name: Selbsttest Bildausgabe (libmpv laden, Stream abspielen, Bilder prüfen)
         run: ./gradlew :desktop:mpvSmoke -PmpvDir=macos --stacktrace

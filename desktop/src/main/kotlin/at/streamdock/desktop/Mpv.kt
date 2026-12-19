@@ -81,13 +81,16 @@ object MpvLib {
             else -> listOf("mpv", "libmpv.so.2", "libmpv.so.1")
         }
         var last: Throwable? = null
+        var first: Throwable? = null
         for (n in names) {
             try {
                 return Native.load(n, LibMpv::class.java)
             } catch (e: Throwable) {
+                if (first == null) first = e
                 last = e
             }
         }
+        if (JnaPlatform.isMac()) last = first
         error = if (JnaPlatform.isWindows()) "libmpv-2.dll fehlt im Programmordner (${last?.message})"
         else if (JnaPlatform.isMac()) "libmpv fehlt im Programm (${last?.message})"
         else "libmpv ist nicht installiert – bitte nachinstallieren: sudo apt install libmpv2  (Fedora: sudo dnf install mpv-libs)"
