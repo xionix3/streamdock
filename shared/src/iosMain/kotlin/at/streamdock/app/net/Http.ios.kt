@@ -61,7 +61,7 @@ class NSUrlHttpClient : HttpClient {
         val nsUrl = NSURL.URLWithString(url) ?: throw IOException("Ungültige Adresse")
         val req = NSMutableURLRequest(uRL = nsUrl)
         req.HTTPMethod = method
-        req.timeoutInterval = readTimeoutSeconds.toDouble()
+        req.setTimeoutInterval(readTimeoutSeconds.toDouble())
         headers.forEach { (k, v) -> req.setValue(v, forHTTPHeaderField = k) }
         if (body != null) {
             req.setValue(contentType, forHTTPHeaderField = "Content-Type")

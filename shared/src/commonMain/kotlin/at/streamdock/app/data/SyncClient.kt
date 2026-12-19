@@ -11,6 +11,7 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.buffer
+import okio.use
 
 /** Spricht mit dem eigenen StreamDock-Sync-Server (siehe server/). */
 class SyncClient(private val http: HttpClient, serverUrl: String, private val token: String?, private val device: String) {

@@ -23,6 +23,9 @@ fun pad2(n: Int): String = n.toString().padStart(2, '0')
 /** Kryptographisch sichere Zufallsbytes. */
 expect fun secureRandomBytes(n: Int): ByteArray
 
+/** Anzahl der Prozessorkerne (für paralleles Aufbereiten großer Listen). */
+expect fun availableProcessors(): Int
+
 /** Für blockierende Datei- und Netzzugriffe. */
 expect val ioDispatcher: CoroutineDispatcher
 

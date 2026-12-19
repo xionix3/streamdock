@@ -28,6 +28,8 @@ private val random by lazy { SecureRandom() }
 
 actual fun secureRandomBytes(n: Int): ByteArray = ByteArray(n).also { random.nextBytes(it) }
 
+actual fun availableProcessors(): Int = Runtime.getRuntime().availableProcessors()
+
 actual val ioDispatcher: CoroutineDispatcher get() = Dispatchers.IO
 
 actual val fileSystem: FileSystem get() = FileSystem.SYSTEM

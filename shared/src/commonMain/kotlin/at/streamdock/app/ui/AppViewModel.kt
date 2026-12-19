@@ -52,6 +52,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import at.streamdock.app.sys.SyncLock
+import at.streamdock.app.sys.availableProcessors
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.fileSystem
 import at.streamdock.app.sys.hhmm
@@ -306,7 +307,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val indexed = withContext(Dispatchers.Default) {
             val wanted = channels.filter { c -> wanted(c, p) }
             // Namen parallel aufbereiten (auf TV-Boxen mit 4 Kernen deutlich schneller)
-            val chunk = maxOf(2000, wanted.size / (Runtime.getRuntime().availableProcessors() * 2) + 1)
+            val chunk = maxOf(2000, wanted.size / (availableProcessors() * 2) + 1)
             coroutineScope { wanted.chunked(chunk).map { part -> async { part.map { Catalog.index(it) } } }.awaitAll().flatten() }
         }
         val live = indexed.filter { it.channel.kind == MediaKind.LIVE }

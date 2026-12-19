@@ -18,6 +18,7 @@ import platform.Foundation.NSCalendarUnitMonth
 import platform.Foundation.NSCalendarUnitWeekday
 import platform.Foundation.NSCalendarUnitYear
 import platform.Foundation.NSDate
+import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSRecursiveLock
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeIntervalSince1970
@@ -50,6 +51,8 @@ actual fun secureRandomBytes(n: Int): ByteArray {
     if (n > 0) out.usePinned { SecRandomCopyBytes(kSecRandomDefault, n.toULong(), it.addressOf(0)) }
     return out
 }
+
+actual fun availableProcessors(): Int = NSProcessInfo.processInfo.activeProcessorCount.toInt().coerceAtLeast(1)
 
 actual val ioDispatcher: CoroutineDispatcher get() = Dispatchers.IO
 
