@@ -15,6 +15,11 @@ import javax.imageio.ImageIO
 object Shots {
     val dir: File? = System.getenv("STREAMDOCK_SHOTS")?.takeIf { it.isNotBlank() }?.let { File(it) }
     val active: Boolean get() = dir != null
+    /** Dateinamen-Anfang (z. B. „mac“ für den Mac App Store). */
+    val prefix: String = System.getenv("STREAMDOCK_SHOTS_PREFIX")?.takeIf { it.isNotBlank() } ?: "desktop"
+    /** Fenstergröße, z. B. 1440x900 (Mac App Store). */
+    val size: Pair<Int, Int> = System.getenv("STREAMDOCK_SHOTS_SIZE")?.split("x")?.mapNotNull { it.trim().toIntOrNull() }
+        ?.takeIf { it.size == 2 }?.let { it[0] to it[1] } ?: (1920 to 1080)
     val screen = MutableStateFlow<Screen?>(null)
     val query = MutableStateFlow<String?>(null)
 
@@ -39,8 +44,8 @@ object Shots {
             delay(4_000)
             val b = window.bounds
             val img = robot.createScreenCapture(Rectangle(b.x, b.y, b.width, b.height))
-            ImageIO.write(img, "png", File(out, "desktop-$name.png"))
-            println("Bild: desktop-$name.png (${b.width}×${b.height})")
+            ImageIO.write(img, "png", File(out, "$prefix-$name.png"))
+            println("Bild: $prefix-$name.png (${b.width}×${b.height})")
         }
         exit()
     }

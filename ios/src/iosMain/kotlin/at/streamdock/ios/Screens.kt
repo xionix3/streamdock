@@ -553,7 +553,7 @@ internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SearchScreen(s: UiState, vm: AppViewModel) {
-    var q by remember { mutableStateOf("") }
+    var q by remember { mutableStateOf(IosShots.query.orEmpty()) }
     val enabled = buildList {
         if (s.prefs.loadLive) add(MediaKind.LIVE)
         if (s.prefs.loadMovies) add(MediaKind.MOVIE)

@@ -33,6 +33,7 @@ internal object IosApp {
             val center = NSNotificationCenter.defaultCenter
             center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground() }
             center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onBackground() }
+            if (IosShots.active) vm.startDemo()
         }
     }
 

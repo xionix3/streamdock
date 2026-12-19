@@ -103,7 +103,7 @@ internal fun visibleScreens(s: UiState): List<Screen> = Screen.entries.filter {
 @Composable
 internal fun IosRoot(vm: AppViewModel) {
     val s by vm.state.collectAsState()
-    var screen by remember { mutableStateOf(Screen.FAVORITES) }
+    var screen by remember { mutableStateOf(IosShots.screen ?: Screen.FAVORITES) }
     var showReminders by remember { mutableStateOf(false) }
 
     // Erinnerungen, solange die App offen ist (sonst kommt eine Mitteilung)

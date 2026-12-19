@@ -232,7 +232,7 @@ fun main() {
         val vm = remember { AppViewModel(CoroutineScope(SupervisorJob() + Dispatchers.Main), repo, platform) }
         remember { player.epgFetcher = { item -> vm.epgFor(item, 12) } }
         val ws = rememberWindowState(
-            size = if (Shots.active) DpSize(1920.dp, 1080.dp) else DpSize(1360.dp, 860.dp),
+            size = if (Shots.active) DpSize(Shots.size.first.dp, Shots.size.second.dp) else DpSize(1360.dp, 860.dp),
             position = if (Shots.active) WindowPosition(0.dp, 0.dp) else WindowPosition(Alignment.Center),
         )
         var mainWindow by remember { mutableStateOf<java.awt.Window?>(null) }
