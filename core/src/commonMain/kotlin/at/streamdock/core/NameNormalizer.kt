@@ -51,7 +51,6 @@ object NameNormalizer {
 
     private val NON_ALNUM = Regex("[^a-z0-9+]+")
     private val LETTER_DIGIT = Regex("(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
-    private val COMBINING = Regex("\\p{M}+")
 
     /** Platz-Kanäle: "NFL | 01 - TNF ...", "NFL | 4k - ...", "PPV: 05 | UFC". */
     private val SLOT_A = Regex("^\\s*(.+?)\\s*[|:]\\s*(\\d{1,3}|4k|uhd|fhd)\\s*(?:[-–—:|]\\s*(.*?))?\\s*$")
@@ -60,7 +59,7 @@ object NameNormalizer {
 
     fun fold(s: String): String {
         var t = nfkd(s) // ᴴᴰ -> HD, ¹ -> 1, é -> e + ´
-        t = COMBINING.replace(t, "")
+        t = stripMarks(t)
         t = t.replace("ß", "ss").replace("ø", "o").replace("Ø", "o")
             .replace("æ", "ae").replace("œ", "oe").replace("ł", "l").replace("đ", "d")
         return t.lowercase()

@@ -21,8 +21,7 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
         private set
 
     /** HTTP-Header dürfen nur ASCII enthalten (Gerätenamen wie "Windows 11 – PC" oder "Öffi-Tablet" nicht). */
-    private val deviceHeader: String = nfd(device)
-        .replace(Regex("\\p{M}+"), "")
+    private val deviceHeader: String = at.streamdock.core.stripMarks(nfd(device))
         .map { if (it.code in 0x20..0x7e) it else '-' }.joinToString("").trim().ifEmpty { "Geraet" }.take(60)
 
     class HttpError(val code: Int, message: String) : IOException(message)

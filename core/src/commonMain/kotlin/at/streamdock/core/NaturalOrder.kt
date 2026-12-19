@@ -6,11 +6,8 @@ package at.streamdock.core
  * ("ORF 2" vor "ORF 10"), Sonderzeichen am Anfang ("|AT|") ignoriert.
  */
 object NaturalOrder {
-    private val MARKS = Regex("\\p{M}+")
-    private val NON_ALNUM = Regex("[^\\p{L}\\p{N}]+")
-
     fun key(s: String): String =
-        NON_ALNUM.replace(MARKS.replace(nfd(s), "").lowercase().replace("ß", "ss"), " ").trim()
+        replaceNonAlnumRuns(stripMarks(nfd(s)).lowercase().replace("ß", "ss"), " ").trim()
 
     fun compareKeys(a: String, b: String): Int {
         var i = 0

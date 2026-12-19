@@ -49,10 +49,9 @@ class Guide(val generatedAt: Long, val byUid: Map<String, List<XtreamClient.EpgE
     }
 
     companion object {
-        private val MARKS = Regex("\\p{M}+")
 
         fun fold(s: String): String =
-            MARKS.replace(nfd(s), "").lowercase().replace('ß', 's')
+            at.streamdock.core.stripMarks(nfd(s)).lowercase().replace('ß', 's')
 
         /** Liest die Antwort von /api/v1/epg gestreamt (Android-TV-Boxen haben wenig Speicher). */
         fun read(file: Path): Guide? {
