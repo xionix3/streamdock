@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main]
+    # Nur Website/Texte geändert: kein neues Release
+    paths-ignore: ['site/**', 'docs/**', '*.md', '.github/workflows/pages.yml', '.github/workflows/store-bilder.yml']
   pull_request:
   workflow_dispatch:
 
@@ -99,6 +101,17 @@ jobs:
         run: |
           ./gradlew :app:assembleDirectRelease :app:bundlePlayRelease --stacktrace
           python3 scripts/check-16kb.py app/build/outputs/apk/direct/release/app-direct-release.apk app/build/outputs/bundle/playRelease/app-play-release.aab
+          # R8-Zuordnung nicht im Bundle mitschicken: sie ist entpackt ~50 MB und macht das Bundle 7 statt 3 MB groß
+          # (Hochladen in die Play Console über den Browser). Danach neu signieren (Upload-Schlüssel).
+          AAB=app/build/outputs/bundle/playRelease/app-play-release.aab
+          zip -q -d "$AAB" 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*' 'META-INF/*.SF' 'META-INF/*.RSA' \
+            'META-INF/*.EC' 'META-INF/*.DSA' 'META-INF/MANIFEST.MF' || true
+          if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
+            jarsigner -keystore "$ANDROID_KEYSTORE_FILE" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD \
+              -digestalg SHA-256 "$AAB" "${ANDROID_KEY_ALIAS:-streamdock}" > /dev/null
+            jarsigner -verify "$AAB" | tail -1
+          fi
+          ls -la "$AAB"
           # Mit Release-Schlüssel: Zertifikat muss das bisherige sein, sonst gehen Updates nicht über installierte Apps
           if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
             AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
