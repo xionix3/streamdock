@@ -48,6 +48,7 @@ import sdlang  # noqa: E402
 import sdlogos  # noqa: E402
 import sdpair  # noqa: E402
 import sdpicons  # noqa: E402
+import sdrelease  # noqa: E402
 import sdskin  # noqa: E402
 from sdskin import S  # noqa: E402
 import sdupdate  # noqa: E402
@@ -2616,7 +2617,7 @@ HELP = {
                         "gewählten Kategorien (Sender, Filme, Serien) oder beides.",
     "Filme & Serien: Sprache zuerst": "Diese Sprache steht bei Kategorien, Filmen und Serien oben.",
     "Serien je Kategorie höchstens": "Wie viele Serien je Kategorie mit allen Folgen angelegt werden.",
-    "Plugin-Updates": "Beim Start der Box und beim Öffnen von StreamDock nach einer neuen Version suchen.",
+    "Plugin-Updates": "Beim Start der Box und beim Öffnen von StreamDock nach einer neuen Version suchen (über deinen StreamDock-Server bzw. ohne Konto direkt bei GitHub).",
 }
 
 
@@ -2691,10 +2692,8 @@ class StreamDockSetup(ConfigListScreen, Screen):
             t += "  ·  neu: Build %d (MENÜ in StreamDock → Plugin-Update)" % _latest[0]
         elif _latest[0]:
             t += "  ·  neueste: Build %d – aktuell" % _latest[0]
-        elif cfg.source.value != "account" or not cfg.acc_token.value:
-            t += "  ·  Updates über das StreamDock-Konto"
         elif _latest_checked[0]:
-            t += "  ·  neueste: Server nicht erreichbar"
+            t += "  ·  neueste: " + ("Server" if cfg.source.value == "account" and cfg.acc_token.value else "GitHub") + " nicht erreichbar"
         else:
             t += "  ·  neueste: wird geprüft …"
         return t
@@ -2712,7 +2711,7 @@ class StreamDockSetup(ConfigListScreen, Screen):
         self["brand"].setText("STREAMDOCK")
         self["title"].setText("Einstellungen")
         self["subtitle"].setText(self.version_text())
-        if cfg.source.value == "account" and cfg.acc_token.value and plugin_build() > 0:
+        if plugin_build() > 0:
             plugin_update_check("ask", lambda text: None, on_checked=lambda: self._closed or
                                 self["subtitle"].setText(self.version_text()), ask=lambda *a: None)
         self["status"].setText(cfg.laststatus.value)
@@ -2778,8 +2777,7 @@ class StreamDockSetup(ConfigListScreen, Screen):
         ]
         lst += [getConfigListEntry("Filme & Serien: Sprache zuerst", cfg.vod_lang),
                 getConfigListEntry("Serien je Kategorie höchstens", cfg.series_limit)]
-        if account:
-            lst.append(getConfigListEntry("Plugin-Updates", cfg.plugin_update))
+        lst.append(getConfigListEntry("Plugin-Updates", cfg.plugin_update))
         if cfg.autoupdate.value == "daily":
             lst.append(getConfigListEntry("Uhrzeit", cfg.time))
         self["config"].list = lst
@@ -2986,8 +2984,8 @@ class AutoUpdater(object):
         threads.deferToThread(acc.favorites_version).addCallbacks(got, fail)
 
     def check_plugin_update(self):
-        """Kurz nach dem GUI-Start und danach täglich: neue Plugin-Version auf dem eigenen Server?"""
-        if cfg.plugin_update.value == "off" or cfg.source.value != "account" or not cfg.acc_token.value:
+        """Kurz nach dem GUI-Start und danach täglich: neue Plugin-Version (eigener Server bzw. GitHub-Releases)?"""
+        if cfg.plugin_update.value == "off":
             return
         if time.time() < self.next_plugin_check or plugin_build() <= 0:
             return
@@ -3065,12 +3063,11 @@ def plugin_update_check(mode=None, report=None, on_checked=None, ask=None):
     ask(acc, new, build) fragt direkt im offenen StreamDock statt über einen Hinweis der Box.
     """
     mode = mode or cfg.plugin_update.value
-    if cfg.source.value != "account" or not cfg.acc_token.value:
-        if report:
-            report("Plugin-Updates kommen über den StreamDock-Server – dafür in den Einstellungen mit dem Konto anmelden.")
-        return
     build = plugin_build()
-    acc = sdaccount.Account(cfg.acc_server.value, cfg.acc_token.value)
+    if cfg.source.value == "account" and cfg.acc_token.value:
+        acc = sdaccount.Account(cfg.acc_server.value, cfg.acc_token.value)     # über den eigenen Sync-Server
+    else:
+        acc = sdrelease.GitHubUpdates()                                         # direkt aus den GitHub-Releases
 
     def found(info):
         _latest_checked[0] = True
@@ -3149,7 +3146,7 @@ def _standby_entered(*args):
 
 
 def install_plugin_update(acc, build=0, auto=False, screen=None):
-    """ipk vom eigenen Server holen und mit opkg installieren. screen: offenes StreamDock fragt selbst nach dem Neustart."""
+    """ipk vom eigenen Server bzw. aus den GitHub-Releases holen und mit opkg installieren. screen: offenes StreamDock fragt selbst nach dem Neustart."""
     def visible():
         return screen is not None and not getattr(screen, "_closed", True)
 
