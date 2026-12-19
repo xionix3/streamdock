@@ -33,6 +33,8 @@ android {
         }
         create("play") {
             dimension = "vertrieb"
+            // Automatischer Schutz von Google Play verlangt mindestens Android 7.0
+            minSdk = 24
         }
     }
 
