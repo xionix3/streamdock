@@ -4,8 +4,9 @@
 # Nicht signiert: Der Store signiert das Paket bei der Einreichung.
 set -euo pipefail
 V="$1"; OUT="$2"
-# Kennung aus Partner Center → Produkt „StreamDock“ → Produktidentität (Werte dort ablesen und hier eintragen)
-IDENTITY_NAME="${MSIX_IDENTITY_NAME:-geister-it.StreamDock}"
+# Kennung aus Partner Center → Produkt „StreamDock – IPTV-Player“ → Produktidentität (reserviert am 19. 12. 2026;
+# „StreamDock“ allein war im Microsoft Store schon vergeben)
+IDENTITY_NAME="${MSIX_IDENTITY_NAME:-geister-it.StreamDockIPTV-Player}"   # Store-ID 9NHJDT1TSDZ0
 PUBLISHER="${MSIX_PUBLISHER:-CN=BBB42536-7AA2-4078-A41D-E4631FA25B73}"
 PUBLISHER_NAME="${MSIX_PUBLISHER_NAME:-geister-it}"
 APP="desktop/build/compose/binaries/main/app/StreamDock"
