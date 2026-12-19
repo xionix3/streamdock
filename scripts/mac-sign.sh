@@ -6,7 +6,8 @@
 #
 #   mac-sign.sh <StreamDock.app> <Identität (SHA-1)> <Schlüsselbund> <entitlements.plist> <Ziel.dmg>
 set -euo pipefail
-APP="$1"; ID="$2"; KC="$3"; ENT="$4"; DMG="$5"
+abs() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+APP="$(abs "$1")"; ID="$2"; KC="$3"; ENT="$(abs "$4")"; mkdir -p "$(dirname "$5")"; DMG="$(abs "$5")"
 
 sign() { codesign --force --options runtime --timestamp --keychain "$KC" -s "$ID" "$@"; }
 is_macho() { file -b "$1" | grep -q 'Mach-O'; }
