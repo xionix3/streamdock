@@ -34,7 +34,7 @@ object Reminders {
     fun all(ctx: Context): List<Reminder> {
         val raw = ctx.getSharedPreferences("reminders", Context.MODE_PRIVATE).getString("list", "[]")
         return runCatching {
-            val a = JSONArray(raw)
+            val a = JSONArray(raw ?: "[]")
             (0 until a.length()).map { Reminder.fromJson(a.getJSONObject(it)) }
         }.getOrDefault(emptyList())
     }

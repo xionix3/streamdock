@@ -10,7 +10,7 @@ import at.streamdock.app.ui.Platform
 import at.streamdock.json.JSONArray
 import okio.Path.Companion.toPath
 import platform.Foundation.NSBundle
-import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSUserDomainMask
@@ -25,7 +25,7 @@ object IosFiles {
     /** Application Support/StreamDock – wird nicht in „Dateien“ angezeigt, aber gesichert. */
     fun appDir(): String {
         val base = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).firstOrNull() as? String
-            ?: NSFileManager.defaultManager.temporaryDirectory.path ?: "/tmp"
+            ?: NSTemporaryDirectory()
         val dir = "$base/StreamDock"
         runCatching { fileSystem.createDirectories(dir.toPath()) }
         return dir
