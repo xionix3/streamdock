@@ -10,6 +10,7 @@ Erzeugt:
   docs/store/feature-graphic.png     Vorstellungsgrafik Google Play (1024 × 500)
   docs/store/tv-banner.png           TV-Banner Google Play (1280 × 720)
   app/src/main/res/drawable-xhdpi/banner.png   Banner im Android-TV-Startbildschirm (320 × 180)
+  desktop/msix/Assets/*.png          Bilder für das Microsoft-Store-Paket (Kacheln, Symbole)
 """
 import math
 import os
@@ -149,8 +150,33 @@ def tv_banner(w, h, path):
     save(surf, path)
 
 
+def msix_assets():
+    """Kacheln und Symbole für das MSIX-Paket: Symbol (rundes Quadrat mit Verlauf) auf durchsichtigem Grund."""
+    out = os.path.join(ROOT, "desktop", "msix", "Assets")
+    os.makedirs(out, exist_ok=True)
+
+    def draw(w, h, share, name):
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+        ctx = cairo.Context(surf)
+        size = min(w, h) * share
+        badge(ctx, (w - size) / 2, (h - size) / 2, size)
+        surf.write_to_png(os.path.join(out, name))
+
+    for scale in (100, 200, 400):
+        f = scale / 100
+        draw(round(150 * f), round(150 * f), 0.62, "Square150x150Logo.scale-%d.png" % scale)
+        draw(round(310 * f), round(150 * f), 0.62, "Wide310x150Logo.scale-%d.png" % scale)
+        draw(round(44 * f), round(44 * f), 1.0, "Square44x44Logo.scale-%d.png" % scale)
+        draw(round(50 * f), round(50 * f), 1.0, "StoreLogo.scale-%d.png" % scale)
+    for n in (16, 24, 32, 48, 256):
+        draw(n, n, 1.0, "Square44x44Logo.targetsize-%d.png" % n)
+        draw(n, n, 1.0, "Square44x44Logo.targetsize-%d_altform-unplated.png" % n)
+    print(out, len(os.listdir(out)), "Bilder")
+
+
 if __name__ == "__main__":
     icon_512()
     feature_graphic()
     tv_banner(1280, 720, os.path.join(STORE, "tv-banner.png"))
     tv_banner(320, 180, os.path.join(ROOT, "app", "src", "main", "res", "drawable-xhdpi", "banner.png"))
+    msix_assets()

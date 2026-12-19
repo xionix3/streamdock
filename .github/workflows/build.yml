@@ -154,6 +154,8 @@ jobs:
           mkdir -p dist
           cp desktop/build/compose/binaries/main/msi/*.msi dist/StreamDock-Windows-Setup.msi
           (cd desktop/build/compose/binaries/main/app && 7z a -tzip "$GITHUB_WORKSPACE/dist/StreamDock-Windows-portable.zip" StreamDock > /dev/null)
+          # Microsoft Store: unsigniertes MSIX (der Store signiert), Version X.Y.Z.0
+          bash scripts/msix.sh "$STREAMDOCK_VERSION" dist/StreamDock-MicrosoftStore.msix
           ls -la dist
 
       - name: Veröffentlichen (Windows)

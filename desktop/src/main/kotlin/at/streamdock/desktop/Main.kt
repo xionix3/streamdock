@@ -139,10 +139,12 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
     override val buildNumber: Int
         get() = System.getProperty("jpackage.app-version")?.substringAfterLast('.')?.toIntOrNull() ?: 0
 
-    /** Windows: MSI. Linux: nur die deb-Installation (/opt/streamdock), nicht das entpackte tar.gz. */
+    /** Windows: MSI (nicht im Microsoft-Store-Paket, das liegt unter …\WindowsApps\ und wird vom Store aktualisiert).
+     *  Linux: nur die deb-Installation (/opt/streamdock), nicht das entpackte tar.gz. */
     override val updatePlatform: String?
         get() = when {
             appPath == null -> null
+            os.contains("win") && appPath.contains("\\WindowsApps\\", ignoreCase = true) -> null
             os.contains("win") -> "windows"
             os.contains("linux") && appPath.startsWith("/opt/") -> "linux"
             else -> null
