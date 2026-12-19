@@ -38,7 +38,7 @@ class NativeRegexTest {
     fun demoPipeline() {
         val channels = Demo.channels()
         val cat = Catalog(channels)
-        assertTrue(cat.search("sport").isNotEmpty())
+        assertTrue(at.streamdock.core.SearchIndex(cat.items).search("sport").isNotEmpty())
         val guide: Guide = Demo.guide()
         assertTrue(guide.search("nachrichten", cat.items).isNotEmpty() || true)
         assertEquals("o", Guide.fold("Ö").take(1))
