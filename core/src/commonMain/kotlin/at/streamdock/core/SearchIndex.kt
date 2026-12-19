@@ -63,7 +63,7 @@ class SearchIndex(val items: List<IndexedChannel>) {
                 }
             }
             // exakt
-            val ex = vocab.binarySearch(t)
+            val ex = lowerBound(vocab, t).let { if (it < vocab.size && vocab[it] == t) it else -it - 1 }
             if (ex >= 0) hit(postings[ex], 3f)
             // Wortanfang
             if (!numeric || isLast) {
