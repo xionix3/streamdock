@@ -37,6 +37,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -44,6 +45,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
 data class CategoryGroup(val key: String, val name: String, val source: String?, val items: List<IndexedChannel>)
@@ -611,7 +613,27 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         }
     }
 
+    /** Demo-Anbieter und Demo-Gruppen entfernen (vor der Anmeldung an einem Konto, damit nichts davon hochgeht). */
+    private suspend fun dropDemo() {
+        val s = _state.value
+        val demo = settings.playlists.firstOrNull { at.streamdock.app.data.Demo.isDemo(it) }
+        val prefix = at.streamdock.app.data.Demo.GROUP_PREFIX
+        if (demo == null && s.groups.none { it.startsWith(prefix) }) return
+        if (demo != null) {
+            settings.playlists = settings.playlists.filterNot { it.id == demo.id }
+            settings.activeIds = settings.activeIds - demo.id
+            withContext(Dispatchers.IO) { repo.deleteCache(demo.id) }
+        }
+        _state.update {
+            it.copy(playlists = settings.playlists, activeIds = settings.activeIds,
+                favorites = it.favorites.filterNot { f -> f.group.startsWith(prefix) },
+                groups = it.groups.filterNot { g -> g.startsWith(prefix) }.ifEmpty { listOf(Favorite.DEFAULT_GROUP) })
+        }
+        persist(markDirty = false)
+    }
+
     private suspend fun applyLogin(acc: Account) {
+        dropDemo()
         settings.account = acc
         settings.lastServerUrl = acc.serverUrl
         settings.favoritesVersion = 0
@@ -764,7 +786,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 var sources = me.sources
                 val moved = mutableMapOf<String, String>()          // lokale ID -> ID im Konto
                 if (me.canAddSources) {
-                    for (p in before.filter { !it.synced && !it.managed }) {
+                    for (p in before.filter { !it.synced && !it.managed && !at.streamdock.app.data.Demo.isDemo(it) }) {
                         val same = sources.firstOrNull { it.sameAccess(p) }
                         val target = same ?: runCatching { withContext(Dispatchers.IO) { client.addSource(p) } }.getOrNull() ?: continue
                         if (same == null) sources = sources + target
@@ -1226,6 +1248,26 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         load(force = false)
     }
 
+    /** Demo mit freien Teststreams (nur auf diesem Gerät, nie zum Server). Legt beim ersten Mal zwei Favoriten-Gruppen an. */
+    fun startDemo() {
+        viewModelScope.launch(safe) {
+            val demo = at.streamdock.app.data.Demo.config()
+            val list = settings.playlists.filterNot { it.id == demo.id } + demo
+            settings.playlists = list
+            settings.activeIds = settings.activeIds + demo.id
+            _state.update { it.copy(playlists = list, activeIds = settings.activeIds) }
+            load(force = false)
+            val ready = withTimeoutOrNull(30_000) { state.first { s -> !s.busy && s.catalog?.items?.any { c -> c.channel.source == demo.id } == true } } ?: return@launch
+            if (ready.favorites.isNotEmpty()) return@launch
+            val byId = ready.catalog?.items.orEmpty().filter { it.channel.source == demo.id }.associateBy { it.channel.streamId }
+            for ((group, ids) in at.streamdock.app.data.Demo.starterGroups) {
+                val chans = ids.mapNotNull { byId[it] }
+                if (chans.isNotEmpty()) addFavorites(chans, group)
+            }
+            _state.update { it.copy(notice = "Demo mit freien Teststreams – deinen eigenen Anbieter trägst du unter Einstellungen → Anbieter ein") }
+        }
+    }
+
     /** Neu oder geändert. Mit Konto (und Erlaubnis) landet er auch auf dem Server. */
     fun savePlaylist(p: PlaylistConfig, onResult: (String?) -> Unit = {}) {
         viewModelScope.launch(safe) {
@@ -1447,6 +1489,11 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             return
         }
         val p = _state.value.playlist(c.channel.source) ?: return
+        if (at.streamdock.app.data.Demo.isDemo(p)) {
+            val cur = _epg.value[key]
+            if (cur == null || cur.first().end * 1000 <= now) _epg.update { it + (key to at.streamdock.app.data.Demo.epg(c.channel.streamId, 4)) }
+            return
+        }
         if (p.type != PlaylistConfig.Type.XTREAM) return
         val cached = _epg.value[key]
         val stillValid = cached != null && (cached.isEmpty() || cached.first().end * 1000 > now)
@@ -1469,6 +1516,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val nowS0 = System.currentTimeMillis() / 1000
         _guide.value?.forChannel(c.channel.uid)?.filter { it.end == 0L || it.end > nowS0 }?.takeIf { it.isNotEmpty() }?.let { return it }
         val p = _state.value.playlist(c.channel.source) ?: return emptyList()
+        if (at.streamdock.app.data.Demo.isDemo(p)) return at.streamdock.app.data.Demo.epg(c.channel.streamId, 16)
         if (p.type != PlaylistConfig.Type.XTREAM) return emptyList()
         val nowS = System.currentTimeMillis() / 1000
         return withContext(Dispatchers.IO) { repo.xtream(p).shortEpg(c.channel.streamId, 16) }.filter { it.end == 0L || it.end > nowS }

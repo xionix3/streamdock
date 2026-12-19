@@ -67,7 +67,7 @@ class Repository(dir: File, val settings: Settings) {
                 } else emptyList()
                 live + movies + series
             }
-            PlaylistConfig.Type.M3U -> {
+            PlaylistConfig.Type.M3U -> if (Demo.isDemo(p)) Demo.channels() else {
                 progress("${p.name}: Playlist …")
                 val req = Request.Builder().url(p.m3uUrl).build()
                 http.newCall(req).execute().use { resp ->

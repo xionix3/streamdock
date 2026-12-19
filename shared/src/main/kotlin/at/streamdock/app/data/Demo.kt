@@ -1,0 +1,119 @@
+package at.streamdock.app.data
+
+import at.streamdock.core.Channel
+import at.streamdock.core.MediaKind
+
+/**
+ * Demo ohne eigenen Anbieter: erfundene Sender mit frei verfügbaren Teststreams (Open-Movie-Projekte der Blender
+ * Foundation unter CC BY, Testsignale von Apple, Mux, Akamai, Unified Streaming) und einem erzeugten Programm.
+ * Für Store-Prüfer, Store-Bilder und zum Ausprobieren. Wird nie mit einem Sync-Server abgeglichen.
+ */
+object Demo {
+    const val URL = "demo:streamdock"
+    const val ID = "demo"
+    /** Favoriten-Gruppen der Demo – werden bei der Anmeldung an einem Konto wieder entfernt. */
+    const val GROUP_PREFIX = "Demo · "
+
+    fun isDemo(p: PlaylistConfig?): Boolean = p != null && p.type == PlaylistConfig.Type.M3U && p.m3uUrl == URL
+
+    fun config(): PlaylistConfig = PlaylistConfig(ID, "Demo", PlaylistConfig.Type.M3U, m3uUrl = URL)
+
+    private const val BUNNY = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"                       // Big Buck Bunny, CC BY
+    private const val SINTEL = "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"          // Sintel, CC BY
+    private const val TEARS = "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" // CC BY
+    private const val BIPBOP = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
+    private const val LIVE = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"        // Live-Testsignal
+
+    private data class Def(val id: String, val name: String, val category: String, val url: String, val theme: Theme)
+
+    private enum class Theme(val shows: List<Pair<String, String>>, val minutes: Int) {
+        NEWS(listOf(
+            "Nachrichten" to "Aktuelles aus dem In- und Ausland.",
+            "Wetter" to "Die Aussichten für die nächsten Tage.",
+            "Wirtschaft kompakt" to "Märkte, Unternehmen und Verbraucherthemen.",
+            "Das Gespräch" to "Ein Gast, eine halbe Stunde, viele Fragen.",
+        ), 30),
+        SPORT(listOf(
+            "Sport am Abend" to "Ergebnisse, Tore und Stimmen des Tages.",
+            "Fußball – Ligaspiel" to "Live-Übertragung mit Vor- und Nachbericht.",
+            "Ski alpin – Weltcup" to "Riesentorlauf, zweiter Durchgang.",
+            "Tennis – Turnier" to "Viertelfinale.",
+        ), 60),
+        MOVIES(listOf(
+            "Big Buck Bunny" to "Ein großer Hase nimmt es mit drei Störenfrieden auf. Blender Foundation, CC BY 3.0.",
+            "Sintel" to "Eine junge Frau sucht ihren Drachen. Blender Foundation, CC BY 3.0.",
+            "Tears of Steel" to "Science-Fiction in Amsterdam. Blender Foundation, CC BY 3.0.",
+        ), 90),
+        DOCS(listOf(
+            "Natur pur" to "Tiere und Landschaften der Alpen.",
+            "Wissen heute" to "Wie funktioniert eigentlich …?",
+            "Reisen" to "Unterwegs zwischen Donau und Adria.",
+            "Technik im Alltag" to "Was hinter den Dingen steckt.",
+        ), 45),
+        KIDS(listOf(
+            "Zeichentrick" to "Kurze Geschichten für die Kleinen.",
+            "Basteln mit Anna" to "Heute: Laternen.",
+            "Tiergeschichten" to "Vom Bauernhof.",
+        ), 30),
+        MUSIC(listOf(
+            "Hits am Morgen" to "Die Musik des Tages.",
+            "Konzert" to "Live aus der Halle.",
+            "Charts" to "Die Top 20 der Woche.",
+        ), 60),
+    }
+
+    private val defs = listOf(
+        Def("d1", "Demo Eins HD", "Allgemein", LIVE, Theme.NEWS),
+        Def("d2", "Demo Zwei HD", "Allgemein", BIPBOP, Theme.DOCS),
+        Def("d3", "Nachrichten 24", "Allgemein", LIVE, Theme.NEWS),
+        Def("d4", "Doku Welt", "Allgemein", TEARS, Theme.DOCS),
+        Def("d5", "Kinder TV", "Allgemein", BUNNY, Theme.KIDS),
+        Def("d6", "Musik Live", "Allgemein", BIPBOP, Theme.MUSIC),
+        Def("s1", "Sport Eins HD", "Sport", LIVE, Theme.SPORT),
+        Def("s2", "Sport Zwei HD", "Sport", BIPBOP, Theme.SPORT),
+        Def("s3", "Sport Extra", "Sport", LIVE, Theme.SPORT),
+        Def("s4", "Event 01", "Sport-Events", LIVE, Theme.SPORT),
+        Def("s5", "Event 02", "Sport-Events", BIPBOP, Theme.SPORT),
+        Def("k1", "Kino Klassik", "Film", SINTEL, Theme.MOVIES),
+        Def("k2", "Kino Neu HD", "Film", TEARS, Theme.MOVIES),
+        Def("k3", "Familienkino", "Film", BUNNY, Theme.MOVIES),
+    )
+
+    private val movies = listOf(
+        Triple("m1", "Big Buck Bunny (2008)", BUNNY),
+        Triple("m2", "Sintel (2010)", SINTEL),
+        Triple("m3", "Tears of Steel (2012)", TEARS),
+    )
+
+    /** Senderliste der Demo (Live-Sender und einige Filme). */
+    fun channels(): List<Channel> =
+        defs.mapIndexed { i, d ->
+            Channel(streamId = d.id, name = d.name, kind = MediaKind.LIVE, categoryId = d.category, categoryName = d.category,
+                epgId = "demo." + d.id, number = i + 1, url = d.url)
+        } + movies.map { (id, name, url) ->
+            Channel(streamId = id, name = name, kind = MediaKind.MOVIE, categoryId = "Open Movies", categoryName = "Open Movies (CC BY)",
+                url = url, extension = "m3u8")
+        }
+
+    /** Sender, die beim ersten Start der Demo als Favoriten-Gruppen angelegt werden. */
+    val starterGroups: List<Pair<String, List<String>>> = listOf(
+        GROUP_PREFIX + "Meine Sender" to listOf("d1", "d2", "d3", "d4", "k1", "d5"),
+        GROUP_PREFIX + "Sport" to listOf("s1", "s2", "s3", "s4", "s5"),
+    )
+
+    /** Erzeugtes Programm: [count] Sendungen ab der laufenden, für jeden Tag gleich und ohne Netz. */
+    fun epg(streamId: String, count: Int, nowSeconds: Long = System.currentTimeMillis() / 1000): List<XtreamClient.EpgEntry> {
+        val d = defs.firstOrNull { it.id == streamId } ?: return emptyList()
+        val len = d.theme.minutes * 60L
+        val offset = (d.id.hashCode().toLong() and 0x7fff) % 4 * 900L      // Sender beginnen nicht alle zur vollen Stunde
+        var start = ((nowSeconds - offset) / len) * len + offset
+        val out = ArrayList<XtreamClient.EpgEntry>(count)
+        repeat(count) {
+            val slot = ((start / len) + d.id.hashCode()).let { if (it < 0) -it else it }
+            val (title, desc) = d.theme.shows[(slot % d.theme.shows.size).toInt()]
+            out += XtreamClient.EpgEntry(title, start, start + len, desc)
+            start += len
+        }
+        return out
+    }
+}

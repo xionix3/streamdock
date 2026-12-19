@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -304,12 +305,13 @@ private fun WelcomeScreen(s: UiState, vm: AppViewModel) {
     EmptyState(
         Icons.Rounded.PlayArrow, "Willkommen bei StreamDock",
         "Melde dich an deinem StreamDock-Server an – dann sind Anbieter und Favoriten sofort da. " +
-            "Oder trag deinen IPTV-Anbieter direkt ein.",
+            "Oder trag deinen IPTV-Anbieter direkt ein. StreamDock enthält keine Sender – du brauchst einen eigenen Zugang.",
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PrimaryButton("Mit Handy anmelden (QR-Code)", Icons.Rounded.QrCode2) { qr = true }
             SecondaryButton("Am Server anmelden", Icons.Rounded.Cloud) { login = true }
             SecondaryButton("Anbieter eintragen", Icons.Rounded.Dns) { provider = true }
+            SecondaryButton("Demo ansehen", Icons.Rounded.PlayCircle) { vm.startDemo() }
         }
         s.error?.let { Spacer(Modifier.height(16.dp)); Hint(it, color = Palette.Error) }
     }

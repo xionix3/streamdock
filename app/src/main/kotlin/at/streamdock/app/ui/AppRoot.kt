@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -340,10 +341,12 @@ private fun Welcome(vm: AppViewModel) {
             ActionButton("Mit StreamDock-Konto anmelden", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.Cloud) { login = true }
             Spacer(Modifier.height(12.dp))
             ActionButton("Anbieter direkt eintragen", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.Dns) { adding = true }
+            Spacer(Modifier.height(12.dp))
+            ActionButton("Demo ansehen (freie Teststreams)", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.PlayCircle) { vm.startDemo() }
             Spacer(Modifier.height(16.dp))
             Hint(
-                "Mit Konto sind deine Anbieter und Favoriten auf allen Geräten gleich. " +
-                    "Ohne Konto bleiben die Daten nur auf diesem Gerät.",
+                "StreamDock enthält keine Sender – du brauchst den Zugang eines Anbieters (Xtream Codes oder M3U). " +
+                    "Mit Konto sind deine Anbieter und Favoriten auf allen Geräten gleich, ohne Konto bleiben sie auf diesem Gerät.",
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
