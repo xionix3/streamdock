@@ -98,6 +98,8 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
     val s by vm.state.collectAsState()
     var screen by remember { mutableStateOf(Screen.FAVORITES) }
     var showReminders by remember { mutableStateOf(false) }
+    val shot by Shots.screen.collectAsState()
+    LaunchedEffect(shot) { shot?.let { screen = it; Shots.screen.value = null } }
 
     // Erinnerungen fällig? Fenster nach vorne holen und fragen.
     var due by remember { mutableStateOf<Reminder?>(null) }

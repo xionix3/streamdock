@@ -230,7 +230,10 @@ fun main() {
         }
         val vm = remember { AppViewModel(CoroutineScope(SupervisorJob() + Dispatchers.Main), repo, platform) }
         remember { player.epgFetcher = { item -> vm.epgFor(item, 12) } }
-        val ws = rememberWindowState(size = DpSize(1360.dp, 860.dp), position = WindowPosition(Alignment.Center))
+        val ws = rememberWindowState(
+            size = if (Shots.active) DpSize(1920.dp, 1080.dp) else DpSize(1360.dp, 860.dp),
+            position = if (Shots.active) WindowPosition(0.dp, 0.dp) else WindowPosition(Alignment.Center),
+        )
         var mainWindow by remember { mutableStateOf<java.awt.Window?>(null) }
 
         Window(
@@ -239,6 +242,7 @@ fun main() {
             title = "StreamDock",
             icon = painterResource("icon.png"),
         ) {
+            if (Shots.active) LaunchedEffect(Unit) { Shots.run(vm, window) { player.close(); exitApplication() } }
             LaunchedEffect(Unit) {
                 mainWindow = window
                 window.minimumSize = java.awt.Dimension(960, 620)
