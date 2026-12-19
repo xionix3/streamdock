@@ -1,7 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// StreamDock für Windows und Linux: Compose Desktop + libmpv (Wiedergabe-Engine wie Fladder/media_kit)
+// StreamDock für Windows, macOS und Linux: Compose Desktop + libmpv (Wiedergabe-Engine wie Fladder/media_kit)
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -44,7 +44,7 @@ compose.desktop {
         }
 
         nativeDistributions {
-            targetFormats(TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Dmg)
             packageName = "StreamDock"
             packageVersion = appVersion
             description = "IPTV-Player – Favoriten, die bleiben"
@@ -64,6 +64,17 @@ compose.desktop {
                 upgradeUuid = "7c1a4d2e-5b3f-4e8a-9d61-2f0c8b7a5e14"
                 iconFile.set(project.file("icons/streamdock.ico"))
             }
+            macOS {
+                bundleID = "at.streamdock.desktop"
+                packageName = "StreamDock"
+                dockName = "StreamDock"
+                appCategory = "public.app-category.entertainment"
+                minimumSystemVersion = "12.0"
+                iconFile.set(project.file("icons/streamdock.icns"))
+                // macOS verlangt für die Version X.Y.Z mit X > 0
+                packageVersion = appVersion
+                // Signieren/Beglaubigen: per Gradle-Eigenschaften aus der CI (compose.desktop.mac.sign …)
+            }
             linux {
                 packageName = "streamdock"
                 debMaintainer = "streamdock@localhost"
@@ -74,4 +85,12 @@ compose.desktop {
             }
         }
     }
+}
+
+// Selbsttest der Bildausgabe in den Speicher (macOS-Weg), ohne Bildschirm: ./gradlew :desktop:mpvSmoke [-Purl=…]
+tasks.register<JavaExec>("mpvSmoke") {
+    mainClass.set("at.streamdock.desktop.MpvSmokeKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    (findProperty("url") as String?)?.let { args(it) }
+    systemProperty("compose.application.resources.dir", file("resources/" + (findProperty("mpvDir") as String? ?: "common")).absolutePath)
 }

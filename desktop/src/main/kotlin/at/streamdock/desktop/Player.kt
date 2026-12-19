@@ -57,6 +57,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -125,6 +128,27 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     val current: PlayItem? get() = session?.items?.getOrNull(index)
     val available: Boolean get() = MpvLib.lib != null
 
+    /** macOS: mpv lässt sich nicht ins Fenster einbetten – das Bild kommt über die Render-API und Compose zeichnet es. */
+    val embedded: Boolean get() = !com.sun.jna.Platform.isMac()
+    var frame by mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
+        private set
+    private var renderSize = 1280 to 720
+
+    fun resizeVideo(w: Int, h: Int) {
+        renderSize = w to h
+        mpv?.frames?.resize(w, h)
+    }
+
+    /** Mausbewegung/Klick an mpv weitergeben (Bedienleiste im Bild), Koordinaten in Pixeln der Anzeige. */
+    fun mouse(x: Float, y: Float, w: Int, h: Int, button: String? = null, down: Boolean = false) {
+        val r = mpv?.frames ?: return
+        if (w <= 0 || h <= 0) return
+        mpv?.command("mouse", (x * r.width / w).toInt().toString(), (y * r.height / h).toInt().toString())
+        if (button != null) mpv?.command(if (down) "keydown" else "keyup", button)
+    }
+
+    fun wheel(up: Boolean) = mpv?.command("keypress", if (up) "WHEEL_UP" else "WHEEL_DOWN")
+
     fun open(items: List<PlayItem>, start: Int, playlists: Map<String, PlaylistConfig>) {
         session = Session(items, playlists)
         index = start.coerceIn(0, (items.size - 1).coerceAtLeast(0))
@@ -152,6 +176,16 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
                 old.destroy()
             }
             mpv = MpvPlayer.create(wid, dataDir, userAgent(), this, volume.toInt(), hwdec)
+            mpv?.frames?.let { r ->
+                r.resize(renderSize.first, renderSize.second)
+                r.onFrame = { px, w, h ->
+                    val img = org.jetbrains.skia.Image.makeRaster(
+                        org.jetbrains.skia.ImageInfo(w, h, org.jetbrains.skia.ColorType.BGRA_8888, org.jetbrains.skia.ColorAlphaType.OPAQUE),
+                        px, w * 4,
+                    ).toComposeImageBitmap()
+                    javax.swing.SwingUtilities.invokeLater { if (owner === canvas) frame = img }
+                }
+            }
             owner = canvas
             startCurrent(keepPosition = true)
         } catch (e: Throwable) {
@@ -166,6 +200,7 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
         mpv?.destroy()
         mpv = null
         owner = null
+        frame = null
     }
 
     fun select(i: Int) {
@@ -410,7 +445,9 @@ fun PlayerScreen(p: PlayerController, vm: AppViewModel) {
         if (!p.fullscreen) PlayerHeader(p, vm, item)
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Box(Modifier.weight(1f).fillMaxHeight().background(Color.Black), contentAlignment = Alignment.Center) {
-                if (p.available) {
+                if (p.available && !p.embedded) {
+                    SoftwareVideo(p)
+                } else if (p.available) {
                     SwingPanel(
                         background = Color.Black,
                         modifier = Modifier.fillMaxSize(),
@@ -430,6 +467,49 @@ fun PlayerScreen(p: PlayerController, vm: AppViewModel) {
             if (!p.fullscreen && p.showList) SidePanel(p, s)
         }
         if (p.showGuide && item?.live == true) GuideStrip(p, vm, item)
+    }
+}
+
+/** macOS: Bild aus dem Speicher zeichnen; Maus an mpv (Bedienleiste), Doppelklick = Vollbild. Tasten laufen global. */
+@Composable
+private fun SoftwareVideo(p: PlayerController) {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val token = Any()
+        p.attach(0, token)
+        onDispose { p.detach(token) }
+    }
+    var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    var lastClick by remember { mutableStateOf(0L) }
+    Box(
+        Modifier.fillMaxSize().background(Color.Black)
+            .onSizeChanged { size = it; p.resizeVideo(it.width, it.height) }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val e = awaitPointerEvent()
+                        val pos = e.changes.firstOrNull()?.position ?: continue
+                        when (e.type) {
+                            androidx.compose.ui.input.pointer.PointerEventType.Move,
+                            androidx.compose.ui.input.pointer.PointerEventType.Enter -> p.mouse(pos.x, pos.y, size.width, size.height)
+                            androidx.compose.ui.input.pointer.PointerEventType.Press -> p.mouse(pos.x, pos.y, size.width, size.height, "MBTN_LEFT", down = true)
+                            androidx.compose.ui.input.pointer.PointerEventType.Release -> {
+                                p.mouse(pos.x, pos.y, size.width, size.height, "MBTN_LEFT", down = false)
+                                val now = System.currentTimeMillis()
+                                if (now - lastClick < 400) p.toggleFullscreen()
+                                lastClick = now
+                            }
+                            androidx.compose.ui.input.pointer.PointerEventType.Scroll ->
+                                e.changes.firstOrNull()?.scrollDelta?.y?.let { if (it != 0f) p.wheel(it < 0) }
+                        }
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        p.frame?.let { img ->
+            androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.fillMaxSize(),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        }
     }
 }
 

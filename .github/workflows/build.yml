@@ -188,7 +188,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Werkzeuge
-        run: sudo apt-get update -q && sudo apt-get install -y -q fakeroot
+        run: sudo apt-get update -q && sudo apt-get install -y -q fakeroot libmpv2
+
+      - name: Selbsttest Bildausgabe in den Speicher (wie am Mac)
+        continue-on-error: true
+        run: ./gradlew :desktop:mpvSmoke --stacktrace
 
       - name: Linux-App bauen
         run: ./gradlew :desktop:packageDeb :desktop:createDistributable -PappVersion=$STREAMDOCK_VERSION --stacktrace
@@ -213,6 +217,62 @@ jobs:
           ls -la dist
 
       - name: Veröffentlichen (Linux)
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STREAMDOCK_NOTIFY_URL: ${{ vars.STREAMDOCK_NOTIFY_URL }}
+        run: bash .github/publish.sh dist/*
+
+  # ------------------------------------------------------------------ macOS (dmg; libmpv LGPL von media-kit/libmpv-darwin-build)
+  desktop-mac:
+    runs-on: macos-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version festlegen
+        run: |
+          B=$(( ${{ github.run_number }} + BUILD_OFFSET ))
+          echo "STREAMDOCK_BUILD=$B" >> "$GITHUB_ENV"
+          echo "STREAMDOCK_VERSION=$VERSION_BASE.$B" >> "$GITHUB_ENV"
+          echo "Version $VERSION_BASE.$B"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: libmpv holen (LGPL-Build von media-kit/libmpv-darwin-build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG=$(gh api repos/media-kit/libmpv-darwin-build/releases/latest -q .tag_name)
+          echo "libmpv-darwin-build $TAG"
+          gh release download "$TAG" -R media-kit/libmpv-darwin-build -p "libmpv-libs_${TAG}_macos-universal-video-default.tar.gz" -D "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/mpv"
+          tar -xzf "$RUNNER_TEMP"/libmpv-libs_*.tar.gz -C "$RUNNER_TEMP/mpv"
+          mkdir -p desktop/resources/macos
+          find "$RUNNER_TEMP/mpv" -name '*.dylib' -exec cp {} desktop/resources/macos/ \;
+          echo "$TAG" > desktop/resources/macos/libmpv-quelle.txt
+          ls -la desktop/resources/macos
+          for f in desktop/resources/macos/libmpv*.dylib; do otool -L "$f"; done
+
+      - name: Selbsttest Bildausgabe (libmpv laden, Stream abspielen, Bilder prüfen)
+        run: ./gradlew :desktop:mpvSmoke -PmpvDir=macos --stacktrace
+
+      - name: Mac-App bauen
+        run: |
+          set -e
+          ./gradlew :desktop:packageDmg -PappVersion=$STREAMDOCK_VERSION --stacktrace
+          mkdir -p dist
+          cp desktop/build/compose/binaries/main/dmg/*.dmg dist/StreamDock-macOS.dmg
+          ls -la dist
+
+      - name: Veröffentlichen (macOS)
         if: env.HAS_KEY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}

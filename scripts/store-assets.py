@@ -11,6 +11,7 @@ Erzeugt:
   docs/store/tv-banner.png           TV-Banner Google Play (1280 × 720)
   app/src/main/res/drawable-xhdpi/banner.png   Banner im Android-TV-Startbildschirm (320 × 180)
   desktop/msix/Assets/*.png          Bilder für das Microsoft-Store-Paket (Kacheln, Symbole)
+  desktop/icons/streamdock.icns      Programmsymbol für macOS
 """
 import math
 import os
@@ -174,9 +175,23 @@ def msix_assets():
     print(out, len(os.listdir(out)), "Bilder")
 
 
+def mac_icon():
+    s = 1024
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, s, s)
+    ctx = cairo.Context(surf)
+    m = 100                                   # Apple-Raster: Symbol 824 von 1024
+    badge(ctx, m, m, s - 2 * m)
+    tmp = os.path.join(ROOT, "desktop", "icons", "streamdock-1024.png")
+    surf.write_to_png(tmp)
+    from PIL import Image
+    Image.open(tmp).save(os.path.join(ROOT, "desktop", "icons", "streamdock.icns"))
+    os.remove(tmp)
+
+
 if __name__ == "__main__":
     icon_512()
     feature_graphic()
     tv_banner(1280, 720, os.path.join(STORE, "tv-banner.png"))
     tv_banner(320, 180, os.path.join(ROOT, "app", "src", "main", "res", "drawable-xhdpi", "banner.png"))
     msix_assets()
+    mac_icon()

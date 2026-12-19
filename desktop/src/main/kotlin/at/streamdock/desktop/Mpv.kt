@@ -1,6 +1,8 @@
 package at.streamdock.desktop
 
+import com.sun.jna.Callback
 import com.sun.jna.Library
+import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Platform as JnaPlatform
 import com.sun.jna.Pointer
@@ -28,6 +30,18 @@ interface LibMpv : Library {
     fun mpv_wait_event(ctx: Pointer, timeout: Double): Pointer
     fun mpv_wakeup(ctx: Pointer)
     fun mpv_error_string(error: Int): String
+
+    // Render-API (macOS: kein Einbetten per "wid" möglich -> Bild in den Speicher, Compose zeichnet es)
+    fun mpv_render_context_create(res: com.sun.jna.ptr.PointerByReference, mpv: Pointer, params: Pointer): Int
+    fun mpv_render_context_set_update_callback(ctx: Pointer, callback: RenderUpdate?, data: Pointer?)
+    fun mpv_render_context_update(ctx: Pointer): Long
+    fun mpv_render_context_render(ctx: Pointer, params: Pointer): Int
+    fun mpv_render_context_free(ctx: Pointer)
+}
+
+/** mpv meldet: neues Bild bereit (aus einem mpv-Thread; dort keine mpv-Funktionen aufrufen). */
+fun interface RenderUpdate : Callback {
+    fun invoke(data: Pointer?)
 }
 
 private interface CLib : Library {
@@ -61,8 +75,11 @@ object MpvLib {
             // libmpv verweigert den Start, wenn Zahlen nicht im C-Format formatiert werden (Java setzt die System-Locale)
             runCatching { Native.load("c", CLib::class.java).setlocale(1 /* LC_NUMERIC */, "C") }
         }
-        val names = if (JnaPlatform.isWindows()) listOf("libmpv-2", "mpv-2", "libmpv-1", "mpv-1", "mpv")
-        else listOf("mpv", "libmpv.so.2", "libmpv.so.1")
+        val names = when {
+            JnaPlatform.isWindows() -> listOf("libmpv-2", "mpv-2", "libmpv-1", "mpv-1", "mpv")
+            JnaPlatform.isMac() -> listOf("mpv", "mpv.2", "libmpv.2.dylib")
+            else -> listOf("mpv", "libmpv.so.2", "libmpv.so.1")
+        }
         var last: Throwable? = null
         for (n in names) {
             try {
@@ -72,6 +89,7 @@ object MpvLib {
             }
         }
         error = if (JnaPlatform.isWindows()) "libmpv-2.dll fehlt im Programmordner (${last?.message})"
+        else if (JnaPlatform.isMac()) "libmpv fehlt im Programm (${last?.message})"
         else "libmpv ist nicht installiert – bitte nachinstallieren: sudo apt install libmpv2  (Fedora: sudo dnf install mpv-libs)"
         return null
     }
@@ -91,6 +109,10 @@ interface MpvListener {
 }
 
 class MpvPlayer private constructor(private val lib: LibMpv, private val h: Pointer, private val listener: MpvListener) {
+
+    /** Nur ohne Fenster-Einbettung (macOS): Bilder kommen über [frames]. */
+    var frames: MpvSwRenderer? = null
+        private set
 
     @Volatile private var alive = true
     @Volatile private var closing = false
@@ -134,6 +156,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
     /** Beenden (blockiert kurz, bis mpv nicht mehr ins Fenster zeichnet). */
     fun destroy() {
         if (closing) return
+        frames?.close()
         closing = true
         synchronized(this) { if (alive) lib.mpv_wakeup(h) }
         thread.join(4000)
@@ -233,15 +256,23 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             SPACE cycle pause
         """.trimIndent()
 
-        /** Erzeugt mpv und bindet es an das native Fenster [wid]. */
+        /**
+         * Erzeugt mpv und bindet es an das native Fenster [wid]. wid = 0: kein Fenster (macOS) – mpv zeichnet über die
+         * Render-API in den Speicher, das Bild holt die Oberfläche über [frames].
+         */
         fun create(wid: Long, dataDir: File, userAgent: String?, listener: MpvListener, volume: Int = 100, hwdec: Boolean = true): MpvPlayer {
             val lib = MpvLib.lib ?: throw IllegalStateException(MpvLib.error ?: "libmpv nicht verfügbar")
             val h = lib.mpv_create() ?: throw IllegalStateException("mpv konnte nicht gestartet werden")
             val conf = File(dataDir, "input.conf").apply { writeText(INPUT_CONF + "\n") }
             fun opt(k: String, v: String) = lib.mpv_set_option_string(h, k, v)
-            opt("wid", wid.toString())
-            opt("vo", "gpu")
-            opt("hwdec", if (hwdec) "auto-safe" else "no")
+            if (wid != 0L) {
+                opt("wid", wid.toString())
+                opt("vo", "gpu")
+                opt("hwdec", if (hwdec) "auto-safe" else "no")
+            } else {
+                opt("vo", "libmpv")
+                opt("hwdec", if (hwdec) "auto-copy-safe" else "no")     // Bild muss in den Speicher
+            }
             opt("volume", volume.coerceIn(0, 150).toString())
             opt("osc", "yes")
             opt("script-opts", "osc-layout=bottombar,osc-seekbarstyle=bar,osc-hidetimeout=1200")
@@ -249,7 +280,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             opt("input-vo-keyboard", "yes")
             opt("input-conf", conf.absolutePath)
             opt("idle", "yes")
-            opt("force-window", "yes")
+            if (wid != 0L) opt("force-window", "yes")
             opt("keep-open", "no")
             opt("ytdl", "no")
             opt("cache", "yes")
@@ -273,7 +304,9 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             lib.mpv_observe_property(h, 3, "volume", FORMAT_DOUBLE)
             lib.mpv_observe_property(h, 4, "mute", FORMAT_FLAG)
             lib.mpv_observe_property(h, 5, "track-list", 0)
-            return MpvPlayer(lib, h, listener).also { it.thread.start() }
+            val player = MpvPlayer(lib, h, listener)
+            if (wid == 0L) player.frames = MpvSwRenderer.create(lib, h)
+            return player.also { it.thread.start() }
         }
     }
 }
@@ -306,5 +339,106 @@ class MpvCanvas(
     override fun removeNotify() {
         onGone(this)
         super.removeNotify()
+    }
+}
+
+
+/**
+ * Bild von mpv in den Speicher (Render-API, Software): für macOS, wo sich mpv nicht in ein Java-Fenster einbetten
+ * lässt. Ein eigener Thread zeichnet, sobald mpv ein neues Bild meldet; [onFrame] bekommt BGRA-Pixel (ohne Alpha).
+ */
+class MpvSwRenderer private constructor(private val lib: LibMpv, private val ctx: Pointer) {
+    @Volatile private var running = true
+    @Volatile var width = 1280
+        private set
+    @Volatile var height = 720
+        private set
+    @Volatile var onFrame: ((pixels: ByteArray, w: Int, h: Int) -> Unit)? = null
+    private val signal = java.util.concurrent.Semaphore(0)
+    private val keep: RenderUpdate = RenderUpdate { signal.release() }    // Referenz halten (sonst räumt der GC sie weg)
+    private val thread = Thread({ loop() }, "mpv-render").apply { isDaemon = true }
+    private val lock = Any()
+
+    /** Größe in Pixeln, in der gezeichnet wird (wird auf höchstens 1920 × 1080 begrenzt). */
+    fun resize(w: Int, h: Int) {
+        if (w <= 0 || h <= 0) return
+        val scale = minOf(1.0, 1920.0 / w, 1080.0 / h)
+        width = (w * scale).toInt().coerceAtLeast(2) and 1.inv()
+        height = (h * scale).toInt().coerceAtLeast(2) and 1.inv()
+        signal.release()
+    }
+
+    /** Ein Bild zeichnen (auch für den Selbsttest). -> Pixel oder null */
+    fun renderOnce(w: Int = width, h: Int = height): ByteArray? = synchronized(lock) {
+        if (!running) return null
+        val stride = w.toLong() * 4
+        val buf = Memory(stride * h)
+        val size = Memory(8).apply { setInt(0, w); setInt(4, h) }
+        val fmt = Memory(8).apply { setString(0, "bgr0") }
+        val strideMem = Memory(8).apply { setLong(0, stride) }
+        val params = params(PARAM_SW_SIZE to size, PARAM_SW_FORMAT to fmt, PARAM_SW_STRIDE to strideMem, PARAM_SW_POINTER to buf)
+        val rc = lib.mpv_render_context_render(ctx, params)
+        java.lang.ref.Reference.reachabilityFence(size)     // Speicher erst nach dem Aufruf freigeben
+        java.lang.ref.Reference.reachabilityFence(fmt)
+        java.lang.ref.Reference.reachabilityFence(strideMem)
+        if (rc < 0) return null
+        buf.getByteArray(0, (stride * h).toInt())
+    }
+
+    private fun loop() {
+        while (running) {
+            signal.tryAcquire(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            if (!running) break
+            val flags = synchronized(lock) { if (running) lib.mpv_render_context_update(ctx) else 0L }
+            if (flags and UPDATE_FRAME == 0L) continue
+            val w = width
+            val h = height
+            val px = renderOnce(w, h) ?: continue
+            onFrame?.invoke(px, w, h)
+        }
+    }
+
+    fun close() {
+        if (!running) return
+        running = false
+        signal.release()
+        thread.join(2000)
+        synchronized(lock) {
+            lib.mpv_render_context_set_update_callback(ctx, null, null)
+            lib.mpv_render_context_free(ctx)
+        }
+    }
+
+    companion object {
+        private const val PARAM_API_TYPE = 1
+        private const val PARAM_SW_SIZE = 17
+        private const val PARAM_SW_FORMAT = 18
+        private const val PARAM_SW_STRIDE = 19
+        private const val PARAM_SW_POINTER = 20
+        private const val UPDATE_FRAME = 1L
+
+        /** mpv_render_param[] { int type; void *data; } mit Abschluss {0, NULL} */
+        private fun params(vararg p: Pair<Int, Pointer>): Pointer {
+            val entry = 2L * Native.POINTER_SIZE
+            val m = Memory(entry * (p.size + 1))
+            m.clear()
+            p.forEachIndexed { i, (type, data) ->
+                m.setInt(i * entry, type)
+                m.setPointer(i * entry + Native.POINTER_SIZE, data)
+            }
+            return m
+        }
+
+        fun create(lib: LibMpv, h: Pointer): MpvSwRenderer {
+            val api = Memory(8).apply { setString(0, "sw") }
+            val ref = com.sun.jna.ptr.PointerByReference()
+            val rc = lib.mpv_render_context_create(ref, h, params(PARAM_API_TYPE to api))
+            java.lang.ref.Reference.reachabilityFence(api)
+            if (rc < 0) throw IllegalStateException("mpv Render-API: " + lib.mpv_error_string(rc))
+            val r = MpvSwRenderer(lib, ref.value)
+            lib.mpv_render_context_set_update_callback(ref.value, r.keep, null)
+            r.thread.start()
+            return r
+        }
     }
 }

@@ -1,0 +1,39 @@
+package at.streamdock.desktop
+
+import java.io.File
+
+/**
+ * Selbsttest der Bildausgabe in den Speicher (macOS-Weg) – läuft in der CI ohne Bildschirm:
+ *   ./gradlew :desktop:mpvSmoke -Purl=<Stream>
+ * Lädt libmpv, startet mpv ohne Fenster, spielt den Stream und prüft, dass Bilder mit Inhalt ankommen.
+ */
+fun main(args: Array<String>) {
+    val url = args.firstOrNull() ?: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    println("libmpv: " + MpvLib.versionText + (MpvLib.error?.let { " – $it" } ?: ""))
+    if (MpvLib.lib == null) kotlin.system.exitProcess(2)
+    val dir = File(System.getProperty("java.io.tmpdir"), "streamdock-smoke").apply { mkdirs() }
+    val player = MpvPlayer.create(0, dir, null, object : MpvListener {
+        override fun onEndFile(reason: Int, error: Int) { if (reason == 4) println("Fehler beim Abspielen: $error") }
+    }, volume = 0, hwdec = false)
+    val r = player.frames ?: run { println("keine Bildausgabe"); kotlin.system.exitProcess(3) }
+    var frames = 0
+    var nonBlack = 0
+    r.resize(640, 360)
+    r.onFrame = { px, w, h ->
+        frames++
+        var lit = 0
+        var i = 0
+        while (i < px.size) {                       // jedes 64. Pixel: B, G, R
+            if ((px[i].toInt() and 0xff) + (px[i + 1].toInt() and 0xff) + (px[i + 2].toInt() and 0xff) > 60) lit++
+            i += 4 * 64
+        }
+        if (lit > 50) nonBlack++
+        if (frames == 1) println("erstes Bild: ${w}×$h")
+    }
+    player.load(url)
+    val until = System.currentTimeMillis() + 45_000
+    while (System.currentTimeMillis() < until && nonBlack < 10) Thread.sleep(200)
+    player.destroy()
+    println("Bilder: $frames, davon mit Inhalt: $nonBlack")
+    kotlin.system.exitProcess(if (nonBlack >= 10) 0 else 1)
+}
