@@ -20,7 +20,7 @@ Das Skript legt einen unprivilegierten Debian-Container an (1 CPU, 1 GB RAM, 8 G
 - **Verwaltung:** `http://<IP>:8787/admin`
 - **Einrichtungscode:** wird nur einmal gebraucht, um deinen Admin samt 2FA anzulegen
 
-Aktualisieren: Der Server sieht alle 10 Minuten in den GitHub-Releases nach und aktualisiert sich selbst (abschaltbar in der Verwaltung unter „Updates“, dort auch „Jetzt aktualisieren“). Startet eine neue Version nicht, läuft automatisch wieder die bisherige. Von Hand: auf dem Proxmox-Host `streamdock-sync-update` – das richtet bei älteren Installationen auch das Selbst-Update ein. Daten und Einstellungen bleiben erhalten.
+Aktualisieren: Der Server sieht alle 3 Minuten in den GitHub-Releases nach und aktualisiert sich selbst (abschaltbar in der Verwaltung unter „Updates“, dort auch „Jetzt aktualisieren“). Startet eine neue Version nicht, läuft automatisch wieder die bisherige. Von Hand: auf dem Proxmox-Host `streamdock-sync-update` – das richtet bei älteren Installationen auch das Selbst-Update ein. Daten und Einstellungen bleiben erhalten.
 
 Alternativ mit Docker: `docker compose up -d --build`, danach den Code mit `docker compose exec sync python -m app.cli setup-code` anzeigen.
 

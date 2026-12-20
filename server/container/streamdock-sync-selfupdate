@@ -33,13 +33,43 @@ except Exception:
 PY
 )
 if [ "$manual" = 0 ] && [ "$auto" = 0 ]; then exit 0; fi
-info=$(curl -fsSL --max-time 30 "https://api.github.com/repos/${REPO}/releases/latest") || { status error "GitHub nicht erreichbar – nächster Versuch beim nächsten Lauf"; exit 0; }
+# Alle paar Minuten: mit ETag fragen – solange sich am neuesten Release nichts ändert, antwortet GitHub nur „304“
+ETAG_FILE="$STATE/selfupdate.etag"
+ETAG=$(cat "$ETAG_FILE" 2>/dev/null || true)
+hdr=$(mktemp); body=$(mktemp)
+code=$(curl -sSL --max-time 30 ${ETAG:+-H "If-None-Match: $ETAG"} -D "$hdr" -o "$body" -w '%{http_code}' \
+  "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null || echo 000)
+if [ "$code" = 304 ] && [ "$manual" = 0 ] && [ -n "$CUR" ]; then   # nichts Neues: nur die Prüfzeit auffrischen
+  rm -f "$hdr" "$body"
+  python3 - "$STATUS" <<'PY' || true
+import json, os, sys, time
+p = sys.argv[1]
+d = json.load(open(p))
+if d.get("state") == "ok":
+    d["at"] = int(time.time())
+    with open(p + ".tmp", "w") as fh:
+        json.dump(d, fh)
+    os.replace(p + ".tmp", p)
+PY
+  exit 0
+fi
+if [ "$code" != 200 ] && [ "$code" != 304 ]; then
+  rm -f "$hdr" "$body"; status error "GitHub nicht erreichbar (HTTP $code) – nächster Versuch beim nächsten Lauf"; exit 0
+fi
+if [ "$code" = 304 ]; then   # von Hand angestoßen: ohne ETag noch einmal vollständig holen
+  curl -fsSL --max-time 30 -D "$hdr" -o "$body" "https://api.github.com/repos/${REPO}/releases/latest" \
+    || { rm -f "$hdr" "$body"; status error "GitHub nicht erreichbar"; exit 0; }
+fi
+info=$(cat "$body")
+NEW_ETAG=$(tr -d '\r' < "$hdr" | awk 'tolower($1)=="etag:" {sub(/^[^:]*: */, ""); print}' | tail -1)
+rm -f "$hdr" "$body"
+seen() { [ -n "$NEW_ETAG" ] && printf '%s' "$NEW_ETAG" > "$ETAG_FILE"; return 0; }
 read -r TAG URL < <(printf '%s' "$info" | python3 -c 'import json, sys
 d = json.load(sys.stdin)
 u = [a["browser_download_url"] for a in d.get("assets", []) if a.get("name") == "streamdock-sync-proxmox.sh"]
 print(d.get("tag_name", "").lstrip("v"), u[0] if u else "")')
 if [ -z "${TAG:-}" ] || [ -z "${URL:-}" ]; then TAG=""; status error "Im neuesten Release fehlt der Server"; exit 0; fi
-if [ "$TAG" = "$CUR" ]; then status ok "Aktuell"; exit 0; fi
+if [ "$TAG" = "$CUR" ]; then status ok "Aktuell"; seen; exit 0; fi
 status running "Aktualisiere auf $TAG …"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 if ! curl -fsSL --max-time 600 "$URL" -o "$tmp/inst.sh" || ! sed '1,/^__PAYLOAD_BELOW__$/d' "$tmp/inst.sh" | base64 -d > "$tmp/server.tar.gz"; then
@@ -48,7 +78,7 @@ fi
 rm -rf /opt/streamdock-sync.new && mkdir -p /opt/streamdock-sync.new
 if ! tar -xzf "$tmp/server.tar.gz" -C /opt/streamdock-sync.new || ! python3 -m venv /opt/streamdock-sync.new/venv \
    || ! /opt/streamdock-sync.new/venv/bin/pip install -q --disable-pip-version-check -r /opt/streamdock-sync.new/requirements.txt; then
-  rm -rf /opt/streamdock-sync.new; status error "Installation von $TAG fehlgeschlagen – ${CUR:-bisherige Version} läuft weiter"; exit 0
+  rm -rf /opt/streamdock-sync.new; seen; status error "Installation von $TAG fehlgeschlagen – ${CUR:-bisherige Version} läuft weiter"; exit 0
 fi
 rm -rf /opt/streamdock-sync.old; mv /opt/streamdock-sync /opt/streamdock-sync.old; mv /opt/streamdock-sync.new /opt/streamdock-sync
 chown -R root:root /opt/streamdock-sync
@@ -56,6 +86,7 @@ systemctl restart streamdock-sync
 for _ in $(seq 1 60); do
   if curl -fsS "http://127.0.0.1:${PORT}/api/v1/health" >/dev/null 2>&1; then
     OLD="$CUR"; CUR="$TAG"; status ok "Aktualisiert von ${OLD:-alter Version} auf $TAG"
+    seen
     # Updater und Timer aus dem neuen Paket übernehmen (so kommen auch Änderungen daran von selbst an)
     if [ -x /opt/streamdock-sync/container/install.sh ]; then
       /opt/streamdock-sync/container/install.sh >/dev/null 2>&1 || true
@@ -67,4 +98,4 @@ done
 # Neue Version startet nicht: zurück zur bisherigen
 rm -rf /opt/streamdock-sync.bad; mv /opt/streamdock-sync /opt/streamdock-sync.bad; mv /opt/streamdock-sync.old /opt/streamdock-sync
 systemctl restart streamdock-sync
-status error "$TAG startete nicht – zurück auf ${CUR:-die bisherige Version}"
+seen; status error "$TAG startete nicht – zurück auf ${CUR:-die bisherige Version}"
