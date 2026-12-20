@@ -702,6 +702,20 @@ def run():
         gh.shutdown()
 
         # Fehlerbericht vom Gerät -> in der Verwaltung sichtbar
+        mailed = []
+        abo.send_mail = lambda st_, subj, body, to=None: mailed.append((subj, body))
+        web.put("/api/admin/abo/settings", headers=H, json={"mailTo": "ich@example.org", "smtpHost": "mail.example.org"})
+        check(web.get("/api/admin/abo", headers=H).json()["settings"]["crashMail"] is True, "Absturz-Mails standardmäßig an")
+        check(web.post("/api/v1/crash", headers=dict(tk2, **{"X-Device": "Pixel"}), json={"text": "boom", "version": "0.1.9"}).status_code == 204, "Crash-Upload")
+        for _ in range(50):
+            if mailed:
+                break
+            time.sleep(0.05)
+        check(mailed and "boom" in mailed[0][0] and "Pixel" in mailed[0][1], "Absturz-Mail an den Admin: %r" % mailed)
+        check(web.post("/api/v1/crash", headers=dict(tk2, **{"X-Device": "Pixel"}), json={"text": "boom2", "version": "0.1.9"}).status_code == 204, "zweiter Bericht")
+        time.sleep(0.3)
+        check(len(mailed) == 1, "höchstens eine Absturz-Mail in 10 Minuten")
+        web.delete("/api/admin/crashes", headers=H)
         check(web.post("/api/v1/crash", headers=dict(tk2, **{"X-Device": "Pixel"}), json={"text": "boom", "version": "0.1.9"}).status_code == 204, "Crash-Upload")
         cr = web.get("/api/admin/crashes").json()
         check(len(cr) == 1 and cr[0]["user"] == "oma" and cr[0]["device"] == "Pixel", "Crash-Liste: %r" % cr)

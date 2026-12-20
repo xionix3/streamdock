@@ -46,6 +46,7 @@ import at.streamdock.core.MediaKind
 import at.streamdock.core.SearchIndex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import androidx.compose.material3.Text as M3Text
 
@@ -60,6 +61,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     val filter = filterName?.let { MediaKind.valueOf(it) }
     var results by remember { mutableStateOf<List<SearchIndex.Hit>>(emptyList()) }
     var tookMs by remember { mutableStateOf(0L) }
+    var tooLittleMemory by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var addFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
@@ -72,18 +74,25 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
 
     val index = s.index
     LaunchedEffect(query, filterName, index, s.sourceFilter) {
-        if (index == null || query.isBlank()) { results = emptyList(); return@LaunchedEffect }
-        delay(120)
+        tooLittleMemory = false
+        if (index == null || query.trim().length < 2) { results = emptyList(); return@LaunchedEffect }
+        delay(250)                                    // erst suchen, wenn kurz nichts getippt wird (schwache TV-Sticks)
         val favKeys = s.favorites.map { it.anchorKey }.toHashSet()
         val src = s.sourceFilter
         val t0 = System.currentTimeMillis()
-        results = withContext(Dispatchers.Default) {
-            index.search(
-                query, limit = 300,
-                kinds = filter?.let { setOf(it) },
-                exclude = { (s.adultHidden && vm.isAdult(it)) || (src != null && it.channel.source != src) },
-                boost = { if (it.norm.key in favKeys) 1.5 else if (it.channel.kind == MediaKind.LIVE) 0.3 else 0.0 },
-            ).let { hits -> at.streamdock.core.NaturalOrder.sort(hits) { it.item.channel.name } }
+        results = try {
+            withContext(Dispatchers.Default) {
+                index.search(
+                    query, limit = 300,
+                    kinds = filter?.let { setOf(it) },
+                    exclude = { (s.adultHidden && vm.isAdult(it)) || (src != null && it.channel.source != src) },
+                    boost = { if (it.norm.key in favKeys) 1.5 else if (it.channel.kind == MediaKind.LIVE) 0.3 else 0.0 },
+                    cancelled = { !isActive },            // weitergetippt: alte Suche sofort aufgeben
+                ).let { hits -> at.streamdock.core.NaturalOrder.sort(hits) { it.item.channel.name } }
+            }
+        } catch (e: OutOfMemoryError) {
+            tooLittleMemory = true
+            emptyList()
         }
         tookMs = System.currentTimeMillis() - t0
     }
@@ -115,6 +124,10 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
         SourceFilterRow(s, vm)
         if (query.isBlank()) {
             Hint("Tippfehler, Bindestriche und Abkürzungen sind egal: „sprot eins“, „sport1“, „sport-eins“ finden alle den richtigen Sender.")
+        } else if (query.trim().length < 2) {
+            Hint("Mindestens 2 Zeichen eingeben …")
+        } else if (tooLittleMemory) {
+            Hint("Zu wenig Speicher auf diesem Gerät für diese Suche – genauer suchen oder unter Einstellungen → Inhalte Filme/Serien abwählen.")
         } else {
             Hint("${results.size} Treffer · $tookMs ms")
         }

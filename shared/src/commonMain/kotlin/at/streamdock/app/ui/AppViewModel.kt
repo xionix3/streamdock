@@ -184,6 +184,27 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     private val safe = CoroutineExceptionHandler { _, e ->
         runCatching { platform.writeCrash("Abgefangener Fehler", e) }
         _state.update { it.copy(busy = false, status = null, error = "Interner Fehler: ${e.message ?: (e::class.simpleName ?: "Fehler")}") }
+        sendCaughtNow()
+    }
+    private var lastCaughtSent = 0L
+
+    /** Abgefangene Fehler gleich melden (die App läuft ja weiter) – höchstens einmal pro Minute. */
+    private fun sendCaughtNow() {
+        val acc = settings.account ?: return
+        val now = currentTimeMillis()
+        if (now - lastCaughtSent < 60_000) return
+        lastCaughtSent = now
+        viewModelScope.launch {
+            try {
+                val text = platform.readCrash() ?: return@launch
+                withContext(ioDispatcher) { repo.sync(acc).sendCrash(text, platform.versionName) }
+                platform.clearCrash()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                // nicht gemeldet: bleibt gespeichert und geht beim nächsten Start raus
+            }
+        }
     }
 
     // EPG (Jetzt/Danach) – nur für sichtbare Sender, zwischengespeichert
@@ -310,7 +331,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         // Beim Aktualisieren sind die meisten Einträge unverändert: die schon aufbereiteten weiterverwenden.
         // Spart Rechenzeit und vor allem Speicher (alte und neue Liste lägen sonst doppelt im Speicher).
         val prev = _state.value.catalog
-        val indexed = withContext(Dispatchers.Default) {
+        val indexed = try { withContext(Dispatchers.Default) {
             val wanted = channels.filter { c -> wanted(c, p) }
             // Namen parallel aufbereiten (auf TV-Boxen mit 4 Kernen deutlich schneller)
             val chunk = maxOf(2000, wanted.size / (availableProcessors() * 2) + 1)
@@ -322,6 +343,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     }
                 }.awaitAll().flatten()
             }
+        } } catch (e: OutOfMemoryError) {
+            lowMemory(refresh = prev != null)
+            return
         }
         val live = indexed.filter { it.channel.kind == MediaKind.LIVE }
         if (live.size < indexed.size && _state.value.catalog == null) {
@@ -333,14 +357,36 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             _state.update { it.copy(catalog = c1, index = i1, categories = k1, status = "Filme und Serien aufbereiten …") }
             reconcileFavorites(announce = false)
         }
-        val (catalog, index, cats) = withContext(Dispatchers.Default) {
-            val c = Catalog.fromIndexed(indexed)
-            Triple(c, SearchIndex(c.items), buildCategories(c, hideAdult))
+        val full = try {
+            withContext(Dispatchers.Default) {
+                val c = Catalog.fromIndexed(indexed)
+                Triple(c, SearchIndex(c.items), buildCategories(c, hideAdult))
+            }
+        } catch (e: OutOfMemoryError) {
+            null
         }
         val last = _state.value.active.maxOfOrNull { settings.lastRefresh(it.id) } ?: 0L
+        if (full == null) {
+            // Schwache Geräte (TV-Sticks): statt Absturz weiter mit der bisherigen bzw. der Live-Liste
+            lowMemory(refresh = prev != null)
+            _state.update { it.copy(lastRefresh = last) }
+            reconcileFavorites(announce)
+            pendingPlayCheck()
+            return
+        }
+        val (catalog, index, cats) = full
         _state.update { it.copy(catalog = catalog, index = index, categories = cats, lastRefresh = last) }
         reconcileFavorites(announce)
         pendingPlayCheck()
+    }
+
+    private fun lowMemory(refresh: Boolean) {
+        val tip = " Unter Einstellungen → Inhalte Filme/Serien abwählen oder Sprachen einschränken."
+        _state.update {
+            it.copy(error = (if (refresh) "Zu wenig Speicher zum Aktualisieren – die bisherige Senderliste bleibt."
+                else if (it.catalog != null) "Zu wenig Speicher für alle Filme und Serien auf diesem Gerät – Live-TV ist da."
+                else "Zu wenig Speicher für diese Senderliste auf diesem Gerät.") + tip)
+        }
     }
 
     /** Inhaltsauswahl + Sprachfilter (Filme/Serien) dieses Geräts. */
@@ -377,10 +423,16 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         return out
     }
 
+    /** Erwachsenen-Kategorie? Je Kategorie nur einmal geprüft (Suche und Listen fragen das für sehr viele Einträge). */
     fun isAdult(c: IndexedChannel): Boolean {
         val n = c.channel.categoryName ?: return false
-        return ADULT.containsMatchIn(n)
+        adultLock.locked { adultCache[n] }?.let { return it }
+        val v = ADULT.containsMatchIn(n)
+        adultLock.locked { if (adultCache.size < 50_000) adultCache[n] = v }
+        return v
     }
+    private val adultCache = HashMap<String, Boolean>()
+    private val adultLock = at.streamdock.app.sys.SyncLock()
 
     fun setSourceFilter(id: String?) = _state.update { it.copy(sourceFilter = id) }
 

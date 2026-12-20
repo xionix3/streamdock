@@ -2,6 +2,7 @@
 
 package at.streamdock.app.ui
 
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
@@ -90,13 +91,17 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     var results by remember(kind) { mutableStateOf<List<IndexedChannel>>(emptyList()) }
     LaunchedEffect(query, s.index, s.sourceFilter, kind) {
         val index = s.index
-        if (query.isBlank() || index == null) { results = emptyList(); return@LaunchedEffect }
-        delay(120)
+        if (query.trim().length < 2 || index == null) { results = emptyList(); return@LaunchedEffect }
+        delay(250)                                    // erst suchen, wenn kurz nichts getippt wird
         val src = s.sourceFilter
-        results = withContext(Dispatchers.Default) {
-            index.search(query, limit = 200, kinds = setOf(kind),
-                exclude = { (s.adultHidden && vm.isAdult(it)) || (src != null && it.channel.source != src) }).map { it.item }
-                .let { list -> at.streamdock.core.NaturalOrder.sort(list) { it.channel.name } }
+        results = try {
+            withContext(Dispatchers.Default) {
+                index.search(query, limit = 200, kinds = setOf(kind), cancelled = { !isActive },
+                    exclude = { (s.adultHidden && vm.isAdult(it)) || (src != null && it.channel.source != src) }).map { it.item }
+                    .let { list -> at.streamdock.core.NaturalOrder.sort(list) { it.channel.name } }
+            }
+        } catch (e: OutOfMemoryError) {
+            emptyList()
         }
     }
     val searchLabel = when (kind) { MediaKind.LIVE -> "Sender suchen …"; MediaKind.MOVIE -> "Film suchen …"; MediaKind.SERIES -> "Serie suchen …" }

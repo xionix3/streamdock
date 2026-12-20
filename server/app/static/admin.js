@@ -395,6 +395,7 @@
     $("abo-auto").checked = st.auto;
     $("abo-mail").checked = st.mail;
     $("abo-users").checked = st.mailUsers;
+    $("crash-mail").checked = st.crashMail !== false;
     $("abo-to").value = st.mailTo;
     $("smtp-host").value = st.smtpHost;
     $("smtp-port").value = st.smtpPort;
@@ -412,7 +413,7 @@
   function aboSettingsBody() {
     return {
       warnDays: Number($("abo-warn").value) || 30, remindDays: Number($("abo-remind").value) || 0,
-      auto: $("abo-auto").checked, mail: $("abo-mail").checked, mailTo: $("abo-to").value.trim(), mailUsers: $("abo-users").checked,
+      auto: $("abo-auto").checked, mail: $("abo-mail").checked, mailTo: $("abo-to").value.trim(), mailUsers: $("abo-users").checked, crashMail: $("crash-mail").checked,
       smtpHost: $("smtp-host").value.trim(), smtpPort: Number($("smtp-port").value) || 587, smtpSecurity: $("smtp-sec").value,
       smtpUser: $("smtp-user").value.trim(), smtpPassword: $("smtp-pass").value || null, smtpFrom: $("smtp-from").value.trim(),
       smtpTlsName: $("smtp-tls").value.trim(),

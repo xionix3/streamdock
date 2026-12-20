@@ -68,6 +68,22 @@ for s in LIVE MOVIES SERIES SEARCH; do
   shot "5-$s"
 done
 crashed && fail=1
+
+say "== 6. Suche beim Tippen (schnell nacheinander, wie mit der Fernbedienungs-Tastatur)"
+max6=0
+for q in s sk sky "sky " "sky s" "sky sp" "sky spo" "sky spor" "sky sport" "sky sport " "sky sport 1" l lo lov love "love s" a ab abc; do
+  start --es sd_query "'$q'" --es sd_screen SEARCH
+  sleep 0.3
+  if ! alive; then say "[tippen] App BEENDET bei „$q“"; fail=1; crashed; break; fi
+done
+for t in 1 2 3 4 5 6; do
+  sleep 5
+  alive || { say "[tippen] App nach dem Tippen BEENDET"; fail=1; crashed; break; }
+  j="$(heap | sed -n 's/.*Java Heap: *\([0-9]*\).*/\1/p')"; [ -n "$j" ] && [ "$j" -gt "$max6" ] && max6=$j
+done
+shot 6-suche
+crashed && fail=1
+say "[tippen] höchster Java-Heap ${max6} kB"
 adb logcat -d > "$OUT-logcat.txt" 2>/dev/null || true
 say "ERGEBNIS: $([ $fail = 0 ] && echo bestanden || echo FEHLGESCHLAGEN)"
 exit $fail

@@ -35,6 +35,7 @@ DEFAULTS = {
     "abo_mail_to": "",
     "abo_auto": "1",             # Ablaufdatum bei Xtream-Anbietern automatisch abfragen
     "abo_mail_users": "0",       # Benutzer dürfen sich (in der App) per Mail erinnern lassen
+    "crash_mail": "1",           # Absturzberichte der Apps per Mail an den Admin (wenn SMTP eingetragen)
     "smtp_host": "",
     "smtp_port": "587",
     "smtp_security": "starttls",  # starttls | ssl | none
@@ -60,7 +61,7 @@ def public_settings(c) -> dict:
     return {
         "warnDays": _int(s["abo_warn_days"], 30), "remindDays": _int(s["abo_remind_days"], 7),
         "mail": s["abo_mail"] == "1", "mailTo": s["abo_mail_to"], "auto": s["abo_auto"] == "1",
-        "mailUsers": s["abo_mail_users"] == "1",
+        "mailUsers": s["abo_mail_users"] == "1", "crashMail": s["crash_mail"] == "1",
         "smtpHost": s["smtp_host"], "smtpPort": _int(s["smtp_port"], 587), "smtpSecurity": s["smtp_security"],
         "smtpUser": s["smtp_user"], "smtpFrom": s["smtp_from"], "smtpPasswordSet": bool(s["smtp_password"]),
         "smtpTlsName": s["smtp_tls_name"],
