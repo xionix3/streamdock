@@ -14,10 +14,11 @@ os.environ["STREAMDOCK_ADMIN_NETWORKS"] = "127.0.0.0/8,10.0.0.0/8"   # Test-Clie
 os.environ["STREAMDOCK_TRUSTED_PROXIES"] = "10.9.9.9"
 os.environ["STREAMDOCK_EPG"] = "0"          # EPG-Dienst im Test nicht automatisch starten
 os.environ["STREAMDOCK_UPDATES"] = "0"      # Update-Prüfung ebenso
+os.environ["STREAMDOCK_ABO"] = "0"          # Abo-Erinnerungen ebenso
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import epg, main, picons, security, updates  # noqa: E402
+from app import abo, epg, main, picons, security, updates  # noqa: E402
 from app.security import totp_at  # noqa: E402
 
 fails = []
@@ -99,6 +100,10 @@ def fake_provider():
             if u.path == "/player_api.php":
                 if qs.get("username") != "oma_x":
                     body = b'{"user_info":{"auth":0}}'
+                elif not qs.get("action"):
+                    # Kontoinfo: Abo läuft in 20 Tagen ab
+                    body = json.dumps({"user_info": {"auth": 1, "status": "Active", "exp_date": str(now + 20 * 86400)},
+                                       "server_info": {}}).encode()
                 elif qs.get("action") == "get_live_categories":
                     body = json.dumps([{"category_id": "1", "category_name": "DE | Vollprogramm"},
                                        {"category_id": "2", "category_name": "AT | Österreich"}]).encode()
@@ -260,6 +265,43 @@ def run():
         web.delete("/api/admin/sources/" + tpl["id"], headers=H)
         st = epg.run_once()
         check(st["state"] == "done" and st["matched"] == 5, "EPG zugeordnet: %r" % st)
+
+        # Abos: Ablaufdatum vom Anbieter (Xtream exp_date), von Hand, vom Benutzer; Erinnerung per Mail
+        abo.urllib.request.urlopen = only_local(abo.urllib.request.urlopen)
+        r = web.post("/api/admin/abo/refresh", headers=H).json()
+        oma_ref = "a:%s:%d" % (central["id"], u2["id"])
+        ents = {e["ref"]: e for e in r["entries"]}
+        check(r["refresh"]["found"] >= 1 and oma_ref in ents and ents[oma_ref]["status"] == "soon" and 19 <= ents[oma_ref]["daysLeft"] <= 20,
+              "Abo vom Anbieter: %r" % r)
+        me_src = {x["name"]: x for x in web.get("/api/v1/me", headers=tk2).json()["sources"]}
+        check(me_src["Zentral"]["expiresAt"] == ents[oma_ref]["expiresAt"], "Ablaufdatum in der App: %r" % me_src["Zentral"])
+        later = int(time.time()) + 200 * 86400
+        r = web.put("/api/admin/abo/entry", headers=H, json={"ref": oma_ref, "expiresAt": later}).json()
+        e = {x["ref"]: x for x in r["entries"]}[oma_ref]
+        check(e["expiresAt"] == later and e["status"] == "ok" and e["manual"] == later, "von Hand hat Vorrang: %r" % e)
+        check(web.put("/api/admin/abo/entry", headers=H, json={"ref": "a:gibt-es-nicht:1", "expiresAt": later}).status_code == 404,
+              "unbekannter Zugang")
+        # Benutzer trägt selbst ein (eigene Zugangsdaten der Zuweisung) – zentral ohne eigene Daten nicht
+        soon = int(time.time()) + 5 * 86400
+        r = web.put("/api/v1/sources/%s/expiry" % central["id"], headers=tk2, json={"expiresAt": soon})
+        check(r.status_code == 200 and r.json()["expiresAt"] == soon, "Benutzer setzt Ablaufdatum: %s %s" % (r.status_code, r.text))
+        check(web.put("/api/v1/sources/%s/expiry" % central["id"], headers=tok, json={"expiresAt": soon}).status_code == 404,
+              "fremder Zugang nicht änderbar")
+        # Mail: Erinnerung genau einmal je Stufe
+        sent = []
+        abo.send_mail = lambda st_, subj, body: sent.append((subj, body))
+        web.put("/api/admin/abo/settings", headers=H, json={"warnDays": 30, "remindDays": 7, "mail": True, "mailTo": "ich@example.org",
+                                                            "smtpHost": "mail.example.org", "smtpUser": "ich", "smtpPassword": "pw-geheim"})
+        st_ = web.get("/api/admin/abo", headers=H).json()["settings"]
+        check(st_["mail"] and st_["smtpPasswordSet"] and "smtpPassword" not in st_, "SMTP-Passwort nicht ausgeliefert: %r" % st_)
+        n1 = abo.notify()
+        n2 = abo.notify()
+        check(n1 >= 1 and n2 == 0 and len(sent) == 1 and "Zentral" in sent[0][1] and "oma" in sent[0][1], "Erinnerung einmal: %r" % sent)
+        check(any(e["users"] == ["oma"] for e in web.get("/api/admin/abo", headers=H).json()["entries"]), "Abo zeigt den Benutzer, nicht den Anbieter-Login")
+        check(abo.notify(now=soon + 3600) >= 1 and "abgelaufen" in sent[-1][0], "Mail nach Ablauf: %r" % sent[-1:])
+        web.put("/api/admin/abo/settings", headers=H, json={"mail": False, "clearSmtpPassword": True})
+        check(not web.get("/api/admin/abo", headers=H).json()["settings"]["smtpPasswordSet"], "SMTP-Passwort gelöscht")
+        check(abo.state(int(time.time()) - 10, 30)["status"] == "expired" and abo.state(None, 30)["status"] is None, "Abo-Status")
         check({f["name"] for f in st["files"]} >= {"epgshare01 DE1", "epgshare01 AT1"} and
               "epgshare01 DE_SPORT1" not in {f["name"] for f in st["files"]}, "Länderdateien automatisch: %r" % st["files"])
         g = web.get("/api/v1/epg", headers=tk2).json()

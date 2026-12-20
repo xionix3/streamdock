@@ -114,6 +114,14 @@ CREATE TABLE IF NOT EXISTS epg (
     ft        TEXT NOT NULL DEFAULT ''   -- für die Suche: Titel + Text ohne Akzente, klein
 );
 CREATE INDEX IF NOT EXISTS epg_by_channel ON epg (source_id, stream_id, start);
+-- Abo-Erinnerungen: je Zugang, Ablaufdatum und Stufe (warn, remind, expired) höchstens einmal
+CREATE TABLE IF NOT EXISTS abo_notices (
+    ref     TEXT NOT NULL,
+    expires INTEGER NOT NULL,
+    stage   TEXT NOT NULL,
+    sent_at INTEGER NOT NULL,
+    PRIMARY KEY (ref, expires, stage)
+);
 CREATE TABLE IF NOT EXISTS user_data (
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name       TEXT NOT NULL,
@@ -155,6 +163,12 @@ def migrate(c: sqlite3.Connection) -> None:
         c.execute("ALTER TABLE sessions ADD COLUMN settings_sync INTEGER")
     if "ft" not in {r[1] for r in c.execute("PRAGMA table_info(epg)")}:
         c.execute("ALTER TABLE epg ADD COLUMN ft TEXT NOT NULL DEFAULT ''")
+    # Abo-Laufzeit: von Hand eingetragen (expires_at) bzw. vom Anbieter gemeldet (expires_auto)
+    for table in ("sources", "assignments"):
+        have = {r[1] for r in c.execute("PRAGMA table_info(%s)" % table)}
+        for col in ("expires_at", "expires_auto", "expires_checked"):
+            if col not in have:
+                c.execute("ALTER TABLE %s ADD COLUMN %s INTEGER" % (table, col))
     cols = {r[1] for r in c.execute("PRAGMA table_info(assignments)")}
     if "username" not in cols:
         c.execute("ALTER TABLE assignments ADD COLUMN username TEXT NOT NULL DEFAULT ''")

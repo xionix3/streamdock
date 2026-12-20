@@ -25,7 +25,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import db, epg, gen, picons, sdcore, updates
+from . import abo, db, epg, gen, picons, sdcore, updates
 from .security import (
     NetworkPolicy, Throttle, hash_password, new_token, new_totp_secret, otpauth_uri, token_hash, verify_password,
     verify_totp,
@@ -89,6 +89,7 @@ async def lifespan(_app):
             ensure_setup_code()
     epg.start()
     updates.start()
+    abo.start()
     yield
 
 
@@ -208,14 +209,24 @@ def source_json(s, user_id: Optional[int] = None) -> dict:
         # managed = vom Admin zugewiesen -> in der App nur aktivierbar, nicht änderbar
         "managed": s["owner_id"] is None or (user_id is not None and s["owner_id"] != user_id),
         "ownerId": s["owner_id"], "updatedAt": s["updated_at"],
+        # Abo gültig bis (Unix-Sekunden, None = unbekannt): eigene Zugangsdaten der Zuweisung, sonst der Anbieter
+        "expiresAt": _source_expiry(s),
     }
+
+
+def _source_expiry(s) -> Optional[int]:
+    keys = s.keys()
+    if "a_exp" in keys and (s["a_user"] or s["a_m3u"]):
+        return abo.effective(s["a_exp"], s["a_exp_auto"])
+    return abo.effective(s["expires_at"] if "expires_at" in keys else None, s["expires_auto"] if "expires_auto" in keys else None)
 
 
 def visible_sources(c, user_id: int) -> list:
     """Eigene Anbieter + zugewiesene (Adresse vom Anbieter, Zugangsdaten aus der Zuweisung)."""
     own = c.execute("SELECT s.*, NULL AS a_user, NULL AS a_pass, NULL AS a_m3u FROM sources s WHERE s.owner_id = ?", (user_id,)).fetchall()
     assigned = c.execute(
-        "SELECT s.*, a.username AS a_user, a.password AS a_pass, a.m3u_url AS a_m3u FROM sources s "
+        "SELECT s.*, a.username AS a_user, a.password AS a_pass, a.m3u_url AS a_m3u, "
+        "a.expires_at AS a_exp, a.expires_auto AS a_exp_auto FROM sources s "
         "JOIN assignments a ON a.source_id = s.id WHERE a.user_id = ? AND s.owner_id IS NULL", (user_id,)).fetchall()
     return sorted(list(own) + list(assigned), key=lambda r: r["name"].lower())
 
@@ -561,6 +572,30 @@ def update_source(sid: str, body: SourceIn, u=Depends(current_user)):
         write_source(c, sid, body, None, insert=False)
         row = c.execute("SELECT * FROM sources WHERE id = ?", (sid,)).fetchone()
     return source_json(row, u["id"])
+
+
+class ExpiryIn(BaseModel):
+    expiresAt: Optional[int] = Field(default=None, ge=0)
+
+
+@app.put("/api/v1/sources/{sid}/expiry")
+def set_source_expiry(sid: str, body: ExpiryIn, u=Depends(current_user)):
+    """Benutzer trägt ein, bis wann sein Abo läuft (eigener Anbieter bzw. eigene Zugangsdaten einer Zuweisung)."""
+    with db.tx() as c:
+        row = c.execute("SELECT * FROM sources WHERE id = ?", (sid,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Anbieter nicht gefunden")
+        if row["owner_id"] == u["id"]:
+            abo.set_expiry(c, "s:" + sid, body.expiresAt)
+        else:
+            a = c.execute("SELECT username, m3u_url FROM assignments WHERE user_id = ? AND source_id = ?", (u["id"], sid)).fetchone()
+            if a is None:
+                raise HTTPException(404, "Anbieter nicht gefunden")
+            if not (a["username"] or a["m3u_url"]):
+                raise HTTPException(403, "Dieser Zugang wird vom Administrator verwaltet")
+            abo.set_expiry(c, "a:%s:%d" % (sid, u["id"]), body.expiresAt)
+        src = next((s for s in visible_sources(c, u["id"]) if s["id"] == sid), None)
+    return source_json(src, u["id"])
 
 
 @app.delete("/api/v1/sources/{sid}", status_code=204)
@@ -1277,12 +1312,18 @@ def admin_put_favorites(uid: int, body: DataIn, _a=Depends(admin_user)):
 def admin_sources(_a=Depends(admin_user)):
     c = db.connect()
     try:
+        warn = abo.public_settings(c)["warnDays"]
         out = []
         for s in c.execute("SELECT s.*, u.username AS owner FROM sources s LEFT JOIN users u ON u.id = s.owner_id ORDER BY s.name COLLATE NOCASE"):
             j = source_json(s)
             j["username"], j["password"] = s["username"], s["password"]   # Rohwerte (Altbestand/Standard)
             j["m3uUrl"] = s["m3u_url"]
             j["owner"] = s["owner"]
+            j["abo"] = abo.state(abo.effective(s["expires_at"], s["expires_auto"]), warn)
+            # eigene Zugänge der zugewiesenen Benutzer: Ablauf je Benutzer
+            j["aboUsers"] = {r["username"]: abo.state(abo.effective(r["expires_at"], r["expires_auto"]), warn) for r in c.execute(
+                "SELECT u.username, a.expires_at, a.expires_auto FROM assignments a JOIN users u ON u.id = a.user_id "
+                "WHERE a.source_id = ? AND (a.username != '' OR a.m3u_url != '')", (s["id"],))}
             j["users"] = [r[0] for r in c.execute(
                 "SELECT u.username FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.source_id = ? ORDER BY u.username",
                 (s["id"],))]
@@ -1314,6 +1355,87 @@ def admin_delete_source(sid: str, _a=Depends(admin_user)):
     with db.tx() as c:
         c.execute("DELETE FROM sources WHERE id = ?", (sid,))
     return Response(status_code=204)
+
+
+# ------------------------------------------------------------------ Verwaltung: Abos (Ablaufdatum, Erinnerung per Mail)
+
+
+class AboSettingsIn(BaseModel):
+    warnDays: int = Field(default=30, ge=1, le=365)
+    remindDays: int = Field(default=7, ge=0, le=365)
+    mail: bool = False
+    mailTo: str = Field(default="", max_length=200)
+    auto: bool = True
+    smtpHost: str = Field(default="", max_length=200)
+    smtpPort: int = Field(default=587, ge=1, le=65535)
+    smtpSecurity: str = Field(default="starttls", pattern="^(starttls|ssl|none)$")
+    smtpUser: str = Field(default="", max_length=200)
+    smtpPassword: Optional[str] = Field(default=None, max_length=500)   # None/leer = unverändert
+    clearSmtpPassword: bool = False
+    smtpFrom: str = Field(default="", max_length=200)
+
+
+class AboEntryIn(BaseModel):
+    ref: str = Field(min_length=3, max_length=200)
+    expiresAt: Optional[int] = Field(default=None, ge=0)
+
+
+@app.get("/api/admin/abo")
+def admin_abo(_a=Depends(admin_user)):
+    c = db.connect()
+    try:
+        st = abo.public_settings(c)
+        return {"settings": st, "entries": abo.entries(c, st["warnDays"])}
+    finally:
+        c.close()
+
+
+@app.put("/api/admin/abo/settings")
+def admin_abo_settings(body: AboSettingsIn, _a=Depends(admin_user)):
+    vals = {
+        "abo_warn_days": body.warnDays, "abo_remind_days": body.remindDays, "abo_mail": "1" if body.mail else "0",
+        "abo_mail_to": body.mailTo.strip(), "abo_auto": "1" if body.auto else "0", "smtp_host": body.smtpHost.strip(),
+        "smtp_port": body.smtpPort, "smtp_security": body.smtpSecurity, "smtp_user": body.smtpUser.strip(),
+        "smtp_from": body.smtpFrom.strip(),
+    }
+    if body.clearSmtpPassword:
+        vals["smtp_password"] = ""
+    elif body.smtpPassword:
+        vals["smtp_password"] = body.smtpPassword
+    with db.tx() as c:
+        abo.save_settings(c, vals)
+    return admin_abo()
+
+
+@app.put("/api/admin/abo/entry")
+def admin_abo_entry(body: AboEntryIn, _a=Depends(admin_user)):
+    with db.tx() as c:
+        if not abo.set_expiry(c, body.ref, body.expiresAt):
+            raise HTTPException(404, "Zugang nicht gefunden")
+    return admin_abo()
+
+
+@app.post("/api/admin/abo/test-mail")
+def admin_abo_test_mail(_a=Depends(admin_user)):
+    c = db.connect()
+    try:
+        s = abo.settings(c)
+    finally:
+        c.close()
+    try:
+        abo.send_mail(s, "StreamDock: Test-Mail", "Die Abo-Erinnerungen von StreamDock Sync kommen an.\n\nStreamDock Sync")
+    except Exception as e:
+        raise HTTPException(400, "Mail nicht verschickt: %s" % (str(e) or type(e).__name__))
+    return {"ok": True}
+
+
+@app.post("/api/admin/abo/refresh")
+def admin_abo_refresh(_a=Depends(admin_user)):
+    """Ablaufdatum jetzt bei allen Xtream-Anbietern abfragen."""
+    res = abo.refresh_from_providers(force=True)
+    out = admin_abo()
+    out["refresh"] = res
+    return out
 
 
 # ------------------------------------------------------------------ Verwaltung: Anbieter mehreren Benutzern zuweisen
