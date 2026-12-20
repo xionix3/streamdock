@@ -278,15 +278,27 @@ def users_can_subscribe(s: Dict[str, str]) -> bool:
     return s["abo_mail_users"] == "1" and mail_ready(s)
 
 
+def _resolved(host: str) -> str:
+    """„ (→ 1.2.3.4)“, wenn der Name auf andere Adressen auflöst – zeigt, wohin der Server wirklich verbindet."""
+    try:
+        ips = sorted({a[4][0] for a in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)})
+    except OSError:
+        return ""
+    ips = [ip for ip in ips if ip != host]
+    return " (→ %s)" % ", ".join(ips[:3]) if ips else ""
+
+
 def explain(e: Exception, s: Dict[str, str]) -> str:
     """Fehler beim Mailversand verständlich machen."""
     host = s["smtp_host"].strip()
     port = s["smtp_port"] or ("465" if s["smtp_security"] == "ssl" else "587")
     if isinstance(e, (socket.timeout, TimeoutError)):
-        return ("Keine Verbindung zu %s:%s (Zeitüberschreitung). Läuft der Mailserver im eigenen Netz, oft geht der öffentliche "
-                "Name von innen nicht: dann seine interne Adresse eintragen und unter „Name im Zertifikat“ den öffentlichen Namen." % (host, port))
+        return ("Keine Verbindung zu %s%s:%s (Zeitüberschreitung). Läuft der Mailserver im eigenen Netz, kommt man über den öffentlichen "
+                "Namen von innen oft nicht hin: dann seine interne Adresse eintragen und unter „Name im Zertifikat“ den öffentlichen Namen "
+                "(oder im eigenen DNS den Namen auf die interne Adresse zeigen lassen)." % (host, _resolved(host), port))
     if isinstance(e, ConnectionRefusedError):
-        return "%s nimmt auf Port %s keine Verbindungen an – Port und Verschlüsselung prüfen (587 = STARTTLS, 465 = SSL)." % (host, port)
+        return "%s%s nimmt auf Port %s keine Verbindungen an – Port und Verschlüsselung prüfen (587 = STARTTLS, 465 = SSL)." % (
+            host, _resolved(host), port)
     if isinstance(e, socket.gaierror):
         return "Mailserver „%s“ nicht gefunden – Name prüfen." % host
     if isinstance(e, ssl.SSLCertVerificationError):
