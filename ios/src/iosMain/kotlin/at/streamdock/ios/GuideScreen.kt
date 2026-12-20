@@ -89,7 +89,7 @@ internal fun GuideScreen(s: UiState, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                query, { query = it }, singleLine = true, keyboardOptions = SearchKeyboard, keyboardActions = searchActions(), leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = if (query.isNotEmpty()) ({ IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Leeren") } }) else null,
                 placeholder = { Text("Sender oder Sendung suchen – z. B. Nachrichten, Krimi, Fußball", color = Palette.Muted) },
                 modifier = Modifier.weight(1f),

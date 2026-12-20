@@ -45,7 +45,9 @@ final class ReviewTour: XCTestCase {
 
         log("TV-Programm")
         tab("Programm", 2)
-        pause(6)
+        pause(4)
+        dismissTips()
+        pause(2)
         log("Sendung antippen")
         let jetzt = app.buttons["Jetzt"]
         if jetzt.waitForExistence(timeout: 5) {
@@ -72,7 +74,9 @@ final class ReviewTour: XCTestCase {
         tab("Suche", 3)
         pause(2)
         typeOnKeyboard("sport")
-        pause(6)
+        pause(5)
+        pressSearchKey()
+        pause(3)
 
         log("Filme")
         tab("Mehr", 4)
@@ -160,11 +164,14 @@ final class ReviewTour: XCTestCase {
 
     /// Tippen über die Bildschirmtastatur (Compose meldet den Eingabefokus nicht an XCTest).
     private func typeOnKeyboard(_ text: String) {
+        pause(1)
+        dismissTips()
         if !app.keyboards.firstMatch.waitForExistence(timeout: 3) {
             log("keine Tastatur – tippe ins Suchfeld")
             at(CGVector(dx: 0.45, dy: 0.17))
         }
         for ch in text {
+            dismissTips()
             let k = app.keyboards.keys[String(ch)]
             if k.waitForExistence(timeout: 2) {
                 k.tap()
@@ -175,21 +182,49 @@ final class ReviewTour: XCTestCase {
         }
     }
 
-    /// System-Player schließen: Steuerung einblenden, Schließen-Knopf, sonst nach unten wischen.
+    /// Ist die App-Oberfläche (untere Leiste) wieder bedienbar?
+    private func tabBarVisible() -> Bool {
+        let b = app.buttons["Favoriten"]
+        return b.exists && b.isHittable
+    }
+
+    /// System-Player schließen: Knopf „X“ oben links (mit dem ersten Tippen erscheint die Steuerung).
     private func closePlayer() {
         log("Player schließen")
-        at(CGVector(dx: 0.5, dy: 0.5))
-        pause(1)
-        for l in ["Schließen", "Fertig", "Close", "Done"] {
+        for _ in 0..<4 {
+            if tabBarVisible() { return }
+            point(x: 43.0 / 402.0, y: 83).tap()
+            pause(1.5)
+        }
+        if !tabBarVisible() {
+            log("Player noch offen – wische nach unten")
+            app.swipeDown(velocity: .fast)
+            pause(1.5)
+        }
+    }
+
+    /// Einmalige System-Hinweise (z. B. zum Wischen-Tippen auf der Tastatur) wegtippen.
+    private func dismissTips() {
+        for l in ["Continue", "Weiter", "Fortfahren"] {
             let b = app.buttons[l]
-            if b.waitForExistence(timeout: 1), b.isHittable {
+            if b.exists && b.isHittable {
+                log("Hinweis „\(l)“ wegtippen")
                 b.tap()
+                pause(1)
+            }
+        }
+    }
+
+    /// Taste „Suchen“ der Bildschirmtastatur: schließt die Tastatur.
+    private func pressSearchKey() {
+        for l in ["Suchen", "suchen", "Search", "search", "Return"] {
+            let k = app.keyboards.buttons[l]
+            if k.exists && k.isHittable {
+                k.tap()
                 return
             }
         }
-        log("kein Schließen-Knopf – wische nach unten; Knöpfe: "
-            + app.buttons.allElementsBoundByIndex.prefix(20).map { $0.label }.joined(separator: " | "))
-        app.swipeDown(velocity: .fast)
+        log("Suchen-Taste nicht gefunden")
     }
 
     private func allowNotifications() {
