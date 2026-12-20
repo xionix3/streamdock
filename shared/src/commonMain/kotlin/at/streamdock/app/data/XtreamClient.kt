@@ -4,6 +4,7 @@ import at.streamdock.app.net.HttpClient
 import at.streamdock.app.net.Url
 import at.streamdock.app.sys.utf8Chars
 import at.streamdock.core.Channel
+import at.streamdock.core.Interner
 import at.streamdock.core.MediaKind
 import at.streamdock.json.JsonReader
 import at.streamdock.json.JsonToken
@@ -55,11 +56,12 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     fun liveStreams(cats: Map<String, String>): List<Channel> = get(api("get_live_streams")) { r ->
         val out = ArrayList<Channel>()
+        val strings = Interner()
         r.forEachObject(setOf("num", "name", "stream_id", "stream_icon", "epg_channel_id", "category_id")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
-            val cat = m["category_id"]
+            val cat = strings.ofOrNull(m["category_id"])
             out += Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.LIVE,
+                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.LIVE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 epgId = m["epg_channel_id"]?.takeIf { it.isNotBlank() },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
@@ -71,14 +73,15 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     fun vodStreams(cats: Map<String, String>): List<Channel> = get(api("get_vod_streams")) { r ->
         val out = ArrayList<Channel>()
+        val strings = Interner()
         r.forEachObject(setOf("name", "stream_id", "stream_icon", "category_id", "container_extension")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
-            val cat = m["category_id"]
+            val cat = strings.ofOrNull(m["category_id"])
             out += Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.MOVIE,
+                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.MOVIE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
-                extension = m["container_extension"]?.takeIf { it.isNotBlank() },
+                extension = strings.ofOrNull(m["container_extension"]?.takeIf { it.isNotBlank() }),
             )
         }
         out
@@ -86,11 +89,12 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     fun series(cats: Map<String, String>): List<Channel> = get(api("get_series")) { r ->
         val out = ArrayList<Channel>()
+        val strings = Interner()
         r.forEachObject(setOf("name", "series_id", "cover", "category_id")) { m ->
             val id = m["series_id"] ?: return@forEachObject
-            val cat = m["category_id"]
+            val cat = strings.ofOrNull(m["category_id"])
             out += Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.SERIES,
+                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.SERIES, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["cover"]?.takeIf { it.isNotBlank() },
             )

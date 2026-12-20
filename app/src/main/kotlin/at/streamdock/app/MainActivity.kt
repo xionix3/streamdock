@@ -60,11 +60,23 @@ class MainActivity : ComponentActivity() {
     private fun handleShotIntent(intent: Intent?) {
         if (!BuildConfig.DEBUG || intent == null) return
         if (intent.getBooleanExtra("sd_demo", false) && vm.state.value.playlists.isEmpty()) vm.startDemo()
+        // Test am Emulator: Xtream-Anbieter „Adresse|Benutzer|Passwort“ eintragen bzw. Senderliste neu laden
+        intent.getStringExtra("sd_xtream")?.split('|')?.takeIf { it.size == 3 }?.let { (url, user, pass) ->
+            if (vm.state.value.playlists.none { it.server == url }) vm.savePlaylist(
+                at.streamdock.app.data.PlaylistConfig(
+                    id = "testanbieter", name = "Testanbieter", type = at.streamdock.app.data.PlaylistConfig.Type.XTREAM,
+                    server = url, username = user, password = pass,
+                ),
+            )
+        }
+        if (intent.getBooleanExtra("sd_refresh", false)) vm.load(force = true)
         intent.getStringExtra("sd_query")?.let { at.streamdock.app.ui.ShotControl.query.value = it }
         intent.getStringExtra("sd_screen")?.let { name ->
             vm.dismissNotice()
             at.streamdock.app.ui.ShotControl.screen.value = runCatching { at.streamdock.app.ui.Screen.valueOf(name) }.getOrNull()
         }
+        intent.removeExtra("sd_xtream")
+        intent.removeExtra("sd_refresh")
         intent.removeExtra("sd_demo")
         intent.removeExtra("sd_query")
         intent.removeExtra("sd_screen")

@@ -307,11 +307,21 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         _state.update { it.copy(status = "Senderliste aufbereiten …") }
         val hideAdult = adultHiddenNow()
         val p = readPrefs()
+        // Beim Aktualisieren sind die meisten Einträge unverändert: die schon aufbereiteten weiterverwenden.
+        // Spart Rechenzeit und vor allem Speicher (alte und neue Liste lägen sonst doppelt im Speicher).
+        val prev = _state.value.catalog
         val indexed = withContext(Dispatchers.Default) {
             val wanted = channels.filter { c -> wanted(c, p) }
             // Namen parallel aufbereiten (auf TV-Boxen mit 4 Kernen deutlich schneller)
             val chunk = maxOf(2000, wanted.size / (availableProcessors() * 2) + 1)
-            coroutineScope { wanted.chunked(chunk).map { part -> async { part.map { Catalog.index(it) } } }.awaitAll().flatten() }
+            coroutineScope {
+                wanted.chunked(chunk).map { part ->
+                    async {
+                        val ix = Catalog.Indexer()
+                        part.map { c -> prev?.byId(c.kind, c.streamId, c.source)?.takeIf { it.channel == c } ?: ix.index(c) }
+                    }
+                }.awaitAll().flatten()
+            }
         }
         val live = indexed.filter { it.channel.kind == MediaKind.LIVE }
         if (live.size < indexed.size && _state.value.catalog == null) {
@@ -351,20 +361,18 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     private fun buildCategories(catalog: Catalog, hideAdult: Boolean): Map<MediaKind, List<CategoryGroup>> {
         val out = HashMap<MediaKind, List<CategoryGroup>>()
         for (kind in MediaKind.values()) {
+            // Alles alphabetisch (Zahlen nach Wert, Groß/klein und Akzente egal). Einmal sortieren und dann verteilen:
+            // die Sortierschlüssel entstehen so nur einmal je Eintrag (bei 100.000 Filmen spürbar weniger Speicher).
+            val all = NaturalOrder.sort(catalog.items.filter { c -> c.channel.kind == kind && !(hideAdult && isAdult(c)) }) { it.channel.name }
             val map = LinkedHashMap<String, MutableList<IndexedChannel>>()
             val names = HashMap<String, Pair<String, String?>>()
-            for (c in catalog.items) {
-                if (c.channel.kind != kind) continue
-                if (hideAdult && isAdult(c)) continue
+            for (c in all) {
                 val key = (c.channel.source ?: "") + "|" + (c.channel.categoryId ?: c.channel.categoryName ?: "-")
                 map.getOrPut(key) { ArrayList() } += c
                 names.getOrPut(key) { (c.channel.categoryName ?: "Ohne Kategorie") to c.channel.source }
             }
-            // Alles alphabetisch (Zahlen nach Wert, Groß/klein und Akzente egal)
-            val groups = NaturalOrder.sort(map.map { (k, v) -> CategoryGroup(k, names[k]!!.first, names[k]!!.second, NaturalOrder.sort(v) { it.channel.name }) }) { it.name }
-            out[kind] = if (groups.size > 1) {
-                listOf(CategoryGroup("*", "Alle", null, NaturalOrder.sort(groups.flatMap { it.items }) { it.channel.name })) + groups
-            } else groups
+            val groups = NaturalOrder.sort(map.map { (k, v) -> CategoryGroup(k, names[k]!!.first, names[k]!!.second, v) }) { it.name }
+            out[kind] = if (groups.size > 1) listOf(CategoryGroup("*", "Alle", null, all)) + groups else groups
         }
         return out
     }
