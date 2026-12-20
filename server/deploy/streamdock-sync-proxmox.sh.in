@@ -281,12 +281,119 @@ exec runuser -u streamdock -- env STREAMDOCK_DB="$STREAMDOCK_DB" /opt/streamdock
 CLI
 chmod 0755 /usr/local/bin/streamdock-sync
 
+# Selbst-Update: täglich nachts die neueste Version aus den GitHub-Releases holen (abschaltbar in der Verwaltung → Updates);
+# „Jetzt aktualisieren“ in der Verwaltung legt /var/lib/streamdock-sync/update-now an -> Path-Unit startet das Update
+cat > /usr/local/bin/streamdock-sync-selfupdate <<'SELFUPD'
+#!/bin/bash
+# StreamDock Sync selbst aktualisieren (läuft als root im Container). Daten und Einstellungen bleiben erhalten.
+set -uo pipefail
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+REPO="${STREAMDOCK_REPO:-xionix3/StreamDock}"
+STATE=/var/lib/streamdock-sync
+FLAG="$STATE/update-now"
+STATUS="$STATE/selfupdate.json"
+set -a; . /etc/streamdock-sync.env; set +a
+PORT="${STREAMDOCK_PORT:-8787}"
+manual=0; [ -e "$FLAG" ] && manual=1; rm -f "$FLAG"
+CUR=$(cat /opt/streamdock-sync/app/VERSION 2>/dev/null || true)
+TAG=""
+status() {
+  python3 - "$STATUS" "$1" "$2" "$CUR" "$TAG" <<'PY'
+import json, os, sys, time
+p, st, text, cur, tag = sys.argv[1:6]
+with open(p + ".tmp", "w") as fh:
+    json.dump({"state": st, "message": text, "version": cur, "latest": tag, "at": int(time.time())}, fh)
+os.replace(p + ".tmp", p)
+PY
+  chown streamdock:streamdock "$STATUS" 2>/dev/null || true
+  chmod 0640 "$STATUS" 2>/dev/null || true
+}
+auto=$(python3 - "${STREAMDOCK_DB:-$STATE/streamdock.db}" <<'PY'
+import sqlite3, sys
+try:
+    r = sqlite3.connect(sys.argv[1]).execute("SELECT value FROM settings WHERE key = 'server_auto_update'").fetchone()
+    print(r[0] if r else "1")
+except Exception:
+    print("1")
+PY
+)
+if [ "$manual" = 0 ] && [ "$auto" = 0 ]; then exit 0; fi
+info=$(curl -fsSL --max-time 30 "https://api.github.com/repos/${REPO}/releases/latest") || { status error "GitHub nicht erreichbar – nächster Versuch beim nächsten Lauf"; exit 0; }
+read -r TAG URL < <(printf '%s' "$info" | python3 -c 'import json, sys
+d = json.load(sys.stdin)
+u = [a["browser_download_url"] for a in d.get("assets", []) if a.get("name") == "streamdock-sync-proxmox.sh"]
+print(d.get("tag_name", "").lstrip("v"), u[0] if u else "")')
+if [ -z "${TAG:-}" ] || [ -z "${URL:-}" ]; then TAG=""; status error "Im neuesten Release fehlt der Server"; exit 0; fi
+if [ "$TAG" = "$CUR" ]; then status ok "Aktuell"; exit 0; fi
+status running "Aktualisiere auf $TAG …"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+if ! curl -fsSL --max-time 600 "$URL" -o "$tmp/inst.sh" || ! sed '1,/^__PAYLOAD_BELOW__$/d' "$tmp/inst.sh" | base64 -d > "$tmp/server.tar.gz"; then
+  status error "Download von $TAG fehlgeschlagen – ${CUR:-bisherige Version} läuft weiter"; exit 0
+fi
+rm -rf /opt/streamdock-sync.new && mkdir -p /opt/streamdock-sync.new
+if ! tar -xzf "$tmp/server.tar.gz" -C /opt/streamdock-sync.new || ! python3 -m venv /opt/streamdock-sync.new/venv \
+   || ! /opt/streamdock-sync.new/venv/bin/pip install -q --disable-pip-version-check -r /opt/streamdock-sync.new/requirements.txt; then
+  rm -rf /opt/streamdock-sync.new; status error "Installation von $TAG fehlgeschlagen – ${CUR:-bisherige Version} läuft weiter"; exit 0
+fi
+rm -rf /opt/streamdock-sync.old; mv /opt/streamdock-sync /opt/streamdock-sync.old; mv /opt/streamdock-sync.new /opt/streamdock-sync
+chown -R root:root /opt/streamdock-sync
+systemctl restart streamdock-sync
+for _ in $(seq 1 60); do
+  if curl -fsS "http://127.0.0.1:${PORT}/api/v1/health" >/dev/null 2>&1; then
+    OLD="$CUR"; CUR="$TAG"; status ok "Aktualisiert von ${OLD:-alter Version} auf $TAG"; exit 0
+  fi
+  sleep 1
+done
+# Neue Version startet nicht: zurück zur bisherigen
+rm -rf /opt/streamdock-sync.bad; mv /opt/streamdock-sync /opt/streamdock-sync.bad; mv /opt/streamdock-sync.old /opt/streamdock-sync
+systemctl restart streamdock-sync
+status error "$TAG startete nicht – zurück auf ${CUR:-die bisherige Version}"
+SELFUPD
+chmod 0755 /usr/local/bin/streamdock-sync-selfupdate
+
+cat > /etc/systemd/system/streamdock-sync-selfupdate.service <<'UNIT'
+[Unit]
+Description=StreamDock Sync aktualisieren
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/streamdock-sync-selfupdate
+UNIT
+
+cat > /etc/systemd/system/streamdock-sync-selfupdate.timer <<'UNIT'
+[Unit]
+Description=StreamDock Sync täglich aktualisieren
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=40min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+cat > /etc/systemd/system/streamdock-sync-selfupdate.path <<'UNIT'
+[Unit]
+Description=StreamDock Sync: Aktualisierung aus der Verwaltung
+
+[Path]
+PathExists=/var/lib/streamdock-sync/update-now
+Unit=streamdock-sync-selfupdate.service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
 # Sicherheitsupdates automatisch einspielen
 echo 'APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";' > /etc/apt/apt.conf.d/20auto-upgrades
 
 systemctl daemon-reload
 systemctl enable -q streamdock-sync
+systemctl enable -q --now streamdock-sync-selfupdate.timer streamdock-sync-selfupdate.path
 systemctl restart streamdock-sync
 for _ in $(seq 1 30); do
   curl -fsS "http://127.0.0.1:${PORT}/api/v1/health" >/dev/null 2>&1 && exit 0
@@ -318,7 +425,7 @@ show_result() {
   echo
   msg_note "Admin-Zugang vergessen?  pct exec ${CTID} -- streamdock-sync reset-admin"
   msg_note "Protokoll der Installation: ${LOG}"
-  msg_note "Aktualisieren:            streamdock-sync-update"
+  msg_note "Aktualisieren:            automatisch jede Nacht (Verwaltung → Updates) oder streamdock-sync-update"
   msg_note "Von unterwegs (HTTPS):   Reverse-Proxy (z. B. Nginx Proxy Manager) auf Port ${PORT}; die Verwaltung bleibt aufs Heimnetz beschränkt."
 }
 

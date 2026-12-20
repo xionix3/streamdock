@@ -23,11 +23,18 @@ def files() -> list:
     return out
 
 
-def payload() -> bytes:
+def payload(version: str = "") -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         for rel in files():
             tar.add(os.path.join(SERVER, rel), arcname=rel)
+        if version:
+            # app/VERSION: angezeigte Version und Vergleich beim Selbst-Update
+            data = (version + "\n").encode("ascii")
+            info = tarfile.TarInfo("app/VERSION")
+            info.size = len(data)
+            info.mode = 0o644
+            tar.addfile(info, io.BytesIO(data))
     return buf.getvalue()
 
 
@@ -50,7 +57,7 @@ def main():
     version = os.environ.get("STREAMDOCK_VERSION", "1.1.0")
     with open(os.path.join(HERE, "streamdock-sync-proxmox.sh.in"), encoding="utf-8") as fh:
         script = fh.read().replace("__VERSION__", version)
-    data = payload()
+    data = payload(version)
     if len(sys.argv) > 2:                      # build_proxmox.py <Ausgabe> <Python mit den Server-Abhängigkeiten>
         selfcheck(sys.argv[2], data)
     b64 = base64.encodebytes(data).decode("ascii")

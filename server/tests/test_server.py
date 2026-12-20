@@ -302,6 +302,15 @@ def run():
         web.put("/api/admin/abo/settings", headers=H, json={"mail": False, "clearSmtpPassword": True})
         check(not web.get("/api/admin/abo", headers=H).json()["settings"]["smtpPasswordSet"], "SMTP-Passwort gelöscht")
         check(abo.state(int(time.time()) - 10, 30)["status"] == "expired" and abo.state(None, 30)["status"] is None, "Abo-Status")
+        # Server-Version und Selbst-Update (im Test nicht eingerichtet)
+        sv = web.get("/api/admin/server", headers=H).json()
+        check(sv["installed"] is False and sv["auto"] is True and sv["version"], "Server-Status: %r" % sv)
+        check(web.put("/api/admin/server", headers=H, json={"auto": False}).json()["auto"] is False, "Selbst-Update abschaltbar")
+        check(web.post("/api/admin/server/update-now", headers=H).status_code == 409, "ohne Einrichtung kein Update")
+        main.SELFUPDATE_BIN = __file__   # „eingerichtet“
+        r = web.post("/api/admin/server/update-now", headers=H)
+        check(r.status_code == 202 and r.json()["pending"] is True, "Update angestoßen: %s %s" % (r.status_code, r.text))
+        os.remove(os.path.join(TMP, "update-now"))
         check({f["name"] for f in st["files"]} >= {"epgshare01 DE1", "epgshare01 AT1"} and
               "epgshare01 DE_SPORT1" not in {f["name"] for f in st["files"]}, "Länderdateien automatisch: %r" % st["files"])
         g = web.get("/api/v1/epg", headers=tk2).json()

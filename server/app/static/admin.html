@@ -292,6 +292,15 @@
       <div id="epg"></div>
     </div>
     <div id="tab-updates" class="hidden">
+      <div class="card" style="max-width:760px;margin-bottom:20px">
+        <h3 style="margin-top:0">Dieser Server</h3>
+        <div id="srv"></div>
+        <label class="check"><input type="checkbox" id="srv-auto"> Automatisch aktualisieren (jede Nacht, wenn es eine neue Version gibt)</label>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="primary" id="b-srv-now">Jetzt aktualisieren</button>
+        </div>
+        <div class="msg" id="srv-msg"></div>
+      </div>
       <div class="card" style="max-width:760px">
         <h3 style="margin-top:0">App-Updates für alle Geräte</h3>
         <p class="muted">Der Server holt neue Versionen aus den GitHub-Releases von StreamDock und bietet sie den Apps beim Start an –

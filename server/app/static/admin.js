@@ -1393,7 +1393,49 @@
 
   // ------------------------------------------------------------ App-Updates
   const PLATFORM = { android: "Android / Google TV", windows: "Windows", linux: "Linux (deb)", enigma2: "Enigma2" };
+  // ------------------------------------------------------------ Server-Version und Selbst-Update
+  async function loadServer() {
+    let r;
+    try { r = await api("GET", "/api/admin/server"); } catch (e) { $("srv").replaceChildren(empty(e.message)); return null; }
+    const st = r.status || {};
+    const stateText = r.pending ? "Aktualisierung startet …" : st.state === "running" ? st.message
+      : st.message ? st.message + (st.at ? " (" + fmtTime(st.at) + ")" : "") : "noch nicht geprüft";
+    $("srv").replaceChildren(
+      el("div", { class: "stat" },
+        el("div", {}, el("b", {}, r.version || "–"), "Version"),
+        el("div", {}, el("b", {}, st.latest || "–"), "neueste"),
+        el("div", {}, el("b", {}, r.installed ? (r.auto ? "an" : "aus") : "fehlt"), "automatisch")),
+      r.installed
+        ? el("p", { class: st.state === "error" ? "msg err" : "muted" }, stateText)
+        : el("p", { class: "msg err" }, "Selbst-Update ist noch nicht eingerichtet: einmal am Proxmox-Host „streamdock-sync-update“ ausführen – danach aktualisiert sich der Server selbst."),
+    );
+    $("srv-auto").checked = !!r.auto;
+    $("srv-auto").disabled = !r.installed;
+    $("b-srv-now").disabled = !r.installed;
+    return r;
+  }
+  $("srv-auto").addEventListener("change", async () => {
+    try { await api("PUT", "/api/admin/server", { auto: $("srv-auto").checked }); msg("srv-msg", "Gespeichert.", true); loadServer(); }
+    catch (e) { msg("srv-msg", e.message); }
+  });
+  $("b-srv-now").addEventListener("click", async () => {
+    try {
+      await api("POST", "/api/admin/server/update-now");
+      msg("srv-msg", "Aktualisierung gestartet – der Server startet dabei kurz neu.", true);
+      // Fortschritt verfolgen (während des Neustarts antwortet der Server ein paar Sekunden nicht)
+      for (let i = 0; i < 40; i++) {
+        await new Promise((res) => setTimeout(res, 5000));
+        const r = await loadServer().catch(() => null);
+        if (r && !r.pending && r.status && r.status.state !== "running") {
+          msg("srv-msg", r.status.message, r.status.state !== "error");
+          break;
+        }
+      }
+    } catch (e) { msg("srv-msg", e.message); }
+  });
+
   async function loadUpdates() {
+    loadServer();
     let st;
     try { st = await api("GET", "/api/admin/updates"); } catch (e) { $("upd").replaceChildren(empty(e.message)); return; }
     const files = Object.entries(st.files || {});

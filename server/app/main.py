@@ -31,7 +31,16 @@ from .security import (
     verify_totp,
 )
 
-VERSION = "1.0"
+def _read_version() -> str:
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION"), encoding="ascii") as fh:
+            return fh.read().strip() or "dev"
+    except OSError:
+        return "dev"
+
+
+VERSION = _read_version()
+SELFUPDATE_BIN = "/usr/local/bin/streamdock-sync-selfupdate"
 MAX_DATA_BYTES = 2 * 1024 * 1024
 DATA_NAME = re.compile(r"^[a-z0-9_-]{1,40}$")
 ADMIN_COOKIE = "sd_admin"
@@ -1749,6 +1758,45 @@ def admin_channels(q: str = "", uid: Optional[int] = None, limit: int = 60, _a=D
 
 class TokenIn(BaseModel):
     token: str = ""
+
+
+class ServerUpdateIn(BaseModel):
+    auto: bool
+
+
+@app.get("/api/admin/server")
+def admin_server(_a=Depends(admin_user)):
+    """Version des Sync-Servers und Selbst-Update (Timer im Container, siehe deploy/streamdock-sync-proxmox.sh.in)."""
+    c = db.connect()
+    try:
+        auto = setting(c, "server_auto_update") != "0"
+    finally:
+        c.close()
+    st = {}
+    try:
+        with open(os.path.join(data_dir(), "selfupdate.json"), encoding="utf-8") as fh:
+            st = json.load(fh)
+    except (OSError, ValueError):
+        pass
+    pending = os.path.exists(os.path.join(data_dir(), "update-now"))
+    return {"version": VERSION, "installed": os.path.exists(SELFUPDATE_BIN), "auto": auto, "status": st, "pending": pending}
+
+
+@app.put("/api/admin/server")
+def admin_server_set(body: ServerUpdateIn, _a=Depends(admin_user)):
+    with db.tx() as c:
+        c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('server_auto_update', ?)", ("1" if body.auto else "0",))
+    return admin_server()
+
+
+@app.post("/api/admin/server/update-now", status_code=202)
+def admin_server_update_now(_a=Depends(admin_user)):
+    """Merker-Datei anlegen – eine systemd-Path-Unit im Container startet daraufhin die Aktualisierung."""
+    if not os.path.exists(SELFUPDATE_BIN):
+        raise HTTPException(409, "Selbst-Update ist noch nicht eingerichtet – einmal am Proxmox-Host streamdock-sync-update ausführen")
+    with open(os.path.join(data_dir(), "update-now"), "w") as fh:
+        fh.write(str(db.now()))
+    return admin_server()
 
 
 @app.get("/api/admin/updates")
