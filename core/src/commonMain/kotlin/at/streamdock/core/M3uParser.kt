@@ -7,6 +7,7 @@ object M3uParser {
 
     fun parse(lines: Sequence<String>): List<Channel> {
         val out = ArrayList<Channel>()
+        val strings = Interner()   // Gruppen wiederholen sich tausendfach
         var pendingInfo: String? = null
         var pendingGroup: String? = null
         for (rawLine in lines) {
@@ -17,7 +18,7 @@ object M3uParser {
                 line.startsWith("#EXTGRP:", ignoreCase = true) -> pendingGroup = line.substring(8).trim()
                 line.startsWith("#") -> {}
                 pendingInfo != null -> {
-                    out += toChannel(pendingInfo, pendingGroup, line, out.size)
+                    out += toChannel(pendingInfo, pendingGroup, line, out.size, strings)
                     pendingInfo = null; pendingGroup = null
                 }
             }
@@ -27,7 +28,7 @@ object M3uParser {
 
     fun parse(text: String): List<Channel> = parse(text.lineSequence())
 
-    private fun toChannel(info: String, extGrp: String?, url: String, index: Int): Channel {
+    private fun toChannel(info: String, extGrp: String?, url: String, index: Int, strings: Interner): Channel {
         val attrs = ATTR.findAll(info).associate { it.groupValues[1].lowercase() to it.groupValues[2] }
         // Name = Text nach dem ersten Komma AUSSERHALB von Anführungszeichen (Titel darf Kommas enthalten)
         var inQuote = false
@@ -43,7 +44,7 @@ object M3uParser {
             url.contains("/series/") -> MediaKind.SERIES
             else -> MediaKind.LIVE
         }
-        val group = attrs["group-title"]?.takeIf { it.isNotBlank() } ?: extGrp
+        val group = strings.ofOrNull(attrs["group-title"]?.takeIf { it.isNotBlank() } ?: extGrp)
         return Channel(
             streamId = streamIdFromUrl(url) ?: "m3u-$index",
             name = name,
