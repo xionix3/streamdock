@@ -31,7 +31,7 @@ final class NativeBridgeHost: NSObject, NativeHost {
 
     func scanQr(callback: ScanCallback) {
         let present = {
-            guard let top = Self.topController() else { callback.onError(message: "Scanner lässt sich nicht öffnen"); return }
+            guard let top = NativeBridgeHost.topController() else { callback.onError(message: "Scanner lässt sich nicht öffnen"); return }
             let vc = QrScannerController { text in callback.onScanned(text: text) }
             vc.modalPresentationStyle = .fullScreen
             top.present(vc, animated: true)

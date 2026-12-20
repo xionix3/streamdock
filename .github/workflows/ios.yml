@@ -76,6 +76,17 @@ jobs:
           CRASH="$DATA/Library/Application Support/StreamDock/crash-last.txt"
           if [ -f "$CRASH" ]; then echo "::error::Absturzbericht im Simulator"; cat "$CRASH"; exit 1; fi
           echo "Kein Absturz."
+          # Player: ersten Demo-Sender abspielen (AVPlayer über die Swift-Brücke), Bild und Protokoll prüfen
+          xcrun simctl terminate "$UDID" at.streamdock.app || true
+          rm -f "$DATA/Library/Application Support/StreamDock/player-log.txt"
+          xcrun simctl launch --console-pty "$UDID" at.streamdock.app -sdShotScreen live -sdShotPlay YES -sdUiTest YES > "$RUNNER_TEMP/console2.log" 2>&1 &
+          sleep 40
+          xcrun simctl io "$UDID" screenshot smoke/player.png
+          if [ -f "$CRASH" ]; then echo "::error::Absturz im Player"; cat "$CRASH"; exit 1; fi
+          LOG="$DATA/Library/Application Support/StreamDock/player-log.txt"
+          echo "== Player =="; cat "$LOG" 2>/dev/null || echo "(kein Protokoll)"
+          if ! grep -qE 'pos=[1-9]' "$LOG" 2>/dev/null; then echo "::error::Player spielt nicht (Position bleibt stehen)"; exit 1; fi
+          echo "Player läuft."
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -146,6 +157,7 @@ jobs:
           tail -n 5 "$RUNNER_TEMP/build.log"
           APP="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/StreamDock.app"
           du -sh "$APP"
+          if strings "$APP/StreamDock" | grep -q VLCMediaPlayer; then echo "VLC (weitere Formate) eingebunden"; else echo "::error::VLC fehlt in der App"; exit 1; fi
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
 
       - name: Schlüssel für App Store Connect bereitstellen
