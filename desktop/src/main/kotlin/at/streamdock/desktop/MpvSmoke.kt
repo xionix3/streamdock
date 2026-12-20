@@ -33,7 +33,15 @@ fun main(args: Array<String>) {
     player.load(url)
     val until = System.currentTimeMillis() + 45_000
     while (System.currentTimeMillis() < until && nonBlack < 10) Thread.sleep(200)
+    // Die Überwachung im Player (StallDetector) liest diese Eigenschaften – müssen da sein und die Position muss laufen
+    val pos1 = player.get("time-pos")?.toDoubleOrNull()
+    val cache = player.get("paused-for-cache")
+    val idle = player.get("idle-active")
+    Thread.sleep(1500)
+    val pos2 = player.get("time-pos")?.toDoubleOrNull()
     player.destroy()
-    println("Bilder: $frames, davon mit Inhalt: $nonBlack")
-    kotlin.system.exitProcess(if (nonBlack >= 10) 0 else 1)
+    println("Bilder: $frames, davon mit Inhalt: $nonBlack · time-pos $pos1 -> $pos2 · paused-for-cache $cache · idle-active $idle")
+    val watchOk = pos1 != null && pos2 != null && pos2 > pos1 && cache in setOf("yes", "no") && idle == "no"
+    if (!watchOk) println("Eigenschaften für die Stream-Überwachung fehlen")
+    kotlin.system.exitProcess(if (nonBlack >= 10 && watchOk) 0 else 1)
 }
