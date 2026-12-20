@@ -1,52 +1,35 @@
-Gerät: sdk_google_atv_x86 · Android 9 · heapsize 256m · heapgrowthlimit 128m
+Gerät: sdk_google_atv_x86 · Android 9 · heapsize 384m · heapgrowthlimit 
 installiert
 == 1. Frischer Start (ohne Anbieter)
-[start] 30s:  Java Heap: 11268; TOTAL: 101723 TOTAL SWAP PSS: 0;
-[start] ok nach 30s
+[start] 30s:  Java Heap: 9300; TOTAL: 93567 TOTAL SWAP PSS: 0;
+[start] ok nach 30s – höchster Java-Heap 11244 kB
 == 2. Anbieter eintragen und laden
-[laden] 30s:  Java Heap: 229420; TOTAL: 352949 TOTAL SWAP PSS: 0;
-[laden] 60s:  Java Heap: 195132; TOTAL: 294384 TOTAL SWAP PSS: 0;
-[laden] 90s:  Java Heap: 194608; TOTAL: 289596 TOTAL SWAP PSS: 0;
-[laden] 120s:  Java Heap: 194604; TOTAL: 289929 TOTAL SWAP PSS: 0;
-[laden] 150s:  Java Heap: 194604; TOTAL: 289921 TOTAL SWAP PSS: 0;
-[laden] 180s:  Java Heap: 194604; TOTAL: 289873 TOTAL SWAP PSS: 0;
-[laden] 210s:  Java Heap: 194576; TOTAL: 289843 TOTAL SWAP PSS: 0;
-[laden] 240s:  Java Heap: 194576; TOTAL: 289412 TOTAL SWAP PSS: 0;
-[laden] 270s:  Java Heap: 194572; TOTAL: 289348 TOTAL SWAP PSS: 0;
-[laden] 300s:  Java Heap: 194576; TOTAL: 289391 TOTAL SWAP PSS: 0;
-[laden] 330s:  Java Heap: 194572; TOTAL: 289567 TOTAL SWAP PSS: 0;
-[laden] 360s:  Java Heap: 194568; TOTAL: 289543 TOTAL SWAP PSS: 0;
-[laden] 390s:  Java Heap: 194572; TOTAL: 289903 TOTAL SWAP PSS: 0;
-[laden] 420s:  Java Heap: 194572; TOTAL: 289915 TOTAL SWAP PSS: 0;
-[laden] ok nach 420s
+[laden] 30s:  Java Heap: 233320; TOTAL: 351968 TOTAL SWAP PSS: 0;
+[laden] 60s:  Java Heap: 194236; TOTAL: 297118 TOTAL SWAP PSS: 0;
+[laden] 90s:  Java Heap: 194232; TOTAL: 284243 TOTAL SWAP PSS: 0;
+[laden] 120s:  Java Heap: 194232; TOTAL: 284239 TOTAL SWAP PSS: 0;
+[laden] 150s:  Java Heap: 194240; TOTAL: 284143 TOTAL SWAP PSS: 0;
+[laden] 180s:  Java Heap: 194232; TOTAL: 284203 TOTAL SWAP PSS: 0;
+[laden] 210s:  Java Heap: 194228; TOTAL: 284058 TOTAL SWAP PSS: 0;
+[laden] 240s:  Java Heap: 194236; TOTAL: 283908 TOTAL SWAP PSS: 0;
+[laden] 270s:  Java Heap: 194228; TOTAL: 282733 TOTAL SWAP PSS: 0;
+[laden] 300s:  Java Heap: 194228; TOTAL: 282756 TOTAL SWAP PSS: 0;
+[laden] 330s:  Java Heap: 194228; TOTAL: 282731 TOTAL SWAP PSS: 0;
+[laden] 360s:  Java Heap: 194240; TOTAL: 282743 TOTAL SWAP PSS: 0;
+[laden] 390s:  Java Heap: 194228; TOTAL: 282727 TOTAL SWAP PSS: 0;
+[laden] 420s:  Java Heap: 194232; TOTAL: 282713 TOTAL SWAP PSS: 0;
+[laden] ok nach 420s – höchster Java-Heap 242112 kB
 == 3. Neustart mit Zwischenspeicher
-[neustart] 30s:  Java Heap: 216128; TOTAL: 306646 TOTAL SWAP PSS: 0;
-[neustart] 60s:  Java Heap: 200984; TOTAL: 273172 TOTAL SWAP PSS: 0;
-[neustart] 90s:  Java Heap: 200992; TOTAL: 264415 TOTAL SWAP PSS: 0;
-[neustart] 120s:  Java Heap: 200984; TOTAL: 264417 TOTAL SWAP PSS: 0;
-[neustart] 150s:  Java Heap: 200980; TOTAL: 264153 TOTAL SWAP PSS: 0;
-[neustart] 180s:  Java Heap: 200980; TOTAL: 264154 TOTAL SWAP PSS: 0;
-[neustart] 210s:  Java Heap: 200980; TOTAL: 264140 TOTAL SWAP PSS: 0;
-[neustart] 240s:  Java Heap: 200980; TOTAL: 264117 TOTAL SWAP PSS: 0;
-[neustart] ok nach 240s
+[neustart] 30s:  Java Heap: 200824; TOTAL: 283676 TOTAL SWAP PSS: 0;
+[neustart] 60s:  Java Heap: 200824; TOTAL: 283592 TOTAL SWAP PSS: 0;
+[neustart] 90s:  Java Heap: 200832; TOTAL: 283531 TOTAL SWAP PSS: 0;
+[neustart] 120s:  Java Heap: 200820; TOTAL: 283445 TOTAL SWAP PSS: 0;
+[neustart] 150s:  Java Heap: 200824; TOTAL: 283441 TOTAL SWAP PSS: 0;
+[neustart] 180s:  Java Heap: 200800; TOTAL: 283207 TOTAL SWAP PSS: 0;
+[neustart] 210s:  Java Heap: 200812; TOTAL: 283237 TOTAL SWAP PSS: 0;
+[neustart] 240s:  Java Heap: 200808; TOTAL: 283191 TOTAL SWAP PSS: 0;
+[neustart] ok nach 240s – höchster Java-Heap 243968 kB
 == 4. Sender aktualisieren
-[aktualisieren] 30s:  Java Heap: 267348; TOTAL: 333844 TOTAL SWAP PSS: 0;
-[aktualisieren] 60s: 
-[aktualisieren] 90s: 
-[aktualisieren] 120s: 
-[aktualisieren] App nach 150s BEENDET
-ABSTURZ/FEHLER:
-Abgefangener Fehler
-Zeit: 2026-12-20 16:25:28
-App: 1.1.1 (1)
-Gerät: unknown sdk_google_atv_x86, Android 9 (API 28)
-Speicher: 249 / 256 MB
-
-java.lang.OutOfMemoryError: Failed to allocate a 24 byte allocation with 0 free bytes and 0B until OOM, max allowed footprint 268435456, growth limit 268435456
-	at at.streamdock.core.NameNormalizer.rawTokens(NameNormalizer.kt:71)
-	at at.streamdock.core.NameNormalizer.normalize(NameNormalizer.kt:86)
-	at at.streamdock.core.Catalog$Companion.index(Catalog.kt:10)
-	at at.streamdock.app.ui.AppViewModel$applyCatalog$indexed$1$1$1$1.invokeSuspend(AppViewModel.kt:314)
-	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+[aktualisieren] App nach 10s BEENDET (höchster Java-Heap bis dahin 0 kB)
 == 5. Bereiche öffnen
 ERGEBNIS: FEHLGESCHLAGEN
