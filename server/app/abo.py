@@ -14,6 +14,7 @@ import logging
 import math
 import os
 import smtplib
+import socket
 import ssl
 import threading
 import time
@@ -33,13 +34,14 @@ DEFAULTS = {
     "abo_mail": "0",             # Mails verschicken
     "abo_mail_to": "",
     "abo_auto": "1",             # Ablaufdatum bei Xtream-Anbietern automatisch abfragen
-    "abo_mail_users": "0",       # Benutzer mit hinterlegter Adresse auch selbst erinnern
+    "abo_mail_users": "0",       # Benutzer dürfen sich (in der App) per Mail erinnern lassen
     "smtp_host": "",
     "smtp_port": "587",
     "smtp_security": "starttls",  # starttls | ssl | none
     "smtp_user": "",
     "smtp_password": "",
     "smtp_from": "",
+    "smtp_tls_name": "",          # Zertifikat für diesen Namen prüfen (bei interner Adresse des Mailservers)
 }
 UA = "StreamDock-Sync"
 
@@ -61,6 +63,7 @@ def public_settings(c) -> dict:
         "mailUsers": s["abo_mail_users"] == "1",
         "smtpHost": s["smtp_host"], "smtpPort": _int(s["smtp_port"], 587), "smtpSecurity": s["smtp_security"],
         "smtpUser": s["smtp_user"], "smtpFrom": s["smtp_from"], "smtpPasswordSet": bool(s["smtp_password"]),
+        "smtpTlsName": s["smtp_tls_name"],
     }
 
 
@@ -247,6 +250,69 @@ def refresh_from_providers(force: bool = False) -> Dict[str, int]:
 
 # ------------------------------------------------------------------ Mail
 
+class _TlsName:
+    """Mit einer Adresse verbinden, das Zertifikat aber für einen anderen Namen prüfen
+    (Mailserver im eigenen Netz: interne IP eintragen, Zertifikat lautet auf den öffentlichen Namen)."""
+    tls_name: Optional[str] = None
+
+    def _get_socket(self, host, port, timeout):
+        if self.tls_name:
+            self._host = self.tls_name   # server_hostname für STARTTLS bzw. SSL
+        return super()._get_socket(host, port, timeout)
+
+
+class _SMTP(_TlsName, smtplib.SMTP):
+    pass
+
+
+class _SMTPS(_TlsName, smtplib.SMTP_SSL):
+    pass
+
+
+def mail_ready(s: Dict[str, str]) -> bool:
+    return bool(s["smtp_host"].strip())
+
+
+def users_can_subscribe(s: Dict[str, str]) -> bool:
+    """Können sich Benutzer in der App per Mail erinnern lassen?"""
+    return s["abo_mail_users"] == "1" and mail_ready(s)
+
+
+def _resolved(host: str) -> str:
+    """„ (→ 1.2.3.4)“, wenn der Name auf andere Adressen auflöst – zeigt, wohin der Server wirklich verbindet."""
+    try:
+        ips = sorted({a[4][0] for a in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)})
+    except OSError:
+        return ""
+    ips = [ip for ip in ips if ip != host]
+    return " (→ %s)" % ", ".join(ips[:3]) if ips else ""
+
+
+def explain(e: Exception, s: Dict[str, str]) -> str:
+    """Fehler beim Mailversand verständlich machen."""
+    host = s["smtp_host"].strip()
+    port = s["smtp_port"] or ("465" if s["smtp_security"] == "ssl" else "587")
+    if isinstance(e, (socket.timeout, TimeoutError)):
+        return ("Keine Verbindung zu %s%s:%s (Zeitüberschreitung). Läuft der Mailserver im eigenen Netz, kommt man über den öffentlichen "
+                "Namen von innen oft nicht hin: dann seine interne Adresse eintragen und unter „Name im Zertifikat“ den öffentlichen Namen "
+                "(oder im eigenen DNS den Namen auf die interne Adresse zeigen lassen)." % (host, _resolved(host), port))
+    if isinstance(e, ConnectionRefusedError):
+        return "%s%s nimmt auf Port %s keine Verbindungen an – Port und Verschlüsselung prüfen (587 = STARTTLS, 465 = SSL)." % (
+            host, _resolved(host), port)
+    if isinstance(e, socket.gaierror):
+        return "Mailserver „%s“ nicht gefunden – Name prüfen." % host
+    if isinstance(e, ssl.SSLCertVerificationError):
+        return ("Zertifikat passt nicht (%s). Bei interner Adresse unter „Name im Zertifikat“ den Namen eintragen, "
+                "auf den das Zertifikat lautet." % (getattr(e, "verify_message", "") or e))
+    if isinstance(e, smtplib.SMTPAuthenticationError):
+        return "Anmeldung am Mailserver abgelehnt – Benutzername und Passwort prüfen."
+    if isinstance(e, smtplib.SMTPRecipientsRefused):
+        return "Empfänger abgelehnt: " + ", ".join(e.recipients)
+    if isinstance(e, smtplib.SMTPSenderRefused):
+        return "Absender abgelehnt (%s) – der Absender muss zum Postfach passen." % e.sender
+    return str(e) or type(e).__name__
+
+
 def send_mail(s: Dict[str, str], subject: str, body: str, to: Optional[str] = None) -> None:
     """Über den eingetragenen SMTP-Server. Ohne `to` an den Admin; sonst an `to`, Antworten gehen an den Admin."""
     host = s["smtp_host"].strip()
@@ -264,10 +330,10 @@ def send_mail(s: Dict[str, str], subject: str, body: str, to: Optional[str] = No
     sec = s["smtp_security"]
     port = _int(s["smtp_port"], 465 if sec == "ssl" else 587)
     ctx = ssl.create_default_context()
-    if sec == "ssl":
-        smtp = smtplib.SMTP_SSL(host, port, context=ctx, timeout=20)
-    else:
-        smtp = smtplib.SMTP(host, port, timeout=20)
+    cls = _SMTPS if sec == "ssl" else _SMTP
+    smtp = cls(timeout=20, **({"context": ctx} if sec == "ssl" else {}))
+    smtp.tls_name = s["smtp_tls_name"].strip() or None
+    smtp.connect(host, port)
     try:
         if sec == "starttls":
             smtp.starttls(context=ctx)
@@ -326,12 +392,14 @@ def due_notices(c, now: Optional[int] = None) -> List[tuple]:
 
 
 def user_notices(c, now: Optional[int] = None) -> Dict[int, tuple]:
-    """Fällige Erinnerungen an die Benutzer selbst: {user_id: (Benutzer-Zeile, [(Eintrag, Stufe)])} – nur mit E-Mail."""
+    """Fällige Erinnerungen an die Benutzer selbst: {user_id: (Benutzer-Zeile, [(Eintrag, Stufe)])} – nur wer sie
+    eingeschaltet hat (App → Einstellungen → Konto) und eine E-Mail hinterlegt hat."""
     now = now or db.now()
     s = settings(c)
     warn, remind = _int(s["abo_warn_days"], 30), _int(s["abo_remind_days"], 7)
     users = {r["username"].lower(): r for r in c.execute(
-        "SELECT id, username, display_name, email FROM users WHERE is_admin = 0 AND disabled = 0 AND email IS NOT NULL AND email != ''")}
+        "SELECT id, username, display_name, email FROM users WHERE is_admin = 0 AND disabled = 0 AND abo_mail = 1 "
+        "AND email IS NOT NULL AND email != ''")}
     out: Dict[int, tuple] = {}
     for e in entries(c, warn):
         exp = e["expiresAt"]
@@ -357,12 +425,12 @@ def _user_line(e: dict) -> str:
 
 
 def notify_users(now: Optional[int] = None) -> int:
-    """Benutzer mit E-Mail an ihre eigenen Abos erinnern (wenn eingeschaltet). -> Anzahl Mails."""
+    """Benutzer, die es eingeschaltet haben, an ihre eigenen Abos erinnern. -> Anzahl Mails."""
     now = now or db.now()
     c = db.connect()
     try:
         s = settings(c)
-        if s["abo_mail"] != "1" or s["abo_mail_users"] != "1" or not s["smtp_host"].strip():
+        if not users_can_subscribe(s):
             return 0
         due = user_notices(c, now)
     finally:

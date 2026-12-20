@@ -30,6 +30,7 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
     data class Me(
         val sources: List<PlaylistConfig>, val canAddSources: Boolean, val displayName: String, val favoritesVersion: Int,
         val device: Device? = null, val devices: List<Device> = emptyList(), val settingsVersion: Int = 0,
+        val email: String = "", val aboMail: Boolean = false, val aboMailAvailable: Boolean = false,
     )
 
     /** Ein angemeldetes Gerät des Kontos. [settingsSync] null = noch nicht entschieden. */
@@ -86,7 +87,14 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
         )
         val devs = o.optJSONArray("devices")?.let { a -> (0 until a.length()).map { dev(a.getJSONObject(it)) } }.orEmpty()
         return Me(sources, u.optBoolean("canAddSources", true), u.optString("displayName"), favVersion,
-            o.optJSONObject("device")?.let { dev(it) }, devs, setVersion)
+            o.optJSONObject("device")?.let { dev(it) }, devs, setVersion,
+            u.optString("email"), u.optBoolean("aboMail", false), o.optBoolean("aboMailAvailable", false))
+    }
+
+    /** Erinnerung vor Abo-Ablauf per Mail ein-/ausschalten. -> (E-Mail, eingeschaltet) wie gespeichert */
+    fun setAboMail(email: String, enabled: Boolean): Pair<String, Boolean> {
+        val o = call("PUT", "/api/v1/me/abo-mail", JSONObject().put("email", email).put("enabled", enabled))
+        return o.optString("email") to o.optBoolean("aboMail", false)
     }
 
     fun addSource(p: PlaylistConfig): PlaylistConfig =

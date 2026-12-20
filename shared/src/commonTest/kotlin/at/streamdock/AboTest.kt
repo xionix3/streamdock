@@ -8,7 +8,9 @@ import at.streamdock.json.JSONObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class AboTest {
     private val now = localMillis(2026, 12, 20, 10, 0)
@@ -40,5 +42,17 @@ class AboTest {
         assertNull(PlaylistConfig.fromJson(JSONObject(p.copy(expiresAt = null).toJson().toString())).expiresAt)
         val server = JSONObject("""{"id":"x","name":"X","type":"xtream","expiresAt":null}""")
         assertNull(PlaylistConfig.fromServerJson(server).expiresAt)
+    }
+
+    @Test
+    fun email() {
+        assertTrue(Abo.isEmail("oma@example.org"))
+        assertTrue(Abo.isEmail(" oma.erna@mail.example.at "))
+        assertFalse(Abo.isEmail("oma"))
+        assertFalse(Abo.isEmail("oma@example"))
+        assertFalse(Abo.isEmail("oma@@example.org"))
+        assertFalse(Abo.isEmail("o ma@example.org"))
+        assertFalse(Abo.isEmail("@example.org"))
+        assertFalse(Abo.isEmail("oma@example."))
     }
 }

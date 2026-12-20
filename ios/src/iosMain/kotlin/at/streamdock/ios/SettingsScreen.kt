@@ -63,6 +63,8 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
     if (changePass) ChangePasswordDialog(vm) { changePass = false }
     var addDevice by remember { mutableStateOf(false) }
     if (addDevice) AddDeviceDialog(vm) { addDevice = false }
+    var aboMail by remember { mutableStateOf(false) }
+    if (aboMail) s.account?.let { AboMailDialog(vm, it.email) { aboMail = false } }
     if (unlockAdult) UnlockAdultDialog(s, vm) { unlockAdult = false }
     if (pinSetup) PinSetupDialog(s, vm) { pinSetup = false }
     var liveLanguages by remember { mutableStateOf(false) }
@@ -86,6 +88,23 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                     SecondaryButton("Gerät hinzufügen", Icons.Rounded.QrCode2) { addDevice = true }
                     SecondaryButton("Passwort ändern", Icons.Rounded.Key) { changePass = true }
                     SecondaryButton("Abmelden", Icons.Rounded.PowerSettingsNew) { confirmLogout = true }
+                }
+                if (acc.aboMailAvailable) {
+                    Spacer(Modifier.height(10.dp))
+                    ListRow(
+                        onClick = { aboMail = true },
+                        menu = if (acc.aboMail) listOf("E-Mail-Adresse ändern" to { aboMail = true }) else emptyList(),
+                    ) {
+                        TwoLines(
+                            "Vor Abo-Ablauf per Mail erinnern",
+                            if (acc.aboMail) "an ${acc.email}" else "aus – dein Server schickt dir rechtzeitig eine Mail",
+                            Modifier.weight(1f),
+                        )
+                        Switch(checked = acc.aboMail, onCheckedChange = { on ->
+                            if (on && acc.email.isBlank()) aboMail = true
+                            else vm.setAboMail(acc.email, on) { e -> if (e != null) vm.showError(e) }
+                        })
+                    }
                 }
             }
         }
@@ -444,6 +463,31 @@ private fun ChangePasswordDialog(vm: AppViewModel, onDismiss: () -> Unit) {
             Checkbox(checked = logoutOthers, onCheckedChange = { logoutOthers = it })
             Text("Andere Geräte abmelden", color = Palette.Text, fontSize = 14.sp)
         }
+        error?.let { Text(it, color = Palette.Error, fontSize = 13.sp) }
+    }
+}
+
+/** E-Mail für die Abo-Erinnerung eintragen und einschalten (verschickt der Sync-Server). */
+@Composable
+private fun AboMailDialog(vm: AppViewModel, initial: String, onDismiss: () -> Unit) {
+    var email by remember { mutableStateOf(initial) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    SimpleDialog(
+        "Erinnerung per Mail", onDismiss,
+        confirm = {
+            TextButton(enabled = !busy, onClick = {
+                busy = true
+                vm.setAboMail(email, true) { e ->
+                    busy = false
+                    if (e == null) onDismiss() else error = e
+                }
+            }) { Text(if (busy) "Speichere …" else "Einschalten") }
+        },
+    ) {
+        Hint("Dein StreamDock-Server schickt dir eine Mail, bevor dein Abo abläuft – und eine, wenn es abgelaufen ist.")
+        Spacer(Modifier.height(10.dp))
+        Field(email, { email = it }, "Deine E-Mail-Adresse")
         error?.let { Text(it, color = Palette.Error, fontSize = 13.sp) }
     }
 }

@@ -31,6 +31,16 @@ object Abo {
         return if (left <= 0) 0 else ((left + 86_399) / 86_400).toInt()
     }
 
+    /** Grobe Prüfung einer E-Mail-Adresse (name@domain.tld, ohne Leerzeichen). */
+    fun isEmail(s: String): Boolean {
+        val t = s.trim()
+        val at = t.indexOf('@')
+        if (at <= 0 || at != t.lastIndexOf('@') || t.any { it.isWhitespace() }) return false
+        val domain = t.substring(at + 1)
+        val dot = domain.lastIndexOf('.')
+        return dot > 0 && dot < domain.length - 1
+    }
+
     /** „31.12.2026“ */
     fun date(expiresAt: Long): String = localTime(expiresAt * 1000).let { "${pad2(it.day)}.${pad2(it.month)}.${it.year}" }
 

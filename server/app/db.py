@@ -164,8 +164,12 @@ def migrate(c: sqlite3.Connection) -> None:
     if "ft" not in {r[1] for r in c.execute("PRAGMA table_info(epg)")}:
         c.execute("ALTER TABLE epg ADD COLUMN ft TEXT NOT NULL DEFAULT ''")
     # E-Mail des Benutzers (Abo-Erinnerungen an ihn selbst)
-    if "email" not in {r[1] for r in c.execute("PRAGMA table_info(users)")}:
+    ucols = {r[1] for r in c.execute("PRAGMA table_info(users)")}
+    if "email" not in ucols:
         c.execute("ALTER TABLE users ADD COLUMN email TEXT")
+    # Will der Benutzer per Mail an sein Abo erinnert werden? (schaltet er selbst in der App ein)
+    if "abo_mail" not in ucols:
+        c.execute("ALTER TABLE users ADD COLUMN abo_mail INTEGER NOT NULL DEFAULT 0")
     # Abo-Laufzeit: von Hand eingetragen (expires_at) bzw. vom Anbieter gemeldet (expires_auto)
     for table in ("sources", "assignments"):
         have = {r[1] for r in c.execute("PRAGMA table_info(%s)" % table)}

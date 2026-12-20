@@ -765,6 +765,27 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         }
     }
 
+    /** Erinnerung vor Abo-Ablauf per Mail (verschickt der Sync-Server). [onResult]: null = gespeichert, sonst Fehlertext. */
+    fun setAboMail(email: String, enabled: Boolean, onResult: (String?) -> Unit = {}) {
+        val acc = settings.account ?: return onResult("Nicht angemeldet")
+        val mail = email.trim()
+        if (enabled && !at.streamdock.app.data.Abo.isEmail(mail)) return onResult("Bitte eine gültige E-Mail-Adresse eingeben")
+        viewModelScope.launch(safe) {
+            val error = try {
+                val (m, on) = withContext(ioDispatcher) { repo.sync(acc).setAboMail(mail, enabled) }
+                val acc2 = (settings.account ?: acc).copy(email = m, aboMail = on)
+                settings.account = acc2
+                _state.update { it.copy(account = acc2) }
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.message ?: "Speichern fehlgeschlagen"
+            }
+            onResult(error)
+        }
+    }
+
     @Volatile private var foreground = true
 
     /** App wieder vorne (Handy entsperrt, Fenster aktiv): abgleichen, wenn es länger her ist oder etwas offen ist. */
@@ -838,7 +859,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 if (firstLogin || active.isEmpty()) active += newOnes.map { it.id }
                 else active += newOnes.filter { n -> !n.managed }.map { it.id }   // auf einem anderen Gerät angelegt: gleich mit dabei
                 (prevSynced - me.sources.map { it.id }.toSet()).forEach { id -> withContext(ioDispatcher) { repo.deleteCache(id) } }
-                val acc2 = acc.copy(canAddSources = me.canAddSources, displayName = me.displayName.ifBlank { acc.username })
+                val acc2 = acc.copy(
+                    canAddSources = me.canAddSources, displayName = me.displayName.ifBlank { acc.username },
+                    email = me.email, aboMail = me.aboMail, aboMailAvailable = me.aboMailAvailable,
+                )
                 settings.playlists = merged
                 settings.activeIds = active
                 settings.account = acc2
