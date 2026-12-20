@@ -206,6 +206,10 @@ def run():
         ui = web.get("/api/admin/state").headers.get("X-StreamDock-UI")
         js = web.get("/admin/admin.js").text
         check(ui and len(ui) == 12 and ('const UI_HASH = "%s"' % ui) in js, "Oberflächen-Kennung %r" % ui)
+        page = web.get("/admin").text
+        check(('/admin/admin.js?v=%s"' % ui) in page and 'rel="icon"' in page, "admin.js mit Versions-Kennung (Proxy-Cache), Symbol im Tab")
+        check(web.get("/admin/favicon.png").headers.get("content-type") == "image/png", "Symbol der Verwaltung")
+        check(('/tv/tv.js?v=%s"' % ui) in web.get("/tv").text and web.get("/tv/favicon.png").status_code == 200, "TV-Seite versioniert")
 
         # CSRF: ohne Header keine Änderungen
         check(web.post("/api/admin/users", json={"username": "x", "password": "123456"}).status_code == 403, "CSRF-Header nötig")

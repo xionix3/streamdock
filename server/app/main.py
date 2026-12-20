@@ -1849,7 +1849,7 @@ def admin_delete_crashes(_a=Depends(admin_user)):
 # ------------------------------------------------------------------ Web-Oberfläche
 
 _STATIC = os.path.join(os.path.dirname(__file__), "static")
-_STATIC_FILES = {"admin.js": "application/javascript", "qrcode.js": "application/javascript"}
+_STATIC_FILES = {"admin.js": "application/javascript", "qrcode.js": "application/javascript", "favicon.png": "image/png"}
 
 
 @app.get("/", include_in_schema=False)
@@ -1867,15 +1867,25 @@ SECURITY_HEADERS = {
 }
 
 
+def _versioned(html: str, files, tag: str) -> str:
+    """Skripte/Styles mit ?v=<Kennung> einbinden: Reverse-Proxys (z. B. „Cache Assets“ im Nginx Proxy Manager) halten
+    .js/.css sonst trotz no-store fest – nach einem Update lief dann die alte Oberfläche weiter."""
+    for f in files:
+        html = html.replace('"%s"' % f, '"%s?v=%s"' % (f, tag))
+    return html
+
+
 @app.get("/admin", include_in_schema=False)
 def admin_page(_ip: str = Depends(admin_network)):
-    return FileResponse(os.path.join(_STATIC, "admin.html"), media_type="text/html; charset=utf-8", headers=SECURITY_HEADERS)
+    with open(os.path.join(_STATIC, "admin.html"), encoding="utf-8") as fh:
+        html = _versioned(fh.read(), ("/admin/admin.js", "/admin/qrcode.js", "/admin/favicon.png"), UI_HASH)
+    return Response(html, media_type="text/html; charset=utf-8", headers=SECURITY_HEADERS)
 
 
 def _ui_hash() -> str:
     """Kennung der ausgelieferten Verwaltungs-Oberfläche – ändert sich mit jedem Update von admin.html/admin.js."""
     h = hashlib.sha256()
-    for n in ("admin.html", "admin.js"):
+    for n in ("admin.html", "admin.js", "tv/index.html", "tv/tv.js", "tv/tv.css"):
         with open(os.path.join(_STATIC, n), "rb") as fh:
             h.update(fh.read())
     return h.hexdigest()[:12]
@@ -1918,7 +1928,7 @@ def _tv_home(request: Request) -> bool:
 
 app.include_router(tv.make_router(current_user, visible_sources, source_json, _tv_home))
 _TV = os.path.join(_STATIC, "tv")
-_TV_FILES = {"tv.js": "application/javascript; charset=utf-8", "tv.css": "text/css; charset=utf-8",
+_TV_FILES = {"tv.js": "application/javascript; charset=utf-8", "tv.css": "text/css; charset=utf-8", "favicon.png": "image/png",
              "mpegts.js": "application/javascript; charset=utf-8", "mpegts-LICENSE.txt": "text/plain; charset=utf-8"}
 TV_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; "
@@ -1931,7 +1941,9 @@ TV_HEADERS = {
 
 @app.get("/tv", include_in_schema=False)
 def tv_page():
-    return FileResponse(os.path.join(_TV, "index.html"), media_type="text/html; charset=utf-8", headers=TV_HEADERS)
+    with open(os.path.join(_TV, "index.html"), encoding="utf-8") as fh:
+        html = _versioned(fh.read(), ("/tv/tv.css", "/tv/tv.js", "/tv/mpegts.js", "/tv/favicon.png"), UI_HASH)
+    return Response(html, media_type="text/html; charset=utf-8", headers=TV_HEADERS)
 
 
 @app.get("/tv/{name}", include_in_schema=False)
