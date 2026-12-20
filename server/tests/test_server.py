@@ -301,7 +301,10 @@ def run():
         n1 = abo.notify()
         n2 = abo.notify()
         check(n1 >= 1 and n2 == 0 and len(sent) == 1 and "Zentral" in sent[0][1] and "oma" in sent[0][1], "Erinnerung einmal: %r" % sent)
-        check(any(e["users"] == ["oma"] for e in web.get("/api/admin/abo", headers=H).json()["entries"]), "Abo zeigt den Benutzer, nicht den Anbieter-Login")
+        ents_ = web.get("/api/admin/abo", headers=H).json()["entries"]
+        check(any(e["users"] == ["oma"] for e in ents_), "Abo zeigt den Benutzer, nicht den Anbieter-Login")
+        check(not any(e["ref"].startswith("s:") and not e["own"] and not e["users"] for e in ents_),
+              "zentraler Anbieter ohne Mitbenutzer ist kein eigener Abo-Eintrag: %r" % ents_)
         check(abo.notify(now=soon + 3600) >= 1 and "abgelaufen" in sent[-1][0], "Mail nach Ablauf: %r" % sent[-1:])
         # Benutzer selbst erinnern: nur mit E-Mail und eingeschaltet, nur eigene Abos, Antwort an den Admin
         web.put("/api/admin/users/%d" % u2["id"], headers=H, json={"email": "oma@example.org"})

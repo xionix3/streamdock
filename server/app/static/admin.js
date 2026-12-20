@@ -266,6 +266,8 @@
         el("td", { class: "act" },
           el("button", { class: "small", onclick: () => openFavorites(u) }, "Favoriten"),
           el("button", { class: "small", onclick: () => openUser(u) }, "Bearbeiten"),
+          el("button", { class: "small", title: "Zugangsinfo nochmal anzeigen und kopieren",
+            onclick: () => showCredentials(u.displayName || u.username, u.username, null, "Zugang", u) }, "Info teilen"),
           u.devices ? el("button", { class: "small", onclick: () => openDevices(u) }, "Geräte (" + u.devices + ")") : null,
           el("button", { class: "small danger", onclick: () => confirmThen("Benutzer löschen?", u.username + " samt eigenen Anbietern und Favoriten wird gelöscht.",
             () => api("DELETE", "/api/admin/users/" + u.id)) }, "Löschen")),
@@ -581,15 +583,16 @@
   });
 
   // Passwort zurücksetzen (das bisherige ist nicht einsehbar)
-  $("u-pass-reset").addEventListener("click", () => {
-    const u = state.editUser;
+  $("u-pass-reset").addEventListener("click", () => openReset(state.editUser));
+  function openReset(u) {
     if (!u) return;
+    state.editUser = u;
     $("dr-text").textContent = "„" + (u.displayName || u.username) + "“ bekommt ein neues, erzeugtes Passwort. Angemeldete Geräte bleiben angemeldet, "
       + "außer du hakst es unten an.";
     $("dr-logout").checked = false;
     msg("dr-msg", "");
     $("d-reset").showModal();
-  });
+  }
   $("dr-cancel").addEventListener("click", () => $("d-reset").close());
   $("dr-ok").addEventListener("click", async () => {
     const u = state.editUser;
@@ -602,17 +605,29 @@
     } catch (e) { msg("dr-msg", e.message); }
   });
 
-  function showCredentials(who, user, pass, title) {
+  /** pass === null: Info später nochmal teilen – das Passwort ist nur als Hash gespeichert und nicht mehr einsehbar. */
+  let credUser = null;
+  function showCredentials(who, user, pass, title, u) {
+    const known = pass != null;
+    credUser = known ? null : u;
     $("dc-title").textContent = title + " – " + who;
     $("dc-server").textContent = location.origin;
     $("dc-user").textContent = user;
-    $("dc-pass").textContent = pass;
+    $("dc-pass").textContent = known ? pass : "wie bereits mitgeteilt";
+    $("dc-pass").classList.toggle("mono", known);
+    $("dc-hint").textContent = known ? "Das Passwort wird nur jetzt angezeigt. Am besten gleich kopieren und weitergeben."
+      : "Das Passwort ist nur verschlüsselt gespeichert und lässt sich nicht mehr anzeigen. Vergessen? Dann ein neues erzeugen.";
+    $("dc-newpass").classList.toggle("hidden", known);
     $("dc-note").textContent = "";
     $("d-cred").showModal();
   }
   $("dc-close").addEventListener("click", () => {
     $("dc-pass").textContent = "";
     $("d-cred").close();
+  });
+  $("dc-newpass").addEventListener("click", () => {
+    $("d-cred").close();
+    openReset(credUser);
   });
   $("dc-copy").addEventListener("click", async () => {
     const text = "StreamDock-Zugang\nServer: " + $("dc-server").textContent + "\nBenutzername: " + $("dc-user").textContent

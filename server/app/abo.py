@@ -105,6 +105,15 @@ def state(exp: Optional[int], warn_days: int, now: Optional[int] = None) -> dict
     return {"expiresAt": exp, "status": status, "daysLeft": days}
 
 
+def _legacy_users(c, s) -> List[str]:
+    """Benutzer, die (noch) den Zugang am zentralen Anbieter mitbenutzen – leer, wenn er keinen hat."""
+    if not _has_creds(s["username"], s["m3u_url"]):
+        return []
+    return [r[0] for r in c.execute(
+        "SELECT u.username FROM assignments a JOIN users u ON u.id = a.user_id "
+        "WHERE a.source_id = ? AND a.username = '' AND a.m3u_url = '' ORDER BY u.username", (s["id"],))]
+
+
 def entries(c, warn_days: Optional[int] = None) -> List[dict]:
     warn = warn_days if warn_days is not None else _int(settings(c)["abo_warn_days"], 30)
     out = []
@@ -113,12 +122,9 @@ def entries(c, warn_days: Optional[int] = None) -> List[dict]:
     ).fetchall():
         users = []
         if s["owner_id"] is None:
-            # Benutzer ohne eigene Zugangsdaten nutzen den Zugang am Anbieter
-            users = [r[0] for r in c.execute(
-                "SELECT u.username FROM assignments a JOIN users u ON u.id = a.user_id "
-                "WHERE a.source_id = ? AND a.username = '' AND a.m3u_url = '' ORDER BY u.username", (s["id"],))]
-            if not _has_creds(s["username"], s["m3u_url"]) and not s["expires_at"]:
-                users = None   # nur Adresse/Vorlage, kein eigener Zugang
+            # Der zentrale Anbieter selbst ist kein Abo. Nur wenn Benutzer (Altbestand) noch keine eigenen
+            # Zugangsdaten haben und den Zugang am Anbieter mitbenutzen, steht er für diese Benutzer da.
+            users = _legacy_users(c, s) or None
         else:
             users = [s["owner"]]
         if users is not None:
@@ -202,6 +208,8 @@ def refresh_from_providers(force: bool = False) -> Dict[str, int]:
         for s in c.execute("SELECT * FROM sources").fetchall():
             if not _has_creds(s["username"], s["m3u_url"]):
                 continue
+            if s["owner_id"] is None and not _legacy_users(c, s):
+                continue   # zentraler Anbieter, den niemand mehr mit seinem Zugang nutzt
             if force or not s["expires_checked"] or now - s["expires_checked"] > DAY - 600:
                 t = _xtream_target(s["type"], s["server"], s["username"], s["password"], s["m3u_url"])
                 if t:

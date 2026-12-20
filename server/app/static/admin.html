@@ -398,13 +398,13 @@
 
 <dialog id="d-cred">
   <h3 id="dc-title">Zugangsdaten</h3>
-  <p class="muted" style="margin-top:4px">Das Passwort wird nur jetzt angezeigt. Am besten gleich kopieren und weitergeben.</p>
+  <p class="muted" style="margin-top:4px" id="dc-hint"></p>
   <div class="cred">
     <div><span>Server</span><b id="dc-server"></b></div>
     <div><span>Benutzername</span><b id="dc-user"></b></div>
     <div><span>Passwort</span><b id="dc-pass" class="mono"></b></div>
   </div>
-  <div class="actions"><button class="primary" id="dc-copy">📋 Kopieren</button><button id="dc-close">Fertig</button></div>
+  <div class="actions"><button class="primary" id="dc-copy">📋 Kopieren</button><button class="hidden" id="dc-newpass">Neues Passwort …</button><button id="dc-close">Fertig</button></div>
   <div class="note" id="dc-note"></div>
 </dialog>
 
