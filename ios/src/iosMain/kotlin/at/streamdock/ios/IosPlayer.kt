@@ -7,6 +7,12 @@ import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.play
 import platform.AVKit.AVPlayerViewController
 import platform.Foundation.NSURL
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import at.streamdock.app.sys.fileSystem
+import okio.Path.Companion.toPath
+import okio.buffer
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
 
@@ -21,11 +27,26 @@ internal object IosPlayer {
         val url = NSURL.URLWithString(adapt(item)) ?: return
         val options: Map<Any?, *>? = userAgent?.let { ua -> mapOf<Any?, Any?>("AVURLAssetHTTPHeaderFieldsKey" to mapOf<Any?, Any?>("User-Agent" to ua)) }
         val asset = AVURLAsset(uRL = url, options = options)
-        val player = AVPlayer(playerItem = AVPlayerItem(asset = asset))
+        val playerItem = AVPlayerItem(asset = asset)
+        val player = AVPlayer(playerItem = playerItem)
         val vc = AVPlayerViewController()
         vc.player = player
         vc.allowsPictureInPicturePlayback = true
         topController()?.presentViewController(vc, animated = true) { player.play() }
+        if (IosShots.uiTest) {
+            // Rundgang (Review-Video): Zustand der Wiedergabe ins Systemprotokoll
+            MainScope().launch {
+                for (i in 1..3) {
+                    delay(5_000)
+                    val line = "t=${i * 5}s status=${playerItem.status} error=${playerItem.error?.localizedDescription} " +
+                        "reason=${playerItem.error?.localizedFailureReason} host=${url.host}\n"
+                    runCatching {
+                        val sink = fileSystem.appendingSink("${IosApp.dir}/player-log.txt".toPath()).buffer()
+                        try { sink.writeUtf8(line) } finally { sink.close() }
+                    }
+                }
+            }
+        }
     }
 
     /** Live-Streams von Xtream-Anbietern: „…/123.ts“ → „…/123.m3u8“ (gleicher Stream als HLS). */

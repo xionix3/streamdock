@@ -177,6 +177,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     private var pushJob: Job? = null
     private val favLock = Mutex()
     private val syncLock = Mutex()
+    /** Favoriten nacheinander speichern – der zuletzt Schreibende schreibt den neuesten Stand. */
+    private val persistLock = Mutex()
 
     /** Fehler in Hintergrund-Aufgaben beenden nicht die App, sondern werden angezeigt und protokolliert. */
     private val safe = CoroutineExceptionHandler { _, e ->
@@ -420,8 +422,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     /** Lokal speichern; bei Benutzer-Änderungen zusätzlich zum Sync-Server schieben. */
     private suspend fun persist(markDirty: Boolean) {
-        val s = _state.value
-        withContext(ioDispatcher) { repo.saveFavorites(FavoritesData(s.favorites, s.groups, s.smartLists, s.customOrder, s.hiddenGroups, s.adultGroups, s.parentalPin)) }
+        persistLock.withLock {
+            val s = _state.value
+            withContext(ioDispatcher) { repo.saveFavorites(FavoritesData(s.favorites, s.groups, s.smartLists, s.customOrder, s.hiddenGroups, s.adultGroups, s.parentalPin)) }
+        }
         if (markDirty && settings.account != null) {
             settings.favoritesDirty = true
             schedulePush()

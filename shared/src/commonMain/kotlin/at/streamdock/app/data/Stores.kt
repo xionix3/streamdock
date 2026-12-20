@@ -11,13 +11,19 @@ import at.streamdock.json.JSONArray
 import at.streamdock.json.JSONObject
 import okio.Path
 
+/**
+ * Eigener Name je Schreibvorgang: Zwei gleichzeitige Speicherungen (z. B. zwei Favoriten-Gruppen der Demo)
+ * schrieben sonst in dieselbe .tmp-Datei – die zweite Umbenennung scheiterte mit „No such file or directory“.
+ */
+private fun tmpSuffix(): String = kotlin.random.Random.nextLong().toULong().toString(36)
+
 /** Zwischenspeicher der Senderliste (schnelles TSV statt JSON – startet auch bei 100k Einträgen flott). */
 class CatalogStore(private val dir: Path) {
 
     private fun file(id: String) = dir / "catalog_$id.tsv"
 
     fun save(id: String, channels: List<Channel>) {
-        val tmp = dir / "catalog_$id.tmp"
+        val tmp = dir / "catalog_$id.${tmpSuffix()}.tmp"
         fileSystem.write(tmp) {
             writeUtf8(VERSION); writeUtf8("\n")
             for (c in channels) {
@@ -125,7 +131,7 @@ class FavoriteStore(private val file: Path) {
         if (!fileSystem.exists(file)) null else runCatching { fromJson(JSONObject(readText())) }.getOrNull()
 
     fun save(d: FavoritesData) {
-        val tmp = file.parent!! / (file.name + ".tmp")
+        val tmp = file.parent!! / (file.name + "." + tmpSuffix() + ".tmp")
         fileSystem.write(tmp) { writeUtf8(toJson(d).toString()) }
         fileSystem.atomicMove(tmp, file)
     }

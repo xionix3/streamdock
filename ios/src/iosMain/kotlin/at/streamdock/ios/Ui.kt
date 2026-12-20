@@ -1,5 +1,9 @@
 package at.streamdock.ios
 
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
@@ -376,4 +380,13 @@ internal fun SplitPane(
         if (open) Column(Modifier.fillMaxWidth().weight(1f), content = side)
         else Box(Modifier.fillMaxWidth().weight(1f)) { main() }
     }
+}
+
+/** Suchfelder: Taste „Suchen“ schließt die Tastatur (am iPhone verdeckt sie sonst die untere Leiste). */
+internal val SearchKeyboard = KeyboardOptions(imeAction = ImeAction.Search)
+
+@Composable
+internal fun searchActions(): KeyboardActions {
+    val focus = LocalFocusManager.current
+    return KeyboardActions(onSearch = { focus.clearFocus() }, onDone = { focus.clearFocus() })
 }

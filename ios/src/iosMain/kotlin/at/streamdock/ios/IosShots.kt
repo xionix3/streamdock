@@ -23,4 +23,7 @@ internal object IosShots {
     }
     val query: String? = d.stringForKey("sdShotQuery")?.takeIf { it.isNotBlank() }
     val active: Boolean get() = screen != null
+
+    /** UI-Test (Review-Video, `-sdUiTest YES`): Bedienungshilfen-Baum immer aufbauen, damit XCTest die Elemente findet. */
+    val uiTest: Boolean = d.boolForKey("sdUiTest")
 }

@@ -66,6 +66,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -134,6 +135,9 @@ internal fun IosRoot(vm: AppViewModel) {
             } else {
                 val screens = visibleScreens(s)
                 val current = if (screen in screens) screen else Screen.FAVORITES
+                // Bereich gewechselt: Tastatur eines Suchfelds schließen
+                val focusManager = LocalFocusManager.current
+                LaunchedEffect(current) { focusManager.clearFocus() }
                 val content: @Composable () -> Unit = {
                     when (current) {
                         Screen.FAVORITES -> FavoritesScreen(s, vm)

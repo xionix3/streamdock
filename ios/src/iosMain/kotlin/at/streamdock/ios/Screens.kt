@@ -465,7 +465,7 @@ internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
         }
         SplitPane(if (query.isNotBlank()) "q" else selected.key, if (query.isNotBlank()) "Suche: $query" else selected.name, sideWidth = 280.dp, side = {
                 OutlinedTextField(
-                    catFilter, { catFilter = it }, singleLine = true, placeholder = { Text("Kategorie filtern", color = Palette.Muted) },
+                    catFilter, { catFilter = it }, singleLine = true, keyboardOptions = SearchKeyboard, keyboardActions = searchActions(), placeholder = { Text("Kategorie filtern", color = Palette.Muted) },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 )
                 val cats = if (catFilter.isBlank()) all else all.filter { it.name.contains(catFilter.trim(), ignoreCase = true) || it.key == "*" }
@@ -483,7 +483,7 @@ internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
             Column(Modifier.fillMaxSize()) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
-                    query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    query, { query = it }, singleLine = true, keyboardOptions = SearchKeyboard, keyboardActions = searchActions(), leadingIcon = { Icon(Icons.Rounded.Search, null) },
                     placeholder = { Text(when (kind) { MediaKind.LIVE -> "Sender suchen"; MediaKind.MOVIE -> "Film suchen"; MediaKind.SERIES -> "Serie suchen" } + " (alle Kategorien)", color = Palette.Muted) },
                     modifier = Modifier.weight(1f).padding(bottom = 8.dp),
                 )
@@ -581,7 +581,7 @@ internal fun SearchScreen(s: UiState, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                q, { q = it }, singleLine = true, leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                q, { q = it }, singleLine = true, keyboardOptions = SearchKeyboard, keyboardActions = searchActions(), leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 placeholder = { Text("Sender, Film oder Serie – Tippfehler sind egal", color = Palette.Muted) },
                 modifier = Modifier.weight(1f).focusRequester(focus),
             )

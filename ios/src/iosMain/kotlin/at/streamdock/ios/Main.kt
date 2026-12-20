@@ -2,6 +2,9 @@ package at.streamdock.ios
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.ExperimentalComposeApi
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.AccessibilitySyncOptions
 import androidx.compose.ui.window.ComposeUIViewController
 import at.streamdock.app.data.Repository
 import at.streamdock.app.data.Settings
@@ -46,7 +49,10 @@ internal object IosApp {
 
 /** Einstieg für SwiftUI (iosApp/StreamDockApp.swift). */
 @Suppress("FunctionName", "unused")
-fun MainViewController(): UIViewController = ComposeUIViewController {
+@OptIn(ExperimentalComposeApi::class, ExperimentalComposeUiApi::class)
+fun MainViewController(): UIViewController = ComposeUIViewController(
+    configure = { if (IosShots.uiTest) accessibilitySyncOptions = AccessibilitySyncOptions.Always(debugLogger = null) },
+) {
     App()
 }
 
