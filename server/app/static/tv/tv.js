@@ -884,8 +884,11 @@
     playTimer = setTimeout(fail, cand.kind === 'mpegts' ? 9000 : 12000);
     if (cand.kind === 'mpegts') {
       v.removeAttribute('src');
+      // Kein Nachspringen zum Live-Rand: Anbieter schicken anfangs einen Vorrat (oft 20–30 s) und danach in Schüben –
+      // mit „Latency Chasing“ sprang das Bild ständig nach vorn und lief mit 0,5 s Puffer leer (Ruckeln).
       player = window.mpegts.createPlayer({ type: 'mpegts', isLive: true, url: cand.url },
-        { enableWorker: false, lazyLoad: false, liveBufferLatencyChasing: true, autoCleanupSourceBuffer: true });
+        { enableWorker: false, lazyLoad: false, liveBufferLatencyChasing: false, enableStashBuffer: true,
+          stashInitialSize: 1024 * 1024, autoCleanupSourceBuffer: true });
       player.attachMediaElement(v);
       player.on(window.mpegts.Events.ERROR, function (type, detail) {
         if (gen !== playGen) { return; }
