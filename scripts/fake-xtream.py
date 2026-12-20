@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Nachgemachter Xtream-Anbieter mit sehr großer Senderliste – für Speichertests am Emulator.
+
+    python3 scripts/fake-xtream.py 8080 20000 140000 40000   # Port, Live, Filme, Serien
+
+Antwortet auf player_api.php (Anmeldung, Kategorien, Listen, Kurz-EPG). Namen, Kategorien und
+Bild-Adressen wie bei echten großen Anbietern; Bilder und Streams gibt es nicht (404).
+"""
+import json
+import random
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+PORT, LIVE, MOVIES, SERIES = (int(a) for a in (sys.argv[1:] + ["8080", "20000", "140000", "40000"][len(sys.argv) - 1:])[:4])
+rnd = random.Random(7)
+WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
+         "light last first secret story world life death city road girl boy home time dead lost black white red blue star "
+         "moon sun fire ice water blood heart dream game power money family friend sport news kino film serie doku").split()
+LANGS = ["DE", "AT", "CH", "EN", "FR", "IT", "ES", "TR", "PL", "NL", "AR", "RU"]
+
+
+def title(n=None):
+    return " ".join(rnd.choice(WORDS).capitalize() for _ in range(n or rnd.randint(2, 5)))
+
+
+def cats(prefix, n):
+    return [{"category_id": str(prefix + i), "category_name": "%s| %s %d" % (LANGS[i % len(LANGS)], title(2), i), "parent_id": 0}
+            for i in range(n)]
+
+
+def logo():
+    return "http://10.0.2.2:%d/images/%032x.jpg" % (PORT, rnd.getrandbits(128))
+
+
+LIVE_CATS, VOD_CATS, SER_CATS = cats(1, 300), cats(1000, 600), cats(5000, 300)
+
+
+def live():
+    out = []
+    for i in range(LIVE):
+        c = LIVE_CATS[i % len(LIVE_CATS)]
+        q = rnd.choice(["HD", "FHD", "SD", "4K", "HEVC", ""])
+        out.append({"num": i + 1, "name": "%s: %s %s" % (c["category_name"][:2], title(), q), "stream_type": "live",
+                    "stream_id": 100000 + i, "stream_icon": logo(), "epg_channel_id": "%s.%s" % (title(1).lower(), c["category_name"][:2].lower()),
+                    "added": "1700000000", "category_id": c["category_id"], "custom_sid": "", "tv_archive": 0,
+                    "direct_source": "", "tv_archive_duration": 0})
+    return out
+
+
+def vod():
+    out = []
+    for i in range(MOVIES):
+        c = VOD_CATS[i % len(VOD_CATS)]
+        out.append({"num": i + 1, "name": "%s - %s (%d)%s" % (c["category_name"][:2], title(), rnd.randint(1950, 2026), " [4K]" if i % 7 == 0 else ""),
+                    "stream_type": "movie", "stream_id": 500000 + i, "stream_icon": logo(), "rating": "6.5", "rating_5based": 3.2,
+                    "added": "1700000000", "category_id": c["category_id"], "container_extension": "mkv" if i % 3 else "mp4",
+                    "custom_sid": "", "direct_source": ""})
+    return out
+
+
+def series():
+    out = []
+    for i in range(SERIES):
+        c = SER_CATS[i % len(SER_CATS)]
+        out.append({"num": i + 1, "name": "%s - %s" % (c["category_name"][:2], title()), "series_id": 900000 + i, "cover": logo(),
+                    "plot": "Eine Serie über " + title(6), "cast": title(4), "director": title(2), "genre": "Drama",
+                    "releaseDate": "2020-01-01", "last_modified": "1700000000", "rating": "7", "category_id": c["category_id"]})
+    return out
+
+
+print("erzeuge Listen …", flush=True)
+DATA = {
+    None: {"user_info": {"username": "test", "auth": 1, "status": "Active", "exp_date": "1893456000", "max_connections": "1"},
+           "server_info": {"url": "10.0.2.2", "port": str(PORT)}},
+    "get_live_categories": LIVE_CATS, "get_vod_categories": VOD_CATS, "get_series_categories": SER_CATS,
+    "get_live_streams": live(), "get_vod_streams": vod(), "get_series": series(),
+    "get_short_epg": {"epg_listings": []},
+}
+BODY = {k: json.dumps(v, separators=(",", ":")).encode() for k, v in DATA.items()}
+print("Größen:", {k: "%.1f MB" % (len(v) / 1e6) for k, v in BODY.items() if len(v) > 100000}, flush=True)
+
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        u = urlparse(self.path)
+        if not u.path.endswith("player_api.php"):
+            self.send_response(404); self.end_headers(); return
+        action = parse_qs(u.query).get("action", [None])[0]
+        body = BODY.get(action, b"[]")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        print("GET", action, len(body), flush=True)
+
+    def log_message(self, *a):
+        pass
+
+
+ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
