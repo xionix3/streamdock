@@ -303,6 +303,22 @@ def run():
         check(n1 >= 1 and n2 == 0 and len(sent) == 1 and "Zentral" in sent[0][1] and "oma" in sent[0][1], "Erinnerung einmal: %r" % sent)
         check(any(e["users"] == ["oma"] for e in web.get("/api/admin/abo", headers=H).json()["entries"]), "Abo zeigt den Benutzer, nicht den Anbieter-Login")
         check(abo.notify(now=soon + 3600) >= 1 and "abgelaufen" in sent[-1][0], "Mail nach Ablauf: %r" % sent[-1:])
+        # Benutzer selbst erinnern: nur mit E-Mail und eingeschaltet, nur eigene Abos, Antwort an den Admin
+        web.put("/api/admin/users/%d" % u2["id"], headers=H, json={"email": "oma@example.org"})
+        users_ = {x["username"]: x for x in web.get("/api/admin/users", headers=H).json()}
+        check(users_["oma"]["email"] == "oma@example.org" and users_["oma"]["abos"][central["id"]]["expiresAt"] == soon,
+              "Benutzer mit E-Mail und Abo: %r" % users_["oma"])
+        web.put("/api/admin/users/%d" % u2["id"], headers=H, json={"assignments": [
+            {"sourceId": central["id"], "username": "oma_x", "password": "geheim1"}]})
+        check(web.get("/api/admin/users", headers=H).json() and {x["username"]: x for x in web.get("/api/admin/users", headers=H).json()}["oma"]["abos"][central["id"]]["expiresAt"] == soon,
+              "Abo-Ende bleibt beim Bearbeiten des Benutzers")
+        to_ = []
+        abo.send_mail = lambda st_, subj, body, to=None: (sent.append((subj, body)), to_.append(to))
+        check(abo.notify_users() == 0, "Benutzer-Mails aus")
+        web.put("/api/admin/abo/settings", headers=H, json={"warnDays": 30, "remindDays": 7, "mail": True, "mailTo": "ich@example.org",
+                                                            "mailUsers": True, "smtpHost": "mail.example.org"})
+        check(abo.notify_users() == 1 and "oma@example.org" in to_ and "Zentral" in sent[-1][1], "Benutzer-Mail: %r %r" % (to_, sent[-1:]))
+        check(abo.notify_users() == 0, "Benutzer-Mail nur einmal")
         web.put("/api/admin/abo/settings", headers=H, json={"mail": False, "clearSmtpPassword": True})
         check(not web.get("/api/admin/abo", headers=H).json()["settings"]["smtpPasswordSet"], "SMTP-Passwort gelöscht")
         check(abo.state(int(time.time()) - 10, 30)["status"] == "expired" and abo.state(None, 30)["status"] is None, "Abo-Status")

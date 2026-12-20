@@ -33,6 +33,7 @@ DEFAULTS = {
     "abo_mail": "0",             # Mails verschicken
     "abo_mail_to": "",
     "abo_auto": "1",             # Ablaufdatum bei Xtream-Anbietern automatisch abfragen
+    "abo_mail_users": "0",       # Benutzer mit hinterlegter Adresse auch selbst erinnern
     "smtp_host": "",
     "smtp_port": "587",
     "smtp_security": "starttls",  # starttls | ssl | none
@@ -57,6 +58,7 @@ def public_settings(c) -> dict:
     return {
         "warnDays": _int(s["abo_warn_days"], 30), "remindDays": _int(s["abo_remind_days"], 7),
         "mail": s["abo_mail"] == "1", "mailTo": s["abo_mail_to"], "auto": s["abo_auto"] == "1",
+        "mailUsers": s["abo_mail_users"] == "1",
         "smtpHost": s["smtp_host"], "smtpPort": _int(s["smtp_port"], 587), "smtpSecurity": s["smtp_security"],
         "smtpUser": s["smtp_user"], "smtpFrom": s["smtp_from"], "smtpPasswordSet": bool(s["smtp_password"]),
     }
@@ -237,15 +239,19 @@ def refresh_from_providers(force: bool = False) -> Dict[str, int]:
 
 # ------------------------------------------------------------------ Mail
 
-def send_mail(s: Dict[str, str], subject: str, body: str) -> None:
+def send_mail(s: Dict[str, str], subject: str, body: str, to: Optional[str] = None) -> None:
+    """Über den eingetragenen SMTP-Server. Ohne `to` an den Admin; sonst an `to`, Antworten gehen an den Admin."""
     host = s["smtp_host"].strip()
-    to = s["abo_mail_to"].strip()
+    admin = s["abo_mail_to"].strip()
+    to = (to or admin).strip()
     if not host or not to:
         raise ValueError("Mailserver und Empfänger eintragen")
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = s["smtp_from"].strip() or s["smtp_user"].strip() or to
+    msg["From"] = s["smtp_from"].strip() or s["smtp_user"].strip() or admin or to
     msg["To"] = to
+    if admin and to != admin:
+        msg["Reply-To"] = admin
     msg.set_content(body)
     sec = s["smtp_security"]
     port = _int(s["smtp_port"], 465 if sec == "ssl" else 587)
@@ -281,6 +287,19 @@ def _line(e: dict) -> str:
     return "• %s – %s: %s" % (e["source"], who, when)
 
 
+def _stage(exp: int, now: int, warn: int, remind: int) -> Optional[str]:
+    if exp <= now:
+        return "expired" if now - exp < 7 * DAY else None   # alte Einträge nicht mehr anmahnen
+    if remind > 0 and exp - now <= remind * DAY:
+        return "remind"
+    if exp - now <= warn * DAY:
+        return "warn"
+    return None
+
+
+_COVERS = {"warn": ["warn"], "remind": ["warn", "remind"], "expired": ["warn", "remind", "expired"]}
+
+
 def due_notices(c, now: Optional[int] = None) -> List[tuple]:
     """Fällige Erinnerungen: [(Eintrag, Stufe)]. Stufen: warn, remind, expired – je Ablaufdatum einmal."""
     now = now or db.now()
@@ -291,23 +310,84 @@ def due_notices(c, now: Optional[int] = None) -> List[tuple]:
         exp = e["expiresAt"]
         if not exp:
             continue
-        if exp <= now:
-            stage = "expired" if now - exp < 7 * DAY else None   # alte Einträge nicht mehr anmahnen
-        elif remind > 0 and exp - now <= remind * DAY:
-            stage = "remind"
-        elif exp - now <= warn * DAY:
-            stage = "warn"
-        else:
-            stage = None
+        stage = _stage(exp, now, warn, remind)
         if stage and c.execute("SELECT 1 FROM abo_notices WHERE ref = ? AND expires = ? AND stage = ?",
                                (e["ref"], exp, stage)).fetchone() is None:
             out.append((e, stage))
     return out
 
 
-def notify(now: Optional[int] = None) -> int:
-    """Fällige Erinnerungen als eine Sammel-Mail verschicken. -> Anzahl Einträge in der Mail."""
+def user_notices(c, now: Optional[int] = None) -> Dict[int, tuple]:
+    """Fällige Erinnerungen an die Benutzer selbst: {user_id: (Benutzer-Zeile, [(Eintrag, Stufe)])} – nur mit E-Mail."""
     now = now or db.now()
+    s = settings(c)
+    warn, remind = _int(s["abo_warn_days"], 30), _int(s["abo_remind_days"], 7)
+    users = {r["username"].lower(): r for r in c.execute(
+        "SELECT id, username, display_name, email FROM users WHERE is_admin = 0 AND disabled = 0 AND email IS NOT NULL AND email != ''")}
+    out: Dict[int, tuple] = {}
+    for e in entries(c, warn):
+        exp = e["expiresAt"]
+        stage = _stage(exp, now, warn, remind) if exp else None
+        if not stage:
+            continue
+        for name in e["users"]:
+            u = users.get((name or "").lower())
+            if u is None:
+                continue
+            ref = "%s#u%d" % (e["ref"], u["id"])
+            if c.execute("SELECT 1 FROM abo_notices WHERE ref = ? AND expires = ? AND stage = ?", (ref, exp, stage)).fetchone() is None:
+                out.setdefault(u["id"], (u, []))[1].append((e, stage, ref))
+    return out
+
+
+def _user_line(e: dict) -> str:
+    if e["status"] == "expired":
+        return "• %s: abgelaufen am %s" % (e["source"], _fmt_date(e["expiresAt"]))
+    d = e["daysLeft"]
+    left = "läuft heute ab" if d < 1 else ("noch 1 Tag" if d == 1 else "noch %d Tage" % d)
+    return "• %s: gültig bis %s (%s)" % (e["source"], _fmt_date(e["expiresAt"]), left)
+
+
+def notify_users(now: Optional[int] = None) -> int:
+    """Benutzer mit E-Mail an ihre eigenen Abos erinnern (wenn eingeschaltet). -> Anzahl Mails."""
+    now = now or db.now()
+    c = db.connect()
+    try:
+        s = settings(c)
+        if s["abo_mail"] != "1" or s["abo_mail_users"] != "1" or not s["smtp_host"].strip():
+            return 0
+        due = user_notices(c, now)
+    finally:
+        c.close()
+    sent = 0
+    for uid, (u, items) in due.items():
+        expired = all(e["status"] == "expired" for e, _, _ in items)
+        subject = "StreamDock: dein Abo ist abgelaufen" if expired else "StreamDock: dein Abo läuft bald ab"
+        body = "\n".join(["Hallo %s," % (u["display_name"] or u["username"]), "",
+                          "kurze Erinnerung zu deinem Fernsehen mit StreamDock:", ""] + [_user_line(e) for e, _, _ in items] +
+                         ["", "Bitte kümmere dich rechtzeitig um die Verlängerung. Fragen? Einfach auf diese Mail antworten.", "",
+                          "StreamDock"])
+        try:
+            send_mail(s, subject, body, to=u["email"])
+        except Exception as e:
+            log.warning("Abo-Erinnerung an Benutzer %s nicht verschickt: %s", u["username"], e)
+            continue
+        sent += 1
+        with db.tx() as c:
+            for e, stage, ref in items:
+                for st in _COVERS[stage]:
+                    c.execute("INSERT OR IGNORE INTO abo_notices (ref, expires, stage, sent_at) VALUES (?,?,?,?)",
+                              (ref, e["expiresAt"], st, now))
+    return sent
+
+
+def notify(now: Optional[int] = None) -> int:
+    """Fällige Erinnerungen als eine Sammel-Mail an den Admin verschicken (und ggf. an die Benutzer). -> Einträge in der Admin-Mail."""
+    now = now or db.now()
+    try:
+        notify_users(now)
+    except Exception as e:
+        log.warning("Abo-Erinnerungen an Benutzer: %s", e)
     c = db.connect()
     try:
         s = settings(c)
@@ -334,7 +414,7 @@ def notify(now: Optional[int] = None) -> int:
     with db.tx() as c:
         for e, stage in due:
             # spätere Stufe erledigt die früheren mit (keine Warnung nach der Erinnerung)
-            for st in {"warn": ["warn"], "remind": ["warn", "remind"], "expired": ["warn", "remind", "expired"]}[stage]:
+            for st in _COVERS[stage]:
                 c.execute("INSERT OR IGNORE INTO abo_notices (ref, expires, stage, sent_at) VALUES (?,?,?,?)",
                           (e["ref"], e["expiresAt"], st, now))
     log.info("Abo-Erinnerung verschickt (%d Einträge)", n)
