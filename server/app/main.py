@@ -188,6 +188,7 @@ class UserIn(BaseModel):
     disabled: Optional[bool] = None
     sourceIds: Optional[list[str]] = None
     assignments: Optional[list[AssignmentIn]] = None
+    email: Optional[str] = Field(default=None, max_length=200)   # "" = löschen
 
 
 # ------------------------------------------------------------------ Hilfsfunktionen
@@ -1144,6 +1145,15 @@ def _user_full(c, row) -> dict:
     j["sourceIds"] = [r[0] for r in rows]
     j["assignments"] = [{"sourceId": r[0], "username": r[1], "password": r[2], "m3uUrl": r[3]} for r in rows]
     j["ownSources"] = c.execute("SELECT COUNT(*) FROM sources WHERE owner_id = ?", (row["id"],)).fetchone()[0]
+    j["email"] = row["email"] if "email" in row.keys() else None
+    # Abo je zugewiesenem Anbieter: eigene Zugangsdaten -> Ablauf der Zuweisung, sonst der Zugang am Anbieter
+    warn = abo.public_settings(c)["warnDays"]
+    j["abos"] = {}
+    for a in c.execute("SELECT a.source_id, a.username, a.m3u_url, a.expires_at, a.expires_auto, s.expires_at AS s_exp, "
+                       "s.expires_auto AS s_auto FROM assignments a JOIN sources s ON s.id = a.source_id WHERE a.user_id = ?", (row["id"],)):
+        own = a["username"] or a["m3u_url"]
+        exp = abo.effective(a["expires_at"], a["expires_auto"]) if own else abo.effective(a["s_exp"], a["s_auto"])
+        j["abos"][a["source_id"]] = abo.state(exp, warn)
     j["createdAt"] = row["created_at"]
     j["lastSeen"] = c.execute("SELECT MAX(last_seen) FROM sessions WHERE user_id = ?", (row["id"],)).fetchone()[0]
     j["devices"] = c.execute("SELECT COUNT(*) FROM sessions WHERE user_id = ?", (row["id"],)).fetchone()[0]
@@ -1160,6 +1170,9 @@ def _set_assignments(c, user_id: int, ids: list[str]) -> None:
 
 
 def _write_assignments(c, user_id: int, items: list) -> None:
+    # Abo-Ende bleibt beim Bearbeiten erhalten (solange der Benutzer-Login beim Anbieter gleich bleibt)
+    keep = {r["source_id"]: r for r in c.execute(
+        "SELECT source_id, username, expires_at, expires_auto, expires_checked FROM assignments WHERE user_id = ?", (user_id,))}
     c.execute("DELETE FROM assignments WHERE user_id = ?", (user_id,))
     seen = set()
     for a in items:
@@ -1167,8 +1180,12 @@ def _write_assignments(c, user_id: int, items: list) -> None:
             continue
         seen.add(a.sourceId)
         if c.execute("SELECT 1 FROM sources WHERE id = ? AND owner_id IS NULL", (a.sourceId,)).fetchone():
-            c.execute("INSERT INTO assignments (user_id, source_id, username, password, m3u_url) VALUES (?,?,?,?,?)",
-                      (user_id, a.sourceId, a.username.strip(), a.password, a.m3uUrl.strip()))
+            old = keep.get(a.sourceId)
+            same = old is not None and (old["username"] or "") == a.username.strip()
+            c.execute("INSERT INTO assignments (user_id, source_id, username, password, m3u_url, expires_at, expires_auto, expires_checked) "
+                      "VALUES (?,?,?,?,?,?,?,?)",
+                      (user_id, a.sourceId, a.username.strip(), a.password, a.m3uUrl.strip(),
+                       old["expires_at"] if same else None, old["expires_auto"] if same else None, old["expires_checked"] if same else None))
 
 
 def _plain_user(c, uid: int):
@@ -1214,6 +1231,8 @@ def admin_create_user(body: UserIn, _a=Depends(admin_user)):
             (name, body.displayName, hash_password(password),
              int(body.canAddSources if body.canAddSources is not None else True), int(bool(body.disabled)), db.now()),
         )
+        if body.email is not None:
+            c.execute("UPDATE users SET email = ? WHERE id = ?", (body.email.strip() or None, cur.lastrowid))
         if body.assignments is not None:
             _write_assignments(c, cur.lastrowid, body.assignments)
         elif body.sourceIds is not None:
@@ -1253,6 +1272,8 @@ def admin_update_user(uid: int, body: UserIn, _a=Depends(admin_user)):
                 c.execute("UPDATE users SET %s = ? WHERE id = ?" % col, (int(v) if isinstance(v, bool) else v, uid))
         if body.disabled:
             c.execute("DELETE FROM sessions WHERE user_id = ?", (uid,))
+        if body.email is not None:
+            c.execute("UPDATE users SET email = ? WHERE id = ?", (body.email.strip() or None, uid))
         if body.assignments is not None:
             _write_assignments(c, uid, body.assignments)
         elif body.sourceIds is not None:
@@ -1321,18 +1342,12 @@ def admin_put_favorites(uid: int, body: DataIn, _a=Depends(admin_user)):
 def admin_sources(_a=Depends(admin_user)):
     c = db.connect()
     try:
-        warn = abo.public_settings(c)["warnDays"]
         out = []
         for s in c.execute("SELECT s.*, u.username AS owner FROM sources s LEFT JOIN users u ON u.id = s.owner_id ORDER BY s.name COLLATE NOCASE"):
             j = source_json(s)
             j["username"], j["password"] = s["username"], s["password"]   # Rohwerte (Altbestand/Standard)
             j["m3uUrl"] = s["m3u_url"]
             j["owner"] = s["owner"]
-            j["abo"] = abo.state(abo.effective(s["expires_at"], s["expires_auto"]), warn)
-            # eigene Zugänge der zugewiesenen Benutzer: Ablauf je Benutzer
-            j["aboUsers"] = {r["username"]: abo.state(abo.effective(r["expires_at"], r["expires_auto"]), warn) for r in c.execute(
-                "SELECT u.username, a.expires_at, a.expires_auto FROM assignments a JOIN users u ON u.id = a.user_id "
-                "WHERE a.source_id = ? AND (a.username != '' OR a.m3u_url != '')", (s["id"],))}
             j["users"] = [r[0] for r in c.execute(
                 "SELECT u.username FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.source_id = ? ORDER BY u.username",
                 (s["id"],))]
@@ -1375,6 +1390,7 @@ class AboSettingsIn(BaseModel):
     mail: bool = False
     mailTo: str = Field(default="", max_length=200)
     auto: bool = True
+    mailUsers: bool = False
     smtpHost: str = Field(default="", max_length=200)
     smtpPort: int = Field(default=587, ge=1, le=65535)
     smtpSecurity: str = Field(default="starttls", pattern="^(starttls|ssl|none)$")
@@ -1403,7 +1419,8 @@ def admin_abo(_a=Depends(admin_user)):
 def admin_abo_settings(body: AboSettingsIn, _a=Depends(admin_user)):
     vals = {
         "abo_warn_days": body.warnDays, "abo_remind_days": body.remindDays, "abo_mail": "1" if body.mail else "0",
-        "abo_mail_to": body.mailTo.strip(), "abo_auto": "1" if body.auto else "0", "smtp_host": body.smtpHost.strip(),
+        "abo_mail_to": body.mailTo.strip(), "abo_auto": "1" if body.auto else "0",
+        "abo_mail_users": "1" if body.mailUsers else "0", "smtp_host": body.smtpHost.strip(),
         "smtp_port": body.smtpPort, "smtp_security": body.smtpSecurity, "smtp_user": body.smtpUser.strip(),
         "smtp_from": body.smtpFrom.strip(),
     }

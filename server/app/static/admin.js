@@ -250,8 +250,12 @@
           ? u.assignments.map((a) => {
             const ok = assignmentComplete(a);
             const s = sourceById(a.sourceId);
-            return el("span", { class: "chip " + (ok ? "acc" : "warn"), title: ok ? (a.username ? "Benutzer: " + a.username : "") : "Zugangsdaten fehlen" },
-              (s ? s.name : "?") + (ok ? "" : " ⚠"));
+            const ab = (u.abos || {})[a.sourceId];
+            const due = ab && (ab.status === "soon" || ab.status === "expired");
+            const title = [ok ? (a.username ? "Benutzer: " + a.username : "") : "Zugangsdaten fehlen", ab && ab.expiresAt ? "Abo " + aboText(ab) : ""]
+              .filter(Boolean).join(" · ");
+            return el("span", { class: "chip " + (ok ? "acc" : "warn") + (due ? " abo-" + ab.status : ""), title },
+              (s ? s.name : "?") + (ok ? "" : " ⚠") + (ab && ab.expiresAt ? " · " + (ab.status === "expired" ? "abgelaufen" : "bis " + fmtDate(ab.expiresAt)) : ""));
           })
           : el("span", { class: "sub" }, "keine"),
           u.ownSources ? el("span", { class: "chip" }, "+" + u.ownSources + " eigene") : null),
@@ -284,12 +288,8 @@
     } else {
       box.append(el("table", {}, head("Benutzer"),
         el("tbody", {}, central.map((s) => el("tr", {},
-          el("td", {}, s.name, aboChip(s.abo)),
-          el("td", {}, s.users.length ? s.users.map((n) => {
-            const a = (s.aboUsers || {})[n];
-            const due = a && (a.status === "soon" || a.status === "expired");
-            return el("span", { class: "chip" + (due ? " abo-" + a.status : ""), title: a && a.expiresAt ? "Abo " + aboText(a) : "" }, n);
-          }) : el("span", { class: "sub" }, "noch niemand")),
+          el("td", {}, s.name),
+          el("td", {}, s.users.length ? s.users.map((n) => el("span", { class: "chip" }, n)) : el("span", { class: "sub" }, "noch niemand")),
           el("td", {}, s.type === "xtream" ? "Xtream" : (hasTemplate(s) ? "M3U (Vorlage)" : "M3U")),
           el("td", {}, el("span", { class: "sub" }, addr(s))),
           el("td", { class: "act" },
@@ -309,7 +309,7 @@
     } else {
       ownBox.append(el("table", {}, head("Gehört"),
         el("tbody", {}, own.map((s) => el("tr", {},
-          el("td", {}, s.name, aboChip(s.abo)),
+          el("td", {}, s.name),
           el("td", {}, el("span", { class: "chip acc" }, s.owner)),
           el("td", {}, s.type === "xtream" ? "Xtream" : "M3U"),
           el("td", {}, el("span", { class: "sub" }, addr(s) + (s.type === "xtream" && s.username ? " · " + s.username : ""))),
@@ -391,6 +391,7 @@
     $("abo-remind").value = st.remindDays;
     $("abo-auto").checked = st.auto;
     $("abo-mail").checked = st.mail;
+    $("abo-users").checked = st.mailUsers;
     $("abo-to").value = st.mailTo;
     $("smtp-host").value = st.smtpHost;
     $("smtp-port").value = st.smtpPort;
@@ -407,7 +408,7 @@
   function aboSettingsBody() {
     return {
       warnDays: Number($("abo-warn").value) || 30, remindDays: Number($("abo-remind").value) || 0,
-      auto: $("abo-auto").checked, mail: $("abo-mail").checked, mailTo: $("abo-to").value.trim(),
+      auto: $("abo-auto").checked, mail: $("abo-mail").checked, mailTo: $("abo-to").value.trim(), mailUsers: $("abo-users").checked,
       smtpHost: $("smtp-host").value.trim(), smtpPort: Number($("smtp-port").value) || 587, smtpSecurity: $("smtp-sec").value,
       smtpUser: $("smtp-user").value.trim(), smtpPassword: $("smtp-pass").value || null, smtpFrom: $("smtp-from").value.trim(),
     };
@@ -534,6 +535,7 @@
     $("du-title").textContent = u ? "Benutzer bearbeiten" : "Neuer Benutzer";
     $("u-name").value = u ? u.username : "";
     $("u-display").value = u ? u.displayName || "" : "";
+    $("u-email").value = u ? u.email || "" : "";
     $("u-pass").value = "";
     $("u-pass").required = false;
     $("u-name").required = !!u;
@@ -558,6 +560,7 @@
     const body = {
       username: $("u-name").value.trim(), displayName: $("u-display").value.trim() || null,
       canAddSources: $("u-canadd").checked, disabled: $("u-disabled").checked, assignments,
+      email: $("u-email").value.trim(),
     };
     if (!state.editUser) {
       if ($("u-pass").value && $("u-pass").value.length < 6) return msg("du-msg", "Das Passwort braucht mindestens 6 Zeichen (oder leer lassen = wird erzeugt).");
