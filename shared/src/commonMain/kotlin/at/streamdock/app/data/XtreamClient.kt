@@ -61,7 +61,7 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.LIVE,
+                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.LIVE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 epgId = m["epg_channel_id"]?.takeIf { it.isNotBlank() },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
@@ -78,7 +78,7 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.MOVIE,
+                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.MOVIE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 extension = strings.ofOrNull(m["container_extension"]?.takeIf { it.isNotBlank() }),
@@ -94,7 +94,7 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             val id = m["series_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.SERIES,
+                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.SERIES, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["cover"]?.takeIf { it.isNotBlank() },
             )

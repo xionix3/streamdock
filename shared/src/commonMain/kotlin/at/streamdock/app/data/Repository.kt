@@ -75,7 +75,8 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
         if (list.isEmpty()) throw IOException("${p.name}: leere Senderliste")
         catalogs.save(p.id, list)
         settings.setLastRefresh(p.id, currentTimeMillis())
-        return list.map { it.copy(source = p.id) }
+        // Xtream trägt die Quelle schon beim Lesen ein – keine Kopie aller Einträge (Speicher bei großen Listen)
+        return if (list.all { it.source == p.id }) list else list.map { it.copy(source = p.id) }
     }
 
     fun playUrl(p: PlaylistConfig, c: Channel): String? = c.url ?: when (c.kind) {
