@@ -13,6 +13,14 @@ LOG="$OUT-log.txt"
 say() { echo "$*" | tee -a "$LOG"; }
 fail=0
 
+# Wenig Speicher wie bei günstigen Fernsehern: Heap-Grenze setzen (Emulator mit root) und Zygote neu starten
+if [ -n "${HEAP:-}" ] && adb root >/dev/null 2>&1; then
+  sleep 3; adb wait-for-device
+  adb shell setprop dalvik.vm.heapsize "$HEAP"; adb shell setprop dalvik.vm.heapgrowthlimit "${GROWTH:-$HEAP}"
+  adb shell stop; sleep 2; adb shell start
+  for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+  sleep 10
+fi
 say "Gerät: $(adb shell getprop ro.product.model) · Android $(adb shell getprop ro.build.version.release)" \
     "· heapsize $(adb shell getprop dalvik.vm.heapsize) · heapgrowthlimit $(adb shell getprop dalvik.vm.heapgrowthlimit)"
 adb install -r "$APK" >/dev/null && say "installiert"
@@ -25,7 +33,8 @@ alive() { [ -n "$(adb shell pidof $P | tr -d '\r')" ]; }
 heap() { adb shell dumpsys meminfo $P 2>/dev/null | grep -E "^ *(Java Heap|TOTAL PSS|TOTAL):" | tr -s ' ' | tr '\n' ';'; }
 crashed() {
   local c
-  c="$(adb logcat -d -b crash 2>/dev/null | grep -E "FATAL EXCEPTION|OutOfMemoryError" | head -3)"
+  # nur Abstürze dieser App (Systemdienste des Emulators stürzen manchmal selbst ab)
+  c="$(adb logcat -d -b crash 2>/dev/null | grep -A12 -E "Process: $P" | head -16)"
   c="$c$(adb shell run-as $P cat files/crash-last.txt 2>/dev/null | head -12)"
   [ -n "$c" ] && { say "ABSTURZ/FEHLER:"; echo "$c" | tee -a "$LOG"; adb shell run-as $P rm -f files/crash-last.txt 2>/dev/null; return 0; }
   return 1
@@ -46,7 +55,7 @@ say "== 1. Frischer Start (ohne Anbieter)"
 start; watch_app 30 start; shot 1-start
 
 say "== 2. Anbieter eintragen und laden"
-start --es sd_xtream "http://10.0.2.2:8080|test|test"
+start --es sd_xtream "'http://10.0.2.2:8080|test|test'"   # einfache Anführungszeichen für die Shell am Gerät (|)
 watch_app "${LOAD_SECS:-420}" laden; shot 2-geladen
 
 say "== 3. Neustart mit Zwischenspeicher"
