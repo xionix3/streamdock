@@ -1905,7 +1905,8 @@ _STATIC_FILES = {"admin.js": "application/javascript", "qrcode.js": "application
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse("/admin")
+    # Startseite = Fernsehen im Browser; die Verwaltung bleibt unter /admin (eigene Anmeldung mit 2FA)
+    return RedirectResponse("/tv")
 
 
 SECURITY_HEADERS = {
@@ -1971,13 +1972,45 @@ def admin_static(name: str, _ip: str = Depends(admin_network)):
 from . import tv  # noqa: E402
 
 def _tv_home(request: Request) -> bool:
-    """Fernseher steht im Heimnetz des Servers (direkt verbunden, nicht über den Reverse-Proxy von außen)."""
-    if any(h in request.headers for h in PROXY_HEADERS):
+    """Fernseher steht im Heimnetz des Servers (direkt verbunden oder über einen eingetragenen Reverse-Proxy von dort)."""
+    peer = request.client.host if request.client else ""
+    if any(h in request.headers for h in PROXY_HEADERS) and not policy._in(peer, policy.proxies):
         return False
     return policy.admin_allowed(_client_ip(request))
 
 
-app.include_router(tv.make_router(current_user, visible_sources, source_json, _tv_home))
+def tv_relay_anywhere() -> bool:
+    """/tv: Streams auch für Geräte außerhalb des Heimnetzes über den Server durchreichen (Standard: ja).
+    Nötig, wenn /tv über https läuft und der Anbieter nur http sendet – das blockiert der Browser sonst."""
+    c = db.connect()
+    try:
+        return setting(c, "tv_relay") != "home"
+    finally:
+        c.close()
+
+
+def _tv_relay_ok(request: Request) -> bool:
+    return tv_relay_anywhere() or _tv_home(request)
+
+
+app.include_router(tv.make_router(current_user, visible_sources, source_json, _tv_relay_ok))
+
+
+class TvSettingsIn(BaseModel):
+    relayAnywhere: bool
+
+
+@app.get("/api/admin/tv")
+def admin_tv(_a=Depends(admin_user)):
+    return {"relayAnywhere": tv_relay_anywhere()}
+
+
+@app.put("/api/admin/tv")
+def admin_tv_put(body: TvSettingsIn, _a=Depends(admin_user)):
+    with db.tx() as c:
+        c.execute("INSERT INTO settings (key, value) VALUES ('tv_relay', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                  ("always" if body.relayAnywhere else "home",))
+    return admin_tv()
 _TV = os.path.join(_STATIC, "tv")
 _TV_FILES = {"tv.js": "application/javascript; charset=utf-8", "tv.css": "text/css; charset=utf-8", "favicon.png": "image/png",
              "mpegts.js": "application/javascript; charset=utf-8", "mpegts-LICENSE.txt": "text/plain; charset=utf-8"}

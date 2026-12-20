@@ -135,3 +135,4 @@ body { font-family: "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; color:
   background: #263040; border-radius: 16px; font-size: 26px; text-align: center; z-index: 50; }
 #busy { position: absolute; left: 760px; top: 440px; width: 400px; height: 120px; line-height: 120px; text-align: center;
   font-size: 30px; background: #171a20; border-radius: 20px; z-index: 45; }
+#lform a { color: inherit; text-decoration: underline; }

@@ -301,14 +301,62 @@
     else if (key === 'account') { accountMenu(); }
   }
 
-  // ---------------------------------------------------------------- Konto: Passwort ändern, Abmelden
+  // ---------------------------------------------------------------- Konto: Jugendschutz, Passwort ändern, Abmelden
   function accountMenu() {
-    choose('Konto: ' + (store('sd.user') || ''), [{ label: 'Passwort ändern', v: 'pw' }, { label: 'Abmelden', v: 'out' }], function (it) {
+    busy('Lade …');
+    api('GET', '/api/v1/tv/adult').then(function (a) { busy(false); accountMenuWith(a); },
+      function () { busy(false); accountMenuWith(null); });
+  }
+  function accountMenuWith(a) {
+    var items = [];
+    if (a) {
+      items.push(a.visible
+        ? { label: 'Erwachsenen-Inhalte wieder ausblenden', v: 'lock' }
+        : { label: 'Erwachsenen-Inhalte zeigen …' + (a.pin ? ' (PIN)' : ''), v: 'unlock' });
+    }
+    items.push({ label: 'Passwort ändern', v: 'pw' }, { label: 'Abmelden', v: 'out' });
+    var text = !a ? 'Gilt für die Anmeldung auf allen Geräten.'
+      : a.visible ? ('Erwachsenen-Inhalte werden gezeigt' + (a.until ? ' bis ' + hhmm(a.until) + ' Uhr.' : ' (auf diesem Fernseher dauerhaft).'))
+      : 'Erwachsenen-Inhalte sind ausgeblendet' + (a.pin ? ' – Freischalten mit der PIN aus den Apps.' : '.');
+    choose('Konto: ' + (store('sd.user') || ''), items, function (it) {
       if (!it) { return; }
       if (it.v === 'out') {
         later(function () { confirmBox('Abmelden?', 'Dieser Fernseher wird vom Konto abgemeldet.', function (yes) { if (yes) { logout(false); } }); });
-      } else { later(changePassword); }
-    }, 'Gilt für die Anmeldung auf allen Geräten.');
+      } else if (it.v === 'pw') { later(changePassword); }
+      else if (it.v === 'lock') { setAdult({ visible: false }); }
+      else if (it.v === 'unlock') { later(function () { unlockAdult(a.pin); }); }
+    }, text);
+  }
+  // Jugendschutz wie in den Apps: Erwachsenen-Kategorien ausgeblendet, Freischalten mit der PIN (falls gesetzt)
+  function unlockAdult(needPin) {
+    var ask = function (pin) {
+      later(function () {
+        choose('Wie lange zeigen?', [{ label: '1 Stunde', v: 60 }, { label: '4 Stunden', v: 240 },
+          { label: 'Dauerhaft auf diesem Fernseher', v: -1 }], function (it) {
+          if (!it) { return; }
+          setAdult({ visible: true, pin: pin, minutes: it.v < 0 ? null : it.v });
+        }, 'Danach wird automatisch wieder ausgeblendet.');
+      });
+    };
+    if (!needPin) { ask(null); return; }
+    promptText('Jugendschutz-PIN', function (v) {
+      if (!v) { return; }
+      ask(v);
+    }, { secret: true, text: 'PIN (4–8 Ziffern) eingeben und OK drücken – dieselbe wie in den Apps.' });
+  }
+  function setAdult(body) {
+    busy('Speichere …');
+    api('POST', '/api/v1/tv/adult', body).then(function (a) {
+      busy(false);
+      toast(a.visible ? 'Erwachsenen-Inhalte werden gezeigt' + (a.until ? ' bis ' + hhmm(a.until) + ' Uhr.' : '.') : 'Erwachsenen-Inhalte ausgeblendet.', 6);
+      reloadAfterAdult();
+      clearTimeout(S.relock);
+      if (a.visible && a.until) { S.relock = setTimeout(reloadAfterAdult, Math.max(1, a.until - now()) * 1000 + 2000); }
+    }, function (e) { busy(false); toast(e.message, 8); });
+  }
+  function reloadAfterAdult() {
+    S.cat = null;
+    loadHome().then(function () { openSection(S.section === 'account' ? 'live' : S.section); }, function () { /* egal */ });
   }
   function later(fn) { setTimeout(fn, 30); }
   function changePassword() {
@@ -803,7 +851,7 @@
     $('video').className = S.watching ? 'full' : 'preview';
     if (!c.list.length) {
       toast(c.blocked ? 'Der Anbieter sendet nur über http – das blockiert der Browser auf dieser https-Seite. ' +
-        'Im Heimnetz StreamDock über http öffnen oder die Apps verwenden.' : 'Dieser Sender lässt sich im Browser nicht abspielen.');
+        'In der Verwaltung (Hilfe → Fernseher im Browser) das Durchreichen erlauben oder die Apps verwenden.' : 'Dieser Sender lässt sich im Browser nicht abspielen.', 10);
       return;
     }
     tryCandidate(c, 0, gen);
@@ -977,7 +1025,15 @@
       store('sd.user', (r.user && (r.user.displayName || r.user.username)) || u);
       $('lp').value = '';
       start();
-    }, function (e) { busy(false); $('lerr').textContent = e.message; });
+    }, function (e) {
+      busy(false);
+      if (/Admin-Konten/.test(e.message)) {                // Admin-Konto: weiter zur Verwaltung (dort mit 2FA)
+        $('lerr').textContent = 'Das ist ein Admin-Konto – weiter zur Verwaltung …';
+        setTimeout(function () { window.location.href = '/admin'; }, 1500);
+        return;
+      }
+      $('lerr').textContent = e.message;
+    });
   }
   function logout(expired) {
     if (S.token && !expired) { api('POST', '/api/v1/auth/logout').then(null, function () { /* egal */ }); }

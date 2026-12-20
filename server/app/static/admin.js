@@ -208,7 +208,7 @@
     if (b.dataset.tab === "updates") loadUpdates();
     if (b.dataset.tab === "crashes") loadCrashes();
     if (b.dataset.tab === "epg") loadEpg();
-    if (b.dataset.tab === "help") loadAccess();
+    if (b.dataset.tab === "help") { loadAccess(); loadTv(); }
   }));
 
   async function reload() {
@@ -1382,6 +1382,17 @@
       el("p", { class: "muted" }, "Auf der Konsole: streamdock-sync admin-access anywhere | home"),
     );
   }
+
+  // ------------------------------------------------------------ Fernseher im Browser (/tv)
+  async function loadTv() {
+    try { $("tv-relay").checked = (await api("GET", "/api/admin/tv")).relayAnywhere; } catch (e) { msg("tv-msg", e.message); }
+  }
+  $("tv-relay").addEventListener("change", async () => {
+    try {
+      await api("PUT", "/api/admin/tv", { relayAnywhere: $("tv-relay").checked });
+      msg("tv-msg", "Gespeichert", true);
+    } catch (e) { msg("tv-msg", e.message); loadTv(); }
+  });
 
   // ------------------------------------------------------------ Geräte eines Benutzers
   let devUser = null;

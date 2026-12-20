@@ -1,4 +1,5 @@
 """Tests für StreamDock Sync. Aufruf: python3 server/tests/test_server.py (braucht fastapi + httpx)."""
+import hashlib
 import json
 import re
 import os
@@ -78,6 +79,7 @@ def fake_provider():
         {"stream_id": 104, "name": "DE: RTL", "category_id": "1"},
         {"stream_id": 105, "name": "DE: Unbekannt 77", "category_id": "1"},
         {"stream_id": 106, "name": "AT: ORF 2 HD", "category_id": "2"},
+        {"stream_id": 107, "name": "Nachtprogramm Spezial", "category_id": "3"},
     ]
     files = {
         "/xmltv.php": xml([("orf1.at", "ORF 1")], [("orf1.at", "ZIB")]),
@@ -106,7 +108,8 @@ def fake_provider():
                                        "server_info": {}}).encode()
                 elif qs.get("action") == "get_live_categories":
                     body = json.dumps([{"category_id": "1", "category_name": "DE | Vollprogramm"},
-                                       {"category_id": "2", "category_name": "AT | Österreich"}]).encode()
+                                       {"category_id": "2", "category_name": "AT | Österreich"},
+                                       {"category_id": "3", "category_name": "XXX | Erwachsene"}]).encode()
                 else:
                     body = json.dumps(streams).encode()
             elif u.path.startswith("/live/"):
@@ -210,6 +213,9 @@ def run():
         check(('/admin/admin.js?v=%s"' % ui) in page and 'rel="icon"' in page, "admin.js mit Versions-Kennung (Proxy-Cache), Symbol im Tab")
         check(web.get("/admin/favicon.png").headers.get("content-type") == "image/png", "Symbol der Verwaltung")
         check(('/tv/tv.js?v=%s"' % ui) in web.get("/tv").text and web.get("/tv/favicon.png").status_code == 200, "TV-Seite versioniert")
+        root = web.get("/", follow_redirects=False)
+        check(root.status_code in (302, 307) and root.headers.get("location") == "/tv", "Startseite = Fernsehen, Verwaltung unter /admin")
+        check('href="/admin"' in web.get("/tv").text, "Weg zur Verwaltung auf der TV-Anmeldung")
 
         # CSRF: ohne Header keine Änderungen
         check(web.post("/api/admin/users", json={"username": "x", "password": "123456"}).status_code == 403, "CSRF-Header nötig")
@@ -420,6 +426,31 @@ def run():
             cur = web.get("/api/v1/data/favorites", headers=tk2).json()
             cur["data"][key] = []
             web.put("/api/v1/data/favorites", headers=tk2, json={"baseVersion": cur["version"], "data": cur["data"]})
+        # Jugendschutz wie in den Apps: Erwachsenen-Kategorie ausgeblendet, Freischalten (mit PIN, falls gesetzt)
+        check(web.get("/api/v1/tv/adult", headers=tk2).json() == {"visible": False, "until": None, "pin": False}, "TV: Jugendschutz an")
+        check(web.get("/api/v1/tv/category", headers=tk2, params={"s": S_, "c": "XXX | Erwachsene"}).status_code == 403 and
+              not web.get("/api/v1/tv/search", headers=tk2, params={"s": S_, "q": "nachtprogramm"}).json(), "TV: Erwachsenen-Sender verborgen")
+        a1 = web.post("/api/v1/tv/adult", headers=tk2, json={"visible": True, "minutes": 60}).json()
+        check(a1["visible"] and a1["until"] and a1["until"] > time.time() + 3000, "TV: ohne PIN freischalten %r" % a1)
+        check("XXX | Erwachsene" in [x["n"] for x in web.get("/api/v1/tv/categories", headers=tk2, params={"s": S_}).json()] and
+              [x["i"] for x in web.get("/api/v1/tv/search", headers=tk2, params={"s": S_, "q": "nachtprogramm"}).json()] == ["107"],
+              "TV: freigeschaltet sichtbar")
+        cur = web.get("/api/v1/data/favorites", headers=tk2).json()
+        cur["data"]["parentalPin"] = "s1:abcd:" + hashlib.sha256(b"abcd:1234").hexdigest()
+        cur["data"]["adultGroups"] = ["Österreich"]
+        web.put("/api/v1/data/favorites", headers=tk2, json={"baseVersion": cur["version"], "data": cur["data"]})
+        check(web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json().get("groups"), "TV: Erwachsenen-Gruppe nach Freischalten")
+        a2 = web.post("/api/v1/tv/adult", headers=tk2, json={"visible": False}).json()
+        check(a2 == {"visible": False, "until": None, "pin": True} and
+              not web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json().get("groups"), "TV: wieder ausgeblendet %r" % a2)
+        check(web.post("/api/v1/tv/adult", headers=tk2, json={"visible": True, "pin": "9999"}).status_code == 403, "TV: falsche PIN")
+        a3 = web.post("/api/v1/tv/adult", headers=tk2, json={"visible": True, "pin": "1234"}).json()
+        check(a3["visible"] and a3["until"] is None, "TV: mit PIN dauerhaft auf diesem Gerät %r" % a3)
+        web.post("/api/v1/tv/adult", headers=tk2, json={"visible": False})
+        cur = web.get("/api/v1/data/favorites", headers=tk2).json()
+        cur["data"]["parentalPin"] = None
+        cur["data"]["adultGroups"] = []
+        web.put("/api/v1/data/favorites", headers=tk2, json={"baseVersion": cur["version"], "data": cur["data"]})
         tch = web.get("/api/v1/tv/category", headers=tk2, params={"s": S_, "c": "AT | Österreich"}).json()
         check(tch[0].get("g") == ["Österreich"], "TV: Stern bei Favoriten %r" % tch)
         rm = web.post("/api/v1/tv/favorites/remove", headers=tk2, json={"group": "Österreich", "ids": [g0["items"][1]["f"]]}).json()
@@ -438,12 +469,19 @@ def run():
         check(web.get(purl.replace("&g=", "&g=0")).status_code == 403 and
               web.get(purl.replace("/102.ts", "/106.ts")).status_code == 403, "TV: Stream-Adresse signiert")
         check(web.get("/api/v1/tv/playurl", headers=tk2, params={"s": "fremd", "i": "102"}).status_code == 404, "TV: fremder Anbieter")
-        # Von außen (über den Reverse-Proxy bzw. fremde Adresse): nur direkt, nichts über die eigene Leitung
+        # Von außen (über den Reverse-Proxy bzw. fremde Adresse): standardmäßig auch durchreichen (https-Seite + http-Anbieter),
+        # in der Verwaltung auf das Heimnetz beschränkbar
+        out = web.get("/api/v1/tv/playurl", headers=dict(tk2, **{"X-Forwarded-For": "8.8.8.8"}), params={"s": S_, "i": "102"}).json()
+        check(out.get("proxy") and web.get("/api/admin/tv", headers=H).json() == {"relayAnywhere": True},
+              "TV: von außen durchreichen (Standard) %r" % out)
+        web.put("/api/admin/tv", headers=H, json={"relayAnywhere": False})
         hits = len(srv.live_hits)
         out = web.get("/api/v1/tv/playurl", headers=dict(tk2, **{"X-Forwarded-For": "8.8.8.8"}), params={"s": S_, "i": "102"}).json()
         check(out.get("proxy") is None and len(out.get("direct") or []) == 2, "TV: von außen kein Durchreichen %r" % out)
         check(web.get(purl, headers={"X-Forwarded-For": "8.8.8.8"}).status_code == 403 and len(srv.live_hits) == hits,
               "TV: Durchreichen von außen gesperrt")
+        check(web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json().get("proxy"), "TV: im Heimnetz weiter")
+        web.put("/api/admin/tv", headers=H, json={"relayAnywhere": True})
         with Peer("8.8.8.8"):
             check(web.get("/api/admin/state").status_code == 403, "Verwaltung von außen gesperrt")
             check(web.put("/api/admin/access", headers=H, json={"anywhere": False}).status_code == 403, "Umschalten von außen gesperrt")
@@ -561,10 +599,12 @@ def run():
         check(web.put("/api/admin/access", headers=H, json={"anywhere": False}).json()["anywhere"] is False, "wieder nur Heimnetz")
         with Peer("8.8.8.8"):
             check(web.get("/api/admin/state").status_code == 403, "wieder gesperrt")
+        web.put("/api/admin/tv", headers=H, json={"relayAnywhere": False})
         with Peer("8.8.8.8"):
             out = web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json()
             check(out.get("proxy") is None and web.get(purl).status_code == 403 and len(srv.live_hits) == hits,
-                  "TV: fremde Adresse ohne Durchreichen %r" % out)
+                  "TV: fremde Adresse ohne Durchreichen (nur Heimnetz) %r" % out)
+        web.put("/api/admin/tv", headers=H, json={"relayAnywhere": True})
         # Picons: Logo (JPEG, ohne Rand) -> PNG 220x132, transparent, zentriert; Cache; Fehlerfälle
         import io
         from PIL import Image
