@@ -2,6 +2,8 @@
 
 package at.streamdock.app.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+import at.streamdock.app.data.Abo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -72,6 +74,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
     var editing by remember { mutableStateOf<PlaylistConfig?>(null) }
     var adding by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<PlaylistConfig?>(null) }
+    var expiryFor by remember { mutableStateOf<PlaylistConfig?>(null) }
     var login by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -168,7 +171,13 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
                             contentAlignment = Alignment.Center,
                         ) { if (on) Text("✓", color = Palette.OnAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                         Spacer(Modifier.width(14.dp))
-                        TwoLines(pl.name, pl.subtitle + if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "")
+                        Column(Modifier.weight(1f)) {
+                            Text(pl.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.height(2.dp))
+                            Text(pl.subtitle + if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "",
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp, color = LocalMuted())
+                            AboLine(pl)
+                        }
                         when {
                             pl.managed -> Badge("verwaltet", Palette.Muted)
                             pl.synced -> Badge("Konto", Palette.Accent)
@@ -297,8 +306,14 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
                     add("Bearbeiten …" to { editing = pl })
                     add((if (pl.synced) "Löschen (auch im Konto)" else "Löschen") to { vm.deletePlaylist(pl) })
                 }
+                add("Abo gültig bis …" to { expiryFor = pl })
+                if (pl.expiresAt != null) add("Abo-Datum löschen" to { vm.setExpiry(pl, null) { err -> if (err != null) vm.showError(err) } })
             },
         ) { menuFor = null }
+    }
+    expiryFor?.let { pl ->
+        TextInputDialog("Abo gültig bis", "TT.MM.JJJJ, z. B. 31.12.2026", pl.expiresAt?.let { Abo.date(it) } ?: "",
+            onDismiss = { expiryFor = null }) { text -> vm.setExpiryText(pl, text) }
     }
     if (adding) PlaylistDialog(null, s, onDismiss = { adding = false }) { cfg, done -> vm.savePlaylist(cfg, done) }
     editing?.let { pl -> PlaylistDialog(pl, s, onDismiss = { editing = null }) { cfg, done -> vm.savePlaylist(cfg, done) } }
@@ -382,3 +397,12 @@ private fun Quality.label() = when (this) {
 
 @Suppress("unused")
 private val lockIcon = Icons.Rounded.Lock
+
+
+/** Abo-Ende unter dem Anbieter: rot und fett, wenn es bald abläuft oder abgelaufen ist. */
+@Composable
+private fun AboLine(pl: PlaylistConfig) {
+    val text = Abo.label(pl.expiresAt) ?: return
+    val due = Abo.status(pl.expiresAt) != Abo.Status.OK
+    Text(text, color = if (due) Palette.Error else Palette.Muted, fontSize = 13.sp, fontWeight = if (due) FontWeight.Bold else FontWeight.Normal)
+}

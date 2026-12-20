@@ -1,0 +1,44 @@
+package at.streamdock
+
+import at.streamdock.app.data.Abo
+import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.sys.localMillis
+import at.streamdock.app.sys.localTime
+import at.streamdock.json.JSONObject
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+
+class AboTest {
+    private val now = localMillis(2026, 12, 20, 10, 0)
+
+    @Test
+    fun parseUndAnzeige() {
+        val exp = Abo.parse("31.12.2026", now)!!
+        val t = localTime(exp * 1000)
+        assertEquals(listOf(2026, 12, 31, 23), listOf(t.year, t.month, t.day, t.hour))
+        assertEquals(exp, Abo.parse("2026-12-31", now))
+        assertEquals(exp, Abo.parse("31.12.26", now))
+        assertEquals(exp, Abo.parse("31.12.", now))
+        assertEquals(2027, localTime(Abo.parse("05.01.", now)!! * 1000).year)   // schon vorbei -> nächstes Jahr
+        assertNull(Abo.parse("  ", now))
+        assertFailsWith<IllegalArgumentException> { Abo.parse("31.02.2027", now) }
+        assertFailsWith<IllegalArgumentException> { Abo.parse("morgen", now) }
+        assertEquals(Abo.Status.SOON, Abo.status(exp, now))
+        assertEquals(12, Abo.daysLeft(exp, now))
+        assertEquals("Abo läuft in 12 Tagen ab (31.12.2026)", Abo.label(exp, now))
+        assertEquals(Abo.Status.EXPIRED, Abo.status(now / 1000 - 60, now))
+        assertEquals("Abo bis 31.12.2027", Abo.label(Abo.parse("31.12.2027", now), now))
+        assertNull(Abo.label(null, now))
+    }
+
+    @Test
+    fun ablaufdatumImJson() {
+        val p = PlaylistConfig("a", "A", PlaylistConfig.Type.XTREAM, expiresAt = 1_800_000_000L)
+        assertEquals(1_800_000_000L, PlaylistConfig.fromJson(JSONObject(p.toJson().toString())).expiresAt)
+        assertNull(PlaylistConfig.fromJson(JSONObject(p.copy(expiresAt = null).toJson().toString())).expiresAt)
+        val server = JSONObject("""{"id":"x","name":"X","type":"xtream","expiresAt":null}""")
+        assertNull(PlaylistConfig.fromServerJson(server).expiresAt)
+    }
+}

@@ -15,6 +15,9 @@ class LocalTime(
 
 expect fun localTime(epochMillis: Long): LocalTime
 
+/** Ortszeit -> Unix-Millisekunden (gregorianisch, Zeitzone des Geräts). */
+expect fun localMillis(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long
+
 /** "20:15" */
 fun hhmm(epochMillis: Long): String = localTime(epochMillis).let { "${pad2(it.hour)}:${pad2(it.minute)}" }
 
