@@ -21,6 +21,14 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app import abo, epg, main, picons, security, updates  # noqa: E402
 from app.security import totp_at  # noqa: E402
+from app import sdcore as _sdcore, tv as _tv  # noqa: E402
+
+_chs = [_sdcore.Channel(str(i), n, category_name=c) for i, n, c in [
+    (1, "DE: Sky Sport 1 HD", "DE | Sport"), (2, "DE: Sky Sport 1 FHD", "DE | Sport"), (3, "AT: Sky Sport 1", "AT | Sport"),
+    (4, "DE: Sky Sport 2 HD", "DE | Sport"), (5, "DE: Sky Sport 1 RAW", "DE | Sport"), (6, "DE: ZDF", "DE | Voll")]]
+_alt = [c.stream_id for c in _tv.alternatives({"catalog": _sdcore.Catalog(_chs)}, _chs[0].norm.key, _chs[0].norm.slot_key,
+                                               _chs[0].category_key, _chs[0].name)]
+assert _alt[0] == "2" and "1" in _alt and "3" in _alt and "4" not in _alt and "6" not in _alt, _alt
 
 fails = []
 
@@ -461,6 +469,23 @@ def run():
         rm = web.post("/api/v1/tv/favorites/remove", headers=tk2, json={"group": "Österreich", "ids": [g0["items"][1]["f"]]}).json()
         home = web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json()
         check(rm == {"removed": 1} and len(home["groups"][0]["items"]) == 1, "TV: entfernen %r" % home)
+        # Andere Quelle wählen (wie in den Apps): Liste mit der aktuellen markiert, Favorit umstellen gilt für alle Geräte
+        fid = home["groups"][0]["items"][0]["f"]
+        alts = web.get("/api/v1/tv/alternatives", headers=tk2, params={"s": S_, "f": fid}).json()
+        check(any(a["i"] == "102" and a["cur"] for a in alts), "TV: Alternativen mit aktueller Quelle %r" % alts)
+        check(web.get("/api/v1/tv/alternatives", headers=tk2, params={"s": S_, "i": "102"}).json()[0]["i"] == "102",
+              "TV: Alternativen ohne Favorit")
+        check(web.get("/api/v1/tv/alternatives", headers=tk2, params={"s": S_, "i": "999"}).status_code == 404, "TV: unbekannter Sender")
+        rl = web.post("/api/v1/tv/favorites/relink", headers=tk2, json={"s": S_, "fav": fid, "i": "106"})
+        home2 = web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json()
+        fd2 = [f for f in web.get("/api/v1/data/favorites", headers=tk2).json()["data"]["favorites"] if f["id"] == fid][0]
+        check(rl.status_code == 200 and [x["i"] for x in home2["groups"][0]["items"]] == ["106"] and fd2["lastStreamId"] == "106"
+              and "2" in fd2["anchorKey"], "TV: Favorit auf andere Quelle umgestellt %r %r" % (home2, fd2))
+        web.post("/api/v1/tv/favorites/relink", headers=tk2, json={"s": S_, "fav": fid, "i": "102"})
+        check([x["i"] for x in web.get("/api/v1/tv/home", headers=tk2, params={"s": S_}).json()["groups"][0]["items"]] == ["102"],
+              "TV: zurück umgestellt")
+        check(web.post("/api/v1/tv/favorites/relink", headers=tk2, json={"s": S_, "fav": "weg", "i": "102"}).status_code == 404,
+              "TV: unbekannter Favorit")
         pinfo = web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json()
         direct = pinfo.get("direct") or []
         check(len(direct) == 2 and direct[0].endswith("/live/oma_x/geheim1/102.m3u8") and direct[1].endswith("/102.ts") and
