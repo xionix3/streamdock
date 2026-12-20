@@ -14,8 +14,10 @@ final class ReviewTour: XCTestCase {
 
     func testTour() {
         continueAfterFailure = true
-        app.launchArguments += ["-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
+        app.launchArguments += ["-AppleLanguages", "(de)", "-AppleLocale", "de_AT", "-sdUiTest", "YES"]
 
+        // Zeitpunkt für den Zuschnitt des Videos (Simulator und Mac haben dieselbe Uhr)
+        print("TOUR-START \(Date().timeIntervalSince1970)")
         XCUIDevice.shared.press(.home)
         pause(3)
         log("App starten")
@@ -23,7 +25,7 @@ final class ReviewTour: XCTestCase {
         pause(5)
 
         log("Demo ansehen")
-        tap("Demo ansehen", fallback: CGVector(dx: 0.5, dy: 0.62))
+        tap("Demo ansehen", fallback: CGVector(dx: 0.5, dy: 0.72))
         pause(7)
 
         log("Favorit abspielen: Kino Klassik")
@@ -131,7 +133,7 @@ final class ReviewTour: XCTestCase {
                 return
             }
         }
-        log("kein Schließen-Knopf – wische nach unten")
+        log("kein Schließen-Knopf – wische nach unten; Knöpfe: " + app.buttons.allElementsBoundByIndex.prefix(20).map { $0.label }.joined(separator: " | "))
         app.swipeDown(velocity: .fast)
     }
 

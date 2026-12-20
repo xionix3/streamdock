@@ -49,6 +49,9 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array de-AT de
           xcrun simctl spawn "$UDID" defaults write -g AppleLocale de_AT
+          # Tipp zum Wischen-Tippen beim ersten Einblenden der Tastatur unterdrücken
+          xcrun simctl spawn "$UDID" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
+          xcrun simctl spawn "$UDID" defaults write com.apple.Preferences KeyboardContinuousPathEnabled -bool false
           xcrun simctl shutdown "$UDID"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
@@ -58,6 +61,7 @@ jobs:
         run: |
           xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/raw.mp4" > "$RUNNER_TEMP/rec.log" 2>&1 &
           REC=$!
+          python3 -c 'import time; print(time.time())' > "$RUNNER_TEMP/rec-start.txt"
           sleep 3
           xcodebuild test-without-building -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
@@ -72,8 +76,12 @@ jobs:
         run: |
           mkdir -p out
           cp "$RUNNER_TEMP/test.log" out/rundgang.log
+          # ab kurz vor dem Rundgang (Start des Test-Runners abschneiden)
+          TS="$(grep -m1 -oE 'TOUR-START [0-9.]+' "$RUNNER_TEMP/test.log" | awk '{print $2}')"
+          OFF="$(python3 -c "import sys; ts='$TS'; rs=float(open('$RUNNER_TEMP/rec-start.txt').read()); print(max(0.0, float(ts) - rs - 1.0) if ts else 0.0)")"
+          echo "Schneide ab $OFF s"
           if command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1; then
-            ffmpeg -loglevel error -y -i "$RUNNER_TEMP/raw.mp4" -vf "scale=720:-2,fps=30" -c:v libx264 -preset veryfast -crf 26 \
+            ffmpeg -loglevel error -y -ss "$OFF" -i "$RUNNER_TEMP/raw.mp4" -vf "scale=720:-2,fps=30" -c:v libx264 -preset veryfast -crf 26 \
               -pix_fmt yuv420p -movflags +faststart -an out/StreamDock-Review.mp4
           else
             cp "$RUNNER_TEMP/raw.mp4" out/StreamDock-Review.mp4
