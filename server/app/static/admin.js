@@ -147,6 +147,7 @@
       if (st.setupRequired) return show("setup");
       if (!st.user) return show("login");
       $("who").textContent = st.user.username;
+      loadServer();
       show("app");
       await reload();
     } catch (e) {
@@ -1441,6 +1442,10 @@
         ? el("p", { class: st.state === "error" ? "msg err" : "muted" }, stateText)
         : el("p", { class: "msg err" }, "Selbst-Update ist noch nicht eingerichtet: einmal am Proxmox-Host „streamdock-sync-update“ ausführen – danach aktualisiert sich der Server selbst."),
     );
+    // Stand auch oben im Kopf: Version, aktuell bzw. neue Version
+    const head = "Version " + (r.version || "–") + (st.latest && st.latest !== r.version ? " · neu: " + st.latest + (r.auto && r.installed ? " (wird installiert)" : "")
+      : st.latest ? " · aktuell" : "");
+    document.querySelectorAll(".ver").forEach((x) => { x.textContent = head; });
     $("srv-auto").checked = !!r.auto;
     $("srv-auto").disabled = !r.installed;
     $("b-srv-now").disabled = !r.installed;

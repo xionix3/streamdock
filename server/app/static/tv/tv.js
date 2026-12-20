@@ -16,6 +16,10 @@
     return null;
   }
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  var VERSION = (function () { var m = document.querySelector('meta[name="sd-version"]'); return m ? m.getAttribute('content') : ''; })();
+  // Fernseher (dort nützt ein Download-Link nichts) – sonst Hinweis auf die Apps für Windows, macOS und Linux
+  var IS_TV = /SmartTV|SMART-TV|Web0S|WebOS|Tizen|VIDAA|HbbTV|BRAVIA|NetCast|AFT[A-Z]|Android TV|GoogleTV|CrKey|Viera|Philips|Hisense/i.test(navigator.userAgent || '');
+  var APPS_URL = 'https://xionix3.github.io/streamdock/#download';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function hhmm(t) { var d = new Date(t * 1000); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -314,12 +318,17 @@
         ? { label: 'Erwachsenen-Inhalte wieder ausblenden', v: 'lock' }
         : { label: 'Erwachsenen-Inhalte zeigen …' + (a.pin ? ' (PIN)' : ''), v: 'unlock' });
     }
-    items.push({ label: 'Passwort ändern', v: 'pw' }, { label: 'Abmelden', v: 'out' });
+    items.push({ label: 'Passwort ändern', v: 'pw' }, { label: 'Apps für Windows, macOS und Linux …', v: 'apps' }, { label: 'Abmelden', v: 'out' });
     var text = !a ? 'Gilt für die Anmeldung auf allen Geräten.'
       : a.visible ? ('Erwachsenen-Inhalte werden gezeigt' + (a.until ? ' bis ' + hhmm(a.until) + ' Uhr.' : ' (auf diesem Fernseher dauerhaft).'))
       : 'Erwachsenen-Inhalte sind ausgeblendet' + (a.pin ? ' – Freischalten mit der PIN aus den Apps.' : '.');
-    choose('Konto: ' + (store('sd.user') || ''), items, function (it) {
+    choose('Konto: ' + (store('sd.user') || '') + (VERSION ? '  ·  StreamDock ' + VERSION : ''), items, function (it) {
       if (!it) { return; }
+      if (it.v === 'apps') {
+        if (!IS_TV) { window.open(APPS_URL, '_blank'); }
+        toast('StreamDock als App für Windows, macOS und Linux (alle Formate, flüssiger): xionix3.github.io/streamdock', 12);
+        return;
+      }
       if (it.v === 'out') {
         later(function () { confirmBox('Abmelden?', 'Dieser Fernseher wird vom Konto abgemeldet.', function (yes) { if (yes) { logout(false); } }); });
       } else if (it.v === 'pw') { later(changePassword); }
@@ -393,7 +402,9 @@
   function updateHead() {
     var src = null;
     for (var i = 0; i < S.sources.length; i++) { if (S.sources[i].id === S.source) { src = S.sources[i]; } }
-    $('acct').textContent = (store('sd.user') || '') + (src ? '  ·  Anbieter: ' + src.name + (S.sources.length > 1 ? '  (' + S.sources.length + ' im Konto)' : '') : '');
+    $('acct').textContent = (store('sd.user') || '') + (src ? '  ·  Anbieter: ' + src.name + (S.sources.length > 1 ? '  (' + S.sources.length + ' im Konto)' : '') : '') +
+      (VERSION ? '  ·  ' + VERSION : '');
+    show('apps', !IS_TV);
   }
   function tick() { var d = new Date(); $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   setInterval(tick, 15000);

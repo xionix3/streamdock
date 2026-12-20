@@ -1931,6 +1931,7 @@ def _versioned(html: str, files, tag: str) -> str:
 def admin_page(_ip: str = Depends(admin_network)):
     with open(os.path.join(_STATIC, "admin.html"), encoding="utf-8") as fh:
         html = _versioned(fh.read(), ("/admin/admin.js", "/admin/qrcode.js", "/admin/favicon.png"), UI_HASH)
+    html = html.replace("__SD_VERSION__", VERSION)
     return Response(html, media_type="text/html; charset=utf-8", headers=SECURITY_HEADERS)
 
 
@@ -2027,6 +2028,7 @@ TV_HEADERS = {
 def tv_page():
     with open(os.path.join(_TV, "index.html"), encoding="utf-8") as fh:
         html = _versioned(fh.read(), ("/tv/tv.css", "/tv/tv.js", "/tv/mpegts.js", "/tv/favicon.png"), UI_HASH)
+    html = html.replace("__SD_VERSION__", VERSION)
     return Response(html, media_type="text/html; charset=utf-8", headers=TV_HEADERS)
 
 

@@ -217,6 +217,10 @@ def run():
         check(root.status_code in (302, 307) and root.headers.get("location") == "/tv", "Startseite = Fernsehen, Verwaltung unter /admin")
         check('href="/admin"' in web.get("/tv").text, "Weg zur Verwaltung auf der TV-Anmeldung")
         check("liveBufferLatencyChasing: false" in web.get("/tv/tv.js").text, "TV-Player springt nicht zum Live-Rand (sonst Ruckeln)")
+        tvp = web.get("/tv").text
+        check("__SD_VERSION__" not in tvp and "__SD_VERSION__" not in page and 'name="sd-version" content="' in tvp,
+              "Version auf /tv und in der Verwaltung sichtbar")
+        check("xionix3.github.io/streamdock" in tvp, "Hinweis auf die Apps für Windows, macOS und Linux")
 
         # CSRF: ohne Header keine Änderungen
         check(web.post("/api/admin/users", json={"username": "x", "password": "123456"}).status_code == 403, "CSRF-Header nötig")

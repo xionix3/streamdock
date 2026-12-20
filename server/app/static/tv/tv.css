@@ -32,9 +32,11 @@ body { font-family: "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; color:
 #brand { color: #4fc3f7; letter-spacing: 1px; position: absolute; left: 0; top: 10px; }
 #acct { color: #8e98a3; position: absolute; right: 230px; top: 12px; font-size: 22px; }
 #clock { position: absolute; right: 0; top: 0; font-size: 38px; }
-#rail { position: absolute; left: 0; top: 0; width: 120px; height: 1080px; z-index: 5; }
+#rail { position: absolute; left: 0; top: 0; width: 120px; height: 1080px; z-index: 5; overflow: hidden; }
 #rail.open { width: 520px; background: linear-gradient(90deg, rgba(13,15,19,0.97) 60%, rgba(13,15,19,0)); }
-.ritem { position: absolute; left: 34px; height: 64px; width: 460px; border-radius: 32px; }
+/* geschlossen nur so breit wie das Symbol – sonst fängt die unsichtbare Zeile Klicks auf Suche und Liste ab (z. B. „Konto“) */
+.ritem { position: absolute; left: 34px; height: 64px; width: 64px; border-radius: 32px; }
+#rail.open .ritem { width: 460px; }
 .ritem svg { position: absolute; left: 10px; top: 10px; width: 44px; height: 44px; fill: none; stroke: #eef0f3; stroke-width: 2.4; }
 .ritem span { position: absolute; left: 86px; top: 14px; font-size: 30px; color: #8e98a3; display: none; white-space: nowrap; }
 #rail.open .ritem span { display: block; }
@@ -136,3 +138,5 @@ body { font-family: "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; color:
 #busy { position: absolute; left: 760px; top: 440px; width: 400px; height: 120px; line-height: 120px; text-align: center;
   font-size: 30px; background: #171a20; border-radius: 20px; z-index: 45; }
 #lform a { color: inherit; text-decoration: underline; }
+#apps { position: absolute; left: 50%; margin-left: -260px; width: 520px; top: 1034px; text-align: center; font-size: 22px; color: #4fc3f7; text-decoration: none; }
+#apps:hover { text-decoration: underline; }
