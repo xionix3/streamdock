@@ -1,63 +1,52 @@
-Gerät: sdk_google_atv_x86 · Android 9 · heapsize 384m · heapgrowthlimit 
+Gerät: sdk_google_atv_x86 · Android 9 · heapsize 256m · heapgrowthlimit 128m
 installiert
 == 1. Frischer Start (ohne Anbieter)
-[start] 30s:  Java Heap: 11276; TOTAL: 95579 TOTAL SWAP PSS: 0;
-ABSTURZ/FEHLER:
-12-20 15:46:28.918  3834  3868 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+[start] 30s:  Java Heap: 11268; TOTAL: 101723 TOTAL SWAP PSS: 0;
 [start] ok nach 30s
 == 2. Anbieter eintragen und laden
-[laden] 30s:  Java Heap: 9316; TOTAL: 93568 TOTAL SWAP PSS: 0;
-[laden] 60s:  Java Heap: 9312; TOTAL: 93427 TOTAL SWAP PSS: 0;
-[laden] 90s:  Java Heap: 9308; TOTAL: 93429 TOTAL SWAP PSS: 0;
-[laden] 120s:  Java Heap: 9308; TOTAL: 93465 TOTAL SWAP PSS: 0;
-[laden] 150s:  Java Heap: 9308; TOTAL: 93586 TOTAL SWAP PSS: 0;
-[laden] 180s:  Java Heap: 9308; TOTAL: 93494 TOTAL SWAP PSS: 0;
-[laden] 210s:  Java Heap: 9308; TOTAL: 93597 TOTAL SWAP PSS: 0;
-[laden] 240s:  Java Heap: 9308; TOTAL: 93493 TOTAL SWAP PSS: 0;
-[laden] 270s:  Java Heap: 9308; TOTAL: 93609 TOTAL SWAP PSS: 0;
-[laden] 300s:  Java Heap: 9308; TOTAL: 93618 TOTAL SWAP PSS: 0;
-[laden] 330s:  Java Heap: 9308; TOTAL: 93529 TOTAL SWAP PSS: 0;
-[laden] 360s:  Java Heap: 9308; TOTAL: 93524 TOTAL SWAP PSS: 0;
-[laden] 390s:  Java Heap: 9308; TOTAL: 93531 TOTAL SWAP PSS: 0;
-[laden] 420s:  Java Heap: 9308; TOTAL: 93531 TOTAL SWAP PSS: 0;
-ABSTURZ/FEHLER:
-12-20 15:46:28.918  3834  3868 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
-12-20 15:51:23.072  4183  4212 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
-12-20 15:51:53.184  4235  4264 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+[laden] 30s:  Java Heap: 229420; TOTAL: 352949 TOTAL SWAP PSS: 0;
+[laden] 60s:  Java Heap: 195132; TOTAL: 294384 TOTAL SWAP PSS: 0;
+[laden] 90s:  Java Heap: 194608; TOTAL: 289596 TOTAL SWAP PSS: 0;
+[laden] 120s:  Java Heap: 194604; TOTAL: 289929 TOTAL SWAP PSS: 0;
+[laden] 150s:  Java Heap: 194604; TOTAL: 289921 TOTAL SWAP PSS: 0;
+[laden] 180s:  Java Heap: 194604; TOTAL: 289873 TOTAL SWAP PSS: 0;
+[laden] 210s:  Java Heap: 194576; TOTAL: 289843 TOTAL SWAP PSS: 0;
+[laden] 240s:  Java Heap: 194576; TOTAL: 289412 TOTAL SWAP PSS: 0;
+[laden] 270s:  Java Heap: 194572; TOTAL: 289348 TOTAL SWAP PSS: 0;
+[laden] 300s:  Java Heap: 194576; TOTAL: 289391 TOTAL SWAP PSS: 0;
+[laden] 330s:  Java Heap: 194572; TOTAL: 289567 TOTAL SWAP PSS: 0;
+[laden] 360s:  Java Heap: 194568; TOTAL: 289543 TOTAL SWAP PSS: 0;
+[laden] 390s:  Java Heap: 194572; TOTAL: 289903 TOTAL SWAP PSS: 0;
+[laden] 420s:  Java Heap: 194572; TOTAL: 289915 TOTAL SWAP PSS: 0;
 [laden] ok nach 420s
 == 3. Neustart mit Zwischenspeicher
-[neustart] 30s:  Java Heap: 9984; TOTAL: 53632 TOTAL SWAP PSS: 0;
-[neustart] 60s:  Java Heap: 8776; TOTAL: 51927 TOTAL SWAP PSS: 0;
-[neustart] 90s:  Java Heap: 8780; TOTAL: 51904 TOTAL SWAP PSS: 0;
-[neustart] 120s:  Java Heap: 8776; TOTAL: 51903 TOTAL SWAP PSS: 0;
-[neustart] 150s:  Java Heap: 8776; TOTAL: 52012 TOTAL SWAP PSS: 0;
-[neustart] 180s:  Java Heap: 8776; TOTAL: 52034 TOTAL SWAP PSS: 0;
-[neustart] 210s:  Java Heap: 8776; TOTAL: 51933 TOTAL SWAP PSS: 0;
-[neustart] 240s:  Java Heap: 8776; TOTAL: 51941 TOTAL SWAP PSS: 0;
-ABSTURZ/FEHLER:
-12-20 15:54:53.402  4441  4470 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+[neustart] 30s:  Java Heap: 216128; TOTAL: 306646 TOTAL SWAP PSS: 0;
+[neustart] 60s:  Java Heap: 200984; TOTAL: 273172 TOTAL SWAP PSS: 0;
+[neustart] 90s:  Java Heap: 200992; TOTAL: 264415 TOTAL SWAP PSS: 0;
+[neustart] 120s:  Java Heap: 200984; TOTAL: 264417 TOTAL SWAP PSS: 0;
+[neustart] 150s:  Java Heap: 200980; TOTAL: 264153 TOTAL SWAP PSS: 0;
+[neustart] 180s:  Java Heap: 200980; TOTAL: 264154 TOTAL SWAP PSS: 0;
+[neustart] 210s:  Java Heap: 200980; TOTAL: 264140 TOTAL SWAP PSS: 0;
+[neustart] 240s:  Java Heap: 200980; TOTAL: 264117 TOTAL SWAP PSS: 0;
 [neustart] ok nach 240s
 == 4. Sender aktualisieren
-[aktualisieren] 30s:  Java Heap: 8780; TOTAL: 52053 TOTAL SWAP PSS: 0;
-[aktualisieren] 60s:  Java Heap: 8780; TOTAL: 51966 TOTAL SWAP PSS: 0;
-[aktualisieren] 90s:  Java Heap: 8780; TOTAL: 51970 TOTAL SWAP PSS: 0;
-[aktualisieren] 120s:  Java Heap: 8780; TOTAL: 51974 TOTAL SWAP PSS: 0;
-[aktualisieren] 150s:  Java Heap: 8780; TOTAL: 52085 TOTAL SWAP PSS: 0;
-[aktualisieren] 180s:  Java Heap: 8780; TOTAL: 52085 TOTAL SWAP PSS: 0;
-[aktualisieren] 210s:  Java Heap: 8780; TOTAL: 52079 TOTAL SWAP PSS: 0;
-[aktualisieren] 240s:  Java Heap: 8780; TOTAL: 52083 TOTAL SWAP PSS: 0;
-[aktualisieren] 270s:  Java Heap: 8780; TOTAL: 52082 TOTAL SWAP PSS: 0;
-[aktualisieren] 300s:  Java Heap: 8780; TOTAL: 52083 TOTAL SWAP PSS: 0;
-[aktualisieren] 330s:  Java Heap: 8780; TOTAL: 52083 TOTAL SWAP PSS: 0;
-[aktualisieren] 360s:  Java Heap: 8776; TOTAL: 52078 TOTAL SWAP PSS: 0;
-[aktualisieren] 390s:  Java Heap: 8780; TOTAL: 52082 TOTAL SWAP PSS: 0;
-[aktualisieren] 420s:  Java Heap: 8780; TOTAL: 52091 TOTAL SWAP PSS: 0;
+[aktualisieren] 30s:  Java Heap: 267348; TOTAL: 333844 TOTAL SWAP PSS: 0;
+[aktualisieren] 60s: 
+[aktualisieren] 90s: 
+[aktualisieren] 120s: 
+[aktualisieren] App nach 150s BEENDET
 ABSTURZ/FEHLER:
-12-20 15:54:53.402  4441  4470 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
-12-20 15:58:53.516  4591  4620 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
-[aktualisieren] ok nach 420s
+Abgefangener Fehler
+Zeit: 2026-12-20 16:25:28
+App: 1.1.1 (1)
+Gerät: unknown sdk_google_atv_x86, Android 9 (API 28)
+Speicher: 249 / 256 MB
+
+java.lang.OutOfMemoryError: Failed to allocate a 24 byte allocation with 0 free bytes and 0B until OOM, max allowed footprint 268435456, growth limit 268435456
+	at at.streamdock.core.NameNormalizer.rawTokens(NameNormalizer.kt:71)
+	at at.streamdock.core.NameNormalizer.normalize(NameNormalizer.kt:86)
+	at at.streamdock.core.Catalog$Companion.index(Catalog.kt:10)
+	at at.streamdock.app.ui.AppViewModel$applyCatalog$indexed$1$1$1$1.invokeSuspend(AppViewModel.kt:314)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
 == 5. Bereiche öffnen
-ABSTURZ/FEHLER:
-12-20 15:54:53.402  4441  4470 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
-12-20 15:58:53.516  4591  4620 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
 ERGEBNIS: FEHLGESCHLAGEN
