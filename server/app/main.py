@@ -15,6 +15,7 @@ import logging
 import os
 import re
 import secrets
+import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -650,7 +651,30 @@ def upload_crash(body: CrashIn, u=Depends(current_user), x_device: Optional[str]
         c.execute("INSERT INTO crash_reports (user_id, device, version, text, created_at) VALUES (?,?,?,?,?)",
                   (u["id"], (x_device or "")[:80], (body.version or "")[:40], body.text, db.now()))
         c.execute("DELETE FROM crash_reports WHERE id NOT IN (SELECT id FROM crash_reports ORDER BY id DESC LIMIT 200)")
+        s = abo.settings(c)
+    if s["crash_mail"] == "1" and s["smtp_host"].strip() and s["abo_mail_to"].strip():
+        user = u["display_name"] if "display_name" in u.keys() and u["display_name"] else u["username"]
+        threading.Thread(target=_crash_mail, args=(s, user, (x_device or "")[:80], (body.version or "")[:40], body.text),
+                         daemon=True).start()
     return Response(status_code=204)
+
+
+_crash_mailed = [0.0]
+
+
+def _crash_mail(s, user: str, device: str, version: str, text: str) -> None:
+    """Neuer Absturzbericht -> Mail an den Admin (höchstens alle 10 Minuten eine, sonst Postfach voll)."""
+    if time.time() - _crash_mailed[0] < 600:
+        return
+    _crash_mailed[0] = time.time()
+    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "Absturz")
+    body = ("Neuer Absturzbericht aus einer StreamDock-App.\n\nBenutzer: %s\nGerät: %s\nVersion: %s\n\n%s\n\n"
+            "Alle Berichte: Verwaltung → Fehlerberichte. Weitere Berichte in den nächsten 10 Minuten kommen ohne Mail dazu.\n"
+            % (user, device or "?", version or "?", text[:8000]))
+    try:
+        abo.send_mail(s, "StreamDock: %s – %s (%s)" % (first[:80], user, device or "?"), body)
+    except Exception as e:  # pragma: no cover - Mailserver nicht erreichbar
+        log.warning("Absturz-Mail nicht verschickt: %s", e)
 
 
 def _get_data(user_id: int, name: str) -> dict:
@@ -1424,6 +1448,7 @@ class AboSettingsIn(BaseModel):
     mailTo: str = Field(default="", max_length=200)
     auto: bool = True
     mailUsers: bool = False
+    crashMail: bool = True
     smtpHost: str = Field(default="", max_length=200)
     smtpPort: int = Field(default=587, ge=1, le=65535)
     smtpSecurity: str = Field(default="starttls", pattern="^(starttls|ssl|none)$")
@@ -1454,7 +1479,8 @@ def admin_abo_settings(body: AboSettingsIn, _a=Depends(admin_user)):
     vals = {
         "abo_warn_days": body.warnDays, "abo_remind_days": body.remindDays, "abo_mail": "1" if body.mail else "0",
         "abo_mail_to": body.mailTo.strip(), "abo_auto": "1" if body.auto else "0",
-        "abo_mail_users": "1" if body.mailUsers else "0", "smtp_host": body.smtpHost.strip(),
+        "abo_mail_users": "1" if body.mailUsers else "0", "crash_mail": "1" if body.crashMail else "0",
+        "smtp_host": body.smtpHost.strip(),
         "smtp_port": body.smtpPort, "smtp_security": body.smtpSecurity, "smtp_user": body.smtpUser.strip(),
         "smtp_from": body.smtpFrom.strip(), "smtp_tls_name": body.smtpTlsName.strip(),
     }

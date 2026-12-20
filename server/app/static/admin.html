@@ -248,6 +248,7 @@
         <label class="check"><input type="checkbox" id="abo-mail"> Per Mail erinnern</label>
         <div id="abo-mail-box">
           <label class="check"><input type="checkbox" id="abo-users"> Benutzer dürfen sich selbst erinnern lassen (schalten sie in der App unter Einstellungen → StreamDock-Konto ein; nur ihre eigenen Abos)</label>
+          <label class="check"><input type="checkbox" id="crash-mail"> Absturzberichte der Apps auch per Mail an mich (höchstens alle 10 Minuten)</label>
           <label for="abo-to">An (deine Adresse)</label>
           <input id="abo-to" type="email" name="sd-abo-to" autocomplete="off" placeholder="du@example.org">
           <div class="grid2">
@@ -323,7 +324,7 @@
     <div id="tab-crashes" class="hidden">
       <div class="toolbar">
         <button id="b-clear-crashes">Alle löschen</button>
-        <span class="muted">Abstürze der App werden hier automatisch gemeldet (wenn ein Konto angemeldet ist).</span>
+        <span class="muted">Abstürze der Apps landen hier automatisch (mit angemeldetem Konto) – auch wenn Android die App wegen Speichermangel beendet oder sie hängt. Per Mail: Abos → „Absturzberichte … per Mail“.</span>
       </div>
       <div id="crashes"></div>
     </div>

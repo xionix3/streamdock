@@ -184,6 +184,27 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     private val safe = CoroutineExceptionHandler { _, e ->
         runCatching { platform.writeCrash("Abgefangener Fehler", e) }
         _state.update { it.copy(busy = false, status = null, error = "Interner Fehler: ${e.message ?: (e::class.simpleName ?: "Fehler")}") }
+        sendCaughtNow()
+    }
+    private var lastCaughtSent = 0L
+
+    /** Abgefangene Fehler gleich melden (die App läuft ja weiter) – höchstens einmal pro Minute. */
+    private fun sendCaughtNow() {
+        val acc = settings.account ?: return
+        val now = currentTimeMillis()
+        if (now - lastCaughtSent < 60_000) return
+        lastCaughtSent = now
+        viewModelScope.launch {
+            try {
+                val text = platform.readCrash() ?: return@launch
+                withContext(ioDispatcher) { repo.sync(acc).sendCrash(text, platform.versionName) }
+                platform.clearCrash()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                // nicht gemeldet: bleibt gespeichert und geht beim nächsten Start raus
+            }
+        }
     }
 
     // EPG (Jetzt/Danach) – nur für sichtbare Sender, zwischengespeichert
