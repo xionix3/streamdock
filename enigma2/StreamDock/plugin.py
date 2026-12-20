@@ -41,6 +41,7 @@ from twisted.internet import threads  # noqa: E402
 
 import json  # noqa: E402
 
+import sdabo  # noqa: E402
 import sdaccount  # noqa: E402
 import sdbox  # noqa: E402
 import sdcore  # noqa: E402
@@ -74,6 +75,10 @@ cfg.acc_pass = ConfigPassword(default="", fixed_size=False)
 cfg.acc_token = ConfigText(default="", fixed_size=False)
 cfg.acc_name = ConfigText(default="", fixed_size=False)
 cfg.acc_sources = ConfigText(default="[]", fixed_size=False)
+cfg.abo_auto = ConfigText(default="", fixed_size=False)       # Abo bis (Unix-Sekunden) – vom Anbieter gemeldet (eigener Zugang)
+cfg.abo_manual = ConfigText(default="", fixed_size=False)     # an der Box eingetragen (eigener Zugang) – hat Vorrang
+cfg.abo_remind = ConfigYesNo(default=True)
+cfg.abo_reminded = ConfigText(default="", fixed_size=False)   # Tag der letzten Abo-Prüfung (JJJJ-MM-TT)
 
 
 def _source_choices():
@@ -88,8 +93,9 @@ cfg.acc_source = ConfigSelection(default=_source_choices()[0][0], choices=_sourc
 
 
 def set_sources(sources):
-    """Anbieter des Kontos übernehmen ([{id, name}]) – gewählter bleibt, wenn es ihn noch gibt. -> geändert?"""
-    new = json.dumps([{"id": x.get("id"), "name": x.get("name")} for x in sources])
+    """Anbieter des Kontos übernehmen ([{id, name, expiresAt}]) – gewählter bleibt, wenn es ihn noch gibt. -> geändert?"""
+    new = json.dumps([{"id": x.get("id"), "name": x.get("name"), "expiresAt": sdabo.to_int(x.get("expiresAt"))}
+                      for x in sources])
     if new == cfg.acc_sources.value:
         return False
     cfg.acc_sources.value = new
@@ -107,6 +113,93 @@ def set_sources(sources):
 
 def source_name(sid=None):
     return dict(_source_choices()).get(cfg.acc_source.value if sid is None else sid) or ""
+
+
+# ------------------------------------------------------------------ Abo-Laufzeit
+def _acc_source_list():
+    try:
+        return json.loads(cfg.acc_sources.value or "[]")
+    except Exception:
+        return []
+
+
+def current_expiry():
+    """Abo gültig bis (Unix-Sekunden) für den Zugang dieser Box, None = unbekannt."""
+    if cfg.source.value == "account":
+        if not cfg.acc_token.value:
+            return None
+        s = next((x for x in _acc_source_list() if x.get("id") == cfg.acc_source.value), None)
+        return sdabo.to_int(s.get("expiresAt")) if s else None
+    return sdabo.to_int(cfg.abo_manual.value) or sdabo.to_int(cfg.abo_auto.value)
+
+
+def remember_expiry(exp, sid=None):
+    """Vom Konto bzw. Anbieter gemeldetes Ablaufdatum merken."""
+    if cfg.source.value == "account":
+        lst = _acc_source_list()
+        sid = sid or cfg.acc_source.value
+        for x in lst:
+            if x.get("id") == sid:
+                x["expiresAt"] = sdabo.to_int(exp)
+        cfg.acc_sources.value = json.dumps(lst)
+        cfg.acc_sources.save()
+    else:
+        cfg.abo_auto.value = str(sdabo.to_int(exp) or "")
+        cfg.abo_auto.save()
+
+
+def abo_short():
+    """Kurzer Hinweis für die Kopfzeile, nur wenn das Abo bald abläuft bzw. abgelaufen ist."""
+    exp = current_expiry()
+    st = sdabo.status(exp)
+    if st == sdabo.EXPIRED:
+        return "Abo abgelaufen"
+    if st == sdabo.SOON:
+        d = sdabo.days_left(exp)
+        return "Abo läuft morgen ab" if d == 1 else "Abo noch %d Tage" % d
+    return ""
+
+
+def enter_expiry(session, done=None):
+    """MENÜ → Abo: Ablaufdatum eintragen (Konto: am Server, sonst an der Box). Leer = Eintrag löschen."""
+    exp = current_expiry()
+
+    def say(text, ok=True):
+        session.open(MessageBox, text, MessageBox.TYPE_INFO if ok else MessageBox.TYPE_ERROR, timeout=10)
+
+    def finish():
+        configfile.save()
+        if done:
+            done()
+
+    def got(text):
+        if text is None:
+            return
+        try:
+            new = sdabo.parse(text)
+        except ValueError as e:
+            return say(str(e), False)
+        if cfg.source.value == "account":
+            if not cfg.acc_token.value:
+                return say("Erst am StreamDock-Konto anmelden (Einstellungen → BLAU).", False)
+            acc = sdaccount.Account(cfg.acc_server.value, cfg.acc_token.value)
+            sid = cfg.acc_source.value
+
+            def ok(src):
+                remember_expiry((src or {}).get("expiresAt"), sid)
+                finish()
+                say(sdabo.label(current_expiry()) or "Abo-Datum gelöscht.")
+
+            threads.deferToThread(acc.set_expiry, sid, new).addCallbacks(
+                ok, lambda err: say("Nicht gespeichert: " + _msg(err), False))
+        else:
+            cfg.abo_manual.value = str(new or "")
+            cfg.abo_manual.save()
+            finish()
+            say(sdabo.label(current_expiry()) or "Abo-Datum gelöscht.")
+
+    session.openWithCallback(got, VirtualKeyBoard, title="Abo gültig bis (TT.MM.JJJJ, leer = löschen)",
+                             text=sdabo.date(exp) if exp else "")
 cfg.plugin_update = ConfigSelection(default="ask", choices=[
     ("ask", "beim Start prüfen und nachfragen"), ("auto", "beim Start automatisch installieren"), ("off", "aus")])
 cfg.vod_lang = ConfigSelection(default="de", choices=sdlang.choices())
@@ -276,6 +369,8 @@ def run_update(on_done=None):
         cfg.laststatus.value = text
         if stats.get("favVersion") is not None:
             cfg.fav_version.value = str(stats["favVersion"])
+        if "expiresAt" in stats and settings.get("source") == cfg.source.value:
+            remember_expiry(stats["expiresAt"], settings.get("acc_source"))
         for c in (cfg.lastrun, cfg.laststatus, cfg.fav_version):
             c.save()
         configfile.save()
@@ -914,12 +1009,7 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
             MessageBox.TYPE_YESNO)
 
     def update_account(self):
-        if cfg.source.value == "account" and cfg.acc_token.value:
-            n = len([c for c in _source_choices() if c[0]])
-            self["account"].setText("%s  ·  Anbieter: %s%s" % (cfg.acc_name.value or cfg.acc_user.value, source_name() or "–",
-                                                              ("  (%d im Konto)" % n) if n > 1 else ""))
-        else:
-            self["account"].setText("Eigener Zugang")
+        show_account(self["account"])
 
     def refresh_sources(self):
         """Anbieter des Kontos neu holen (neue in der Verwaltung angelegt?) – höchstens stündlich."""
@@ -1805,6 +1895,8 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
             lst.append(("Konto-Passwort ändern …", "password"))
         else:
             lst.append(("Mit Handy anmelden (QR-Code) …", "pair"))
+        abo = sdabo.label(current_expiry())
+        lst.append((("%s – ändern …" % abo) if abo else "Abo-Ablauf eintragen …", "abo"))
         lst.append(("Einstellungen", "setup"))
         self.session.openWithCallback(self._menu, ChoiceBox, title="StreamDock – Optionen", list=lst)
 
@@ -1829,6 +1921,8 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
             self.render(keep=True)
         elif what == "password":
             change_account_password(self.session)
+        elif what == "abo":
+            enter_expiry(self.session, lambda: self._closed or self.update_account())
         elif what == "pair":
             self.openPair()
         elif what == "update":
@@ -1866,11 +1960,19 @@ StreamDockHome = StreamDockMain
 
 
 def account_text():
+    abo = abo_short()
     if cfg.source.value == "account" and cfg.acc_token.value:
         n = len([c for c in _source_choices() if c[0]])
         return "%s  ·  Anbieter: %s%s" % (cfg.acc_name.value or cfg.acc_user.value, source_name() or "–",
-                                          ("  (%d im Konto)" % n) if n > 1 else "")
-    return "Eigener Zugang"
+                                          ("  ·  " + abo) if abo else ("  (%d im Konto)" % n) if n > 1 else "")
+    return "Eigener Zugang" + (("  ·  " + abo) if abo else "")
+
+
+def show_account(label):
+    """Kopfzeile rechts oben – rot, wenn das Abo bald abläuft bzw. abgelaufen ist."""
+    label.setText(account_text())
+    if label.instance is not None:
+        label.instance.setForegroundColor(gRGB(sdskin.C_ALERT if abo_short() else sdskin.C_DIM))
 
 
 class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
@@ -1928,7 +2030,7 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
     # ------------------------------------------------------------ Laden
     def start(self):
         self["brand"].setText("STREAMDOCK  ·  ALLE SENDER")
-        self["account"].setText(account_text())
+        show_account(self["account"])
         self["cats_title"].setText("Kategorien")
         self["key_red"].setText("Filter")
         self["key_yellow"].setText("Vorschau")
@@ -2617,6 +2719,9 @@ HELP = {
                         "gewählten Kategorien (Sender, Filme, Serien) oder beides.",
     "Filme & Serien: Sprache zuerst": "Diese Sprache steht bei Kategorien, Filmen und Serien oben.",
     "Serien je Kategorie höchstens": "Wie viele Serien je Kategorie mit allen Folgen angelegt werden.",
+    "Abo-Erinnerung vor Ablauf": "Einmal am Tag ein Hinweis am Fernseher, wenn das Abo in weniger als 30 Tagen abläuft "
+                                 "oder abgelaufen ist. Das Datum kommt vom Konto bzw. vom Anbieter oder wird in StreamDock "
+                                 "unter MENÜ → Abo eingetragen.",
     "Plugin-Updates": "Beim Start der Box und beim Öffnen von StreamDock nach einer neuen Version suchen (über deinen StreamDock-Server bzw. ohne Konto direkt bei GitHub).",
 }
 
@@ -2742,7 +2847,10 @@ class StreamDockSetup(ConfigListScreen, Screen):
     def describe(self):
         cur = self["config"].getCurrent()
         if cur:
-            self["description"].setText(HELP.get(cur[0]) or (HELP.get("Liste") if cur[0].startswith("Liste: ") else "") or "")
+            text = HELP.get(cur[0]) or (HELP.get("Liste") if cur[0].startswith("Liste: ") else "") or ""
+            if cur[0] == "Abo-Erinnerung vor Ablauf":
+                text += "  Jetzt: " + (sdabo.label(current_expiry()) or "kein Datum bekannt") + "."
+            self["description"].setText(text)
 
     def buildList(self):
         lst = [getConfigListEntry("Zugang", cfg.source)]
@@ -2778,6 +2886,7 @@ class StreamDockSetup(ConfigListScreen, Screen):
         lst += [getConfigListEntry("Filme & Serien: Sprache zuerst", cfg.vod_lang),
                 getConfigListEntry("Serien je Kategorie höchstens", cfg.series_limit)]
         lst.append(getConfigListEntry("Plugin-Updates", cfg.plugin_update))
+        lst.append(getConfigListEntry("Abo-Erinnerung vor Ablauf", cfg.abo_remind))
         if cfg.autoupdate.value == "daily":
             lst.append(getConfigListEntry("Uhrzeit", cfg.time))
         self["config"].list = lst
@@ -2946,6 +3055,7 @@ class AutoUpdater(object):
         self.fav_checking = False
         self.next_epg = time.time() + 150                   # EPG der Box ca. 3 Minuten nach dem Start füllen
         self.preloaded = False
+        self.abo_checking = False
 
     def check_epg(self):
         """Programm vom Server alle 6 Stunden ins EPG der Box schreiben."""
@@ -3014,8 +3124,44 @@ class AutoUpdater(object):
             except Exception as e:  # pragma: no cover
                 print("[StreamDock] Erinnerung:", e)
 
+    def check_abo(self):
+        """Einmal am Tag (nicht im Standby): Hinweis, wenn das Abo bald abläuft bzw. abgelaufen ist."""
+        if not cfg.abo_remind.value or self.abo_checking or time.time() < self.started + 180 or not is_configured():
+            return
+        today = time.strftime("%Y-%m-%d")
+        if cfg.abo_reminded.value == today or _in_standby():
+            return
+
+        def remind(*_):
+            self.abo_checking = False
+            cfg.abo_reminded.value = today
+            cfg.abo_reminded.save()
+            configfile.save()
+            exp = current_expiry()
+            if sdabo.status(exp) in (sdabo.SOON, sdabo.EXPIRED):
+                try:
+                    from Tools import Notifications
+                    Notifications.AddNotification(MessageBox, sdabo.reminder(
+                        source_name() if cfg.source.value == "account" else "", exp), type=MessageBox.TYPE_INFO, timeout=30)
+                except Exception as e:  # pragma: no cover
+                    print("[StreamDock] Abo-Erinnerung:", e)
+
+        if cfg.source.value == "account" and cfg.acc_token.value:     # aktuelles Datum vom Konto holen
+            self.abo_checking = True
+            acc = sdaccount.Account(cfg.acc_server.value, cfg.acc_token.value)
+
+            def got(me):
+                if set_sources(me.get("sources") or []):
+                    configfile.save()
+                remind()
+
+            threads.deferToThread(acc.me).addCallbacks(got, remind)
+        else:
+            remind()
+
     def check(self):
         self.check_hints()
+        self.check_abo()
         self.check_plugin_update()
         self.check_favorites()
         self.check_epg()

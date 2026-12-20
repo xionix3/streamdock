@@ -10,6 +10,7 @@ import os
 import time
 import uuid
 
+import sdabo
 import sdaccount
 import sdbouquets
 import sdcore
@@ -64,8 +65,9 @@ def parse_custom(text):
 class Provider(object):
     """Einheitlicher Zugriff auf den Anbieter: eigener Zugang (Xtream/M3U/Datei) oder aus dem StreamDock-Konto."""
 
-    def __init__(self, xt=None, m3u=None, fmt="ts", source_id=None, account=None):
+    def __init__(self, xt=None, m3u=None, fmt="ts", source_id=None, account=None, expires_at=None):
         self.xt, self.m3u, self.fmt, self.source_id, self.account = xt, m3u, fmt, source_id, account
+        self.expires_at = expires_at        # Abo gültig bis (Unix-Sekunden) – vom Konto bzw. vom Anbieter, None = unbekannt
         self._live = None
 
     def live_channels(self):
@@ -106,14 +108,12 @@ class Provider(object):
 
 
 def _xtream_or_m3u(server, user, pw, m3u, fmt, **kw):
-    if server and user:
-        xt = sdfetch.Xtream(server, user, pw)
-        xt.authenticate()
-        return Provider(xt=xt, fmt=fmt, **kw)
-    x = sdfetch.xtream_from_link(m3u or "")
+    x = (server, user, pw) if server and user else sdfetch.xtream_from_link(m3u or "")
     if x:
         xt = sdfetch.Xtream(*x)
-        xt.authenticate()
+        info = xt.authenticate()
+        if "expires_at" not in kw:                       # Konto: der Server weiß es (auch von Hand eingetragen)
+            kw["expires_at"] = sdabo.from_xtream(info)
         return Provider(xt=xt, fmt=fmt, **kw)
     return Provider(m3u=m3u, fmt=fmt, **kw)
 
@@ -131,7 +131,7 @@ def open_provider(settings):
             raise IOError("Im Konto ist noch kein Anbieter – in der Verwaltung zuweisen")
         server = s.get("server", "") if s.get("type") == "xtream" else ""
         return _xtream_or_m3u(server, s.get("username", ""), s.get("password", ""), s.get("m3uUrl", ""), fmt,
-                              source_id=s.get("id"), account=acc)
+                              source_id=s.get("id"), account=acc, expires_at=sdabo.to_int(s.get("expiresAt")))
     if src == "file":
         try:
             with open(settings.get("link_file", "/etc/enigma2/streamdock-link.txt"), encoding="utf-8") as fh:
@@ -483,6 +483,7 @@ def run(settings, state_dir=STATE_DIR, e2_dir=sdbouquets.E2_DIR, epg_dir=sdbouqu
     stats["bouquets"] = len(files)
     stats["entries"] = sum(len([e for e in entries if e[1]]) for _, entries in out)
     stats["seconds"] = round(time.time() - t0, 1)
+    stats["expiresAt"] = prov.expires_at
     return stats
 
 
