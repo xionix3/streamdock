@@ -10,7 +10,9 @@ import platform.Foundation.NSURL
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import platform.Foundation.NSLog
+import at.streamdock.app.sys.fileSystem
+import okio.Path.Companion.toPath
+import okio.buffer
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
 
@@ -36,8 +38,12 @@ internal object IosPlayer {
             MainScope().launch {
                 for (i in 1..3) {
                     delay(5_000)
-                    NSLog("%@", "SDPLAYER t=${i * 5}s status=${playerItem.status} error=${playerItem.error?.localizedDescription} " +
-                        "reason=${playerItem.error?.localizedFailureReason} url=${url.host}")
+                    val line = "t=${i * 5}s status=${playerItem.status} error=${playerItem.error?.localizedDescription} " +
+                        "reason=${playerItem.error?.localizedFailureReason} host=${url.host}\n"
+                    runCatching {
+                        val sink = fileSystem.appendingSink("${IosApp.dir}/player-log.txt".toPath()).buffer()
+                        try { sink.writeUtf8(line) } finally { sink.close() }
+                    }
                 }
             }
         }

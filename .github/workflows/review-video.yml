@@ -78,6 +78,8 @@ jobs:
           else
             echo "(keiner)"
           fi
+          if [ -n "$DATA" ]; then cp "$DATA/Library/Application Support/StreamDock/player-log.txt" out/ 2>/dev/null || true; fi
+          echo "== Player =="; cat out/player-log.txt 2>/dev/null || echo "(kein Player-Protokoll)"
           echo "== Wiedergabe (Systemprotokoll) =="
           xcrun simctl spawn "$UDID" log show --last 25m --style compact \
             --predicate 'eventMessage CONTAINS "SDPLAYER" OR (process == "StreamDock" AND (subsystem BEGINSWITH "com.apple.coremedia" OR subsystem BEGINSWITH "com.apple.avfoundation" OR subsystem BEGINSWITH "com.apple.videotoolbox") AND messageType == error)' \
