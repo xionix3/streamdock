@@ -17,6 +17,10 @@
     <!-- Läuft auf Android TV / Google TV und auf Handy/Tablet -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- Ohne diese Zeilen leitet Google Play aus screenOrientation „Hochformat/Querformat nötig“ ab und
+         bietet die App auf Fernsehern nicht an (Gerätekatalog: android.hardware.screen.portrait fehlt). -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
 
     <application
         android:name=".StreamDockApp"
