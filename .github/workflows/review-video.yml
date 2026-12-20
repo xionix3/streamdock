@@ -1,0 +1,93 @@
+name: Review-Video
+
+# Bildschirmaufnahme für App Review: Die App läuft im iPhone-Simulator, ein UI-Test (iosApp/StreamDockUITests)
+# klickt sie wie ein Nutzer durch (Start vom Home-Bildschirm, Demo, Wiedergabe, Programm, Suche, Film, Einstellungen),
+# simctl nimmt den Bildschirm auf. Das Video landet im Zweig review-video.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['review/video**']
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Neuestes Xcode wählen
+        run: |
+          X="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: Simulator wählen
+        run: |
+          UDID="$(xcrun simctl list devices available -j | python3 -c 'import json,re,sys; d=json.load(sys.stdin)["devices"]; c=[(k,x) for k,v in d.items() if "iOS" in k for x in v if re.fullmatch(r"iPhone \d+ Pro", x["name"])]; c.sort(key=lambda t: [int(n) for n in re.findall(r"\d+", t[0])]); k,x=c[-1]; print(x["udid"]); print(k, x["name"], file=sys.stderr)')"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: App und Rundgang bauen
+        run: |
+          ./gradlew :ios:linkReleaseFrameworkIosSimulatorArm64 --stacktrace
+          brew install xcodegen >/dev/null
+          (cd iosApp && KOTLIN_FRAMEWORK="../ios/build/bin/iosSimulatorArm64/releaseFramework/StreamDockKit.framework" xcodegen generate --spec project-review.yml)
+          xcodebuild build-for-testing -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -E 'error:' "$RUNNER_TEMP/build.log" | head -40; tail -n 60 "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -n 3 "$RUNNER_TEMP/build.log"
+
+      - name: Simulator auf Deutsch starten
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array de-AT de
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale de_AT
+          xcrun simctl shutdown "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          sleep 25
+
+      - name: Rundgang aufnehmen
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/raw.mp4" > "$RUNNER_TEMP/rec.log" 2>&1 &
+          REC=$!
+          sleep 3
+          xcodebuild test-without-building -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/test.log" 2>&1 || echo "::warning::Rundgang mit Fehlern (siehe Protokoll)"
+          sleep 2
+          kill -INT "$REC"; wait "$REC" || true
+          echo "== Rundgang =="; grep -E 'TOUR:|error|Test Case|Executed' "$RUNNER_TEMP/test.log" | head -120
+          echo "== Ende Protokoll =="; tail -n 40 "$RUNNER_TEMP/test.log"
+          ls -la "$RUNNER_TEMP/raw.mp4"
+
+      - name: Verkleinern
+        run: |
+          mkdir -p out
+          cp "$RUNNER_TEMP/test.log" out/rundgang.log
+          if command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1; then
+            ffmpeg -loglevel error -y -i "$RUNNER_TEMP/raw.mp4" -vf "scale=720:-2,fps=30" -c:v libx264 -preset veryfast -crf 26 \
+              -pix_fmt yuv420p -movflags +faststart -an out/StreamDock-Review.mp4
+          else
+            cp "$RUNNER_TEMP/raw.mp4" out/StreamDock-Review.mp4
+          fi
+          ls -la out
+
+      - name: In den Zweig review-video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b review-video
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Review-Video aus Lauf ${{ github.run_number }} (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" review-video

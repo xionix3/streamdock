@@ -1,0 +1,23 @@
+# Nur für die Bildschirmaufnahme für App Review (Workflow review-video.yml):
+# das normale Projekt plus UI-Test-Rundgang (StreamDockUITests/ReviewTour.swift).
+# Die Store-Builds verwenden weiter nur project.yml.
+include:
+  - project.yml
+targets:
+  StreamDock:
+    scheme:
+      testTargets:
+        - StreamDockUITests
+  StreamDockUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StreamDockUITests
+    dependencies:
+      - target: StreamDock
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: at.streamdock.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: StreamDock
+        SWIFT_VERSION: "5.0"
