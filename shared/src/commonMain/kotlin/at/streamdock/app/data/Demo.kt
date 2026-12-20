@@ -27,7 +27,8 @@ object Demo {
     // Testsignale (HLS)
     private const val BIPBOP = "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8"
     private const val BIPBOP_ADV = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8"
-    private const val LIVE = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+    // Apples HLS-Beispiel (fMP4) – der frühere Akamai-Teststream antwortet nicht überall (404)
+    private const val LIVE = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
 
     private data class Def(val id: String, val name: String, val category: String, val url: String, val theme: Theme)
 
