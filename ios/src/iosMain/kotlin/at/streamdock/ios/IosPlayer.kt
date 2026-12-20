@@ -25,7 +25,8 @@ internal object IosPlayer {
         val url = NSURL.URLWithString(adapt(item)) ?: return
         val options: Map<Any?, *>? = userAgent?.let { ua -> mapOf<Any?, Any?>("AVURLAssetHTTPHeaderFieldsKey" to mapOf<Any?, Any?>("User-Agent" to ua)) }
         val asset = AVURLAsset(uRL = url, options = options)
-        val player = AVPlayer(playerItem = AVPlayerItem(asset = asset))
+        val playerItem = AVPlayerItem(asset = asset)
+        val player = AVPlayer(playerItem = playerItem)
         val vc = AVPlayerViewController()
         vc.player = player
         vc.allowsPictureInPicturePlayback = true
@@ -35,9 +36,8 @@ internal object IosPlayer {
             MainScope().launch {
                 for (i in 1..3) {
                     delay(5_000)
-                    val it = player.currentItem
-                    NSLog("%@", "SDPLAYER t=${i * 5}s status=${it?.status} rate=${player.rate} " +
-                        "error=${it?.error?.localizedDescription} log=${it?.errorLog()?.events?.lastOrNull()}")
+                    NSLog("%@", "SDPLAYER t=${i * 5}s status=${playerItem.status} error=${playerItem.error?.localizedDescription} " +
+                        "reason=${playerItem.error?.localizedFailureReason} url=${url.host}")
                 }
             }
         }
