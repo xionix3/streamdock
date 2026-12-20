@@ -1457,14 +1457,14 @@
     let st;
     try { st = await api("GET", "/api/admin/updates"); } catch (e) { $("upd").replaceChildren(empty(e.message)); return; }
     const files = Object.entries(st.files || {});
-    $("upd").replaceChildren(
+    $("upd").replaceChildren(...[
       el("div", { class: "stat" },
         el("div", {}, el("b", {}, st.build ? "Build " + st.build : "–"), "auf dem Server"),
         el("div", {}, el("b", {}, st.tokenSet ? "ja" : "nein"), "Token (optional)"),
         el("div", {}, el("b", {}, fmtTime(st.checkedAt)), "zuletzt geprüft")),
       files.length ? el("ul", {}, files.map(([p, f]) => el("li", {}, (PLATFORM[p] || p) + ": " + f.name + " (" + Math.round(f.size / 1048576 * 10) / 10 + " MB)"))) : null,
       st.error ? el("p", { class: "msg err" }, st.error) : null,
-    );
+    ].filter(Boolean));   // replaceChildren(null) würde „null“ als Text einfügen
   }
   $("b-upd-token").addEventListener("click", async () => {
     const t = $("upd-token").value.trim();
