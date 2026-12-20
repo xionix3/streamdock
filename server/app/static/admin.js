@@ -402,6 +402,7 @@
     $("smtp-pass").value = "";
     $("smtp-pass").placeholder = st.smtpPasswordSet ? "gespeichert – leer lassen = unverändert" : "";
     $("smtp-from").value = st.smtpFrom;
+    $("smtp-tls").value = st.smtpTlsName || "";
     $("abo-mail-box").classList.toggle("hidden", !st.mail);
   }
 
@@ -413,6 +414,7 @@
       auto: $("abo-auto").checked, mail: $("abo-mail").checked, mailTo: $("abo-to").value.trim(), mailUsers: $("abo-users").checked,
       smtpHost: $("smtp-host").value.trim(), smtpPort: Number($("smtp-port").value) || 587, smtpSecurity: $("smtp-sec").value,
       smtpUser: $("smtp-user").value.trim(), smtpPassword: $("smtp-pass").value || null, smtpFrom: $("smtp-from").value.trim(),
+      smtpTlsName: $("smtp-tls").value.trim(),
     };
   }
 
@@ -538,6 +540,7 @@
     $("u-name").value = u ? u.username : "";
     $("u-display").value = u ? u.displayName || "" : "";
     $("u-email").value = u ? u.email || "" : "";
+    $("u-abomail").checked = !!(u && u.aboMail);
     $("u-pass").value = "";
     $("u-pass").required = false;
     $("u-name").required = !!u;
@@ -562,7 +565,7 @@
     const body = {
       username: $("u-name").value.trim(), displayName: $("u-display").value.trim() || null,
       canAddSources: $("u-canadd").checked, disabled: $("u-disabled").checked, assignments,
-      email: $("u-email").value.trim(),
+      email: $("u-email").value.trim(), aboMail: $("u-abomail").checked && !!$("u-email").value.trim(),
     };
     if (!state.editUser) {
       if ($("u-pass").value && $("u-pass").value.length < 6) return msg("du-msg", "Das Passwort braucht mindestens 6 Zeichen (oder leer lassen = wird erzeugt).");

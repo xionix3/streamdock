@@ -247,7 +247,7 @@
         <label class="check"><input type="checkbox" id="abo-auto"> Ablaufdatum bei Xtream-Anbietern automatisch abfragen</label>
         <label class="check"><input type="checkbox" id="abo-mail"> Per Mail erinnern</label>
         <div id="abo-mail-box">
-          <label class="check"><input type="checkbox" id="abo-users"> Benutzer auch selbst erinnern (an die E-Mail beim Benutzer, nur ihre eigenen Abos)</label>
+          <label class="check"><input type="checkbox" id="abo-users"> Benutzer dürfen sich selbst erinnern lassen (schalten sie in der App unter Einstellungen → StreamDock-Konto ein; nur ihre eigenen Abos)</label>
           <label for="abo-to">An (deine Adresse)</label>
           <input id="abo-to" type="email" name="sd-abo-to" autocomplete="off" placeholder="du@example.org">
           <div class="grid2">
@@ -262,6 +262,8 @@
             <option value="ssl">SSL/TLS (meist Port 465)</option>
             <option value="none">keine (nur im Heimnetz)</option>
           </select>
+          <label for="smtp-tls">Name im Zertifikat (optional)</label>
+          <input id="smtp-tls" type="text" name="sd-smtp-tls" autocomplete="off" spellcheck="false" placeholder="nur bei interner Adresse oben: der öffentliche Name des Mailservers">
           <div class="grid2">
             <div><label for="smtp-user">Benutzername</label>
               <input id="smtp-user" type="text" name="sd-smtp-user" autocomplete="off" spellcheck="false"></div>
@@ -358,6 +360,7 @@
     <input id="u-display" name="sd-display" autocomplete="off" placeholder="z. B. Oma Erna">
     <label for="u-email">E-Mail (optional – für Abo-Erinnerungen an den Benutzer)</label>
     <input id="u-email" type="email" name="sd-user-mail" autocomplete="off" spellcheck="false" placeholder="name@example.org">
+    <label class="check"><input type="checkbox" id="u-abomail"> Vor Abo-Ablauf per Mail erinnern (kann der Benutzer in der App selbst umschalten)</label>
     <label for="u-name">Benutzername (für die App-Anmeldung)</label>
     <div class="inrow">
       <input id="u-name" name="sd-login" autocomplete="off" spellcheck="false" placeholder="leer = wird erzeugt">

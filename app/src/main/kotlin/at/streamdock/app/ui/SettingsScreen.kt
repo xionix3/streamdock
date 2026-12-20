@@ -93,6 +93,11 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
     if (changePass) ChangePasswordDialog(vm) { changePass = false }
     var addDevice by remember { mutableStateOf(false) }
     if (addDevice) AddDeviceDialog(vm) { addDevice = false }
+    var aboMail by remember { mutableStateOf(false) }
+    if (aboMail) s.account?.let { acc ->
+        TextInputDialog("Erinnerung per Mail", "Deine E-Mail-Adresse", initial = acc.email, confirm = "Einschalten",
+            onDismiss = { aboMail = false }) { text -> vm.setAboMail(text, true) { e -> if (e != null) vm.showError(e) } }
+    }
     if (unlockAdult) UnlockAdultDialog(s, vm) { unlockAdult = false }
     if (pinSetup) PinSetupDialog(s, vm) { pinSetup = false }
 
@@ -129,6 +134,13 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
                     SettingRow("Gerät hinzufügen", "Fernseher, Box, PC oder Handy per QR-Code mit diesem Konto anmelden",
                         icon = Icons.Rounded.QrCodeScanner) { addDevice = true }
                     SettingRow("Passwort ändern", "für die Anmeldung auf allen Geräten", icon = Icons.Rounded.Key) { changePass = true }
+                    if (acc.aboMailAvailable) SettingRow(
+                        "Vor Abo-Ablauf per Mail erinnern",
+                        if (acc.aboMail) "an ${acc.email} – zum Ausschalten auswählen" else "dein Server schickt dir rechtzeitig eine Mail",
+                        value = if (acc.aboMail) "an" else "aus", icon = Icons.Rounded.Notifications,
+                    ) {
+                        if (acc.aboMail) vm.setAboMail(acc.email, false) { e -> if (e != null) vm.showError(e) } else aboMail = true
+                    }
                     SettingRow("Abmelden", "Anbieter und Favoriten des Kontos werden von diesem Gerät entfernt", icon = Icons.AutoMirrored.Rounded.Logout) {
                         confirmLogout = true
                     }

@@ -318,12 +318,28 @@ def run():
         to_ = []
         abo.send_mail = lambda st_, subj, body, to=None: (sent.append((subj, body)), to_.append(to))
         check(abo.notify_users() == 0, "Benutzer-Mails aus")
+        me_ = web.get("/api/v1/me", headers=tk2).json()
+        check(me_["aboMailAvailable"] is False and me_["user"]["email"] == "oma@example.org" and me_["user"]["aboMail"] is False,
+              "Mail-Erinnerung in der App noch nicht angeboten: %r" % me_["user"])
+        check(web.put("/api/v1/me/abo-mail", headers=tk2, json={"email": "oma@example.org", "enabled": True}).status_code == 409,
+              "ohne Freigabe am Server nicht einschaltbar")
         web.put("/api/admin/abo/settings", headers=H, json={"warnDays": 30, "remindDays": 7, "mail": True, "mailTo": "ich@example.org",
-                                                            "mailUsers": True, "smtpHost": "mail.example.org"})
+                                                            "mailUsers": True, "smtpHost": "mail.example.org", "smtpTlsName": "mx.example.org"})
+        check(web.get("/api/admin/abo", headers=H).json()["settings"]["smtpTlsName"] == "mx.example.org", "Name im Zertifikat")
+        check(abo.notify_users() == 0, "Benutzer hat die Erinnerung nicht selbst eingeschaltet")
+        check(web.get("/api/v1/me", headers=tk2).json()["aboMailAvailable"] is True, "Mail-Erinnerung in der App angeboten")
+        check(web.put("/api/v1/me/abo-mail", headers=tk2, json={"email": "keine-adresse", "enabled": True}).status_code == 400,
+              "ungültige E-Mail")
+        r = web.put("/api/v1/me/abo-mail", headers=tk2, json={"email": " oma@example.org ", "enabled": True})
+        check(r.status_code == 200 and r.json() == {"email": "oma@example.org", "aboMail": True}, "Benutzer schaltet ein: %s" % r.text)
+        check({x["username"]: x for x in web.get("/api/admin/users", headers=H).json()}["oma"]["aboMail"] is True, "Verwaltung sieht es")
         check(abo.notify_users() == 1 and "oma@example.org" in to_ and "Zentral" in sent[-1][1], "Benutzer-Mail: %r %r" % (to_, sent[-1:]))
         check(abo.notify_users() == 0, "Benutzer-Mail nur einmal")
         web.put("/api/admin/abo/settings", headers=H, json={"mail": False, "clearSmtpPassword": True})
         check(not web.get("/api/admin/abo", headers=H).json()["settings"]["smtpPasswordSet"], "SMTP-Passwort gelöscht")
+        st0 = abo.settings(main.db.connect())
+        check("interne Adresse" in abo.explain(TimeoutError("timed out"), st0), "Hinweis bei Zeitüberschreitung")
+        check("Benutzername und Passwort" in abo.explain(__import__("smtplib").SMTPAuthenticationError(535, b"no"), st0), "Hinweis Anmeldung")
         check(abo.state(int(time.time()) - 10, 30)["status"] == "expired" and abo.state(None, 30)["status"] is None, "Abo-Status")
         # Server-Version und Selbst-Update (im Test nicht eingerichtet)
         sv = web.get("/api/admin/server", headers=H).json()

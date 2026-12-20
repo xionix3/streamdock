@@ -97,15 +97,23 @@ data class Account(
     val username: String,
     val displayName: String,
     val canAddSources: Boolean,
+    /** E-Mail für die Abo-Erinnerung (verschickt der Server). */
+    val email: String = "",
+    /** Erinnerung vor Abo-Ablauf per Mail eingeschaltet. */
+    val aboMail: Boolean = false,
+    /** Bietet der Server Mail-Erinnerungen an? */
+    val aboMailAvailable: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("serverUrl", serverUrl).put("token", token).put("username", username)
         .put("displayName", displayName).put("canAddSources", canAddSources)
+        .put("email", email).put("aboMail", aboMail).put("aboMailAvailable", aboMailAvailable)
 
     companion object {
         fun fromJson(o: JSONObject) = Account(
             o.getString("serverUrl"), o.getString("token"), o.optString("username"),
             o.optString("displayName"), o.optBoolean("canAddSources", true),
+            o.optString("email"), o.optBoolean("aboMail", false), o.optBoolean("aboMailAvailable", false),
         )
     }
 }

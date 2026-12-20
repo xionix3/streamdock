@@ -189,6 +189,7 @@ class UserIn(BaseModel):
     sourceIds: Optional[list[str]] = None
     assignments: Optional[list[AssignmentIn]] = None
     email: Optional[str] = Field(default=None, max_length=200)   # "" = löschen
+    aboMail: Optional[bool] = None                                 # Abo-Erinnerung per Mail an den Benutzer
 
 
 # ------------------------------------------------------------------ Hilfsfunktionen
@@ -497,10 +498,37 @@ def me(u=Depends(current_user)):
                 for r in c.execute("SELECT name, version, updated_at FROM user_data WHERE user_id = ?", (u["id"],))}
         devices = [_device_json(r, u["th"]) for r in c.execute(
             "SELECT token_hash, device, last_seen, settings_sync FROM sessions WHERE user_id = ? ORDER BY last_seen DESC", (u["id"],))]
+        s = abo.settings(c)
     finally:
         c.close()
     current = next((d for d in devices if d["current"]), None)
-    return {"user": user_json(u), "sources": sources, "data": data, "device": current, "devices": devices}
+    user = user_json(u)
+    user.update(email=u["email"] or "", aboMail=bool(u["abo_mail"]))
+    return {"user": user, "sources": sources, "data": data, "device": current, "devices": devices,
+            "aboMailAvailable": abo.users_can_subscribe(s)}
+
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class AboMailIn(BaseModel):
+    email: str = Field(default="", max_length=200)
+    enabled: bool = False
+
+
+@app.put("/api/v1/me/abo-mail")
+def set_abo_mail(body: AboMailIn, u=Depends(current_user)):
+    """Benutzer schaltet in der App die Mail-Erinnerung vor Abo-Ablauf ein/aus (verschickt vom Server)."""
+    email = body.email.strip()
+    if email and not EMAIL_RE.match(email):
+        raise HTTPException(400, "Bitte eine gültige E-Mail-Adresse eingeben")
+    if body.enabled and not email:
+        raise HTTPException(400, "Für die Erinnerung bitte eine E-Mail-Adresse eingeben")
+    with db.tx() as c:
+        if body.enabled and not abo.users_can_subscribe(abo.settings(c)):
+            raise HTTPException(409, "Mail-Erinnerungen sind auf diesem Server nicht eingeschaltet")
+        c.execute("UPDATE users SET email = ?, abo_mail = ? WHERE id = ?", (email or None, int(body.enabled), u["id"]))
+    return {"email": email, "aboMail": body.enabled}
 
 
 def _device_json(r, current_th: str) -> dict:
@@ -1146,6 +1174,7 @@ def _user_full(c, row) -> dict:
     j["assignments"] = [{"sourceId": r[0], "username": r[1], "password": r[2], "m3uUrl": r[3]} for r in rows]
     j["ownSources"] = c.execute("SELECT COUNT(*) FROM sources WHERE owner_id = ?", (row["id"],)).fetchone()[0]
     j["email"] = row["email"] if "email" in row.keys() else None
+    j["aboMail"] = bool(row["abo_mail"]) if "abo_mail" in row.keys() else False
     # Abo je zugewiesenem Anbieter: eigene Zugangsdaten -> Ablauf der Zuweisung, sonst der Zugang am Anbieter
     warn = abo.public_settings(c)["warnDays"]
     j["abos"] = {}
@@ -1233,6 +1262,8 @@ def admin_create_user(body: UserIn, _a=Depends(admin_user)):
         )
         if body.email is not None:
             c.execute("UPDATE users SET email = ? WHERE id = ?", (body.email.strip() or None, cur.lastrowid))
+        if body.aboMail is not None:
+            c.execute("UPDATE users SET abo_mail = ? WHERE id = ?", (int(body.aboMail), cur.lastrowid))
         if body.assignments is not None:
             _write_assignments(c, cur.lastrowid, body.assignments)
         elif body.sourceIds is not None:
@@ -1274,6 +1305,8 @@ def admin_update_user(uid: int, body: UserIn, _a=Depends(admin_user)):
             c.execute("DELETE FROM sessions WHERE user_id = ?", (uid,))
         if body.email is not None:
             c.execute("UPDATE users SET email = ? WHERE id = ?", (body.email.strip() or None, uid))
+        if body.aboMail is not None:
+            c.execute("UPDATE users SET abo_mail = ? WHERE id = ?", (int(body.aboMail), uid))
         if body.assignments is not None:
             _write_assignments(c, uid, body.assignments)
         elif body.sourceIds is not None:
@@ -1398,6 +1431,7 @@ class AboSettingsIn(BaseModel):
     smtpPassword: Optional[str] = Field(default=None, max_length=500)   # None/leer = unverändert
     clearSmtpPassword: bool = False
     smtpFrom: str = Field(default="", max_length=200)
+    smtpTlsName: str = Field(default="", max_length=200)
 
 
 class AboEntryIn(BaseModel):
@@ -1422,7 +1456,7 @@ def admin_abo_settings(body: AboSettingsIn, _a=Depends(admin_user)):
         "abo_mail_to": body.mailTo.strip(), "abo_auto": "1" if body.auto else "0",
         "abo_mail_users": "1" if body.mailUsers else "0", "smtp_host": body.smtpHost.strip(),
         "smtp_port": body.smtpPort, "smtp_security": body.smtpSecurity, "smtp_user": body.smtpUser.strip(),
-        "smtp_from": body.smtpFrom.strip(),
+        "smtp_from": body.smtpFrom.strip(), "smtp_tls_name": body.smtpTlsName.strip(),
     }
     if body.clearSmtpPassword:
         vals["smtp_password"] = ""
@@ -1451,7 +1485,7 @@ def admin_abo_test_mail(_a=Depends(admin_user)):
     try:
         abo.send_mail(s, "StreamDock: Test-Mail", "Die Abo-Erinnerungen von StreamDock Sync kommen an.\n\nStreamDock Sync")
     except Exception as e:
-        raise HTTPException(400, "Mail nicht verschickt: %s" % (str(e) or type(e).__name__))
+        raise HTTPException(400, "Mail nicht verschickt: " + abo.explain(e, s))
     return {"ok": True}
 
 
