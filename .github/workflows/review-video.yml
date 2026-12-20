@@ -67,6 +67,7 @@ jobs:
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
             > "$RUNNER_TEMP/test.log" 2>&1 || echo "::warning::Rundgang mit Fehlern (siehe Protokoll)"
           sleep 2
+          python3 -c 'import time; print(time.time())' > "$RUNNER_TEMP/rec-stop.txt"
           kill -INT "$REC"; wait "$REC" || true
           echo "== Rundgang =="; grep -E 'TOUR:|error|Test Case|Executed' "$RUNNER_TEMP/test.log" | head -120
           mkdir -p out
@@ -92,16 +93,18 @@ jobs:
         run: |
           mkdir -p out
           cp "$RUNNER_TEMP/test.log" out/rundgang.log
-          # ab kurz vor dem Rundgang (Start des Test-Runners abschneiden)
+          command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1
+          # Ab kurz vor dem Rundgang schneiden. Gerechnet vom Ende her: simctl schreibt bei ruhigem Bild keine Bilder,
+          # der Anfang der Aufnahme passt deshalb nicht zur Uhrzeit – das Ende (Stopp) schon.
           TS="$(grep -m1 -oE 'TOUR-START [0-9.]+' "$RUNNER_TEMP/test.log" | awk '{print $2}')"
-          OFF="$(python3 -c "import sys; ts='$TS'; rs=float(open('$RUNNER_TEMP/rec-start.txt').read()); print(max(0.0, float(ts) - rs - 1.0) if ts else 0.0)")"
-          echo "Schneide ab $OFF s"
-          if command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1; then
-            ffmpeg -loglevel error -y -ss "$OFF" -i "$RUNNER_TEMP/raw.mp4" -vf "scale=720:-2,fps=30" -c:v libx264 -preset veryfast -crf 26 \
-              -pix_fmt yuv420p -movflags +faststart -an out/StreamDock-Review.mp4
-          else
-            cp "$RUNNER_TEMP/raw.mp4" out/StreamDock-Review.mp4
-          fi
+          DUR="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$RUNNER_TEMP/raw.mp4")"
+          OFF="$(python3 -c "ts='$TS'; stop=float(open('$RUNNER_TEMP/rec-stop.txt').read()); d=float('$DUR' or 0); print(max(0.0, d - (stop - float(ts)) - 1.5) if ts else 0.0)")"
+          echo "Aufnahme $DUR s, schneide ab $OFF s"
+          ffmpeg -loglevel error -y -ss "$OFF" -i "$RUNNER_TEMP/raw.mp4" -vf "scale=720:-2,fps=30" -c:v libx264 -preset veryfast -crf 26 \
+            -pix_fmt yuv420p -movflags +faststart -an out/StreamDock-Review.mp4
+          # ganze Aufnahme klein, falls der Schnitt nicht passt
+          ffmpeg -loglevel error -y -i "$RUNNER_TEMP/raw.mp4" -vf "scale=480:-2,fps=15" -c:v libx264 -preset veryfast -crf 30 \
+            -pix_fmt yuv420p -movflags +faststart -an out/StreamDock-Review-ganz.mp4
           ls -la out
 
       - name: In den Zweig review-video
