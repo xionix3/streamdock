@@ -45,6 +45,7 @@ nutzen, für die du die nötigen Rechte hast.
 | libmpv / mpv mit FFmpeg (Windows-Paket: Build von shinchiro/mpv-winbuild-cmake) | Windows | GPL-2.0-or-later bzw. GPL-3.0; Quelltext: github.com/mpv-player/mpv, ffmpeg.org, github.com/shinchiro/mpv-winbuild-cmake |
 | libmpv (Linux: aus der Distribution) | Linux | wie von der Distribution geliefert |
 | libmpv mit FFmpeg u. a. (macOS-Paket: LGPL-Build von media-kit/libmpv-darwin-build) | macOS | LGPL-2.1-or-later bzw. LGPL-3.0; Quelltext: github.com/media-kit/libmpv-darwin-build |
+| MobileVLCKit (libVLC, VideoLAN) | iPhone/iPad | LGPL-2.1-or-later; Quelltext: code.videolan.org/videolan/VLCKit |
 | FastAPI, Starlette, Pydantic, Uvicorn | Sync-Server | MIT bzw. BSD-3-Clause |
 | segno | Sync-Server, Enigma2 | BSD-3-Clause |
 | Pillow | Sync-Server | MIT-CMU (HPND) |

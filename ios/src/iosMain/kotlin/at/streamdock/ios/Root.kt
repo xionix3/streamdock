@@ -125,6 +125,12 @@ internal fun IosRoot(vm: AppViewModel) {
             delay(15_000)
         }
     }
+    LaunchedEffect(Unit) { IosPlayer.epgFetcher = { vm.epgFor(it, 3) } }
+    var shotPlayed by remember { mutableStateOf(false) }
+    LaunchedEffect(s.catalog) {
+        val live = s.catalog?.items?.filter { it.channel.kind == MediaKind.LIVE }.orEmpty()
+        if (IosShots.play && !shotPlayed && live.isNotEmpty()) { shotPlayed = true; vm.play(live.take(10), 0) }
+    }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Background)) {
@@ -231,6 +237,7 @@ internal fun IosRoot(vm: AppViewModel) {
             }
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
+            if (IosPlayer.session != null) PlayerOverlay()
         }
     }
 }

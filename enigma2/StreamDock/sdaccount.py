@@ -10,7 +10,7 @@ import os
 import socket
 import ssl
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 import sdcore
@@ -115,6 +115,10 @@ class Account(object):
 
     def me(self):
         return self.call("GET", "/api/v1/me")
+
+    def set_expiry(self, source_id, expires_at):
+        """Abo gültig bis (Unix-Sekunden, None = Eintrag löschen) für den eigenen Zugang -> Anbieter wie in me()."""
+        return self.call("PUT", "/api/v1/sources/%s/expiry" % quote(str(source_id), safe=""), {"expiresAt": expires_at})
 
     def change_password(self, old, new, logout_others=False):
         """Eigenes Konto-Passwort ändern. Andere Geräte bleiben angemeldet, außer logout_others."""

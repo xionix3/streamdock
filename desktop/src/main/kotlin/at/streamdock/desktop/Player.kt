@@ -71,11 +71,15 @@ import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.XtreamClient.EpgEntry
+import at.streamdock.app.player.LiveRecovery
+import at.streamdock.app.player.StallDetector
 import at.streamdock.app.ui.AppViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.awt.event.KeyEvent
 import java.io.File
@@ -119,11 +123,20 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
 
     private var mpv: MpvPlayer? = null
     private var owner: Any? = null
-    private var urlIndex = 0
-    private var retries = 0
     private var resumeAt = 0.0
     private var savedVolume = volume.toInt()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    // Überwachung (Live) wie in der Android-App: hängt der Stream, lädt er zu lange, steht das Bild oder bricht er ab,
+    // wird neu verbunden – dieselbe Adresse, dann andere Quellen, danach immer wieder mit wachsender Pause.
+    private var recovery: LiveRecovery? = null
+    private val stall = StallDetector()
+    private var retryJob: Job? = null
+    private var pausedAt = 0L
+
+    init {
+        scope.launch { while (isActive) { delay(2_000); watch() } }
+    }
 
     val current: PlayItem? get() = session?.items?.getOrNull(index)
     val available: Boolean get() = MpvLib.lib != null
@@ -158,6 +171,8 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     }
 
     fun close() {
+        retryJob?.cancel()
+        recovery = null
         session = null
         fullscreen = false
         epg = emptyList()
@@ -302,8 +317,10 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
 
     private fun startCurrent(keepPosition: Boolean = false) {
         val item = current ?: return
-        urlIndex = 0
-        retries = 0
+        retryJob?.cancel()
+        recovery = LiveRecovery(listOf(item.url) + item.alternatives)
+        stall.reset(System.currentTimeMillis())
+        pausedAt = 0
         message = null
         tracks = emptyList()
         if (!keepPosition) { epg = emptyList(); resumeAt = 0.0 }
@@ -350,7 +367,6 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
 
     // ------------------------------------------------ Ereignisse aus mpv
     override fun onFileLoaded() {
-        retries = 0
         message = null
         if (resumeAt > 0) { mpv?.set("start", "none"); resumeAt = 0.0 }
         refreshTracks()
@@ -359,9 +375,9 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
 
     override fun onEndFile(reason: Int, error: Int) {
         val item = current ?: return
-        if (reason == 2 || reason == 3) return          // neu geladen / beendet
+        if (reason == 2 || reason == 3 || reason == 5) return          // neu geladen / beendet / Weiterleitung
         if (item.live) {
-            failover(item)
+            recover(if (reason == 4) "Verbindung unterbrochen" else "Stream unterbrochen")
         } else if (reason == 0) {
             val s = session ?: return
             if (index < s.items.lastIndex) select(index + 1) else message = "Zu Ende"
@@ -371,30 +387,39 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
         }
     }
 
-    /** Live: zweimal neu verbinden, dann auf andere Quellen desselben Senders wechseln. */
-    private fun failover(item: PlayItem) {
-        val urls = listOf(item.url) + item.alternatives
-        when {
-            retries < 2 -> {
-                retries++
-                message = "Verbindung unterbrochen – neuer Versuch …"
-                val at = urlIndex
-                scope.launch {
-                    delay(1500L * retries)
-                    if (current == item && urlIndex == at) mpv?.load(urls[at])
-                }
-            }
-            urlIndex + 1 < urls.size -> {
-                urlIndex++
-                retries = 0
-                message = "Wechsle auf eine andere Quelle …"
-                mpv?.osd(message!!, 3000)
-                mpv?.load(urls[urlIndex])
-            }
-            else -> {
-                message = "Sender derzeit nicht erreichbar"
-                mpv?.osd("Sender derzeit nicht erreichbar", 8000)
-            }
+    /** Alle 2 s: lädt der Live-Stream zu lange oder steht das Bild -> neu verbinden. */
+    private fun watch() {
+        val now = System.currentTimeMillis()
+        val item = current
+        val m = mpv
+        if (item == null || !item.live || m == null || paused || retryJob?.isActive == true) {
+            stall.reset(now)
+            return
+        }
+        val buffering = m.get("paused-for-cache") == "yes" || m.get("idle-active") == "yes"
+        val pos = m.get("time-pos")?.toDoubleOrNull()
+        when (stall.sample(now, buffering, pos)) {
+            StallDetector.Result.STABLE -> recovery?.stable()
+            StallDetector.Result.BUFFERING -> recover("lädt seit 15 s nicht")
+            StallDetector.Result.FROZEN -> recover("Bild steht")
+            StallDetector.Result.NONE -> Unit
+        }
+    }
+
+    /** Neu verbinden: dieselbe Adresse (2×), dann Alternativen, dann immer wieder mit wachsender Pause (max. 30 s). */
+    private fun recover(reason: String) {
+        val item = current ?: return
+        val r = recovery ?: return
+        if (!item.live) return
+        retryJob?.cancel()
+        stall.reset(System.currentTimeMillis())
+        val step = r.next(reason, canZap = (session?.items?.size ?: 0) > 1)
+        message = step.message.substringBefore('\n')
+        mpv?.osd("${item.title}\n${step.message}", step.showMs.toInt())
+        retryJob = scope.launch {
+            delay(step.delayMs)
+            if (current === item && !paused) mpv?.load(step.url)
+            retryJob = null
         }
     }
 
@@ -420,7 +445,17 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
         }
     }
 
-    override fun onPause(paused: Boolean) { this.paused = paused }
+    override fun onPause(paused: Boolean) {
+        this.paused = paused
+        if (paused) { pausedAt = System.currentTimeMillis(); return }
+        // Live nach längerer Pause: neu verbinden statt alten Puffer abzuspielen bzw. an der toten Verbindung zu hängen
+        val r = recovery
+        if (pausedAt > 0 && current?.live == true && r != null && System.currentTimeMillis() - pausedAt > 10_000) {
+            stall.reset(System.currentTimeMillis())
+            mpv?.load(r.currentUrl)
+        }
+        pausedAt = 0
+    }
     override fun onMute(muted: Boolean) { this.muted = muted }
     override fun onTracksChanged() = refreshTracks()
 

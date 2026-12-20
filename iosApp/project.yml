@@ -16,6 +16,7 @@ targets:
   StreamDock:
     type: application
     platform: iOS
+    scheme: {}
     sources:
       - path: iosApp
     dependencies:
@@ -44,6 +45,7 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: StreamDock verbindet sich mit deinem Sync-Server und Senderlisten im Heimnetz.
+        NSCameraUsageDescription: Zum Scannen des QR-Codes, mit dem du einen Fernseher, eine Box oder einen PC mit deinem StreamDock-Konto anmeldest.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

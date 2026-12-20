@@ -605,6 +605,75 @@ press(main, "cancel")
 assert s.top is None
 del Notifications.notifications[:]
 
+# Abo: Datum aus dem Konto, Kopfzeile rot, MENÜ → Abo ändern (am Server), tägliche Erinnerung
+from Screens.MessageBox import MessageBox  # noqa: E402
+now = time.time()
+plugin.cfg.source.value = "account"
+SID = plugin.cfg.acc_source.value                      # gleicher Anbieter wie oben – Senderliste bleibt geladen
+FakeAccount.sources = [{"id": SID, "name": "Anbieter A", "expiresAt": int(now + 10 * 86400)}]
+FakeAccount.expiry_set = []
+
+
+def fake_set_expiry(self, sid, exp):
+    FakeAccount.expiry_set.append((sid, exp))
+    return {"id": sid, "name": "Anbieter A", "expiresAt": exp}
+
+
+FakeAccount.set_expiry = fake_set_expiry
+plugin.set_sources(FakeAccount.sources)
+main = s.open(plugin.StreamDockMain)
+settle(lambda: main.section == "live" and rows(main))
+assert "Abo noch 10 Tage" in main["account"].getText(), main["account"].getText()
+assert main["account"].instance.fg & 0xFFFFFF == plugin.sdskin.C_ALERT, "Abo läuft bald ab: Kopfzeile rot"
+press(main, "menu")
+choose(s, "Abo läuft in 10 Tagen ab")
+assert s.top.text, "Eingabe beginnt mit dem bisherigen Datum"
+type_text(s, "31.02.2030")
+assert isinstance(s.top, MessageBox) and "Kein gültiges Datum" in s.top.text, s.top.text
+answer(s, True)
+assert not FakeAccount.expiry_set
+press(main, "menu")
+choose(s, "Abo läuft in 10 Tagen ab")
+type_text(s, "31.12.2099")
+settle(lambda: FakeAccount.expiry_set and isinstance(s.top, MessageBox))
+sid, exp = FakeAccount.expiry_set[0]
+assert sid == SID and time.localtime(exp)[:3] == (2099, 12, 31), FakeAccount.expiry_set
+assert "Abo bis 31.12.2099" in s.top.text, s.top.text
+answer(s, True)
+assert "Abo" not in main["account"].getText() and main["account"].instance.fg & 0xFFFFFF == plugin.sdskin.C_DIM
+press(main, "cancel")
+
+del Notifications.notifications[:]
+FakeAccount.sources = [{"id": SID, "name": "Anbieter A", "expiresAt": int(now + 3 * 86400)}]
+up = plugin.AutoUpdater()
+up.timer.stop()
+up.started = 0
+plugin.cfg.abo_reminded.value = ""
+up.check_abo()
+settle(lambda: Notifications.notifications)
+text = Notifications.notifications[0][2][0]
+assert "„Anbieter A“" in text and "in 3 Tagen" in text, text
+del Notifications.notifications[:]
+up.check_abo()
+pump(timeout=0.3)
+assert not Notifications.notifications, "nur einmal am Tag"
+plugin.cfg.abo_reminded.value = ""
+plugin.cfg.abo_remind.value = False
+up.check_abo()
+pump(timeout=0.3)
+assert not Notifications.notifications, "Erinnerung abgeschaltet"
+plugin.cfg.abo_remind.value = True
+
+# eigener Zugang: Datum vom Anbieter (nach dem Synchronisieren), an der Box eingetragenes hat Vorrang
+plugin.cfg.source.value = "xtream"
+plugin.remember_expiry(int(now - 86400))
+assert plugin.abo_short() == "Abo abgelaufen" and plugin.account_text().endswith("Abo abgelaufen")
+plugin.cfg.abo_manual.value = str(int(now + 400 * 86400))
+assert plugin.abo_short() == "" and plugin.current_expiry() == int(now + 400 * 86400)
+plugin.cfg.abo_manual.value = plugin.cfg.abo_auto.value = ""
+assert plugin.current_expiry() is None and plugin.abo_short() == ""
+del Notifications.notifications[:]
+
 # Kontextmenü der normalen Senderliste: kein IPTV-Sender
 plugin.cfg.source.value = "m3u"
 plugin.channel_context(s, enigma.eServiceReference("1:0:19:283D:3FB:1:C00000:0:0:0:"))

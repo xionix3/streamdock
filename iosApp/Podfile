@@ -1,0 +1,16 @@
+# VLC für Formate, die AVPlayer nicht abspielt (MPEG-TS, MKV, AVI …). Wird in der CI nach `xcodegen generate`
+# mit `pod install` eingebunden; ohne Pods baut die App auch (dann nur AVPlayer, siehe Native.swift).
+platform :ios, '16.0'
+project 'StreamDock.xcodeproj'
+
+target 'StreamDock' do
+  pod 'MobileVLCKit', '~> 3.6'
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |t|
+    t.build_configurations.each do |c|
+      c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+    end
+  end
+end

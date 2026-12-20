@@ -8,6 +8,8 @@ struct StreamDockApp: App {
     init() {
         // Ton auch im Stumm-Modus und im Hintergrund (Bild-in-Bild, Sperrbildschirm)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        // Wiedergabe (AVPlayer/VLC) und QR-Scanner kommen aus Swift (Native.swift)
+        IosBridge.shared.host = NativeBridgeHost()
     }
 
     var body: some Scene {

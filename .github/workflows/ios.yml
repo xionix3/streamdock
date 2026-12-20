@@ -55,8 +55,8 @@ jobs:
         run: |
           ./gradlew :ios:linkDebugFrameworkIosSimulatorArm64 --stacktrace
           brew install xcodegen >/dev/null
-          (cd iosApp && KOTLIN_FRAMEWORK="../ios/build/bin/iosSimulatorArm64/debugFramework/StreamDockKit.framework" xcodegen generate)
-          xcodebuild -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Debug \
+          (cd iosApp && KOTLIN_FRAMEWORK="../ios/build/bin/iosSimulatorArm64/debugFramework/StreamDockKit.framework" xcodegen generate && pod install)
+          xcodebuild -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 \
             || { grep -E 'error:' "$RUNNER_TEMP/build.log" | head -40; tail -n 60 "$RUNNER_TEMP/build.log"; exit 1; }
@@ -76,6 +76,17 @@ jobs:
           CRASH="$DATA/Library/Application Support/StreamDock/crash-last.txt"
           if [ -f "$CRASH" ]; then echo "::error::Absturzbericht im Simulator"; cat "$CRASH"; exit 1; fi
           echo "Kein Absturz."
+          # Player: ersten Demo-Sender abspielen (AVPlayer über die Swift-Brücke), Bild und Protokoll prüfen
+          xcrun simctl terminate "$UDID" at.streamdock.app || true
+          rm -f "$DATA/Library/Application Support/StreamDock/player-log.txt"
+          xcrun simctl launch --console-pty "$UDID" at.streamdock.app -sdShotScreen live -sdShotPlay YES -sdUiTest YES > "$RUNNER_TEMP/console2.log" 2>&1 &
+          sleep 40
+          xcrun simctl io "$UDID" screenshot smoke/player.png
+          if [ -f "$CRASH" ]; then echo "::error::Absturz im Player"; cat "$CRASH"; exit 1; fi
+          LOG="$DATA/Library/Application Support/StreamDock/player-log.txt"
+          echo "== Player =="; cat "$LOG" 2>/dev/null || echo "(kein Protokoll)"
+          if ! grep -qE 'pos=[1-9]' "$LOG" 2>/dev/null; then echo "::error::Player spielt nicht (Position bleibt stehen)"; exit 1; fi
+          echo "Player läuft."
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -127,12 +138,14 @@ jobs:
           brew install xcodegen >/dev/null
           cd iosApp
           KOTLIN_FRAMEWORK="../ios/build/bin/iosArm64/releaseFramework/StreamDockKit.framework" xcodegen generate
+          # VLC (MobileVLCKit) für weitere Formate
+          pod install
           ls -la
 
       - name: App bauen (ohne Signatur)
         run: |
           xcodebuild \
-            -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$ASC_BUILD" \
@@ -144,6 +157,7 @@ jobs:
           tail -n 5 "$RUNNER_TEMP/build.log"
           APP="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/StreamDock.app"
           du -sh "$APP"
+          if strings "$APP/StreamDock" | grep -q VLCMediaPlayer; then echo "VLC (weitere Formate) eingebunden"; else echo "::error::VLC fehlt in der App"; exit 1; fi
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
 
       - name: Schlüssel für App Store Connect bereitstellen
@@ -176,7 +190,7 @@ jobs:
         if: steps.asc.outputs.ok == 'true'
         run: |
           xcodebuild archive \
-            -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd-store" \
             -archivePath "$RUNNER_TEMP/StreamDock.xcarchive" \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" DEVELOPMENT_TEAM=D2LY2ZKN5Y \
