@@ -7,6 +7,10 @@ import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.play
 import platform.AVKit.AVPlayerViewController
 import platform.Foundation.NSURL
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import platform.Foundation.NSLog
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
 
@@ -26,6 +30,17 @@ internal object IosPlayer {
         vc.player = player
         vc.allowsPictureInPicturePlayback = true
         topController()?.presentViewController(vc, animated = true) { player.play() }
+        if (IosShots.uiTest) {
+            // Rundgang (Review-Video): Zustand der Wiedergabe ins Systemprotokoll
+            MainScope().launch {
+                for (i in 1..3) {
+                    delay(5_000)
+                    val it = player.currentItem
+                    NSLog("%@", "SDPLAYER t=${i * 5}s status=${it?.status} rate=${player.rate} " +
+                        "error=${it?.error?.localizedDescription} log=${it?.errorLog()?.events?.lastOrNull()}")
+                }
+            }
+        }
     }
 
     /** Live-Streams von Xtream-Anbietern: „…/123.ts“ → „…/123.m3u8“ (gleicher Stream als HLS). */

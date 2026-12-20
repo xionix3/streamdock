@@ -56,19 +56,15 @@ final class ReviewTour: XCTestCase {
             at(CGVector(dx: 0.88, dy: 0.43))
         }
         pause(3)
-        if tap("Erinnern", timeout: 4) {
-            pause(1)
-            allowNotifications()
-            pause(3)
-            log("Erinnerungen ansehen")
-            if tap("Erinnerungen", timeout: 3) {
-                pause(4)
-                tap("Schließen", timeout: 3)
-            }
-        } else {
-            if !tap("Schließen", timeout: 2) { tap("Abbrechen", timeout: 2) }
-        }
+        // Dialoge von Compose meldet XCTest nicht: Knöpfe über ihre Position (Dialog in der Bildschirmmitte)
+        log("Erinnern")
+        at(CGVector(dx: 0.454, dy: 0.566))
+        pause(1.5)
+        allowNotifications()
         pause(3)
+        // falls der Dialog noch offen ist: daneben tippen schließt ihn (sonst harmlos: Statusleiste)
+        at(CGVector(dx: 0.5, dy: 0.06))
+        pause(2)
 
         log("Suche")
         tab("Suche", 3)
@@ -97,7 +93,8 @@ final class ReviewTour: XCTestCase {
         log("Anbieter hinzufügen")
         tap("Anbieter hinzufügen", timeout: 4)
         pause(6)
-        tap("Abbrechen", timeout: 3)
+        log("Dialog schließen (daneben tippen)")
+        at(CGVector(dx: 0.5, dy: 0.06))
         pause(4)
         log("Ende")
     }

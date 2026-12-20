@@ -79,9 +79,9 @@ jobs:
             echo "(keiner)"
           fi
           echo "== Wiedergabe (Systemprotokoll) =="
-          xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process == "StreamDock"' 2>/dev/null \
-            | grep -iE 'error|fail|unsupported|cannot|-1[0-9]{4}|CoreMediaErrorDomain|AVFoundationErrorDomain' \
-            | grep -viE 'accessib|xctest' | tail -n 80 > out/player.log || true
+          xcrun simctl spawn "$UDID" log show --last 25m --style compact \
+            --predicate 'eventMessage CONTAINS "SDPLAYER" OR (process == "StreamDock" AND (subsystem BEGINSWITH "com.apple.coremedia" OR subsystem BEGINSWITH "com.apple.avfoundation" OR subsystem BEGINSWITH "com.apple.videotoolbox") AND messageType == error)' \
+            2>/dev/null | tail -n 200 > out/player.log || true
           tail -n 40 out/player.log
           echo "== Ende Protokoll =="; tail -n 40 "$RUNNER_TEMP/test.log"
           ls -la "$RUNNER_TEMP/raw.mp4"
