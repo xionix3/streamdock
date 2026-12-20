@@ -20,12 +20,13 @@ object Demo {
 
     fun config(): PlaylistConfig = PlaylistConfig(ID, "Demo", PlaylistConfig.Type.M3U, m3uUrl = URL)
 
-    // Blender Foundation, CC BY 3.0 (Big Buck Bunny, Tears of Steel, Elephants Dream)
+    // Blender Foundation, CC BY 3.0 (Big Buck Bunny, Tears of Steel)
     private const val BUNNY = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-    private const val TEARS = "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
-    private const val ELEPHANTS = "https://download.blender.org/ED/ED_1024.avi"
+    // als HLS: spielt auf allen Geräten (AVPlayer am iPhone kann weder AVI noch große .mov ohne Index am Anfang)
+    private const val TEARS = "https://test-streams.mux.dev/tos_ismc/main.m3u8"
     // Testsignale (HLS)
     private const val BIPBOP = "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8"
+    private const val BIPBOP_ADV = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8"
     private const val LIVE = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
 
     private data class Def(val id: String, val name: String, val category: String, val url: String, val theme: Theme)
@@ -45,7 +46,6 @@ object Demo {
         ), 60),
         MOVIES(listOf(
             "Big Buck Bunny" to "Ein großer Hase nimmt es mit drei Störenfrieden auf. Blender Foundation, CC BY 3.0.",
-            "Elephants Dream" to "Zwei Männer in einer rätselhaften Maschinenwelt. Blender Foundation, CC BY 2.5.",
             "Tears of Steel" to "Science-Fiction in Amsterdam. Blender Foundation, CC BY 3.0.",
         ), 90),
         DOCS(listOf(
@@ -70,7 +70,7 @@ object Demo {
         Def("d1", "Demo Eins HD", "Allgemein", LIVE, Theme.NEWS),
         Def("d2", "Demo Zwei HD", "Allgemein", BIPBOP, Theme.DOCS),
         Def("d3", "Nachrichten 24", "Allgemein", LIVE, Theme.NEWS),
-        Def("d4", "Doku Welt", "Allgemein", ELEPHANTS, Theme.DOCS),
+        Def("d4", "Doku Welt", "Allgemein", BIPBOP_ADV, Theme.DOCS),
         Def("d5", "Kinder TV", "Allgemein", BUNNY, Theme.KIDS),
         Def("d6", "Musik Live", "Allgemein", BIPBOP, Theme.MUSIC),
         Def("s1", "Sport Eins HD", "Sport", LIVE, Theme.SPORT),
@@ -80,13 +80,12 @@ object Demo {
         Def("s5", "Event 02", "Sport-Events", BIPBOP, Theme.SPORT),
         Def("k1", "Kino Klassik", "Film", TEARS, Theme.MOVIES),
         Def("k2", "Kino Neu HD", "Film", BUNNY, Theme.MOVIES),
-        Def("k3", "Familienkino", "Film", ELEPHANTS, Theme.MOVIES),
+        Def("k3", "Familienkino", "Film", TEARS, Theme.MOVIES),
     )
 
     private val movies = listOf(
         Triple("m1", "Big Buck Bunny", BUNNY),
         Triple("m3", "Tears of Steel", TEARS),
-        Triple("m4", "Elephants Dream", ELEPHANTS),
     )
 
     /** Senderliste der Demo (Live-Sender und einige Filme). */

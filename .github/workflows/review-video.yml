@@ -69,6 +69,20 @@ jobs:
           sleep 2
           kill -INT "$REC"; wait "$REC" || true
           echo "== Rundgang =="; grep -E 'TOUR:|error|Test Case|Executed' "$RUNNER_TEMP/test.log" | head -120
+          mkdir -p out
+          DATA="$(xcrun simctl get_app_container "$UDID" at.streamdock.app data 2>/dev/null || true)"
+          echo "== Fehlerbericht der App =="
+          if [ -n "$DATA" ] && [ -f "$DATA/Library/Application Support/StreamDock/crash-last.txt" ]; then
+            cp "$DATA/Library/Application Support/StreamDock/crash-last.txt" out/fehlerbericht.txt
+            cat out/fehlerbericht.txt
+          else
+            echo "(keiner)"
+          fi
+          echo "== Wiedergabe (Systemprotokoll) =="
+          xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process == "StreamDock"' 2>/dev/null \
+            | grep -iE 'error|fail|unsupported|cannot|-1[0-9]{4}|CoreMediaErrorDomain|AVFoundationErrorDomain' \
+            | grep -viE 'accessib|xctest' | tail -n 80 > out/player.log || true
+          tail -n 40 out/player.log
           echo "== Ende Protokoll =="; tail -n 40 "$RUNNER_TEMP/test.log"
           ls -la "$RUNNER_TEMP/raw.mp4"
 
