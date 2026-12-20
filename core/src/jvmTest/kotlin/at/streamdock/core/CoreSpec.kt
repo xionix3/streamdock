@@ -201,6 +201,17 @@ object CoreSpec {
         expectFirst("prosieben", "10")
         val movies = top("sky", setOf(MediaKind.MOVIE))
         if (movies != listOf("9")) out += "Suche 'sky' nur Filme: erwartet [9], bekommen $movies"
+        // nur die besten k behalten: gleiche Reihenfolge wie die ganze Liste
+        for (q in listOf("sky", "s", "de", "sport 1")) {
+            val all = idx.search(q, limit = 1000).map { it.item.channel.streamId to it.score }
+            for (k in 1..4) {
+                val part = idx.search(q, limit = k).map { it.item.channel.streamId to it.score }
+                if (part != all.take(k)) out += "Suche '$q' limit $k: $part statt ${all.take(k)}"
+            }
+        }
+        val excl = idx.search("sky", limit = 2, exclude = { it.channel.streamId == "1" }).map { it.item.channel.streamId }
+        if ("1" in excl || excl.size != 2) out += "Suche mit Ausschluss: $excl"
+        if (idx.search("sky", cancelled = { true }).isNotEmpty()) out += "Abgebrochene Suche liefert trotzdem Treffer"
     }
 
     private fun m3u(out: MutableList<String>) {
