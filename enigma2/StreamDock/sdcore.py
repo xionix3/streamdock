@@ -560,6 +560,14 @@ def visible_groups(data, groups, show_adult=False):
     return [g for g in groups if g not in hidden and (show_adult or g not in adult)]
 
 
+# Erwachsenen-Kategorien – gleiche Regel wie in den Apps (AppViewModel.ADULT)
+ADULT = re.compile(r"(xxx|adult|porn|erotik|\b18\+)", re.I)
+
+
+def is_adult(category_name):
+    return bool(category_name) and ADULT.search(category_name) is not None
+
+
 def pin_matches(stored, pin):
     """Jugendschutz-PIN prüfen – gleiches Verfahren wie Pin.kt ("s1:<salt>:<sha256(salt:pin)>")."""
     parts = (stored or "").split(":")

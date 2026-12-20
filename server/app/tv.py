@@ -26,6 +26,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from . import db, epg, sdcore
+from .security import Throttle
 
 PLAY_HOURS = 12
 UPSTREAM_UA = "VLC/3.0.20 LibVLC/3.0.20"
@@ -153,11 +154,11 @@ def _save_favorites(c, user_id: int, version: int, data: dict) -> int:
     return nv
 
 
-def resolved_groups(cat: dict, data: dict):
+def resolved_groups(cat: dict, data: dict, show_adult: bool = False):
     """-> [(Gruppe, [(Sender, Favoriten-ID)])] und {stream_id: [Gruppen]}"""
     order, favs = favorites_from_app(data)
-    # Ausgeblendete und Erwachsenen-Gruppen zeigt der Browser nicht (dort gibt es noch keine PIN-Freischaltung)
-    order = sdcore.visible_groups(data, order)
+    # Ausgeblendete Gruppen nie, Erwachsenen-Gruppen nur nach Freischaltung (Jugendschutz, wie in den Apps)
+    order = sdcore.visible_groups(data, order, show_adult)
     custom = sdcore.custom_groups(data)
     groups, favmap = [], {}
     for g in order:
@@ -237,9 +238,35 @@ class RemoveIn(BaseModel):
     ids: List[str]
 
 
+class AdultIn(BaseModel):
+    visible: bool
+    pin: Optional[str] = None
+    # Minuten; None = dauerhaft auf diesem Gerät (bis „wieder ausblenden“ oder Abmelden)
+    minutes: Optional[int] = None
+
+
+ADULT_FOREVER = 4102444800          # 1. 1. 2100
+_pin_fails = Throttle(limit=5, lock_seconds=300)
+
+
+def adult_until(token_hash: str) -> int:
+    c = db.connect()
+    try:
+        r = c.execute("SELECT adult_until FROM sessions WHERE token_hash = ?", (token_hash,)).fetchone()
+        return int(r[0] or 0) if r else 0
+    finally:
+        c.close()
+
+
+def adult_visible(u) -> bool:
+    """Erwachsenen-Inhalte für diese Sitzung freigeschaltet? (Standard: ausgeblendet, wie in den Apps)"""
+    return adult_until(u["th"]) > time.time()
+
+
 def make_router(current_user: Callable, visible_sources: Callable, source_json: Callable,
                 is_home: Callable[[Request], bool] = lambda req: False) -> APIRouter:
-    """is_home(request): Gerät direkt im Heimnetz des Servers (nicht über den Reverse-Proxy von außen)."""
+    """is_home(request): darf der Server den Stream für dieses Gerät durchreichen (Heimnetz bzw. Einstellung
+    „auch von außen“ in der Verwaltung)?"""
     r = APIRouter()
 
     def source_of(c, user_id: int, sid: str):
@@ -261,13 +288,52 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
         except Exception as e:
             raise HTTPException(502, "Senderliste vom Anbieter nicht erreichbar: %s" % e)
 
-    def favmap_for(user_id: int, cat: dict):
+    def favmap_for(u, cat: dict):
         c = db.connect()
         try:
-            _v, data = _load_favorites(c, user_id)
+            _v, data = _load_favorites(c, u["id"])
         finally:
             c.close()
-        return resolved_groups(cat, data)
+        return resolved_groups(cat, data, adult_visible(u))
+
+    def adult_state(u) -> dict:
+        c = db.connect()
+        try:
+            _v, data = _load_favorites(c, u["id"])
+        finally:
+            c.close()
+        until = adult_until(u["th"])
+        vis = until > time.time()
+        return {"visible": vis, "until": until if vis and until < ADULT_FOREVER else None, "pin": bool(data.get("parentalPin"))}
+
+    @r.get("/api/v1/tv/adult")
+    def tv_adult(u=Depends(current_user)):
+        """Jugendschutz auf diesem Gerät: Erwachsenen-Kategorien sichtbar? PIN gesetzt (in den Apps)?"""
+        return adult_state(u)
+
+    @r.post("/api/v1/tv/adult")
+    def tv_adult_set(body: AdultIn, u=Depends(current_user)):
+        """Erwachsenen-Inhalte zeigen (mit der Jugendschutz-PIN aus den Apps, falls gesetzt) oder wieder ausblenden."""
+        until = 0
+        if body.visible:
+            c = db.connect()
+            try:
+                _v, data = _load_favorites(c, u["id"])
+            finally:
+                c.close()
+            stored = data.get("parentalPin")
+            key = "pin:%d" % u["id"]
+            if stored:
+                if _pin_fails.blocked(key):
+                    raise HTTPException(429, "Zu viele falsche Versuche – in 5 Minuten nochmal")
+                if not sdcore.pin_matches(stored, body.pin or ""):
+                    _pin_fails.fail(key)
+                    raise HTTPException(403, "Falsche PIN")
+                _pin_fails.reset(key)
+            until = ADULT_FOREVER if body.minutes is None else int(time.time()) + max(1, min(body.minutes, 7 * 24 * 60)) * 60
+        with db.tx() as c:
+            c.execute("UPDATE sessions SET adult_until = ? WHERE token_hash = ?", (until, u["th"]))
+        return adult_state(u)
 
     @r.get("/api/v1/tv/sources")
     def tv_sources(u=Depends(current_user)):
@@ -281,30 +347,36 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
     def tv_home(s: str, u=Depends(current_user)):
         """Favoriten-Gruppen mit den aufgelösten Sendern dieses Anbieters."""
         cat = cat_for(u["id"], s)
-        groups, favmap = favmap_for(u["id"], cat)
+        groups, favmap = favmap_for(u, cat)
         return {"groups": [{"name": g, "items": [channel_json(ch, favmap.get(ch.stream_id), fid) for ch, fid in items]}
                            for g, items in groups], "channels": len(cat["chans"])}
 
     @r.get("/api/v1/tv/categories")
     def tv_categories(s: str, u=Depends(current_user)):
         cat = cat_for(u["id"], s)
-        return [{"n": name, "k": len(lst)} for name, lst in cat["by_cat"].items()]
+        adult = adult_visible(u)
+        return [{"n": name, "k": len(lst)} for name, lst in cat["by_cat"].items() if adult or not sdcore.is_adult(name)]
 
     @r.get("/api/v1/tv/category")
     def tv_category(s: str, c: str, u=Depends(current_user)):
         cat = cat_for(u["id"], s)
+        if sdcore.is_adult(c) and not adult_visible(u):
+            raise HTTPException(403, "Erwachsenen-Inhalte sind ausgeblendet – unter Konto mit der PIN freischalten")
         lst = cat["by_cat"].get(c, [])
         if c not in cat["sorted"]:
             lst.sort(key=sdcore.natural_key)
             cat["sorted"].add(c)
-        _groups, favmap = favmap_for(u["id"], cat)
+        _groups, favmap = favmap_for(u, cat)
         return [channel_json(ch, favmap.get(ch.stream_id)) for ch in lst]
 
     @r.get("/api/v1/tv/search")
     def tv_search(s: str, q: str, limit: int = 300, u=Depends(current_user)):
         cat = cat_for(u["id"], s)
-        _groups, favmap = favmap_for(u["id"], cat)
-        return [channel_json(ch, favmap.get(ch.stream_id)) for ch in sdcore.search(cat["catalog"], q)[:max(1, min(limit, 1000))]]
+        _groups, favmap = favmap_for(u, cat)
+        hits = sdcore.search(cat["catalog"], q)
+        if not adult_visible(u):
+            hits = [ch for ch in hits if not sdcore.is_adult(ch.category_name)]
+        return [channel_json(ch, favmap.get(ch.stream_id)) for ch in hits[:max(1, min(limit, 1000))]]
 
     @r.post("/api/v1/tv/favorites/add")
     def tv_add(body: AddIn, u=Depends(current_user)):
@@ -367,7 +439,7 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
     @r.get("/tv/play/{source}/{stream}.ts", include_in_schema=False)
     def tv_play(request: Request, source: str, stream: str, u: int, e: int, g: str):
         if not is_home(request):
-            raise HTTPException(403, "Durchreichen nur im Heimnetz des Servers – von außen spielt der Fernseher direkt beim Anbieter")
+            raise HTTPException(403, "Durchreichen ist in der Verwaltung auf das Heimnetz beschränkt – von außen spielt der Fernseher direkt beim Anbieter")
         if e < time.time() or not hmac.compare_digest(sign(u, source, stream, e), g):
             raise HTTPException(403, "Adresse abgelaufen – Sender neu wählen")
         c = db.connect()

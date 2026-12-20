@@ -334,6 +334,14 @@
         <div class="msg" id="access-msg"></div>
       </div>
       <div class="card" style="max-width:760px">
+        <h2 style="margin-top:0">Fernseher im Browser (/tv)</h2>
+        <label class="check"><input type="checkbox" id="tv-relay"> Streams auch von außen über diesen Server durchreichen</label>
+        <p class="muted">Nötig, wenn <code>/tv</code> über https läuft (z. B. über deinen Reverse-Proxy) und der Anbieter nur über http
+          sendet – das blockiert der Browser sonst. Das Bild läuft dann über den Server; außerhalb des Heimnetzes braucht jeder
+          Fernseher dafür Upload-Bandbreite deiner Leitung (etwa 4–8 Mbit/s pro Sender in HD). Aus = nur im Heimnetz.</p>
+        <div class="msg" id="tv-msg"></div>
+      </div>
+      <div class="card" style="max-width:760px">
         <h2 style="margin-top:0">So funktioniert's</h2>
         <p>1. <b>Anbieter</b> anlegen – nur Name und Server-Adresse. Ändert der Anbieter seine Adresse, trägst du sie hier
           einmal um und alle Benutzer haben sie automatisch.</p>

@@ -159,8 +159,12 @@ def init(path: str) -> None:
 def migrate(c: sqlite3.Connection) -> None:
     """Ältere Datenbanken anheben. Zugangsdaten liegen jetzt pro Benutzer in der Zuweisung."""
     # Pro Gerät: Einstellungen mit den anderen Geräten abgleichen? (NULL = noch nicht gefragt)
-    if "settings_sync" not in {r[1] for r in c.execute("PRAGMA table_info(sessions)")}:
+    scols = {r[1] for r in c.execute("PRAGMA table_info(sessions)")}
+    if "settings_sync" not in scols:
         c.execute("ALTER TABLE sessions ADD COLUMN settings_sync INTEGER")
+    # /tv: Erwachsenen-Inhalte auf diesem Gerät sichtbar bis (Unix-Sekunden; 0 = ausgeblendet)
+    if "adult_until" not in scols:
+        c.execute("ALTER TABLE sessions ADD COLUMN adult_until INTEGER NOT NULL DEFAULT 0")
     if "ft" not in {r[1] for r in c.execute("PRAGMA table_info(epg)")}:
         c.execute("ALTER TABLE epg ADD COLUMN ft TEXT NOT NULL DEFAULT ''")
     # E-Mail des Benutzers (Abo-Erinnerungen an ihn selbst)
