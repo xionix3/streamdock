@@ -1,0 +1,9 @@
+[Unit]
+Description=StreamDock Sync: Aktualisierung aus der Verwaltung
+
+[Path]
+PathExists=/var/lib/streamdock-sync/update-now
+Unit=streamdock-sync-selfupdate.service
+
+[Install]
+WantedBy=multi-user.target

@@ -15,6 +15,7 @@ def files() -> list:
     """Alles, was der Server braucht: requirements.txt und der ganze app-Ordner (ohne Zwischenspeicher).
     Früher eine feste Liste – dort fehlte am 24.11. das neue app/gen.py und der Server startete nach dem Update nicht."""
     out = ["requirements.txt"]
+    out += ["container/" + n for n in sorted(os.listdir(os.path.join(SERVER, "container")))]
     for root, dirs, names in os.walk(os.path.join(SERVER, "app")):
         dirs[:] = sorted(d for d in dirs if d != "__pycache__")
         for n in sorted(names):

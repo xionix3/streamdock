@@ -1,0 +1,10 @@
+[Unit]
+Description=StreamDock Sync: alle paar Minuten nach einer neuen Version sehen
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=10min
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
