@@ -27,7 +27,7 @@ jobs:
         include:
           - { name: tv-android9, api: 28, target: android-tv, arch: x86, ram: 1536M, heap: 256m, growth: 128m }
           - { name: tv-android11, api: 30, target: android-tv, arch: x86, ram: 2048M, heap: 256m, growth: 192m }
-          - { name: tv-android13, api: 33, target: android-tv, arch: x86, ram: 2048M, heap: 384m, growth: 192m }
+          - { name: tv-android13, api: 33, target: android-tv, arch: x86, ram: 2048M, heap: 256m, growth: 192m }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -56,8 +56,9 @@ jobs:
           profile: tv_1080p
           ram-size: ${{ matrix.ram }}
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: HEAP=${{ matrix.heap }} GROWTH=${{ matrix.growth }} bash scripts/tv-memtest.sh out/${{ matrix.name }}
+          # Heap-Grenze wie bei günstigen Fernsehern (die App nutzt largeHeap → dalvik.vm.heapsize)
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop dalvik.vm.heapsize=${{ matrix.heap }} -prop dalvik.vm.heapgrowthlimit=${{ matrix.growth }}
+          script: bash scripts/tv-memtest.sh out/${{ matrix.name }}
       - name: Anbieter-Protokoll
         if: always()
         run: cp fake-xtream.log out/${{ matrix.name }}-anbieter.txt 2>/dev/null || true

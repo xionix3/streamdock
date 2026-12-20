@@ -307,12 +307,20 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         _state.update { it.copy(status = "Senderliste aufbereiten …") }
         val hideAdult = adultHiddenNow()
         val p = readPrefs()
+        // Beim Aktualisieren sind die meisten Einträge unverändert: die schon aufbereiteten weiterverwenden.
+        // Spart Rechenzeit und vor allem Speicher (alte und neue Liste lägen sonst doppelt im Speicher).
+        val prev = _state.value.catalog
         val indexed = withContext(Dispatchers.Default) {
             val wanted = channels.filter { c -> wanted(c, p) }
             // Namen parallel aufbereiten (auf TV-Boxen mit 4 Kernen deutlich schneller)
             val chunk = maxOf(2000, wanted.size / (availableProcessors() * 2) + 1)
             coroutineScope {
-                wanted.chunked(chunk).map { part -> async { val ix = Catalog.Indexer(); part.map { ix.index(it) } } }.awaitAll().flatten()
+                wanted.chunked(chunk).map { part ->
+                    async {
+                        val ix = Catalog.Indexer()
+                        part.map { c -> prev?.byId(c.kind, c.streamId, c.source)?.takeIf { it.channel == c } ?: ix.index(c) }
+                    }
+                }.awaitAll().flatten()
             }
         }
         val live = indexed.filter { it.channel.kind == MediaKind.LIVE }

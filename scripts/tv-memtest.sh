@@ -13,14 +13,6 @@ LOG="$OUT-log.txt"
 say() { echo "$*" | tee -a "$LOG"; }
 fail=0
 
-# Wenig Speicher wie bei günstigen Fernsehern: Heap-Grenze setzen (Emulator mit root) und Zygote neu starten
-if [ -n "${HEAP:-}" ] && adb root >/dev/null 2>&1; then
-  sleep 3; adb wait-for-device
-  adb shell setprop dalvik.vm.heapsize "$HEAP"; adb shell setprop dalvik.vm.heapgrowthlimit "${GROWTH:-$HEAP}"
-  adb shell stop; sleep 2; adb shell start
-  for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
-  sleep 10
-fi
 say "Gerät: $(adb shell getprop ro.product.model) · Android $(adb shell getprop ro.build.version.release)" \
     "· heapsize $(adb shell getprop dalvik.vm.heapsize) · heapgrowthlimit $(adb shell getprop dalvik.vm.heapgrowthlimit)"
 adb install -r "$APK" >/dev/null && say "installiert"
@@ -41,14 +33,17 @@ crashed() {
 }
 # Beobachten: [Sekunden] [Name] – alle 10 s lebt die App? Speicher protokollieren
 watch_app() {
-  local secs=$1 name=$2 t=0
+  local secs=$1 name=$2 t=0 h j max=0
   while [ $t -lt "$secs" ]; do
-    sleep 10; t=$((t + 10))
-    if ! alive; then say "[$name] App nach ${t}s BEENDET"; fail=1; crashed; return; fi
-    [ $((t % 30)) -eq 0 ] && say "[$name] ${t}s: $(heap)"
+    sleep 5; t=$((t + 5))
+    if ! alive; then say "[$name] App nach ${t}s BEENDET (höchster Java-Heap bis dahin ${max} kB)"; fail=1; crashed; return; fi
+    h="$(heap)"
+    j="$(echo "$h" | sed -n 's/.*Java Heap: *\([0-9]*\).*/\1/p')"
+    [ -n "$j" ] && [ "$j" -gt "$max" ] && max=$j
+    [ $((t % 30)) -eq 0 ] && say "[$name] ${t}s: $h"
   done
   crashed && fail=1
-  say "[$name] ok nach ${secs}s"
+  say "[$name] ok nach ${secs}s – höchster Java-Heap ${max} kB"
 }
 
 say "== 1. Frischer Start (ohne Anbieter)"
