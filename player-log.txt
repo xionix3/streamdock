@@ -1,0 +1,6 @@
+t=5s status=0 error=null reason=null host=devstreaming-cdn.apple.com
+t=10s status=1 error=null reason=null host=devstreaming-cdn.apple.com
+t=15s status=1 error=null reason=null host=devstreaming-cdn.apple.com
+t=5s status=1 error=null reason=null host=test-streams.mux.dev
+t=10s status=1 error=null reason=null host=test-streams.mux.dev
+t=15s status=1 error=null reason=null host=test-streams.mux.dev

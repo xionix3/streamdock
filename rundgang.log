@@ -1,0 +1,369 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath /Users/runner/work/_temp/dd CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-20 11:41:01.802593+0000 StreamDockUITests-Runner[31262:88371] [Default] Running tests...
+2026-12-20 11:41:01.900825+0000 StreamDockUITests-Runner[31262:89970] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-20 11:41:01.941957+0000 StreamDockUITests-Runner[31262:89970] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[31262]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106f74310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10701c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-20 11:41:11.412.
+Test Suite 'StreamDockUITests.xctest' started at 2026-12-20 11:41:11.413.
+Test Suite 'ReviewTour' started at 2026-12-20 11:41:11.413.
+Test Case '-[StreamDockUITests.ReviewTour testTour]' started.
+    t =     0.00s Start Test at 2026-12-20 11:41:11.414
+    t =     0.19s Set Up
+TOUR-START 1797766871.6018329
+    t =     0.19s Pressing Home button
+TOUR: App starten
+    t =     3.95s Open at.streamdock.app
+    t =     3.95s     Launch at.streamdock.app
+2026-12-20 11:41:17.114 xcodebuild[30680:86255] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-20 11:41:17.115 xcodebuild[30680:86255] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    12.02s         Setting up automation session
+    t =    14.51s         Wait for at.streamdock.app to idle
+TOUR: Demo ansehen
+    t =    22.46s Waiting 10.0s for Any (First Match) to exist
+    t =    23.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    23.49s         Checking existence of `Any (First Match)`
+    t =    23.59s Find the Any (First Match)
+    t =    23.67s Tap "AccessibilityElement for SemanticsNode(id=25)" Button
+    t =    23.67s     Wait for at.streamdock.app to idle
+    t =    23.67s     Find the "AccessibilityElement for SemanticsNode(id=25)" Button
+    t =    23.71s     Check for interrupting elements affecting "AccessibilityElement for SemanticsNode(id=25)" Button
+    t =    23.80s     Synthesize event
+    t =    24.12s     Wait for at.streamdock.app to idle
+    t =    32.24s Get all elements bound by index for: Elements matching predicate 'label == "Schließen"'
+    t =    32.46s Find the Button (Element at index 0)
+    t =    32.56s Find the "AccessibilityElement for SemanticsNode(id=109)" Button
+TOUR: Hinweis schließen
+    t =    32.59s Tap "AccessibilityElement for SemanticsNode(id=109)" Button
+    t =    32.60s     Wait for at.streamdock.app to idle
+    t =    32.60s     Find the "AccessibilityElement for SemanticsNode(id=109)" Button
+    t =    32.68s     Check for interrupting elements affecting "AccessibilityElement for SemanticsNode(id=109)" Button
+    t =    32.72s     Synthesize event
+    t =    33.03s     Wait for at.streamdock.app to idle
+    t =    34.55s Get all elements bound by index for: Elements matching predicate 'label == "Schließen"'
+TOUR: Sender abspielen: Demo Eins HD
+    t =    36.60s Waiting 5.0s for Any (First Match) to exist
+    t =    37.64s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    37.64s         Checking existence of `Any (First Match)`
+    t =    37.71s Find the Any (First Match)
+    t =    37.76s Find the Target Application 'at.streamdock.app'
+    t =    37.80s Tap Target Application 'at.streamdock.app'[0.00, 0.00] -> (201.0, 237.8)
+    t =    37.80s     Wait for at.streamdock.app to idle
+    t =    37.80s     Find the Target Application 'at.streamdock.app'
+    t =    37.83s     Check for interrupting elements affecting "StreamDock" Application
+    t =    42.86s     Synthesize event
+    t =    42.87s         Find the Target Application 'at.streamdock.app'
+    t =    42.89s         Find the Target Application 'at.streamdock.app'
+    t =    42.91s         Find the Target Application 'at.streamdock.app'
+    t =    43.24s     Wait for at.streamdock.app to idle
+TOUR: Player schließen
+    t =    62.69s Checking existence of `"Favoriten" Button`
+    t =    62.75s Find the Target Application 'at.streamdock.app'
+    t =    62.77s Tap Target Application 'at.streamdock.app'[0.00, 0.00] -> (43.0, 83.0)
+    t =    62.77s     Wait for at.streamdock.app to idle
+    t =    62.78s     Find the Target Application 'at.streamdock.app'
+    t =    62.80s     Check for interrupting elements affecting "StreamDock" Application
+    t =    62.85s     Synthesize event
+    t =    62.85s         Find the Target Application 'at.streamdock.app'
+    t =    62.86s         Find the Target Application 'at.streamdock.app'
+    t =    62.88s         Find the Target Application 'at.streamdock.app'
+    t =    63.36s     Wait for at.streamdock.app to idle
+    t =    64.89s Checking existence of `"Favoriten" Button`
+    t =    65.01s Find the Target Application 'at.streamdock.app'
+    t =    65.04s Tap Target Application 'at.streamdock.app'[0.00, 0.00] -> (43.0, 83.0)
+    t =    65.04s     Wait for at.streamdock.app to idle
+    t =    65.04s     Find the Target Application 'at.streamdock.app'
+    t =    65.07s     Check for interrupting elements affecting "StreamDock" Application
+    t =    65.15s     Synthesize event
+    t =    65.16s         Find the Target Application 'at.streamdock.app'
+    t =    65.18s         Find the Target Application 'at.streamdock.app'
+    t =    65.23s         Find the Target Application 'at.streamdock.app'
+    t =    65.54s     Wait for at.streamdock.app to idle
+    t =    67.90s Checking existence of `"Favoriten" Button`
+    t =    67.92s Find the "Favoriten" Button
+TOUR: Live-TV
+    t =    70.95s Waiting 2.0s for "Live-TV" Button to exist
+    t =    71.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Live-TV" Button`
+    t =    71.96s         Checking existence of `"Live-TV" Button`
+    t =    72.03s Find the "Live-TV" Button
+    t =    72.09s Tap "AccessibilityElement for SemanticsNode(id=70)" Button
+    t =    72.09s     Wait for at.streamdock.app to idle
+    t =    72.09s     Find the "AccessibilityElement for SemanticsNode(id=70)" Button
+    t =    72.12s     Check for interrupting elements affecting "AccessibilityElement for SemanticsNode(id=70)" Button
+    t =    72.15s     Synthesize event
+    t =    72.47s     Wait for at.streamdock.app to idle
+TOUR: TV-Programm
+    t =    77.68s Waiting 2.0s for "Programm" Button to exist
+    t =    78.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Programm" Button`
+    t =    78.73s         Checking existence of `"Programm" Button`
+    t =    78.77s Find the "Programm" Button
+    t =    78.81s Tap "AccessibilityElement for SemanticsNode(id=79)" Button
+    t =    78.81s     Wait for at.streamdock.app to idle
+    t =    78.82s     Find the "AccessibilityElement for SemanticsNode(id=79)" Button
+    t =    78.86s     Check for interrupting elements affecting "AccessibilityElement for SemanticsNode(id=79)" Button
+    t =    78.88s     Synthesize event
+    t =    79.18s     Wait for at.streamdock.app to idle
+    t =    83.41s Checking existence of `"Continue" Button`
+    t =    84.29s Checking existence of `"Weiter" Button`
+    t =    84.45s Checking existence of `"Fortfahren" Button`
+TOUR: Sendung antippen
+    t =    86.60s Waiting 5.0s for "Jetzt" Button to exist
+    t =    87.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Jetzt" Button`
+    t =    87.67s         Checking existence of `"Jetzt" Button`
+    t =    87.76s Find the "Jetzt" Button
+    t =    87.86s Find the Target Application 'at.streamdock.app'
+    t =    87.91s Tap Target Application 'at.streamdock.app'[0.00, 0.00] -> (353.8, 400.0)
+    t =    87.91s     Wait for at.streamdock.app to idle
+    t =    87.92s     Find the Target Application 'at.streamdock.app'
+    t =    87.98s     Check for interrupting elements affecting "StreamDock" Application
+    t =    88.05s     Synthesize event
+    t =    88.05s         Find the Target Application 'at.streamdock.app'
+    t =    88.10s         Find the Target Application 'at.streamdock.app'
+    t =    88.17s         Find the Target Application 'at.streamdock.app'
+    t =    88.52s     Wait for at.streamdock.app to idle
+TOUR: Erinnern
+    t =    91.60s Tap Target Application 'at.streamdock.app'[0.45, 0.57]
+    t =    91.60s     Wait for at.streamdock.app to idle
+    t =    91.60s     Find the Target Application 'at.streamdock.app'
+    t =    91.69s     Check for interrupting elements affecting "StreamDock" Application
+    t =    91.78s     Synthesize event
+    t =    91.78s         Find the Target Application 'at.streamdock.app'
+    t =    91.85s         Find the Target Application 'at.streamdock.app'
+    t =    91.92s         Find the Target Application 'at.streamdock.app'
+    t =    92.27s     Wait for at.streamdock.app to idle
+    t =    93.83s Waiting 2.0s for "Erlauben" Button to exist
+    t =    94.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Erlauben" Button`
+    t =    94.88s         Checking existence of `"Erlauben" Button`
+    t =    95.19s Tap "Erlauben" Button
+    t =    95.19s     Wait for com.apple.springboard to idle
+    t =    95.19s     Find the "Erlauben" Button
+    t =    95.23s     Check for interrupting elements affecting "Erlauben" Button
+    t =    95.29s     Synthesize event
+    t =    95.76s     Wait for com.apple.springboard to idle
+    t =    98.91s Tap Target Application 'at.streamdock.app'[0.50, 0.06]
+    t =    98.91s     Wait for at.streamdock.app to idle
+    t =    98.92s     Find the Target Application 'at.streamdock.app'
+    t =    99.04s     Check for interrupting elements affecting "StreamDock" Application
+    t =    99.16s     Synthesize event
+    t =    99.16s         Find the Target Application 'at.streamdock.app'
+    t =    99.22s         Find the Target Application 'at.streamdock.app'
+    t =    99.29s         Find the Target Application 'at.streamdock.app'
+    t =    99.65s     Wait for at.streamdock.app to idle
+TOUR: Suche
+    t =   101.66s Waiting 2.0s for "Suche" Button to exist
+    t =   102.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Suche" Button`
+    t =   102.70s         Checking existence of `"Suche" Button`
+    t =   102.81s Find the "Suche" Button
+    t =   103.01s Tap "AccessibilityElement for SemanticsNode(id=88)" Button
+    t =   103.01s     Wait for at.streamdock.app to idle
+    t =   103.01s     Find the "AccessibilityElement for SemanticsNode(id=88)" Button
+    t =   103.16s     Check for interrupting elements affecting "AccessibilityElement for SemanticsNode(id=88)" Button
+    t =   103.26s     Synthesize event
+    t =   103.57s     Wait for at.streamdock.app to idle
+    t =   109.02s Checking existence of `"Continue" Button`
+    t =   109.78s Checking existence of `"Weiter" Button`
+    t =   109.87s Checking existence of `"Fortfahren" Button`
+    t =   109.91s Waiting 3.0s for Keyboard (First Match) to exist
+    t =   110.96s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =   110.96s         Checking existence of `Keyboard (First Match)`
+    t =   110.99s Checking existence of `"Continue" Button`
+    t =   111.05s Checking existence of `"Weiter" Button`
+    t =   111.10s Checking existence of `"Fortfahren" Button`
+    t =   111.17s Waiting 2.0s for "s" Key to exist
+    t =   112.23s     Checking `Expect predicate `existsNoRetry == 1` for object "s" Key`
+    t =   112.23s         Checking existence of `"s" Key`
+    t =   112.36s Tap "s" Key
+    t =   112.36s     Wait for at.streamdock.app to idle
+    t =   112.36s     Find the "s" Key
+    t =   112.45s     Check for interrupting elements affecting "s" Key
+    t =   112.59s     Synthesize event
+    t =   113.02s     Wait for at.streamdock.app to idle
+    t =   113.54s Checking existence of `"Continue" Button`
+    t =   113.64s Checking existence of `"Weiter" Button`
+    t =   113.81s Checking existence of `"Fortfahren" Button`
+    t =   113.91s Waiting 2.0s for "p" Key to exist
+    t =   114.96s     Checking `Expect predicate `existsNoRetry == 1` for object "p" Key`
+    t =   114.97s         Checking existence of `"p" Key`
+    t =   115.06s Tap "p" Key
+    t =   115.06s     Wait for at.streamdock.app to idle
+    t =   115.06s     Find the "p" Key
+    t =   115.10s     Check for interrupting elements affecting "p" Key
+    t =   115.14s     Synthesize event
+    t =   115.44s     Wait for at.streamdock.app to idle
+    t =   115.71s Checking existence of `"Continue" Button`
+    t =   115.75s Checking existence of `"Weiter" Button`
+    t =   115.78s Checking existence of `"Fortfahren" Button`
+    t =   115.83s Waiting 2.0s for "o" Key to exist
+    t =   116.89s     Checking `Expect predicate `existsNoRetry == 1` for object "o" Key`
+    t =   116.89s         Checking existence of `"o" Key`
+    t =   116.94s Tap "o" Key
+    t =   116.94s     Wait for at.streamdock.app to idle
+    t =   116.94s     Find the "o" Key
+    t =   116.99s     Check for interrupting elements affecting "o" Key
+    t =   117.04s     Synthesize event
+    t =   117.34s     Wait for at.streamdock.app to idle
+    t =   117.60s Checking existence of `"Continue" Button`
+    t =   117.64s Checking existence of `"Weiter" Button`
+    t =   117.71s Checking existence of `"Fortfahren" Button`
+    t =   117.77s Waiting 2.0s for "r" Key to exist
+    t =   118.79s     Checking `Expect predicate `existsNoRetry == 1` for object "r" Key`
+    t =   118.79s         Checking existence of `"r" Key`
+    t =   118.83s Tap "r" Key
+    t =   118.83s     Wait for at.streamdock.app to idle
+    t =   118.83s     Find the "r" Key
+    t =   118.87s     Check for interrupting elements affecting "r" Key
+    t =   118.90s     Synthesize event
+    t =   119.20s     Wait for at.streamdock.app to idle
+    t =   119.46s Checking existence of `"Continue" Button`
+    t =   119.50s Checking existence of `"Weiter" Button`
+    t =   119.55s Checking existence of `"Fortfahren" Button`
+    t =   119.59s Waiting 2.0s for "t" Key to exist
+    t =   120.63s     Checking `Expect predicate `existsNoRetry == 1` for object "t" Key`
+    t =   120.63s         Checking existence of `"t" Key`
+    t =   120.67s Tap "t" Key
+    t =   120.67s     Wait for at.streamdock.app to idle
+    t =   120.68s     Find the "t" Key
+    t =   120.72s     Check for interrupting elements affecting "t" Key
+    t =   120.76s     Synthesize event
+    t =   121.06s     Wait for at.streamdock.app to idle
+    t =   126.33s Checking existence of `"Suchen" Button`
+    t =   126.38s Find the "Suchen" Button
+    t =   126.43s Tap "Search" Button
+    t =   126.43s     Wait for at.streamdock.app to idle
+    t =   126.44s     Find the "Search" Button
+    t =   126.49s     Check for interrupting elements affecting "Search" Button
+    t =   126.52s     Synthesize event
+    t =   126.83s     Wait for at.streamdock.app to idle
+TOUR: Filme
+    t =   129.91s Waiting 2.0s for "Mehr" Button to exist
+    t =   130.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Mehr" Button`
+    t =   130.93s         Checking existence of `"Mehr" Button`
+    t =   130.95s Find the "Mehr" Button
+    t =   130.98s Tap "AccessibilityElement for SemanticsNode(id=97)" Button
+    t =   130.98s     Wait for at.streamdock.app to idle
+    t =   130.98s     Find the "AccessibilityElement for SemanticsNode(id=97)" Button
+    t =   131.00s     Check for interrupting elements affecting "AccessibilityElement for SemanticsNode(id=97)" Button
+    t =   131.02s     Synthesize event
+    t =   131.32s     Wait for at.streamdock.app to idle
+    t =   133.73s Tap Target Application 'at.streamdock.app'[0.72, 0.74]
+    t =   133.73s     Wait for at.streamdock.app to idle
+    t =   133.73s     Find the Target Application 'at.streamdock.app'
+    t =   133.75s     Check for interrupting elements affecting "StreamDock" Application
+    t =   133.77s     Synthesize event
+    t =   133.77s         Find the Target Application 'at.streamdock.app'
+    t =   133.79s         Find the Target Application 'at.streamdock.app'
+    t =   133.81s         Find the Target Application 'at.streamdock.app'
+    t =   134.10s     Wait for at.streamdock.app to idle
+TOUR: Film abspielen: Big Buck Bunny
+    t =   139.15s Tap Target Application 'at.streamdock.app'[0.25, 0.41]
+    t =   139.15s     Wait for at.streamdock.app to idle
+    t =   139.15s     Find the Target Application 'at.streamdock.app'
+    t =   139.19s     Check for interrupting elements affecting "StreamDock" Application
+    t =   139.21s     Synthesize event
+    t =   139.21s         Find the Target Application 'at.streamdock.app'
+    t =   139.22s         Find the Target Application 'at.streamdock.app'
+    t =   139.24s         Find the Target Application 'at.streamdock.app'
+    t =   139.54s     Wait for at.streamdock.app to idle
+TOUR: Player schließen
+    t =   155.84s Checking existence of `"Favoriten" Button`
+    t =   155.89s Find the Target Application 'at.streamdock.app'
+    t =   155.90s Tap Target Application 'at.streamdock.app'[0.00, 0.00] -> (43.0, 83.0)
+    t =   155.90s     Wait for at.streamdock.app to idle
+    t =   155.91s     Find the Target Application 'at.streamdock.app'
+    t =   155.97s     Check for interrupting elements affecting "StreamDock" Application
+    t =   155.99s     Synthesize event
+    t =   156.00s         Find the Target Application 'at.streamdock.app'
+    t =   156.01s         Find the Target Application 'at.streamdock.app'
+    t =   156.03s         Find the Target Application 'at.streamdock.app'
+    t =   156.33s     Wait for at.streamdock.app to idle
+    t =   158.02s Checking existence of `"Favoriten" Button`
+    t =   158.09s Find the Target Application 'at.streamdock.app'
+    t =   158.12s Tap Target Application 'at.streamdock.app'[0.00, 0.00] -> (43.0, 83.0)
+    t =   158.12s     Wait for at.streamdock.app to idle
+    t =   158.12s     Find the Target Application 'at.streamdock.app'
+    t =   158.15s     Check for interrupting elements affecting "StreamDock" Application
+    t =   158.18s     Synthesize event
+    t =   158.18s         Find the Target Application 'at.streamdock.app'
+    t =   158.23s         Find the Target Application 'at.streamdock.app'
+    t =   158.27s         Find the Target Application 'at.streamdock.app'
+    t =   158.59s     Wait for at.streamdock.app to idle
+    t =   160.94s Checking existence of `"Favoriten" Button`
+    t =   160.96s Find the "Favoriten" Button
+TOUR: Einstellungen
+    t =   164.00s Waiting 2.0s for "Mehr" Button to exist
+    t =   165.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Mehr" Button`
+    t =   165.03s         Checking existence of `"Mehr" Button`
+    t =   165.04s         Capturing element debug description
+    t =   166.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Mehr" Button`
+    t =   166.00s         Checking existence of `"Mehr" Button`
+    t =   166.02s         Capturing element debug description
+    t =   166.02s     Checking existence of `"Mehr" Button`
+    t =   166.03s Collecting debug information to assist test failure triage
+    t =   166.04s     Requesting snapshot of accessibility hierarchy for app with pid 32068
+TOUR: Reiter nicht gefunden: Mehr – tippe auf Position
+    t =   166.22s Tap Target Application 'at.streamdock.app'[0.91, 0.92]
+    t =   166.22s     Wait for at.streamdock.app to idle
+    t =   166.23s     Find the Target Application 'at.streamdock.app'
+    t =   166.27s     Check for interrupting elements affecting "StreamDock" Application
+    t =   166.31s     Synthesize event
+    t =   166.31s         Find the Target Application 'at.streamdock.app'
+    t =   166.32s         Find the Target Application 'at.streamdock.app'
+    t =   166.34s         Find the Target Application 'at.streamdock.app'
+    t =   166.73s     Wait for at.streamdock.app to idle
+    t =   168.82s Tap Target Application 'at.streamdock.app'[0.75, 0.85]
+    t =   168.82s     Wait for at.streamdock.app to idle
+    t =   168.83s     Find the Target Application 'at.streamdock.app'
+    t =   168.85s     Check for interrupting elements affecting "StreamDock" Application
+    t =   168.92s     Synthesize event
+    t =   168.93s         Find the Target Application 'at.streamdock.app'
+    t =   168.94s         Find the Target Application 'at.streamdock.app'
+    t =   168.97s         Find the Target Application 'at.streamdock.app'
+    t =   169.26s     Wait for at.streamdock.app to idle
+TOUR: Anbieter hinzufügen
+    t =   174.29s Waiting 4.0s for Any (First Match) to exist
+    t =   175.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   175.33s         Checking existence of `Any (First Match)`
+    t =   175.39s Find the Any (First Match)
+    t =   175.46s Tap "AccessibilityElement for SemanticsNode(id=1804)" Button
+    t =   175.46s     Wait for at.streamdock.app to idle
+    t =   175.46s     Find the "AccessibilityElement for SemanticsNode(id=1804)" Button
+    t =   175.52s     Check for interrupting elements affecting "AccessibilityElement for SemanticsNode(id=1804)" Button
+    t =   175.57s     Synthesize event
+    t =   175.86s     Wait for at.streamdock.app to idle
+TOUR: Abbrechen
+    t =   181.94s Tap Target Application 'at.streamdock.app'[0.46, 0.75]
+    t =   181.94s     Wait for at.streamdock.app to idle
+    t =   181.94s     Find the Target Application 'at.streamdock.app'
+    t =   182.00s     Check for interrupting elements affecting "StreamDock" Application
+    t =   182.03s     Synthesize event
+    t =   182.03s         Find the Target Application 'at.streamdock.app'
+    t =   182.05s         Find the Target Application 'at.streamdock.app'
+    t =   182.09s         Find the Target Application 'at.streamdock.app'
+    t =   182.41s     Wait for at.streamdock.app to idle
+TOUR: Ende
+    t =   186.44s Tear Down
+Test Case '-[StreamDockUITests.ReviewTour testTour]' passed (186.978 seconds).
+Test Suite 'ReviewTour' passed at 2026-12-20 11:44:18.394.
+	 Executed 1 test, with 0 failures (0 unexpected) in 186.978 (186.981) seconds
+Test Suite 'StreamDockUITests.xctest' passed at 2026-12-20 11:44:18.395.
+	 Executed 1 test, with 0 failures (0 unexpected) in 186.978 (186.982) seconds
+Test Suite 'All tests' passed at 2026-12-20 11:44:18.395.
+	 Executed 1 test, with 0 failures (0 unexpected) in 186.978 (186.984) seconds
+2026-12-20 11:44:20.197 xcodebuild[30680:86255] [MT] IDETestOperationsObserverDebug: 260.995 elapsed -- Testing started completed.
+2026-12-20 11:44:20.197 xcodebuild[30680:86255] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-20 11:44:20.197 xcodebuild[30680:86255] [MT] IDETestOperationsObserverDebug: 260.995 sec, +260.995 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/dd/Logs/Test/Test-StreamDock-2026.12.20_11-39-53-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

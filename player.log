@@ -1,0 +1,19 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-20 11:41:57.672 E  StreamDock[32068:16a53] [com.apple.coremedia:] <<< timebase >>> signalled err=-12753 at <>:3981
+2026-12-20 11:41:57.684 E  StreamDock[32068:16a53] [com.apple.coremedia:player] <<<< FigStreamPlayer >>>> signalled err=-12860 at <>:29920
+2026-12-20 11:41:57.912 E  StreamDock[32068:16a54] [com.apple.coremedia:player] <<<< FigStreamPlayer >>>> signalled err=-12860 at <>:29920
+2026-12-20 11:41:59.163 E  StreamDock[32068:16b2b] [com.apple.coremedia:player] <<<< FigStreamPlayer >>>> signalled err=-12783 at <>:63418
+2026-12-20 11:42:03.993 E  StreamDock[32068:16b23] [com.apple.coremedia:] (Fig) signalled err=-12900 at <>:1242
+2026-12-20 11:42:04.113 E  StreamDock[32068:163e0] [com.apple.coremedia:] <<< URLAsset >>> signalled err=-12174 at <>:2335
+2026-12-20 11:42:04.669 E  StreamDock[32068:16418] [com.apple.coremedia:] (Fig) signalled err=-12900 at <>:1242
+2026-12-20 11:42:04.867 E  StreamDock[32068:16b29] [com.apple.coremedia:] (Fig) signalled err=-12900 at <>:1242
+2026-12-20 11:42:08.203 E  StreamDock[32068:16b23] [com.apple.coremedia:] (Fig) signalled err=-12900 at <>:1242
+2026-12-20 11:42:17.295 E  StreamDock[32068:163e0] [com.apple.coremedia:player] <<<< Async >>>> signalled err=-12785 at <>:3934
+2026-12-20 11:43:31.029 E  StreamDock[32068:18781] [com.apple.coremedia:] <<< timebase >>> signalled err=-12753 at <>:3981
+2026-12-20 11:43:31.065 E  StreamDock[32068:1991f] [com.apple.coremedia:player] <<<< FigStreamPlayer >>>> signalled err=-12860 at <>:29920
+2026-12-20 11:43:31.174 E  StreamDock[32068:1990a] [com.apple.coremedia:player] <<<< FigStreamPlayer >>>> signalled err=-12783 at <>:63418
+2026-12-20 11:43:31.848 E  StreamDock[32068:19928] [com.apple.coremedia:] (Fig) signalled err=-12900 at <>:1242
+2026-12-20 11:43:31.939 E  StreamDock[32068:163e0] [com.apple.coremedia:] <<< URLAsset >>> signalled err=-12174 at <>:2335
+2026-12-20 11:43:32.159 E  StreamDock[32068:18802] [com.apple.coremedia:] (Fig) signalled err=-12900 at <>:1242
+2026-12-20 11:43:50.438 E  StreamDock[32068:163e0] [com.apple.coremedia:player] <<<< Async >>>> signalled err=-12785 at <>:3925
+2026-12-20 11:44:26.289 Df log[40097:0] [com.apple.log:] log run noninteractively, parent: 29229 (launchd_sim), args: 'log' 'show' '--last' '25m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "SDPLAYER" OR (process == "StreamDock" AND (subsystem BEGINSWITH "com.apple.coremedia" OR subsystem BEGINSWIT
