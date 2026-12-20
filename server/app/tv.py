@@ -238,6 +238,39 @@ class RemoveIn(BaseModel):
     ids: List[str]
 
 
+class RelinkIn(BaseModel):
+    s: str
+    fav: str
+    i: str
+
+
+QUALITY_ORDER = {"UHD": 0, "FHD": 1, "HD": 2, "SD": 4}
+
+
+def alternatives(cat: dict, anchor: str, slot: Optional[str], category: Optional[str], label: str, limit: int = 40):
+    """
+    Andere Quellen desselben Senders (wie „Andere Quelle wählen“ in den Apps): gleicher Name, gleicher Platz
+    in derselben Kategorie, gleicher Name ohne Länderkürzel, dann Suchtreffer.
+    """
+    catalog = cat["catalog"]
+    out, seen = [], set()
+
+    def add(lst):
+        for c in sorted(lst, key=lambda x: (QUALITY_ORDER.get(x.norm.quality, 3), sdcore.natural_key(x))):
+            if c.stream_id not in seen:
+                seen.add(c.stream_id)
+                out.append(c)
+
+    add(catalog.by_key(sdcore.LIVE, anchor))
+    if slot:
+        add([c for c in catalog.by_slot(sdcore.LIVE, slot) if c.category_key == category])
+    toks = [t for t in (anchor or "").split(" ") if t]
+    if toks:
+        add(catalog.by_core(sdcore.LIVE, sdcore.core_key_of(toks, anchor)))
+    add(sdcore.search(catalog, anchor or label)[:limit])
+    return out[:limit]
+
+
 class AdultIn(BaseModel):
     visible: bool
     pin: Optional[str] = None
@@ -420,6 +453,52 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
                 data["favorites"] = keep
                 _save_favorites(c, u["id"], version, data)
         return {"removed": removed}
+
+    @r.get("/api/v1/tv/alternatives")
+    def tv_alternatives(s: str, i: str = "", f: str = "", u=Depends(current_user)):
+        """Andere Quellen für einen Sender bzw. Favoriten (f = Favoriten-ID) – die aktuelle ist markiert."""
+        cat = cat_for(u["id"], s)
+        fav = None
+        if f:
+            c = db.connect()
+            try:
+                _v, data = _load_favorites(c, u["id"])
+            finally:
+                c.close()
+            fav = next((x for x, _raw in favorites_from_app(data)[1] if x.id == f), None)
+        ch = cat["by_id"].get(i)
+        if fav is None and ch is None:
+            raise HTTPException(404, "Sender nicht gefunden")
+        if fav is not None:
+            cur = sdcore.resolve(fav, cat["catalog"])[0]
+            alts = alternatives(cat, fav.anchor_key, fav.slot_key, fav.category_key, fav.label)
+        else:
+            cur = ch
+            alts = alternatives(cat, ch.norm.key, ch.norm.slot_key, ch.category_key, ch.name)
+        if not adult_visible(u):
+            alts = [a for a in alts if not sdcore.is_adult(a.category_name)]
+        cur_id = cur.stream_id if cur is not None else i
+        return [dict(channel_json(a), q=a.norm.quality, cur=a.stream_id == cur_id) for a in alts]
+
+    @r.post("/api/v1/tv/favorites/relink")
+    def tv_relink(body: RelinkIn, u=Depends(current_user)):
+        """Favorit auf eine andere Quelle umstellen – wie „Andere Quelle wählen“ in den Apps (gilt für alle Geräte)."""
+        cat = cat_for(u["id"], body.s)
+        ch = cat["by_id"].get(body.i)
+        if ch is None:
+            raise HTTPException(404, "Sender nicht gefunden")
+        with db.tx() as c:
+            version, data = _load_favorites(c, u["id"])
+            d = next((x for x in data["favorites"] if isinstance(x, dict) and x.get("id") == body.fav), None)
+            if d is None:
+                raise HTTPException(404, "Favorit nicht gefunden – Liste neu laden")
+            anchor = d.get("anchorKey") or sdcore.normalize(d.get("label") or "").key
+            d.update(lastStreamId=ch.stream_id, lastSource=body.s, quality=ch.norm.quality)
+            if ch.norm.key != anchor:            # anderer Name: Anker mitnehmen, sonst landet die Zuordnung wieder beim alten
+                d.update(anchorKey=ch.norm.key, slotKey=ch.norm.slot_key, categoryKey=ch.category_key,
+                         epgId=ch.epg_id or d.get("epgId"))
+            _save_favorites(c, u["id"], version, data)
+        return {"item": channel_json(ch)}
 
     @r.get("/api/v1/tv/playurl")
     def tv_playurl(request: Request, s: str, i: str, u=Depends(current_user)):

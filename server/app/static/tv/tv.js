@@ -116,17 +116,46 @@
     this.el = el; this.rowH = rowH; this.render = render; this.opts = opts || {};
     this.items = []; this.index = 0; this.top = 0; this.active = true;
     this.rows = Math.max(1, Math.floor((this.opts.height || el.offsetHeight || 400) / rowH));
-    var self = this;
-    el.onclick = function (e) {                       // Zeiger der Fernbedienung (LG Magic Remote) / Maus
+    var self = this, holdTimer = null, held = false;
+    function rowOf(e) {
       var t = e.target;
       while (t && t !== el && !t.getAttribute('data-i')) { t = t.parentNode; }
-      if (t && t !== el) {
-        self.index = +t.getAttribute('data-i');
+      return t && t !== el ? +t.getAttribute('data-i') : -1;
+    }
+    function menuAt(i) {
+      if (i < 0 || !self.opts.onMenu) { return false; }
+      self.index = i;
+      self.draw();
+      self.moved();
+      self.opts.onMenu(self.cur(), self.index);
+      return true;
+    }
+    el.onclick = function (e) {                       // Zeiger der Fernbedienung (LG Magic Remote) / Maus
+      if (held) { held = false; return; }             // war ein langes Drücken -> Menü ist schon offen
+      var i = rowOf(e);
+      if (i >= 0) {
+        self.index = i;
         self.draw();
         self.moved();
         if (self.opts.onClick) { self.opts.onClick(self.cur(), self.index); }
       }
     };
+    // Rechtsklick bzw. lange drücken (Maus, Finger, Magic Remote): Menü wie langes OK
+    el.oncontextmenu = function (e) { if (menuAt(rowOf(e))) { e.preventDefault(); } };
+    function holdStart(e) {
+      var i = rowOf(e);
+      held = false;
+      clearTimeout(holdTimer);
+      if (i < 0 || !self.opts.onMenu || (e.button && e.button !== 0)) { return; }
+      holdTimer = setTimeout(function () { held = menuAt(i); }, 650);
+    }
+    function holdEnd() { clearTimeout(holdTimer); }
+    el.addEventListener('mousedown', holdStart);
+    el.addEventListener('touchstart', holdStart);
+    el.addEventListener('mouseup', holdEnd);
+    el.addEventListener('mouseleave', holdEnd);
+    el.addEventListener('touchend', holdEnd);
+    el.addEventListener('touchmove', holdEnd);
   }
   List.prototype.set = function (items, keep) {
     this.items = items || [];
@@ -462,6 +491,7 @@
     $('brand').textContent = 'STREAMDOCK  ·  LIVE-TV';
     L.list = new List($('L1'), 64, rowLive, { nn: true, onMove: function (ch) { hero(ch); liveKeys(); },
       onClick: function (ch, i) { if (ch) { play(ch, L.list.items, i); } },
+      onMenu: function (ch, i) { channelMenu(ch, L.list.items, i, S.groups[S.gi]); },
       empty: 'Diese Gruppe ist leer – unter „Alle Sender“ Sender markieren und mit GRÜN hinzufügen.' });
     selectGroup(Math.max(0, Math.min(gi || 0, S.groups.length - 1)));
   }
@@ -476,7 +506,7 @@
     if (!S.groups.length) { hero(null); toast('Noch keine Favoriten – unter „Alle Sender“ (Seitenleiste) welche hinzufügen.'); }
   }
   function liveKeys() {
-    keys('', 'Entfernen', '', '', posHint(L.list, 'OK Ansehen  ·  ◀▶ Gruppe  ·  CH± Seite'));
+    keys('', 'Entfernen', '', '', posHint(L.list, 'OK Ansehen  ·  OK lang: Menü  ·  ◀▶ Gruppe'));
   }
   function liveKey(k) {
     var l = L.list;
@@ -486,6 +516,7 @@
     else if (k === 'right') { if (S.gi < S.groups.length - 1) { selectGroup(S.gi + 1); } }
     else if (k === 'ok') { if (l.cur()) { play(l.cur(), l.items, l.index); } }
     else if (k === 'green') { removeFavorite(l.cur()); }
+    else if (k === 'menu') { if (l.cur()) { channelMenu(l.cur(), l.items, l.index, S.groups[S.gi]); } }
     else if (k === 'back') { railOpen(); }
   }
   function removeFavorite(ch) {
@@ -514,7 +545,8 @@
     L.cats = new List($('Lc'), 52, rowCat, { onMove: function () { clearTimeout(catTimer); catTimer = setTimeout(loadCat, 250); allFocus(S.focus); },
       onClick: function () { loadCat(); allFocus('chans'); } });
     L.chans = new List($('Lh'), 64, rowMark, { nn: true, onMove: function (ch) { hero(ch); allFocus(S.focus); },
-      onClick: function (ch) { if (ch) { toggleMark(ch); } }, empty: 'Kategorie links wählen' });
+      onClick: function (ch) { if (ch) { toggleMark(ch); } }, empty: 'Kategorie links wählen',
+      onMenu: function (ch, i) { channelMenu(ch, L.chans.items, i, null); } });
     L.acts = new List($('La'), 66, rowText, { height: 280, onClick: function (a) { runAct(a); } });
     L.acts.set(ACTS);
     allFocus('cats');
@@ -612,6 +644,7 @@
     if (k === 'green') { runAct(ACTS[0]); return; }
     if (k === 'yellow') { runAct(ACTS[1]); return; }
     if (k === 'blue') { allNone(); return; }
+    if (k === 'menu') { if (f === 'chans' && L.chans.cur()) { channelMenu(L.chans.cur(), L.chans.items, L.chans.index, null); } return; }
     var l = f === 'cats' ? L.cats : f === 'chans' ? L.chans : L.acts;
     if (k === 'up') { l.move(-1); } else if (k === 'down') { l.move(1); }
     else if (k === 'pgup') { l.page(-1); } else if (k === 'pgdn') { l.page(1); }
@@ -636,13 +669,15 @@
   }
 
   // ---------------------------------------------------------------- Suche
-  var SACTS = [{ t: 'watch', label: 'Ansehen' }, { t: 'add', label: 'Zu Favoriten …' }, { t: 'new', label: 'Neue Suche' }];
+  var SACTS = [{ t: 'watch', label: 'Ansehen' }, { t: 'source', label: 'Andere Quelle wählen …' }, { t: 'add', label: 'Zu Favoriten …' },
+    { t: 'new', label: 'Neue Suche' }];
   function showSearch() {
     S.section = 'search';
     layout('search');
     $('brand').textContent = 'STREAMDOCK  ·  SUCHE';
     L.res = new List($('Lr'), 64, rowResult, { nn: true, onMove: function (ch) { hero(ch); searchFocus(S.focus); },
-      onClick: function (ch, i) { if (ch) { play(ch, L.res.items, i); } }, empty: 'Sendername eingeben und OK drücken.' });
+      onClick: function (ch, i) { if (ch) { play(ch, L.res.items, i); } }, empty: 'Sendername eingeben und OK drücken.',
+      onMenu: function (ch, i) { channelMenu(ch, L.res.items, i, null); } });
     L.acts = new List($('La'), 66, rowText, { height: 440, onClick: function (a) { runSearchAct(a); } });
     L.acts.set(SACTS);
     var q = $('q');
@@ -658,7 +693,7 @@
     else { q.classList.remove('focus'); q.blur(); }
     if (L.res) { L.res.active = f === 'results'; L.res.draw(); L.acts.active = f === 'acts'; L.acts.draw(); }
     keys('', 'Zu Favoriten', '', '', f === 'input' ? 'Text eingeben · OK suchen · ▼ Treffer' :
-      f === 'results' ? posHint(L.res, 'OK Ansehen  ·  ▶ Aktionen  ·  CH± Seite') : 'OK ausführen  ·  ◀ Treffer');
+      f === 'results' ? posHint(L.res, 'OK Ansehen  ·  OK lang: Menü  ·  ▶ Aktionen') : 'OK ausführen  ·  ◀ Treffer');
   }
   function doSearch(text) {
     text = (text || '').replace(/^\s+|\s+$/g, '');
@@ -679,12 +714,14 @@
     var ch = L.res.cur();
     if (!a) { return; }
     if (a.t === 'watch' && ch) { play(ch, L.res.items, L.res.index); }
+    else if (a.t === 'source' && ch) { chooseSource(ch, L.res.items, L.res.index, null); }
     else if (a.t === 'add' && ch) { addToFavorites([ch]); }
     else if (a.t === 'new') { $('q').value = ''; searchFocus('input'); }
   }
   function searchKey(k) {
     var f = S.focus;
     if (k === 'green') { if (L.res.cur()) { addToFavorites([L.res.cur()]); } return; }
+    if (k === 'menu') { if (f === 'results' && L.res.cur()) { channelMenu(L.res.cur(), L.res.items, L.res.index, null); } return; }
     if (f === 'input') {
       if (k === 'ok') { doSearch($('q').value); }
       else if (k === 'down' && S.results.length) { searchFocus('results'); }
@@ -699,6 +736,78 @@
     else if (k === 'right') { if (f === 'results') { searchFocus('acts'); } }
     else if (k === 'ok') { if (f === 'results') { var ch = l.cur(); if (ch) { play(ch, l.items, l.index); } } else { runSearchAct(l.cur()); } }
     else if (k === 'back') { if (f === 'acts') { searchFocus('results'); } else { searchFocus('input'); } }
+  }
+
+  // ---------------------------------------------------------------- Menü zum Sender (OK lang / Rechtsklick / lange drücken)
+  function channelMenu(ch, list, idx, group) {
+    if (!ch) { return; }
+    var items = [{ label: 'Ansehen', v: 'watch' }, { label: 'Andere Quelle wählen …', v: 'source' }, { label: 'Zu Favoriten …', v: 'add' }];
+    if (group && ch.f) { items.push({ label: 'Aus „' + group.name + '“ entfernen', v: 'remove' }); }
+    choose(ch.n, items, function (it) {
+      if (!it) { return; }
+      if (it.v === 'watch') { play(ch, list, idx); }
+      else if (it.v === 'source') { later(function () { chooseSource(ch, list, idx, group); }); }
+      else if (it.v === 'add') { later(function () { addToFavorites([ch]); }); }
+      else if (it.v === 'remove') { later(function () { removeFavorite(ch); }); }
+    }, ch.f ? 'Favorit' + (group ? ' in „' + group.name + '“' : '') + ' – eine andere Quelle gilt auf allen Geräten.' : (ch.c || ''));
+  }
+  function alternativesOf(ch) {
+    return api('GET', '/api/v1/tv/alternatives?' + qs(ch.f ? { s: S.source, i: ch.i, f: ch.f } : { s: S.source, i: ch.i }));
+  }
+  /** Andere Quelle desselben Senders – bei Favoriten gespeichert (alle Geräte), sonst nur abspielen. */
+  function chooseSource(ch, list, idx, group) {
+    busy('Suche andere Quellen …');
+    alternativesOf(ch).then(function (alts) {
+      busy(false);
+      if (!alts.length) { toast('Keine anderen Quellen für „' + ch.n + '“ gefunden'); return; }
+      var items = alts.map(function (a) {
+        return { label: (a.cur ? '✓ ' : '') + a.n + (a.c ? '  ·  ' + a.c : ''), v: a };
+      });
+      choose('Quelle für „' + ch.n + '“', items, function (it) {
+        if (!it) { return; }
+        var a = it.v;
+        if (ch.f && !a.cur) {
+          busy('Speichere …');
+          api('POST', '/api/v1/tv/favorites/relink', { s: S.source, fav: ch.f, i: a.i }).then(function () {
+            busy(false);
+            toast('„' + ch.n + '“ nutzt jetzt „' + a.n + '“ – auf allen Geräten', 6);
+            return loadHome().then(function () {
+              if (S.section === 'live' && !S.watching) { showLive(S.gi); }
+            });
+          }, function (e) { busy(false); toast(e.message, 8); });
+          a.f = ch.f; a.g = ch.g;
+        }
+        S.playing = null;
+        play(a, list, idx);
+      }, ch.f ? 'Die gewählte Quelle wird für diesen Favoriten gespeichert.' : 'Nur zum Ansehen – als Favorit bleibt sie gespeichert.');
+    }, function (e) { busy(false); toast(e.message, 8); });
+  }
+  /** Sender startet nicht bzw. bricht ab: automatisch die nächste Quelle versuchen (nicht gespeichert). */
+  function tryOtherSource() {
+    var ch = S.playing;
+    if (!ch) { return false; }
+    S.altTried = S.altTried || {};
+    S.altTried[ch.i] = true;
+    if ((S.altCount || 0) >= 3) { return false; }
+    S.altCount = (S.altCount || 0) + 1;
+    alternativesOf(ch).then(function (alts) {
+      if (S.playing !== ch) { return; }
+      var next = null;
+      for (var i = 0; i < alts.length; i++) { if (!S.altTried[alts[i].i]) { next = alts[i]; break; } }
+      var name = (S.altFrom || ch).n;
+      if (!next) {
+        toast('„' + name + '“ geht gerade nicht – auch keine andere Quelle. Später nochmal oder anderen Sender wählen.', 10);
+        return;
+      }
+      toast('„' + name + '“ gestört – versuche „' + next.n + '“ …', 6);
+      next.f = ch.f; next.g = ch.g;
+      S.altTried[next.i] = true;
+      S.playing = null;
+      play(next, S.playList, S.playIdx, true);
+    }, function () {
+      toast('Wiedergabe nicht möglich – Sender nochmal wählen oder die Apps verwenden.');
+    });
+    return true;
   }
 
   // ---------------------------------------------------------------- Anbieter
@@ -824,8 +933,10 @@
     v.onplaying = null; v.onerror = null;
     try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* egal */ }
   }
-  function play(ch, list, idx) {
+  function play(ch, list, idx, auto) {
     if (S.playing && S.playing.i === ch.i && !S.watching) { watch(true); return; }
+    if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; }
+    S.playGroup = S.section === 'live' ? S.groups[S.gi] : null;
     S.playing = ch; S.playList = list || [ch]; S.playIdx = idx || 0;
     $('pvlabel').textContent = 'Läuft: ' + ch.n + '  ·  OK nochmal = Vollbild';
     api('GET', '/api/v1/tv/playurl?' + qs({ s: S.source, i: ch.i })).then(function (r) { startStream(r); },
@@ -870,6 +981,7 @@
   function tryCandidate(c, n, gen) {
     if (gen !== playGen) { return; }
     if (n >= c.list.length) {
+      if (c.list.length && tryOtherSource()) { return; }
       toast('Wiedergabe nicht möglich – der Anbieter erlaubt diesen Browser nicht' +
         (c.blocked ? ' (nur http).' : '.') + ' Sender nochmal wählen oder die Apps verwenden.');
       return;
@@ -903,7 +1015,15 @@
       player.attachMediaElement(v);
       player.on(window.mpegts.Events.ERROR, function (type, detail) {
         if (gen !== playGen) { return; }
-        if (!settled) { fail(); } else { toast('Wiedergabe: ' + detail + ' – Sender nochmal wählen.'); }
+        if (!settled) { fail(); return; }
+        // Abbruch während der Wiedergabe: einmal neu verbinden, kommt es gleich wieder, eine andere Quelle
+        var t = Date.now(), ch = S.playing;
+        if (ch && (!S.lastDrop || t - S.lastDrop > 60000)) {
+          S.lastDrop = t;
+          toast('Verbindung unterbrochen – verbinde neu …', 4);
+          S.playing = null;
+          play(ch, S.playList, S.playIdx, true);
+        } else if (!tryOtherSource()) { toast('Wiedergabe: ' + detail + ' – Sender nochmal wählen.'); }
       });
       player.load();
       var p = player.play();
@@ -954,6 +1074,7 @@
       else if (k === 'back' || k === 'left') { show('olist', false); }
       return;
     }
+    if (k === 'menu') { if (S.playing) { channelMenu(S.playing, S.playList, S.playIdx, S.playGroup); } return; }
     if (k === 'up' || k === 'pgup') { zap(-1); }
     else if (k === 'down' || k === 'pgdn') { zap(1); }
     else if (k === 'info' || k === 'right') { osd(); }
@@ -963,7 +1084,8 @@
         L.osd = new List($('olist'), 64, function (ch, i) {
           return '<span class="lg logo" style="left:16px;top:5px">' + logoHtml(ch) + '</span><span class="nm" style="left:128px;top:13px;width:600px">' +
             (i === S.playIdx ? '▶ ' : '') + esc(ch.n) + '</span>';
-        }, { height: 680 });
+        }, { height: 680, onClick: function (ch, i) { show('olist', false); if (ch) { play(ch, S.playList, i); } },
+          onMenu: function (ch, i) { show('olist', false); channelMenu(ch, S.playList, i, S.playGroup); } });
         L.osd.el.style.paddingTop = '10px';
         L.osd.set(S.playList);
         L.osd.index = S.playIdx;
@@ -1085,7 +1207,7 @@
   var KEYMAP = {
     37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 461: 'back', 10009: 'back', 27: 'back', 8: 'back',
     403: 'red', 404: 'green', 405: 'yellow', 406: 'blue', 33: 'pgup', 34: 'pgdn', 427: 'pgup', 428: 'pgdn', 457: 'info',
-    82: 'red', 71: 'green', 89: 'yellow', 66: 'blue', 73: 'info'
+    82: 'red', 71: 'green', 89: 'yellow', 66: 'blue', 73: 'info', 93: 'menu', 10135: 'menu'
   };
   function handle(k) {
     if (visible('login')) { loginKey(k); return; }
@@ -1097,13 +1219,41 @@
     else if (S.section === 'search') { searchKey(k); }
     else if (S.section === 'sources') { sourcesKey(k); }
   }
+  // OK lang gedrückt (≥ 0,6 s) = Menü zum Sender – OK zählt deshalb in Listen erst beim Loslassen
+  // Manche TV-Browser melden das Loslassen nicht: dann OK sofort (Menü über die Aktionen bzw. Rechtsklick)
+  var okTimer = null, okLong = false, okDown = false, okUp = true, okLast = 0;
+  function okHoldable() {
+    return !visible('login') && !visible('modal') && S.focus !== 'rail' &&
+      (S.watching || S.section === 'live' || (S.section === 'search' && S.focus === 'results') || (S.section === 'all' && S.focus === 'chans'));
+  }
   document.addEventListener('keydown', function (e) {
     var code = e.keyCode, k = KEYMAP[code], inInput = document.activeElement && document.activeElement.tagName === 'INPUT';
     // Im Textfeld: Buchstaben, Löschen und Cursor gehören dem Feld
     if (inInput && (code === 8 || code === 37 || code === 39 || (code >= 48 && code <= 90) || code === 32)) { return; }
     if (!k) { return; }
     e.preventDefault();
+    if (k === 'ok' && !inInput && okUp && okHoldable()) {
+      var t = Date.now(), gap = t - okLast;
+      okLast = t;
+      if (okDown) {
+        if (e.repeat || gap < 300) { return; }          // gehalten: Wiederholungen ignorieren
+        okUp = false;                                   // neuer Druck ohne Loslassen dazwischen -> kein keyup hier
+        okDown = false;
+        if (okTimer) { clearTimeout(okTimer); okTimer = null; }
+        handle('ok');
+        return;
+      }
+      okDown = true; okLong = false;
+      okTimer = setTimeout(function () { okTimer = null; okLong = true; handle('menu'); }, 600);
+      return;
+    }
     handle(k);
+  }, true);
+  document.addEventListener('keyup', function (e) {
+    if (KEYMAP[e.keyCode] !== 'ok' || !okDown) { return; }
+    okDown = false;
+    e.preventDefault();
+    if (okTimer) { clearTimeout(okTimer); okTimer = null; if (!okLong) { handle('ok'); } }
   }, true);
   // Zurück-Taste mancher TV-Browser = Verlauf zurück: abfangen und als „Zurück“ behandeln
   try {
