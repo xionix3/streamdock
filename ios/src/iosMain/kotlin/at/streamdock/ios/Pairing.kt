@@ -43,9 +43,23 @@ internal fun AddDeviceDialog(vm: AppViewModel, onDismiss: () -> Unit) {
             }) { Text(if (busy) "Melde an …" else "Freigeben") }
         },
     ) {
-        Hint("Fernseher, Box und Handy mit der StreamDock-App: dort „Mit Handy anmelden“ wählen und den QR-Code mit der " +
-            "StreamDock-App am Handy scannen.\nFernseher-Browser (/tv): den dort angezeigten Code hier eingeben.")
+        Hint("Fernseher, Box oder PC mit StreamDock: dort „Mit Handy anmelden“ wählen und den QR-Code hier scannen.\n" +
+            "Fernseher-Browser (/tv): QR-Code scannen oder den angezeigten Code eingeben.")
         Spacer(Modifier.height(10.dp))
+        IosBridge.host?.let { host ->
+            PrimaryButton(if (busy) "Melde an …" else "QR-Code scannen", enabled = !busy) {
+                result = null
+                host.scanQr(object : ScanCallback {
+                    override fun onScanned(text: String?) {
+                        if (text.isNullOrBlank()) return
+                        busy = true
+                        vm.pairDevice(text) { ok, msg -> busy = false; result = ok to msg }
+                    }
+                    override fun onError(message: String) { result = false to message }
+                })
+            }
+            Spacer(Modifier.height(10.dp))
+        }
         Field(code, { code = it }, "Code, z. B. K7Q 4MZ")
         result?.let { (ok, msg) -> Hint(msg, color = if (ok) Palette.Accent else Palette.Error) }
     }

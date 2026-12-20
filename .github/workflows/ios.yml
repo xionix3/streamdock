@@ -55,8 +55,8 @@ jobs:
         run: |
           ./gradlew :ios:linkDebugFrameworkIosSimulatorArm64 --stacktrace
           brew install xcodegen >/dev/null
-          (cd iosApp && KOTLIN_FRAMEWORK="../ios/build/bin/iosSimulatorArm64/debugFramework/StreamDockKit.framework" xcodegen generate)
-          xcodebuild -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Debug \
+          (cd iosApp && KOTLIN_FRAMEWORK="../ios/build/bin/iosSimulatorArm64/debugFramework/StreamDockKit.framework" xcodegen generate && pod install)
+          xcodebuild -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 \
             || { grep -E 'error:' "$RUNNER_TEMP/build.log" | head -40; tail -n 60 "$RUNNER_TEMP/build.log"; exit 1; }
@@ -127,12 +127,14 @@ jobs:
           brew install xcodegen >/dev/null
           cd iosApp
           KOTLIN_FRAMEWORK="../ios/build/bin/iosArm64/releaseFramework/StreamDockKit.framework" xcodegen generate
+          # VLC (MobileVLCKit) für weitere Formate
+          pod install
           ls -la
 
       - name: App bauen (ohne Signatur)
         run: |
           xcodebuild \
-            -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$ASC_BUILD" \
@@ -176,7 +178,7 @@ jobs:
         if: steps.asc.outputs.ok == 'true'
         run: |
           xcodebuild archive \
-            -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
+            -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd-store" \
             -archivePath "$RUNNER_TEMP/StreamDock.xcarchive" \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" DEVELOPMENT_TEAM=D2LY2ZKN5Y \

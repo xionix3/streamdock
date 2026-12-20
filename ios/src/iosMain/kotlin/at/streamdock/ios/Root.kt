@@ -125,6 +125,7 @@ internal fun IosRoot(vm: AppViewModel) {
             delay(15_000)
         }
     }
+    LaunchedEffect(Unit) { IosPlayer.epgFetcher = { vm.epgFor(it, 3) } }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Background)) {
@@ -231,6 +232,7 @@ internal fun IosRoot(vm: AppViewModel) {
             }
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
+            if (IosPlayer.session != null) PlayerOverlay()
         }
     }
 }

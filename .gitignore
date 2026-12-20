@@ -14,3 +14,8 @@ __pycache__/
 *.jks
 *.keystore
 signing.properties
+
+# iOS: CocoaPods (wird in der CI erzeugt)
+iosApp/Pods/
+iosApp/*.xcworkspace
+iosApp/*.xcodeproj
