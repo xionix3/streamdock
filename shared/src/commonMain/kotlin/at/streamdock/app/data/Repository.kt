@@ -35,7 +35,7 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
     fun deleteFavoritesBase() = favoritesBase.delete()
 
     /** Zwischengespeicherte Liste – jeder Eintrag kennt seine Quelle (mehrere Anbieter gleichzeitig). */
-    fun cached(p: PlaylistConfig): List<Channel>? = catalogs.load(p.id)?.map { it.copy(source = p.id) }
+    fun cached(p: PlaylistConfig): List<Channel>? = catalogs.load(p.id, source = p.id)
     fun deleteCache(id: String) = catalogs.delete(id)
 
     fun sync(account: Account) = SyncClient(http, account.serverUrl, account.token, settings.deviceName)

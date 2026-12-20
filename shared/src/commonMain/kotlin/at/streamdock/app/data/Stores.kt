@@ -2,6 +2,7 @@ package at.streamdock.app.data
 
 import at.streamdock.core.Channel
 import at.streamdock.core.Favorite
+import at.streamdock.core.Interner
 import at.streamdock.core.MediaKind
 import at.streamdock.core.NameNormalizer
 import at.streamdock.core.Quality
@@ -38,7 +39,8 @@ class CatalogStore(private val dir: Path) {
         fileSystem.atomicMove(tmp, file(id))
     }
 
-    fun load(id: String): List<Channel>? {
+    /** [source]: Kennung der Quelle gleich mit eintragen (spart eine Kopie jedes Eintrags). */
+    fun load(id: String, source: String? = null): List<Channel>? {
         val f = file(id)
         if (!fileSystem.exists(f)) return null
         return runCatching {
@@ -46,6 +48,7 @@ class CatalogStore(private val dir: Path) {
                 if (readUtf8Line() != VERSION) return@read null
                 val out = ArrayList<Channel>()
                 val kinds = MediaKind.values()
+                val strings = Interner(1024)   // Kategorien und Dateiendungen wiederholen sich tausendfach
                 while (true) {
                     val line = readUtf8Line() ?: break
                     val p = line.split('\t')
@@ -54,13 +57,14 @@ class CatalogStore(private val dir: Path) {
                         streamId = unesc(p[1]) ?: continue,
                         name = unesc(p[2]).orEmpty(),
                         kind = kinds.getOrElse(p[0].toIntOrNull() ?: 0) { MediaKind.LIVE },
-                        categoryId = unesc(p[3]),
-                        categoryName = unesc(p[4]),
+                        categoryId = strings.ofOrNull(unesc(p[3])),
+                        categoryName = strings.ofOrNull(unesc(p[4])),
                         epgId = unesc(p[5]),
                         logo = unesc(p[6]),
                         number = unesc(p[7])?.toIntOrNull(),
                         url = unesc(p[8]),
-                        extension = unesc(p[9]),
+                        extension = strings.ofOrNull(unesc(p[9])),
+                        source = source,
                     )
                 }
                 out
