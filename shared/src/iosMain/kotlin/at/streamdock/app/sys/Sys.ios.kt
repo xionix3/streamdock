@@ -18,6 +18,7 @@ import platform.Foundation.NSCalendarUnitMonth
 import platform.Foundation.NSCalendarUnitWeekday
 import platform.Foundation.NSCalendarUnitYear
 import platform.Foundation.NSDate
+import platform.Foundation.NSDateComponents
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSRecursiveLock
 import platform.Foundation.dateWithTimeIntervalSince1970
@@ -43,6 +44,18 @@ actual fun localTime(epochMillis: Long): LocalTime {
         hour = c.hour.toInt(),
         minute = c.minute.toInt(),
     )
+}
+
+actual fun localMillis(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long {
+    val cal = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
+    val c = NSDateComponents()
+    c.year = year.toLong()
+    c.month = month.toLong()
+    c.day = day.toLong()
+    c.hour = hour.toLong()
+    c.minute = minute.toLong()
+    val d = cal.dateFromComponents(c) ?: return 0L
+    return (d.timeIntervalSince1970 * 1000.0).toLong()
 }
 
 @OptIn(ExperimentalForeignApi::class)

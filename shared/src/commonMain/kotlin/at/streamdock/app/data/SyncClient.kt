@@ -97,6 +97,10 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
 
     fun deleteSource(id: String) { call("DELETE", "/api/v1/sources/$id", null) }
 
+    /** Abo-Ende des eigenen Zugangs (Unix-Sekunden, null = löschen). */
+    fun setExpiry(id: String, expiresAt: Long?): PlaylistConfig =
+        PlaylistConfig.fromServerJson(call("PUT", "/api/v1/sources/$id/expiry", JSONObject().put("expiresAt", expiresAt ?: 0L)))
+
     /** Beschreibung einer Sendung (nicht im kompakten Programm enthalten). */
     fun epgDetail(source: String, streamId: String, start: Long): String {
         val q = "s=" + Url.encode(source) + "&i=" + Url.encode(streamId) + "&start=$start"

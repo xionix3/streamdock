@@ -57,6 +57,13 @@
   tr:last-child td { border-bottom: none; }
   td .sub { color: var(--muted); font-size: 13px; }
   .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--panel2); margin: 2px 4px 2px 0; font-size: 13px; }
+  .abo-soon, .abo-expired { color: var(--err) !important; font-weight: 700; }
+  .chip.abo-soon, .chip.abo-expired { border-color: var(--err); }
+  .abo-expired { text-decoration: underline; }
+  .tab-badge { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 4px; border-radius: 9px; background: var(--err); color: #fff; font-size: 12px; font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  label.check { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--text); }
+  label.check input { width: auto; }
   .chip.warn { color: var(--warn); } .chip.ok { color: var(--ok); } .chip.err { color: var(--err); } .chip.acc { color: var(--accent); }
   td.act { white-space: nowrap; text-align: right; }
   td.act button { margin-left: 6px; }
@@ -196,6 +203,7 @@
   <nav class="tabs">
     <button class="active" data-tab="users">Benutzer</button>
     <button data-tab="sources">Anbieter</button>
+    <button data-tab="abos">Abos <span class="tab-badge hidden" id="abo-badge"></span></button>
     <button data-tab="lists">Senderlisten</button>
     <button data-tab="epg">TV-Programm</button>
     <button data-tab="updates">Updates</button>
@@ -218,6 +226,55 @@
       <div id="sources"></div>
       <h2 style="margin-top:28px">Eigene Zugänge der Benutzer <span class="muted" style="font-weight:400;font-size:14px">(in der App angelegt)</span></h2>
       <div id="own-sources"></div>
+    </div>
+    <div id="tab-abos" class="hidden">
+      <div class="toolbar">
+        <button class="primary" id="b-abo-refresh">Jetzt beim Anbieter abfragen</button>
+        <span class="muted">Bis wann gilt welcher Zugang? Xtream-Anbieter melden das Ablaufdatum meist selbst (einmal täglich abgefragt).
+          Ein hier oder in der App eingetragenes Datum hat Vorrang. Leeres Feld = wieder das Datum vom Anbieter.</span>
+      </div>
+      <div class="msg" id="abo-msg"></div>
+      <div id="abos"></div>
+      <div class="card" style="max-width:760px;margin-top:24px">
+        <h3 style="margin-top:0">Erinnerung</h3>
+        <div class="grid2">
+          <div><label for="abo-warn">Rot markieren und erinnern ab … Tagen vor Ablauf</label>
+            <input id="abo-warn" type="number" min="1" max="365" value="30"></div>
+          <div><label for="abo-remind">Zweite Erinnerung … Tage vorher (0 = keine)</label>
+            <input id="abo-remind" type="number" min="0" max="365" value="7"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="abo-auto"> Ablaufdatum bei Xtream-Anbietern automatisch abfragen</label>
+        <label class="check"><input type="checkbox" id="abo-mail"> Per Mail erinnern</label>
+        <div id="abo-mail-box">
+          <label for="abo-to">An (deine Adresse)</label>
+          <input id="abo-to" type="email" name="sd-abo-to" autocomplete="off" placeholder="du@example.org">
+          <div class="grid2">
+            <div><label for="smtp-host">Mailserver (SMTP)</label>
+              <input id="smtp-host" type="text" name="sd-smtp-host" autocomplete="off" spellcheck="false" placeholder="smtp.example.org"></div>
+            <div><label for="smtp-port">Port</label>
+              <input id="smtp-port" type="number" min="1" max="65535" value="587"></div>
+          </div>
+          <label for="smtp-sec">Verschlüsselung</label>
+          <select id="smtp-sec">
+            <option value="starttls">STARTTLS (meist Port 587)</option>
+            <option value="ssl">SSL/TLS (meist Port 465)</option>
+            <option value="none">keine (nur im Heimnetz)</option>
+          </select>
+          <div class="grid2">
+            <div><label for="smtp-user">Benutzername</label>
+              <input id="smtp-user" type="text" name="sd-smtp-user" autocomplete="off" spellcheck="false"></div>
+            <div><label for="smtp-pass">Passwort</label>
+              <input id="smtp-pass" type="text" class="secret" name="sd-smtp-pass" autocomplete="off" spellcheck="false" placeholder="leer lassen = unverändert"></div>
+          </div>
+          <label for="smtp-from">Absender (optional)</label>
+          <input id="smtp-from" type="text" name="sd-smtp-from" autocomplete="off" spellcheck="false" placeholder="StreamDock &lt;streamdock@example.org&gt;">
+        </div>
+        <div class="toolbar" style="margin-top:14px">
+          <button class="primary" id="b-abo-save">Speichern</button>
+          <button id="b-abo-test">Test-Mail senden</button>
+        </div>
+        <div class="msg" id="abo-set-msg"></div>
+      </div>
     </div>
     <div id="tab-lists" class="hidden">
       <div class="toolbar">

@@ -202,7 +202,8 @@
   // ------------------------------------------------------------ Tabs
   document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("nav.tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    for (const t of ["users", "sources", "lists", "epg", "updates", "crashes", "help"]) $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab);
+    for (const t of ["users", "sources", "abos", "lists", "epg", "updates", "crashes", "help"]) $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab);
+    if (b.dataset.tab === "abos") loadAbos();
     if (b.dataset.tab === "lists") loadLists();
     if (b.dataset.tab === "updates") loadUpdates();
     if (b.dataset.tab === "crashes") loadCrashes();
@@ -214,6 +215,7 @@
     [state.users, state.sources] = await Promise.all([api("GET", "/api/admin/users"), api("GET", "/api/admin/sources")]);
     renderUsers();
     renderSources();
+    loadAbos(true).catch(() => { /* Abos nachrangig */ });
   }
 
   const managedSources = () => state.sources.filter((s) => !s.owner);
@@ -282,8 +284,12 @@
     } else {
       box.append(el("table", {}, head("Benutzer"),
         el("tbody", {}, central.map((s) => el("tr", {},
-          el("td", {}, s.name),
-          el("td", {}, s.users.length ? s.users.map((n) => el("span", { class: "chip" }, n)) : el("span", { class: "sub" }, "noch niemand")),
+          el("td", {}, s.name, aboChip(s.abo)),
+          el("td", {}, s.users.length ? s.users.map((n) => {
+            const a = (s.aboUsers || {})[n];
+            const due = a && (a.status === "soon" || a.status === "expired");
+            return el("span", { class: "chip" + (due ? " abo-" + a.status : ""), title: a && a.expiresAt ? "Abo " + aboText(a) : "" }, n);
+          }) : el("span", { class: "sub" }, "noch niemand")),
           el("td", {}, s.type === "xtream" ? "Xtream" : (hasTemplate(s) ? "M3U (Vorlage)" : "M3U")),
           el("td", {}, el("span", { class: "sub" }, addr(s))),
           el("td", { class: "act" },
@@ -303,7 +309,7 @@
     } else {
       ownBox.append(el("table", {}, head("Gehört"),
         el("tbody", {}, own.map((s) => el("tr", {},
-          el("td", {}, s.name),
+          el("td", {}, s.name, aboChip(s.abo)),
           el("td", {}, el("span", { class: "chip acc" }, s.owner)),
           el("td", {}, s.type === "xtream" ? "Xtream" : "M3U"),
           el("td", {}, el("span", { class: "sub" }, addr(s) + (s.type === "xtream" && s.username ? " · " + s.username : ""))),
@@ -314,6 +320,130 @@
       ));
     }
   }
+
+  // ------------------------------------------------------------ Abos (Ablaufdatum, Erinnerung)
+  const fmtDate = (t) => (t ? new Date(t * 1000).toLocaleDateString("de-AT", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");
+  const dateInput = (t) => {
+    if (!t) return "";
+    const d = new Date(t * 1000);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  /** Datum aus dem Feld -> Ende dieses Tages (Ortszeit), Unix-Sekunden */
+  const fromInput = (v) => (v ? Math.floor(new Date(v + "T23:59:59").getTime() / 1000) : null);
+
+  function aboText(a) {
+    if (!a || !a.expiresAt) return "";
+    if (a.status === "expired") return "abgelaufen am " + fmtDate(a.expiresAt);
+    const d = a.daysLeft;
+    return "bis " + fmtDate(a.expiresAt) + (a.status === "soon" ? " · " + (d < 1 ? "läuft heute ab" : d === 1 ? "noch 1 Tag" : "noch " + d + " Tage") : "");
+  }
+
+  function aboChip(a) {
+    if (!a || !a.expiresAt) return null;
+    return el("div", { class: "sub" + (a.status === "soon" ? " abo-soon" : a.status === "expired" ? " abo-expired" : "") }, "Abo " + aboText(a));
+  }
+
+  async function loadAbos(quiet) {
+    const r = await api("GET", "/api/admin/abo");
+    state.abo = r;
+    const due = r.entries.filter((e) => e.status === "soon" || e.status === "expired").length;
+    const badge = $("abo-badge");
+    badge.textContent = String(due);
+    badge.classList.toggle("hidden", !due);
+    if (!quiet || !$("tab-abos").classList.contains("hidden")) renderAbos();
+  }
+
+  function renderAbos() {
+    const r = state.abo;
+    if (!r) return;
+    const box = $("abos");
+    box.replaceChildren();
+    if (!r.entries.length) {
+      box.append(empty("Noch keine Zugänge – Anbieter anlegen und Benutzern zuweisen, oder Benutzer legen in der App eigene an."));
+    } else {
+      box.append(el("table", {},
+        el("thead", {}, el("tr", {}, el("th", {}, "Anbieter"), el("th", {}, "Benutzer"), el("th", {}, "Gültig bis"),
+          el("th", {}, "Stand"), el("th", {}))),
+        el("tbody", {}, r.entries.map((e) => {
+          const input = el("input", { type: "date", value: dateInput(e.expiresAt), style: "max-width:180px",
+            "aria-label": "Gültig bis: " + e.source });
+          const save = async (val) => {
+            try { await api("PUT", "/api/admin/abo/entry", { ref: e.ref, expiresAt: val }); await reload(); }
+            catch (err) { msg("abo-msg", err.message); }
+          };
+          input.addEventListener("change", () => save(fromInput(input.value)));
+          const cls = e.status === "soon" ? "abo-soon" : e.status === "expired" ? "abo-expired" : "";
+          const origin = e.manual ? "eingetragen" : e.auto ? "vom Anbieter" : "";
+          return el("tr", {},
+            el("td", {}, e.source, el("div", { class: "sub" }, e.own ? "eigener Zugang (App)" : e.type === "xtream" ? "Xtream" : "M3U")),
+            el("td", {}, e.users.length ? e.users.map((n) => el("span", { class: "chip" }, n)) : el("span", { class: "sub" }, "–")),
+            el("td", {}, input),
+            el("td", {}, el("div", { class: cls }, e.expiresAt ? aboText(e) : "unbekannt"),
+              el("div", { class: "sub" }, origin + (e.manual && e.auto && e.manual !== e.auto ? " (Anbieter: " + fmtDate(e.auto) + ")" : ""))),
+            el("td", { class: "act" }, e.manual
+              ? el("button", { class: "small", title: "Eingetragenes Datum löschen – dann gilt wieder das vom Anbieter", onclick: () => save(null) },
+                e.auto ? "Anbieter-Datum" : "Leeren")
+              : null));
+        }))));
+    }
+    const st = r.settings;
+    $("abo-warn").value = st.warnDays;
+    $("abo-remind").value = st.remindDays;
+    $("abo-auto").checked = st.auto;
+    $("abo-mail").checked = st.mail;
+    $("abo-to").value = st.mailTo;
+    $("smtp-host").value = st.smtpHost;
+    $("smtp-port").value = st.smtpPort;
+    $("smtp-sec").value = st.smtpSecurity;
+    $("smtp-user").value = st.smtpUser;
+    $("smtp-pass").value = "";
+    $("smtp-pass").placeholder = st.smtpPasswordSet ? "gespeichert – leer lassen = unverändert" : "";
+    $("smtp-from").value = st.smtpFrom;
+    $("abo-mail-box").classList.toggle("hidden", !st.mail);
+  }
+
+  $("abo-mail").addEventListener("change", () => $("abo-mail-box").classList.toggle("hidden", !$("abo-mail").checked));
+
+  function aboSettingsBody() {
+    return {
+      warnDays: Number($("abo-warn").value) || 30, remindDays: Number($("abo-remind").value) || 0,
+      auto: $("abo-auto").checked, mail: $("abo-mail").checked, mailTo: $("abo-to").value.trim(),
+      smtpHost: $("smtp-host").value.trim(), smtpPort: Number($("smtp-port").value) || 587, smtpSecurity: $("smtp-sec").value,
+      smtpUser: $("smtp-user").value.trim(), smtpPassword: $("smtp-pass").value || null, smtpFrom: $("smtp-from").value.trim(),
+    };
+  }
+
+  $("b-abo-save").addEventListener("click", async () => {
+    try {
+      state.abo = await api("PUT", "/api/admin/abo/settings", aboSettingsBody());
+      renderAbos();
+      await reload();
+      msg("abo-set-msg", "Gespeichert.", true);
+    } catch (e) { msg("abo-set-msg", e.message); }
+  });
+
+  $("b-abo-test").addEventListener("click", async () => {
+    msg("abo-set-msg", "Sende …", true);
+    try {
+      state.abo = await api("PUT", "/api/admin/abo/settings", aboSettingsBody());
+      renderAbos();
+      await api("POST", "/api/admin/abo/test-mail");
+      msg("abo-set-msg", "Test-Mail verschickt – schau in dein Postfach.", true);
+    } catch (e) { msg("abo-set-msg", e.message); }
+  });
+
+  $("b-abo-refresh").addEventListener("click", async () => {
+    msg("abo-msg", "Frage die Anbieter …", true);
+    try {
+      const r = await api("POST", "/api/admin/abo/refresh");
+      state.abo = r;
+      renderAbos();
+      await reload();
+      const f = r.refresh;
+      msg("abo-msg", f.checked ? (f.found + " von " + f.checked + " Xtream-Zugängen melden ein Ablaufdatum" + (f.failed ? ", " + f.failed + " nicht erreichbar" : "") + ".")
+        : "Keine Xtream-Zugänge mit Zugangsdaten.", true);
+    } catch (e) { msg("abo-msg", e.message); }
+  });
 
   $("q-users").addEventListener("input", renderUsers);
   $("q-sources").addEventListener("input", renderSources);

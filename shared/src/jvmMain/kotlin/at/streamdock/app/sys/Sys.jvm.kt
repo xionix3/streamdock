@@ -24,6 +24,12 @@ actual fun localTime(epochMillis: Long): LocalTime {
     )
 }
 
+actual fun localMillis(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
+    Calendar.getInstance().apply {
+        clear()
+        set(year, month - 1, day, hour, minute, 0)
+    }.timeInMillis
+
 private val random by lazy { SecureRandom() }
 
 actual fun secureRandomBytes(n: Int): ByteArray = ByteArray(n).also { random.nextBytes(it) }

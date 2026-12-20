@@ -214,6 +214,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         )
         applyAdult(rebuild = false)
         load(force = false)
+        checkAbos()
         viewModelScope.launch(safe) { _guide.value = withContext(ioDispatcher) { repo.loadGuide() } ?: demoGuide() }
         // Leichter Abgleich bei jedem Start (nur Konto + Favoriten, wenige KB) – damit Änderungen aus der
         // Verwaltung ankommen. Die großen Senderlisten lädt das Gerät weiterhin nur laut „Aktualisieren alle …“.
@@ -437,6 +438,17 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
     fun dismissError() = _state.update { it.copy(error = null) }
+    fun showError(text: String) = _state.update { it.copy(error = text) }
+
+    /** Abo-Ende aus der Eingabe (TT.MM.JJJJ) setzen; Fehler erscheinen oben als Meldung. */
+    fun setExpiryText(p: PlaylistConfig, text: String) {
+        val exp = try {
+            at.streamdock.app.data.Abo.parse(text)
+        } catch (e: IllegalArgumentException) {
+            showError(e.message ?: "Datum nicht erkannt"); return
+        }
+        setExpiry(p, exp) { err -> if (err != null) showError(err) }
+    }
 
     fun isFavorite(c: IndexedChannel): Boolean {
         val s = _state.value
@@ -784,6 +796,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 if (me.favoritesVersion != settings.favoritesVersion || settings.favoritesDirty) syncFavorites(client)
                 settings.lastSyncAt = currentTimeMillis()
                 noteSync(null)
+                checkAbos()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1292,11 +1305,13 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     }
 
     /** Neu oder geändert. Mit Konto (und Erlaubnis) landet er auch auf dem Server. */
-    fun savePlaylist(p: PlaylistConfig, onResult: (String?) -> Unit = {}) {
+    fun savePlaylist(input: PlaylistConfig, onResult: (String?) -> Unit = {}) {
         viewModelScope.launch(safe) {
             try {
                 val acc = settings.account
-                val existing = settings.playlists.firstOrNull { it.id == p.id }
+                val existing = settings.playlists.firstOrNull { it.id == input.id }
+                // Der Dialog kennt das Abo-Ende nicht – eingetragenes Datum behalten
+                val p = if (input.expiresAt == null) input.copy(expiresAt = existing?.expiresAt) else input
                 val saved = when {
                     existing?.managed == true -> throw IllegalStateException("Dieser Anbieter wird vom Administrator verwaltet")
                     acc != null && existing?.synced == true -> withContext(ioDispatcher) { repo.sync(acc).updateSource(p) }
@@ -1317,6 +1332,42 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 onResult(e.message ?: "Speichern fehlgeschlagen")
             }
         }
+    }
+
+    /**
+     * Abo-Ende eintragen (null = löschen). Mit Konto landet es auf dem Sync-Server (Verwaltung → Abos, Erinnerung per Mail);
+     * bei vom Admin verwalteten Zugängen ohne eigene Zugangsdaten lehnt der Server ab.
+     */
+    fun setExpiry(p: PlaylistConfig, expiresAt: Long?, onResult: (String?) -> Unit = {}) {
+        viewModelScope.launch(safe) {
+            try {
+                val acc = settings.account
+                val exp = if (acc != null && p.synced) {
+                    withContext(ioDispatcher) { repo.sync(acc).setExpiry(p.id, expiresAt) }.expiresAt
+                } else expiresAt
+                val list = settings.playlists.map { if (it.id == p.id) it.copy(expiresAt = exp) else it }
+                settings.playlists = list
+                _state.update { it.copy(playlists = list) }
+                onResult(null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onResult(e.message ?: "Speichern fehlgeschlagen")
+            }
+        }
+    }
+
+    /** Einmal am Tag: Hinweis, wenn ein aktiver Zugang bald abläuft bzw. abgelaufen ist. */
+    private fun checkAbos() {
+        val s = _state.value
+        val due = s.playlists.filter { it.id in s.activeIds && !at.streamdock.app.data.Demo.isDemo(it) }
+            .mapNotNull { p -> at.streamdock.app.data.Abo.status(p.expiresAt)?.takeIf { it != at.streamdock.app.data.Abo.Status.OK }?.let { p } }
+        if (due.isEmpty()) return
+        val today = currentTimeMillis() / 86_400_000L
+        if (settings.aboNoticeDay == today) return
+        settings.aboNoticeDay = today
+        val text = due.joinToString(" · ") { p -> "${p.name}: ${at.streamdock.app.data.Abo.label(p.expiresAt)}" }
+        _state.update { it.copy(notice = text) }
     }
 
     fun deletePlaylist(p: PlaylistConfig) {

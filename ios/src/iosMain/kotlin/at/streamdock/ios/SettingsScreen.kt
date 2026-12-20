@@ -1,5 +1,6 @@
 package at.streamdock.ios
 
+import at.streamdock.app.data.Abo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -51,6 +52,7 @@ import at.streamdock.core.Quality
 internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Unit) {
     var login by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<PlaylistConfig?>(null) }
+    var expiryFor by remember { mutableStateOf<PlaylistConfig?>(null) }
     var add by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -123,15 +125,21 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                 val on = pl.id in s.activeIds
                 ListRow(
                     onClick = { vm.toggleActive(pl) },
-                    menu = if (pl.managed) emptyList() else listOf(
+                    menu = (if (pl.managed) emptyList() else listOf(
                         "Bearbeiten …" to { edit = pl },
                         "Löschen" to { vm.deletePlaylist(pl) },
+                    )) + listOfNotNull(
+                        "Abo gültig bis …" to { expiryFor = pl },
+                        if (pl.expiresAt != null) ("Abo-Datum löschen" to { vm.setExpiry(pl, null) { err -> if (err != null) vm.showError(err) } }) else null,
                     ),
                 ) {
                     Checkbox(checked = on, onCheckedChange = { vm.toggleActive(pl) })
                     Spacer(Modifier.width(8.dp))
-                    TwoLines(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
-                        lastRefreshText(vm, s, pl), Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        TwoLines(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
+                            lastRefreshText(vm, s, pl), Modifier.fillMaxWidth())
+                        AboLine(pl)
+                    }
                     when {
                         pl.managed -> Badge("verwaltet", Palette.Accent)
                         pl.synced -> Badge("Konto", Palette.Ok)
@@ -239,6 +247,11 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
 
     if (login) LoginDialog(vm) { login = false }
     if (add) ProviderDialog(null, vm) { add = false }
+    expiryFor?.let { pl ->
+        TextInputDialog("Abo gültig bis", "TT.MM.JJJJ, z. B. 31.12.2026", pl.expiresAt?.let { Abo.date(it) } ?: "", onDismiss = { expiryFor = null }) { text ->
+            vm.setExpiryText(pl, text)
+        }
+    }
     edit?.let { ProviderDialog(it, vm) { edit = null } }
     if (languages) LanguageDialog(s, vm) { languages = false }
     if (liveLanguages) LanguageDialog(s, vm, live = true) { liveLanguages = false }
@@ -433,4 +446,12 @@ private fun ChangePasswordDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         }
         error?.let { Text(it, color = Palette.Error, fontSize = 13.sp) }
     }
+}
+
+/** Abo-Ende unter dem Anbieter: rot und fett, wenn es bald abläuft oder abgelaufen ist. */
+@Composable
+internal fun AboLine(pl: PlaylistConfig) {
+    val text = Abo.label(pl.expiresAt) ?: return
+    val due = Abo.status(pl.expiresAt) != Abo.Status.OK
+    Text(text, color = if (due) Palette.Error else Palette.Muted, fontSize = 12.sp, fontWeight = if (due) FontWeight.Bold else FontWeight.Normal)
 }

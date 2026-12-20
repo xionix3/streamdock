@@ -18,6 +18,8 @@ data class PlaylistConfig(
     val synced: Boolean = false,
     /** Vom Admin zugewiesen – auf dem Gerät nur aktivierbar, nicht änderbar. */
     val managed: Boolean = false,
+    /** Abo gültig bis (Unix-Sekunden), null = unbekannt. Vom Sync-Server bzw. selbst eingetragen (siehe [Abo]). */
+    val expiresAt: Long? = null,
 ) {
     enum class Type { XTREAM, M3U }
 
@@ -38,6 +40,7 @@ data class PlaylistConfig(
         .put("id", id).put("name", name).put("type", type.name)
         .put("server", server).put("username", username).put("password", password).put("m3uUrl", m3uUrl)
         .put("synced", synced).put("managed", managed)
+        .also { o -> expiresAt?.let { o.put("expiresAt", it) } }
 
     /** Format des Sync-Servers. */
     fun toServerJson(): JSONObject = JSONObject()
@@ -55,6 +58,7 @@ data class PlaylistConfig(
             m3uUrl = o.optString("m3uUrl"),
             synced = o.optBoolean("synced"),
             managed = o.optBoolean("managed"),
+            expiresAt = o.optLong("expiresAt", 0L).takeIf { it > 0 },
         )
 
         fun fromServerJson(o: JSONObject) = PlaylistConfig(
@@ -67,6 +71,7 @@ data class PlaylistConfig(
             m3uUrl = o.optString("m3uUrl"),
             synced = true,
             managed = o.optBoolean("managed"),
+            expiresAt = o.optLong("expiresAt", 0L).takeIf { it > 0 },
         )
 
         /** Xtream-M3U-Links (get.php?username=…&password=…) werden automatisch zu Xtream-Zugängen. */
@@ -252,6 +257,11 @@ class Settings(private val p: KeyValueStore, val deviceName: String) {
     var unknownLanguage: Boolean
         get() = p.getBoolean("unknownLanguage", true)
         set(v) = p.putBoolean("unknownLanguage", v)
+
+    /** Tag (Unix-Tage) des letzten Abo-Hinweises – höchstens einmal am Tag. */
+    var aboNoticeDay: Long
+        get() = p.getLong("aboNoticeDay", 0L)
+        set(v) = p.putLong("aboNoticeDay", v)
 
     /** Letzter Abgleich mit dem Sync-Server (Anbieterliste); Favoriten werden sofort übertragen. */
     var lastSyncAt: Long
