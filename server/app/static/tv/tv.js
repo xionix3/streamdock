@@ -17,6 +17,8 @@
   }
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   var VERSION = (function () { var m = document.querySelector('meta[name="sd-version"]'); return m ? m.getAttribute('content') : ''; })();
+  // Weg zur Verwaltung nur, wenn in diesem Browser ein Admin angemeldet ist (setzt der Server)
+  var ADMIN = (function () { var m = document.querySelector('meta[name="sd-admin"]'); return !!(m && m.getAttribute('content') === '1'); })();
   // Fernseher (dort nützt ein Download-Link nichts) – sonst Hinweis auf die Apps für Windows, macOS und Linux
   var IS_TV = /SmartTV|SMART-TV|Web0S|WebOS|Tizen|VIDAA|HbbTV|BRAVIA|NetCast|AFT[A-Z]|Android TV|GoogleTV|CrKey|Viera|Philips|Hisense/i.test(navigator.userAgent || '');
   var APPS_URL = 'https://xionix3.github.io/streamdock/#download';
@@ -34,6 +36,10 @@
     return a.join('&');
   }
   function show(id, on) { $(id).classList[on ? 'remove' : 'add']('hidden'); }
+  (function () {
+    var a = document.querySelectorAll('.sdadmin');
+    for (var i = 0; i < a.length; i++) { a[i].classList[ADMIN ? 'remove' : 'add']('hidden'); }
+  })();
   function visible(id) { return !$(id).classList.contains('hidden'); }
 
   var S = {
@@ -347,12 +353,15 @@
         ? { label: 'Erwachsenen-Inhalte wieder ausblenden', v: 'lock' }
         : { label: 'Erwachsenen-Inhalte zeigen …' + (a.pin ? ' (PIN)' : ''), v: 'unlock' });
     }
-    items.push({ label: 'Passwort ändern', v: 'pw' }, { label: 'Apps für Windows, macOS und Linux …', v: 'apps' }, { label: 'Abmelden', v: 'out' });
+    items.push({ label: 'Passwort ändern', v: 'pw' }, { label: 'Apps für Windows, macOS und Linux …', v: 'apps' });
+    if (ADMIN) { items.push({ label: 'Verwaltung (Admin)', v: 'admin' }); }
+    items.push({ label: 'Abmelden', v: 'out' });
     var text = !a ? 'Gilt für die Anmeldung auf allen Geräten.'
       : a.visible ? ('Erwachsenen-Inhalte werden gezeigt' + (a.until ? ' bis ' + hhmm(a.until) + ' Uhr.' : ' (auf diesem Fernseher dauerhaft).'))
       : 'Erwachsenen-Inhalte sind ausgeblendet' + (a.pin ? ' – Freischalten mit der PIN aus den Apps.' : '.');
     choose('Konto: ' + (store('sd.user') || '') + (VERSION ? '  ·  StreamDock ' + VERSION : ''), items, function (it) {
       if (!it) { return; }
+      if (it.v === 'admin') { window.location.href = '/admin'; return; }
       if (it.v === 'apps') {
         if (!IS_TV) { window.open(APPS_URL, '_blank'); }
         toast('StreamDock als App für Windows, macOS und Linux (alle Formate, flüssiger): xionix3.github.io/streamdock', 12);

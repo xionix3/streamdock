@@ -223,7 +223,10 @@ def run():
         check(('/tv/tv.js?v=%s"' % ui) in web.get("/tv").text and web.get("/tv/favicon.png").status_code == 200, "TV-Seite versioniert")
         root = web.get("/", follow_redirects=False)
         check(root.status_code in (302, 307) and root.headers.get("location") == "/tv", "Startseite = Fernsehen, Verwaltung unter /admin")
-        check('href="/admin"' in web.get("/tv").text, "Weg zur Verwaltung auf der TV-Anmeldung")
+        check('name="sd-admin" content="1"' in web.get("/tv").text, "Weg zur Verwaltung auf /tv nur mit Admin-Anmeldung (hier angemeldet)")
+        anon = TestClient(main.app).get("/tv").text                       # anderer Browser, keine Admin-Sitzung
+        check('name="sd-admin" content=""' in anon and "Verwaltung (Admin)" in anon and 'class="sdadmin hidden"' in anon,
+              "ohne Admin-Anmeldung kein Weg zur Verwaltung auf /tv")
         check("liveBufferLatencyChasing: false" in web.get("/tv/tv.js").text, "TV-Player springt nicht zum Live-Rand (sonst Ruckeln)")
         tvp = web.get("/tv").text
         check("__SD_VERSION__" not in tvp and "__SD_VERSION__" not in page and 'name="sd-version" content="' in tvp,
