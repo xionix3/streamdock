@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920, initial-scale=1">
 <meta name="sd-version" content="__SD_VERSION__">
+<meta name="sd-admin" content="__SD_ADMIN__">
 <link rel="icon" type="image/png" href="/tv/favicon.png">
 <title>StreamDock</title>
 <link rel="stylesheet" href="/tv/tv.css">
@@ -22,7 +23,7 @@
       <p class="dim small">Bedienung mit den Pfeiltasten und OK. Zurück-Taste = zurück.</p>
       <p class="dim small">Auch als App für Windows, macOS und Linux (alle Formate, flüssiger):
         <a class="dim" href="https://xionix3.github.io/streamdock/#download" target="_blank" rel="noopener">xionix3.github.io/streamdock</a></p>
-      <p class="dim small">StreamDock __SD_VERSION__ · <a class="dim" href="/admin">Verwaltung (Admin)</a></p>
+      <p class="dim small">StreamDock __SD_VERSION__<span class="sdadmin hidden"> · <a class="dim" href="/admin">Verwaltung (Admin)</a></span></p>
     </div>
     <div id="lpair">
       <h2>Oder mit dem Handy – nichts eintippen</h2>
@@ -50,7 +51,7 @@
     <div id="tabs"></div>
     <div id="content"></div>
     <div id="keys"></div>
-    <a id="apps" class="hidden" href="https://xionix3.github.io/streamdock/#download" target="_blank" rel="noopener">Auch als App für Windows · macOS · Linux</a>
+    <div id="foot"><a id="apps" class="hidden" href="https://xionix3.github.io/streamdock/#download" target="_blank" rel="noopener">Auch als App für Windows · macOS · Linux</a><a id="adm" class="sdadmin hidden" href="/admin">Verwaltung (Admin)</a></div>
   </div>
 
   <video id="video" class="hidden"></video>

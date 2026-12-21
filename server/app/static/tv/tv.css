@@ -138,5 +138,10 @@ body { font-family: "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; color:
 #busy { position: absolute; left: 760px; top: 440px; width: 400px; height: 120px; line-height: 120px; text-align: center;
   font-size: 30px; background: #171a20; border-radius: 20px; z-index: 45; }
 #lform a { color: inherit; text-decoration: underline; }
-#apps { position: absolute; left: 50%; margin-left: -260px; width: 520px; top: 1034px; text-align: center; font-size: 22px; color: #4fc3f7; text-decoration: none; }
+#foot { position: absolute; left: 50%; margin-left: -400px; width: 800px; top: 1034px; text-align: center; font-size: 22px; white-space: nowrap; pointer-events: none; }
+#foot a { pointer-events: auto; }
+#apps { color: #4fc3f7; text-decoration: none; }
 #apps:hover { text-decoration: underline; }
+#adm { color: #8e98a3; text-decoration: none; margin-left: 28px; }
+#apps.hidden + #adm { margin-left: 0; }
+#adm:hover { text-decoration: underline; }

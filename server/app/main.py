@@ -2050,11 +2050,27 @@ TV_HEADERS = {
 }
 
 
+def _admin_signed_in(request: Request) -> bool:
+    """Gültige Admin-Sitzung in diesem Browser (nur lesen, verlängert nichts) – dann zeigt /tv den Weg zur Verwaltung."""
+    token = request.cookies.get(ADMIN_COOKIE)
+    if not token:
+        return False
+    if not admin_anywhere() and _home_problem(request):
+        return False
+    t = db.now()
+    with db.tx() as c:
+        row = c.execute(
+            "SELECT u.is_admin, u.disabled, s.created_at AS s_created, s.last_seen AS s_seen FROM admin_sessions s "
+            "JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?", (token_hash(token),)).fetchone()
+    return bool(row and row["is_admin"] and not row["disabled"]
+                and t - row["s_seen"] <= ADMIN_IDLE and t - row["s_created"] <= ADMIN_MAX)
+
+
 @app.get("/tv", include_in_schema=False)
-def tv_page():
+def tv_page(request: Request):
     with open(os.path.join(_TV, "index.html"), encoding="utf-8") as fh:
         html = _versioned(fh.read(), ("/tv/tv.css", "/tv/tv.js", "/tv/mpegts.js", "/tv/favicon.png"), UI_HASH)
-    html = html.replace("__SD_VERSION__", VERSION)
+    html = html.replace("__SD_VERSION__", VERSION).replace("__SD_ADMIN__", "1" if _admin_signed_in(request) else "")
     return Response(html, media_type="text/html; charset=utf-8", headers=TV_HEADERS)
 
 
