@@ -767,8 +767,10 @@
       else if (it.v === 'remove') { later(function () { removeFavorite(ch); }); }
     }, ch.f ? 'Favorit' + (group ? ' in „' + group.name + '“' : '') + ' – eine andere Quelle gilt auf allen Geräten.' : (ch.c || ''));
   }
-  function alternativesOf(ch) {
-    return api('GET', '/api/v1/tv/alternatives?' + qs(ch.f ? { s: S.source, i: ch.i, f: ch.f } : { s: S.source, i: ch.i }));
+  function alternativesOf(ch, auto) {
+    var q = ch.f ? { s: S.source, i: ch.i, f: ch.f } : { s: S.source, i: ch.i };
+    if (auto) { q.auto = 1; }                            // automatisch nur derselbe Sender, keine Suchtreffer
+    return api('GET', '/api/v1/tv/alternatives?' + qs(q));
   }
   /** Andere Quelle desselben Senders – bei Favoriten gespeichert (alle Geräte), sonst nur abspielen. */
   function chooseSource(ch, list, idx, group) {
@@ -806,7 +808,7 @@
     S.altTried[ch.i] = true;
     if ((S.altCount || 0) >= 3) { return false; }
     S.altCount = (S.altCount || 0) + 1;
-    alternativesOf(ch).then(function (alts) {
+    alternativesOf(ch, true).then(function (alts) {
       if (S.playing !== ch) { return; }
       var next = null;
       for (var i = 0; i < alts.length; i++) { if (!S.altTried[alts[i].i]) { next = alts[i]; break; } }
@@ -951,7 +953,7 @@
   }
   function play(ch, list, idx, auto) {
     if (S.playing && S.playing.i === ch.i && !S.watching) { watch(true); return; }
-    if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; }
+    if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; S.lastDrop = 0; }
     S.playGroup = S.section === 'live' ? S.groups[S.gi] : null;
     S.playing = ch; S.playList = list || [ch]; S.playIdx = idx || 0;
     $('pvlabel').textContent = 'Läuft: ' + ch.n + '  ·  OK nochmal = Vollbild';
@@ -977,11 +979,12 @@
       if (mse) { out.push({ kind: 'mpegts', url: u }); }
       out.push({ kind: 'native', url: u });
     }
+    var proxyUrl = null;
     if (r.proxy) {
-      u = window.location.protocol + '//' + window.location.host + r.proxy;
+      u = proxyUrl = window.location.protocol + '//' + window.location.host + r.proxy;
       out.push({ kind: mse ? 'mpegts' : 'native', url: u, proxy: true });
     }
-    return { list: out, blocked: blocked };
+    return { list: out, blocked: blocked, proxyUrl: mse ? proxyUrl : null, audioFix: !!r.audioFix };
   }
   function startStream(r) {
     stopPlayer();
@@ -994,9 +997,35 @@
     }
     tryCandidate(c, 0, gen);
   }
+  /** Ton im Dolby-Format (AC-3/E-AC-3) spielt der Browser nicht: kein Fehler der Quelle, also nicht umschalten,
+      sondern den Ton am Server umwandeln lassen (ffmpeg) bzw. notfalls Bild ohne Ton. */
+  function audioUnsupported(detail, info) {
+    var m = (info && info.msg) || '';
+    return detail === 'MediaMSEError' && /addSourceBuffer/.test(m) && /audio/i.test(m);
+  }
+  function audioFallback(c, cand, gen) {
+    var list = [];
+    if (!cand.aac && c.audioFix && c.proxyUrl) { list.push({ kind: 'mpegts', url: c.proxyUrl + '&a=aac', proxy: true, aac: true }); }
+    if (!cand.noAudio) { list.push({ kind: 'mpegts', url: cand.url, proxy: cand.proxy, noAudio: true }); }
+    if (!list.length) { return false; }
+    // erst nach dem Fehler-Ereignis wechseln (nicht den Player in seinem eigenen Ereignis zerstören)
+    setTimeout(function () { tryCandidate({ list: list, blocked: c.blocked, proxyUrl: c.proxyUrl, audioFix: c.audioFix, audioOnly: true }, 0, gen); }, 0);
+    return true;
+  }
+  /** Abbruch während der Wiedergabe: einmal neu verbinden, kommt es gleich wieder, eine andere Quelle. */
+  function onDrop(detail) {
+    var t = Date.now(), ch = S.playing;
+    if (ch && (!S.lastDrop || t - S.lastDrop > 60000)) {
+      S.lastDrop = t;
+      toast('Verbindung unterbrochen – verbinde neu …', 4);
+      S.playing = null;
+      play(ch, S.playList, S.playIdx, true);
+    } else if (!tryOtherSource()) { toast('Wiedergabe: ' + detail + ' – Sender nochmal wählen.'); }
+  }
   function tryCandidate(c, n, gen) {
     if (gen !== playGen) { return; }
     if (n >= c.list.length) {
+      if (c.audioOnly) { toast('Dieser Sender lässt sich im Browser nicht abspielen (Tonformat) – bitte die Apps verwenden.', 10); return; }
       if (c.list.length && tryOtherSource()) { return; }
       toast('Wiedergabe nicht möglich – der Anbieter erlaubt diesen Browser nicht' +
         (c.blocked ? ' (nur http).' : '.') + ' Sender nochmal wählen oder die Apps verwenden.');
@@ -1018,6 +1047,7 @@
       settled = true;
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
       S.playMode = cand.proxy ? 'proxy' : cand.kind;
+      if (cand.noAudio) { toast('Ton im Dolby-Format kann der Browser nicht abspielen – Bild ohne Ton. Mit Ton: StreamDock-App.', 10); }
     };
     v.onerror = function () { if (!settled) { fail(); } };
     playTimer = setTimeout(fail, cand.kind === 'mpegts' ? 9000 : 12000);
@@ -1025,21 +1055,31 @@
       v.removeAttribute('src');
       // Kein Nachspringen zum Live-Rand: Anbieter schicken anfangs einen Vorrat (oft 20–30 s) und danach in Schüben –
       // mit „Latency Chasing“ sprang das Bild ständig nach vorn und lief mit 0,5 s Puffer leer (Ruckeln).
-      player = window.mpegts.createPlayer({ type: 'mpegts', isLive: true, url: cand.url },
+      var ds = { type: 'mpegts', isLive: true, url: cand.url };
+      if (cand.noAudio) { ds.hasAudio = false; }
+      player = window.mpegts.createPlayer(ds,
         { enableWorker: false, lazyLoad: false, liveBufferLatencyChasing: false, enableStashBuffer: true,
           stashInitialSize: 1024 * 1024, autoCleanupSourceBuffer: true });
       player.attachMediaElement(v);
-      player.on(window.mpegts.Events.ERROR, function (type, detail) {
-        if (gen !== playGen) { return; }
+      var mine = player, audioDone = false;
+      player.on(window.mpegts.Events.ERROR, function (type, detail, info) {
+        if (gen !== playGen || mine !== player) { return; }
+        if (audioUnsupported(detail, info)) {            // Tonformat – nicht die Quelle wechseln
+          if (audioDone || cand.noAudio) { return; }     // ohne Ton gewollt: Bild läuft trotzdem
+          audioDone = settled = true;
+          if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+          if (!audioFallback(c, cand, gen)) { toast('Dieser Sender lässt sich im Browser nicht abspielen (Tonformat) – bitte die Apps verwenden.', 10); }
+          return;
+        }
+        if (audioDone) { return; }                        // Folgefehler nach dem Ton-Problem
         if (!settled) { fail(); return; }
-        // Abbruch während der Wiedergabe: einmal neu verbinden, kommt es gleich wieder, eine andere Quelle
-        var t = Date.now(), ch = S.playing;
-        if (ch && (!S.lastDrop || t - S.lastDrop > 60000)) {
-          S.lastDrop = t;
-          toast('Verbindung unterbrochen – verbinde neu …', 4);
-          S.playing = null;
-          play(ch, S.playList, S.playIdx, true);
-        } else if (!tryOtherSource()) { toast('Wiedergabe: ' + detail + ' – Sender nochmal wählen.'); }
+        onDrop(detail);
+      });
+      // Anbieter beendet den Live-Stream (Verbindung zu): wie ein Abbruch behandeln, sonst bleibt das Bild stehen
+      player.on(window.mpegts.Events.LOADING_COMPLETE, function () {
+        if (gen !== playGen || mine !== player || audioDone) { return; }
+        if (!settled) { fail(); return; }
+        onDrop('Stream beendet');
       });
       player.load();
       var p = player.play();

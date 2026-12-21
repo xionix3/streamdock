@@ -29,6 +29,13 @@ _chs = [_sdcore.Channel(str(i), n, category_name=c) for i, n, c in [
 _alt = [c.stream_id for c in _tv.alternatives({"catalog": _sdcore.Catalog(_chs)}, _chs[0].norm.key, _chs[0].norm.slot_key,
                                                _chs[0].category_key, _chs[0].name)]
 assert _alt[0] == "2" and "1" in _alt and "3" in _alt and "4" not in _alt and "6" not in _alt, _alt
+# automatisches Umschalten nur auf denselben Sender: keine Suchtreffer wie „… :Sportsnet+ 14“ für „Sport1+“
+_chs2 = [_sdcore.Channel(str(i), n, category_name=c) for i, n, c in [
+    (7, "DE: SPORT1+ HD", "DE | Sport"), (8, "Eredivisie: PSV Eindhoven vs PEC Zwolle @ Dec 20 1:50 PM :Sportsnet+  14", "Events"),
+    (9, "AT: SPORT1+", "AT | Sport")]]
+_a2 = lambda strict: [c.stream_id for c in _tv.alternatives({"catalog": _sdcore.Catalog(_chs2)}, _chs2[0].norm.key,  # noqa: E731
+                                                          _chs2[0].norm.slot_key, _chs2[0].category_key, _chs2[0].name, strict=strict)]
+assert _a2(True) == ["7", "9"] and "8" in _a2(False), (_a2(True), _a2(False))
 
 fails = []
 
@@ -99,6 +106,7 @@ def fake_provider():
     }
 
     live_hits = []
+    live_body = [None]                      # echter Transport-Stream für „Ton umwandeln“ (sonst 20 leere Pakete)
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -122,8 +130,7 @@ def fake_provider():
                     body = json.dumps(streams).encode()
             elif u.path.startswith("/live/"):
                 live_hits.append(u.path)
-                body = b"\x47" + b"\x00" * 187
-                body = body * 20
+                body = live_body[0] or (b"\x47" + b"\x00" * 187) * 20
             elif u.path in files:
                 body = files[u.path]
             else:
@@ -135,6 +142,7 @@ def fake_provider():
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
     srv.live_hits = live_hits
+    srv.live_body = live_body
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, "http://127.0.0.1:%d" % srv.server_address[1]
 
@@ -507,6 +515,25 @@ def run():
         check(stream.status_code == 200 and stream.content[:1] == b"\x47" and len(stream.content) == 188 * 20 and
               stream.headers.get("content-type") == "video/mp2t" and srv.live_hits[-1] == "/live/oma_x/geheim1/102.ts",
               "TV: Stream durchgereicht %s %r" % (stream.status_code, srv.live_hits[-1:]))
+        # Dolby-Ton (AC-3) spielt kein Browser: am Server in AAC umwandeln (ffmpeg), Bild bleibt
+        import shutil as _sh, subprocess as _sp
+        check(pinfo.get("audioFix") == bool(_sh.which("ffmpeg")), "TV: Ton umwandeln möglich = ffmpeg da %r" % pinfo)
+        if _sh.which("ffmpeg") and _sh.which("ffprobe"):
+            srv.live_body[0] = _sp.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=25", "-f", "lavfi",
+                                        "-i", "sine=frequency=440:sample_rate=48000", "-t", "2", "-c:v", "libx264", "-c:a", "ac3",
+                                        "-f", "mpegts", "pipe:1"], capture_output=True, check=True).stdout
+            fixed = web.get(purl + "&a=aac")
+            probe = _sp.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", "-"],
+                            input=fixed.content, capture_output=True).stdout.decode().split()
+            check(fixed.status_code == 200 and fixed.headers.get("content-type") == "video/mp2t" and sorted(set(probe)) == ["aac", "h264"],
+                  "TV: Ton AC-3 → AAC umgewandelt, Bild unverändert %s %r" % (fixed.status_code, probe))
+            srv.live_body[0] = None
+        _ffp = _tv.ffmpeg_path
+        _tv.ffmpeg_path = lambda: None
+        check(web.get(purl + "&a=aac").status_code == 501 and
+              web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json().get("audioFix") is False,
+              "TV: ohne ffmpeg kein Ton umwandeln")
+        _tv.ffmpeg_path = _ffp
         check(web.get(purl.replace("&g=", "&g=0")).status_code == 403 and
               web.get(purl.replace("/102.ts", "/106.ts")).status_code == 403, "TV: Stream-Adresse signiert")
         check(web.get("/api/v1/tv/playurl", headers=tk2, params={"s": "fremd", "i": "102"}).status_code == 404, "TV: fremder Anbieter")

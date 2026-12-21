@@ -14,6 +14,8 @@ import json
 import os
 import re
 import secrets
+import shutil
+import subprocess
 import threading
 import time
 import urllib.parse
@@ -30,6 +32,19 @@ from .security import Throttle
 
 PLAY_HOURS = 12
 UPSTREAM_UA = "VLC/3.0.20 LibVLC/3.0.20"
+
+
+def ffmpeg_path() -> Optional[str]:
+    """ffmpeg für „Ton umwandeln“ beim Durchreichen (AC-3/E-AC-3 → AAC): Browser spielen Dolby-Ton nicht ab.
+    Wird bei jedem Aufruf gesucht – der Container installiert ffmpeg nach einem Update im Hintergrund nach."""
+    return shutil.which("ffmpeg")
+
+
+def audio_fix_cmd(ff: str, url: str) -> List[str]:
+    """Bild unverändert, erster Tonkanal als AAC-Stereo, wieder als MPEG-TS."""
+    return [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-user_agent", UPSTREAM_UA, "-i", url,
+            "-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+            "-f", "mpegts", "pipe:1"]
 CACHE_SECONDS = 6 * 3600
 
 _cache: Dict[str, dict] = {}
@@ -247,10 +262,12 @@ class RelinkIn(BaseModel):
 QUALITY_ORDER = {"UHD": 0, "FHD": 1, "HD": 2, "SD": 4}
 
 
-def alternatives(cat: dict, anchor: str, slot: Optional[str], category: Optional[str], label: str, limit: int = 40):
+def alternatives(cat: dict, anchor: str, slot: Optional[str], category: Optional[str], label: str, limit: int = 40,
+                 strict: bool = False):
     """
     Andere Quellen desselben Senders (wie „Andere Quelle wählen“ in den Apps): gleicher Name, gleicher Platz
     in derselben Kategorie, gleicher Name ohne Länderkürzel, dann Suchtreffer.
+    strict: ohne Suchtreffer – fürs automatische Umschalten (sonst landet man z. B. von „Sport1+“ bei „Sportsnet+“).
     """
     catalog = cat["catalog"]
     out, seen = [], set()
@@ -267,7 +284,8 @@ def alternatives(cat: dict, anchor: str, slot: Optional[str], category: Optional
     toks = [t for t in (anchor or "").split(" ") if t]
     if toks:
         add(catalog.by_core(sdcore.LIVE, sdcore.core_key_of(toks, anchor)))
-    add(sdcore.search(catalog, anchor or label)[:limit])
+    if not strict:
+        add(sdcore.search(catalog, anchor or label)[:limit])
     return out[:limit]
 
 
@@ -460,7 +478,7 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
         return {"removed": removed}
 
     @r.get("/api/v1/tv/alternatives")
-    def tv_alternatives(s: str, i: str = "", f: str = "", u=Depends(current_user)):
+    def tv_alternatives(s: str, i: str = "", f: str = "", auto: int = 0, u=Depends(current_user)):
         """Andere Quellen für einen Sender bzw. Favoriten (f = Favoriten-ID) – die aktuelle ist markiert."""
         cat = cat_for(u["id"], s)
         fav = None
@@ -476,10 +494,10 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             raise HTTPException(404, "Sender nicht gefunden")
         if fav is not None:
             cur = sdcore.resolve(fav, cat["catalog"])[0]
-            alts = alternatives(cat, fav.anchor_key, fav.slot_key, fav.category_key, fav.label)
+            alts = alternatives(cat, fav.anchor_key, fav.slot_key, fav.category_key, fav.label, strict=bool(auto))
         else:
             cur = ch
-            alts = alternatives(cat, ch.norm.key, ch.norm.slot_key, ch.category_key, ch.name)
+            alts = alternatives(cat, ch.norm.key, ch.norm.slot_key, ch.category_key, ch.name, strict=bool(auto))
         if not adult_visible(u):
             alts = [a for a in alts if not sdcore.is_adult(a.category_name)]
         cur_id = cur.stream_id if cur is not None else i
@@ -518,10 +536,10 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
         except Exception:
             direct = []
         proxy = play_path(u["id"], s, i) if is_home(request) else None
-        return {"direct": direct, "proxy": proxy}
+        return {"direct": direct, "proxy": proxy, "audioFix": bool(proxy and ffmpeg_path())}
 
     @r.get("/tv/play/{source}/{stream}.ts", include_in_schema=False)
-    def tv_play(request: Request, source: str, stream: str, u: int, e: int, g: str):
+    def tv_play(request: Request, source: str, stream: str, u: int, e: int, g: str, a: str = ""):
         if not is_home(request):
             raise HTTPException(403, "Durchreichen ist in der Verwaltung auf das Heimnetz beschränkt – von außen spielt der Fernseher direkt beim Anbieter")
         if e < time.time() or not hmac.compare_digest(sign(u, source, stream, e), g):
@@ -537,6 +555,8 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
         url = upstream_url(src_row, src, stream)
         if not url:
             raise HTTPException(404, "Sender nicht gefunden")
+        if a == "aac":
+            return _audio_fixed(url)
         try:
             resp = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UPSTREAM_UA}), timeout=15)
         except Exception as ex:
@@ -552,6 +572,40 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
                     yield chunk
             finally:
                 resp.close()
+
+        return StreamingResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
+
+    def _audio_fixed(url: str):
+        """Durchreichen mit umgewandeltem Ton (AC-3/E-AC-3 spielt kein Browser): ffmpeg, Bild bleibt unverändert."""
+        ff = ffmpeg_path()
+        if not ff:
+            raise HTTPException(501, "Ton umwandeln geht hier nicht (ffmpeg fehlt am Server)")
+        proc = subprocess.Popen(audio_fix_cmd(ff, url), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        guard = threading.Timer(20, proc.kill)            # Anbieter antwortet nicht: nicht ewig warten
+        guard.start()
+        try:
+            first = proc.stdout.read1(64 * 1024)
+        finally:
+            guard.cancel()
+        if not first:
+            proc.kill()
+            err = (proc.stderr.read() or b"").decode("utf-8", "replace").strip().splitlines()
+            raise HTTPException(502, "Anbieter liefert den Sender nicht" + ((" (%s)" % err[-1][:120]) if err else ""))
+
+        def body():
+            try:
+                yield first
+                while True:
+                    chunk = proc.stdout.read1(64 * 1024)
+                    if not chunk:
+                        break
+                    yield chunk
+            finally:
+                proc.kill()                               # Verbindung zum Anbieter sofort freigeben
+                try:
+                    proc.wait(timeout=5)
+                except Exception:
+                    pass
 
         return StreamingResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
 
