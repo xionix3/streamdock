@@ -94,5 +94,20 @@ shot 6-suche
 crashed && fail=1
 say "[tippen] höchster Java-Heap ${max6} kB"
 adb logcat -d > "$OUT-logcat.txt" 2>/dev/null || true
+# Speicher-Proben: welche Operation lässt den Nicht-Java-Speicher wachsen? (frisch gestartet, je 300.000-mal)
+if [ "${PROBES:-1}" = 1 ]; then
+  say "== 7. Speicher-Proben"
+  adb shell pm clear $P >/dev/null   # ohne Anbieter: nur die Probe läuft
+  for k in lower nfkd regex norm slot; do
+    adb shell am force-stop $P; sleep 2; adb logcat -c
+    start; sleep 12
+    say "[probe $k] vorher: $(heap)"
+    start --es sd_probe "$k"
+    for i in $(seq 1 40); do adb logcat -d -s SdProbe:I | grep -q "PROBE DONE $k" && break; sleep 3; done
+    sleep 3
+    say "[probe $k] nachher: $(heap) ($(adb logcat -d -s SdProbe:I | grep -c 'PROBE DONE') fertig)"
+  done
+fi
+
 say "ERGEBNIS: $([ $fail = 0 ] && echo bestanden || echo FEHLGESCHLAGEN)"
 exit $fail

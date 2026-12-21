@@ -75,11 +75,35 @@ class MainActivity : ComponentActivity() {
             vm.dismissNotice()
             at.streamdock.app.ui.ShotControl.screen.value = runCatching { at.streamdock.app.ui.Screen.valueOf(name) }.getOrNull()
         }
+        // Speicher-Probe (nur Test am Emulator): eine Operation 300.000-mal, danach misst das Skript den Speicher
+        intent.getStringExtra("sd_probe")?.let { kind -> memProbe(kind) }
+        intent.removeExtra("sd_probe")
         intent.removeExtra("sd_xtream")
         intent.removeExtra("sd_refresh")
         intent.removeExtra("sd_demo")
         intent.removeExtra("sd_query")
         intent.removeExtra("sd_screen")
+    }
+
+    private fun memProbe(kind: String) {
+        Thread {
+            val sup = arrayOf("ᴴᴰ", "ᴿᴬᵂ", "ᵁᴴᴰ ³⁸⁴⁰ᴾ", "HD", "")
+            val nonAlnum = Regex("[^a-z0-9+]+")
+            val letterDigit = Regex("(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
+            var sink = 0L
+            for (i in 0 until 300_000) {
+                val name = "DE: SKY SPORT ${i % 997} ${sup[i % sup.size]} | Bundesliga ${i % 17} vs ${i % 23} @ Dec ${i % 30} 18:30 :Sportsnet+  ${i % 99}"
+                sink += when (kind) {
+                    "regex" -> nonAlnum.split(name.lowercase()).size + letterDigit.replace(name.lowercase(), " ").length
+                    "nfkd" -> java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFKD).length
+                    "lower" -> name.lowercase().length
+                    "norm" -> at.streamdock.core.NameNormalizer.normalize(name).key.length
+                    "slot" -> (at.streamdock.core.NameNormalizer.detectSlot(name).first?.length ?: 0)
+                    else -> 0
+                }
+            }
+            android.util.Log.i("SdProbe", "PROBE DONE $kind $sink")
+        }.start()
     }
 
     /** streamdock://pair?u=<Adresse des neuen Geräts> – von dessen Seite (Handy-Kamera → „Mit der StreamDock-App übernehmen“). */
