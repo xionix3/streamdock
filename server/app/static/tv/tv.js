@@ -989,6 +989,9 @@
   function startStream(r) {
     stopPlayer();
     var c = playCandidates(r), gen = playGen;
+    if (c.audioFix && c.proxyUrl && aacKnown(S.playing)) {
+      c.list.unshift({ kind: 'mpegts', url: c.proxyUrl + '&a=aac', proxy: true, aac: true });
+    }
     $('video').className = S.watching ? 'full' : 'preview';
     if (!c.list.length) {
       toast(c.blocked ? 'Der Anbieter sendet nur über http – das blockiert der Browser auf dieser https-Seite. ' +
@@ -999,17 +1002,35 @@
   }
   /** Ton im Dolby-Format (AC-3/E-AC-3) spielt der Browser nicht: kein Fehler der Quelle, also nicht umschalten,
       sondern den Ton am Server umwandeln lassen (ffmpeg) bzw. notfalls Bild ohne Ton. */
+  function aacKey(ch) { return (S.source || '') + ':' + (ch ? ch.i : ''); }
+  function aacKnown(ch) {
+    try { return !!JSON.parse(store('sd.aac') || '{}')[aacKey(ch)]; } catch (e) { return false; }
+  }
+  function aacRemember(ch) {
+    var m = {};
+    try { m = JSON.parse(store('sd.aac') || '{}'); } catch (e) { m = {}; }
+    var keys = Object.keys(m);
+    if (keys.length > 300) { for (var i = 0; i < 100; i++) { delete m[keys[i]]; } }
+    m[aacKey(ch)] = 1;
+    store('sd.aac', JSON.stringify(m));
+  }
   function audioUnsupported(detail, info) {
     var m = (info && info.msg) || '';
     return detail === 'MediaMSEError' && /addSourceBuffer/.test(m) && /audio/i.test(m);
   }
   function audioFallback(c, cand, gen) {
     var list = [];
+    if (S.playing) { aacRemember(S.playing); }
     if (!cand.aac && c.audioFix && c.proxyUrl) { list.push({ kind: 'mpegts', url: c.proxyUrl + '&a=aac', proxy: true, aac: true }); }
     if (!cand.noAudio) { list.push({ kind: 'mpegts', url: cand.url, proxy: cand.proxy, noAudio: true }); }
     if (!list.length) { return false; }
-    // erst nach dem Fehler-Ereignis wechseln (nicht den Player in seinem eigenen Ereignis zerstören)
-    setTimeout(function () { tryCandidate({ list: list, blocked: c.blocked, proxyUrl: c.proxyUrl, audioFix: c.audioFix, audioOnly: true }, 0, gen); }, 0);
+    // erst nach dem Fehler-Ereignis wechseln (nicht den Player in seinem eigenen Ereignis zerstören), dann kurz warten:
+    // viele Anbieter erlauben nur eine Verbindung – die alte muss erst weg sein
+    setTimeout(function () {
+      if (gen !== playGen) { return; }
+      if (player) { try { player.unload(); player.detachMediaElement(); player.destroy(); } catch (e) { /* weg */ } player = null; }
+      setTimeout(function () { tryCandidate({ list: list, blocked: c.blocked, proxyUrl: c.proxyUrl, audioFix: c.audioFix, audioOnly: true }, 0, gen); }, 1200);
+    }, 0);
     return true;
   }
   /** Abbruch während der Wiedergabe: einmal neu verbinden, kommt es gleich wieder, eine andere Quelle. */
@@ -1050,7 +1071,7 @@
       if (cand.noAudio) { toast('Ton im Dolby-Format kann der Browser nicht abspielen – Bild ohne Ton. Mit Ton: StreamDock-App.', 10); }
     };
     v.onerror = function () { if (!settled) { fail(); } };
-    playTimer = setTimeout(fail, cand.kind === 'mpegts' ? 9000 : 12000);
+    playTimer = setTimeout(fail, cand.aac ? 15000 : cand.kind === 'mpegts' ? 9000 : 12000);
     if (cand.kind === 'mpegts') {
       v.removeAttribute('src');
       // Kein Nachspringen zum Live-Rand: Anbieter schicken anfangs einen Vorrat (oft 20–30 s) und danach in Schüben –
