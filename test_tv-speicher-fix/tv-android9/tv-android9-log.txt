@@ -1,79 +1,79 @@
 Gerät: sdk_google_atv_x86 · Android 9 · heapsize 384m · heapgrowthlimit 
 installiert
 == 1. Frischer Start (ohne Anbieter)
-[start] 30s:  Java Heap: 9368; Native Heap: 7592; Graphics: 0; Private Other: 3420; TOTAL: 93708 TOTAL SWAP PSS: 0;
-[start] ok nach 30s – höchster Java-Heap 11288 kB
+[start] 30s:  Java Heap: 9368; Native Heap: 7584; Graphics: 0; Private Other: 3368; TOTAL: 93628 TOTAL SWAP PSS: 0;
+[start] ok nach 30s – höchster Java-Heap 11276 kB
 == 2. Anbieter eintragen und laden
-[laden] 30s:  Java Heap: 118892; Native Heap: 11004; Graphics: 0; Private Other: 3724; TOTAL: 207436 TOTAL SWAP PSS: 0;
-[laden] 60s:  Java Heap: 118888; Native Heap: 11200; Graphics: 0; Private Other: 3740; TOTAL: 207637 TOTAL SWAP PSS: 0;
-[laden] 90s:  Java Heap: 118880; Native Heap: 11212; Graphics: 0; Private Other: 3824; TOTAL: 207724 TOTAL SWAP PSS: 0;
-[laden] 120s:  Java Heap: 118884; Native Heap: 11052; Graphics: 0; Private Other: 3852; TOTAL: 207598 TOTAL SWAP PSS: 0;
-[laden] 150s:  Java Heap: 118880; Native Heap: 11156; Graphics: 0; Private Other: 3852; TOTAL: 207698 TOTAL SWAP PSS: 0;
-[laden] 180s:  Java Heap: 118892; Native Heap: 10800; Graphics: 0; Private Other: 3852; TOTAL: 207354 TOTAL SWAP PSS: 0;
-[laden] 210s:  Java Heap: 118888; Native Heap: 10736; Graphics: 0; Private Other: 3872; TOTAL: 207313 TOTAL SWAP PSS: 0;
-[laden] 240s:  Java Heap: 118884; Native Heap: 10736; Graphics: 0; Private Other: 3872; TOTAL: 207309 TOTAL SWAP PSS: 0;
-[laden] 270s:  Java Heap: 118892; Native Heap: 10840; Graphics: 0; Private Other: 3876; TOTAL: 207364 TOTAL SWAP PSS: 0;
-[laden] 300s:  Java Heap: 118884; Native Heap: 10840; Graphics: 0; Private Other: 3884; TOTAL: 207365 TOTAL SWAP PSS: 0;
-[laden] 330s:  Java Heap: 118884; Native Heap: 10840; Graphics: 0; Private Other: 3888; TOTAL: 207369 TOTAL SWAP PSS: 0;
-[laden] 360s:  Java Heap: 118892; Native Heap: 10740; Graphics: 0; Private Other: 3876; TOTAL: 207264 TOTAL SWAP PSS: 0;
-[laden] 390s:  Java Heap: 118884; Native Heap: 10740; Graphics: 0; Private Other: 3872; TOTAL: 207275 TOTAL SWAP PSS: 0;
-[laden] 420s:  Java Heap: 118884; Native Heap: 10740; Graphics: 0; Private Other: 3872; TOTAL: 207274 TOTAL SWAP PSS: 0;
-[laden] ok nach 420s – höchster Java-Heap 125100 kB
-[laden] vor GC:  Java Heap: 118884; Native Heap: 10740; Graphics: 0; Private Other: 3876; TOTAL: 207279 TOTAL SWAP PSS: 0;
-[laden] nach GC:  Java Heap: 118760; Native Heap: 11348; Graphics: 0; Private Other: 3764; TOTAL: 207650 TOTAL SWAP PSS: 0;
+[laden] 30s:  Java Heap: 118896; Native Heap: 9560; Graphics: 0; Private Other: 3712; TOTAL: 205807 TOTAL SWAP PSS: 0;
+[laden] 60s:  Java Heap: 118888; Native Heap: 9844; Graphics: 0; Private Other: 3728; TOTAL: 206119 TOTAL SWAP PSS: 0;
+[laden] 90s:  Java Heap: 118880; Native Heap: 9752; Graphics: 0; Private Other: 3836; TOTAL: 206127 TOTAL SWAP PSS: 0;
+[laden] 120s:  Java Heap: 118892; Native Heap: 9648; Graphics: 0; Private Other: 3840; TOTAL: 206039 TOTAL SWAP PSS: 0;
+[laden] 150s:  Java Heap: 118880; Native Heap: 9760; Graphics: 0; Private Other: 3840; TOTAL: 206139 TOTAL SWAP PSS: 0;
+[laden] 180s:  Java Heap: 118884; Native Heap: 9436; Graphics: 0; Private Other: 3868; TOTAL: 205847 TOTAL SWAP PSS: 0;
+[laden] 210s:  Java Heap: 118896; Native Heap: 9536; Graphics: 0; Private Other: 3868; TOTAL: 205959 TOTAL SWAP PSS: 0;
+[laden] 240s:  Java Heap: 118884; Native Heap: 9472; Graphics: 0; Private Other: 3868; TOTAL: 205883 TOTAL SWAP PSS: 0;
+[laden] 270s:  Java Heap: 118884; Native Heap: 9472; Graphics: 0; Private Other: 3868; TOTAL: 205878 TOTAL SWAP PSS: 0;
+[laden] 300s:  Java Heap: 118892; Native Heap: 9472; Graphics: 0; Private Other: 3880; TOTAL: 205898 TOTAL SWAP PSS: 0;
+[laden] 330s:  Java Heap: 118880; Native Heap: 9360; Graphics: 0; Private Other: 3856; TOTAL: 205773 TOTAL SWAP PSS: 0;
+[laden] 360s:  Java Heap: 118880; Native Heap: 9364; Graphics: 0; Private Other: 3872; TOTAL: 205793 TOTAL SWAP PSS: 0;
+[laden] 390s:  Java Heap: 118888; Native Heap: 9364; Graphics: 0; Private Other: 3872; TOTAL: 205801 TOTAL SWAP PSS: 0;
+[laden] 420s:  Java Heap: 118880; Native Heap: 9364; Graphics: 0; Private Other: 3868; TOTAL: 205789 TOTAL SWAP PSS: 0;
+[laden] ok nach 420s – höchster Java-Heap 125220 kB
+[laden] vor GC:  Java Heap: 118880; Native Heap: 9364; Graphics: 0; Private Other: 3872; TOTAL: 205793 TOTAL SWAP PSS: 0;
+[laden] nach GC:  Java Heap: 118764; Native Heap: 10012; Graphics: 0; Private Other: 3760; TOTAL: 206213 TOTAL SWAP PSS: 0;
  App Summary
                        Pss(KB)
                         ------
            Java Heap:   118880
-         Native Heap:    11348
-                Code:    67944
+         Native Heap:    10012
+                Code:    67908
                Stack:      244
             Graphics:        0
        Private Other:     3768
-              System:     5591
+              System:     5525
  
-               TOTAL:   207775       TOTAL SWAP PSS:        0
+               TOTAL:   206337       TOTAL SWAP PSS:        0
 == 3. Neustart mit Zwischenspeicher
-[neustart] 30s:  Java Heap: 118292; Native Heap: 11996; Graphics: 0; Private Other: 3128; TOTAL: 163676 TOTAL SWAP PSS: 0;
-[neustart] 60s:  Java Heap: 118308; Native Heap: 12512; Graphics: 0; Private Other: 2616; TOTAL: 163704 TOTAL SWAP PSS: 0;
-[neustart] 90s:  Java Heap: 118288; Native Heap: 12488; Graphics: 0; Private Other: 2716; TOTAL: 163760 TOTAL SWAP PSS: 0;
-[neustart] 120s:  Java Heap: 118292; Native Heap: 12492; Graphics: 0; Private Other: 2716; TOTAL: 163769 TOTAL SWAP PSS: 0;
-[neustart] 150s:  Java Heap: 118300; Native Heap: 12384; Graphics: 0; Private Other: 2728; TOTAL: 163672 TOTAL SWAP PSS: 0;
-[neustart] 180s:  Java Heap: 118292; Native Heap: 12388; Graphics: 0; Private Other: 2736; TOTAL: 163676 TOTAL SWAP PSS: 0;
-[neustart] 210s:  Java Heap: 118288; Native Heap: 12384; Graphics: 0; Private Other: 2748; TOTAL: 163680 TOTAL SWAP PSS: 0;
-[neustart] 240s:  Java Heap: 118296; Native Heap: 12424; Graphics: 0; Private Other: 2748; TOTAL: 163726 TOTAL SWAP PSS: 0;
-[neustart] ok nach 240s – höchster Java-Heap 125728 kB
+[neustart] 30s:  Java Heap: 118296; Native Heap: 12044; Graphics: 0; Private Other: 3172; TOTAL: 163522 TOTAL SWAP PSS: 0;
+[neustart] 60s:  Java Heap: 118300; Native Heap: 12380; Graphics: 0; Private Other: 2660; TOTAL: 163350 TOTAL SWAP PSS: 0;
+[neustart] 90s:  Java Heap: 118296; Native Heap: 12488; Graphics: 0; Private Other: 2732; TOTAL: 163526 TOTAL SWAP PSS: 0;
+[neustart] 120s:  Java Heap: 118300; Native Heap: 12484; Graphics: 0; Private Other: 2732; TOTAL: 163515 TOTAL SWAP PSS: 0;
+[neustart] 150s:  Java Heap: 118296; Native Heap: 12368; Graphics: 0; Private Other: 2732; TOTAL: 163395 TOTAL SWAP PSS: 0;
+[neustart] 180s:  Java Heap: 118300; Native Heap: 12376; Graphics: 0; Private Other: 2732; TOTAL: 163407 TOTAL SWAP PSS: 0;
+[neustart] 210s:  Java Heap: 118296; Native Heap: 12484; Graphics: 0; Private Other: 2732; TOTAL: 163511 TOTAL SWAP PSS: 0;
+[neustart] 240s:  Java Heap: 118300; Native Heap: 12492; Graphics: 0; Private Other: 2732; TOTAL: 163545 TOTAL SWAP PSS: 0;
+[neustart] ok nach 240s – höchster Java-Heap 126840 kB
 == 4. Sender aktualisieren
-[aktualisieren] 30s:  Java Heap: 119052; Native Heap: 16764; Graphics: 0; Private Other: 3248; TOTAL: 167666 TOTAL SWAP PSS: 0;
-[aktualisieren] 60s:  Java Heap: 119044; Native Heap: 15972; Graphics: 0; Private Other: 3236; TOTAL: 166759 TOTAL SWAP PSS: 0;
-[aktualisieren] 90s:  Java Heap: 119044; Native Heap: 16096; Graphics: 0; Private Other: 3356; TOTAL: 167002 TOTAL SWAP PSS: 0;
-[aktualisieren] 120s:  Java Heap: 118540; Native Heap: 16096; Graphics: 0; Private Other: 3364; TOTAL: 165361 TOTAL SWAP PSS: 0;
-[aktualisieren] 150s:  Java Heap: 118536; Native Heap: 16096; Graphics: 0; Private Other: 3388; TOTAL: 165261 TOTAL SWAP PSS: 0;
-[aktualisieren] 180s:  Java Heap: 118528; Native Heap: 15900; Graphics: 0; Private Other: 3368; TOTAL: 164962 TOTAL SWAP PSS: 0;
-[aktualisieren] 210s:  Java Heap: 118532; Native Heap: 15712; Graphics: 0; Private Other: 3376; TOTAL: 164840 TOTAL SWAP PSS: 0;
-[aktualisieren] 240s:  Java Heap: 118476; Native Heap: 15712; Graphics: 0; Private Other: 3376; TOTAL: 164553 TOTAL SWAP PSS: 0;
-[aktualisieren] 270s:  Java Heap: 118472; Native Heap: 15832; Graphics: 0; Private Other: 3372; TOTAL: 164653 TOTAL SWAP PSS: 0;
-[aktualisieren] 300s:  Java Heap: 118464; Native Heap: 15832; Graphics: 0; Private Other: 3384; TOTAL: 164657 TOTAL SWAP PSS: 0;
-[aktualisieren] 330s:  Java Heap: 118472; Native Heap: 15832; Graphics: 0; Private Other: 3384; TOTAL: 164665 TOTAL SWAP PSS: 0;
-[aktualisieren] 360s:  Java Heap: 118468; Native Heap: 15688; Graphics: 0; Private Other: 3364; TOTAL: 164523 TOTAL SWAP PSS: 0;
-[aktualisieren] 390s:  Java Heap: 118468; Native Heap: 15688; Graphics: 0; Private Other: 3360; TOTAL: 164520 TOTAL SWAP PSS: 0;
-[aktualisieren] 420s:  Java Heap: 118464; Native Heap: 15688; Graphics: 0; Private Other: 3360; TOTAL: 164471 TOTAL SWAP PSS: 0;
-[aktualisieren] ok nach 420s – höchster Java-Heap 171320 kB
-[aktualisieren] vor GC:  Java Heap: 118464; Native Heap: 15688; Graphics: 0; Private Other: 3364; TOTAL: 164475 TOTAL SWAP PSS: 0;
-[aktualisieren] nach GC:  Java Heap: 118348; Native Heap: 16464; Graphics: 0; Private Other: 3248; TOTAL: 164985 TOTAL SWAP PSS: 0;
+[aktualisieren] 30s:  Java Heap: 118356; Native Heap: 13136; Graphics: 0; Private Other: 3152; TOTAL: 164926 TOTAL SWAP PSS: 0;
+[aktualisieren] 60s:  Java Heap: 118340; Native Heap: 13128; Graphics: 0; Private Other: 3100; TOTAL: 164850 TOTAL SWAP PSS: 0;
+[aktualisieren] 90s:  Java Heap: 118340; Native Heap: 13156; Graphics: 0; Private Other: 3216; TOTAL: 164994 TOTAL SWAP PSS: 0;
+[aktualisieren] 120s:  Java Heap: 118352; Native Heap: 13160; Graphics: 0; Private Other: 3224; TOTAL: 165000 TOTAL SWAP PSS: 0;
+[aktualisieren] 150s:  Java Heap: 118340; Native Heap: 13160; Graphics: 0; Private Other: 3224; TOTAL: 164988 TOTAL SWAP PSS: 0;
+[aktualisieren] 180s:  Java Heap: 118340; Native Heap: 13160; Graphics: 0; Private Other: 3224; TOTAL: 164988 TOTAL SWAP PSS: 0;
+[aktualisieren] 210s:  Java Heap: 118352; Native Heap: 13160; Graphics: 0; Private Other: 3228; TOTAL: 165004 TOTAL SWAP PSS: 0;
+[aktualisieren] 240s:  Java Heap: 118340; Native Heap: 13164; Graphics: 0; Private Other: 3228; TOTAL: 164996 TOTAL SWAP PSS: 0;
+[aktualisieren] 270s:  Java Heap: 118340; Native Heap: 13012; Graphics: 0; Private Other: 3228; TOTAL: 164867 TOTAL SWAP PSS: 0;
+[aktualisieren] 300s:  Java Heap: 118344; Native Heap: 13004; Graphics: 0; Private Other: 3236; TOTAL: 164871 TOTAL SWAP PSS: 0;
+[aktualisieren] 330s:  Java Heap: 118336; Native Heap: 13004; Graphics: 0; Private Other: 3216; TOTAL: 164843 TOTAL SWAP PSS: 0;
+[aktualisieren] 360s:  Java Heap: 118336; Native Heap: 13004; Graphics: 0; Private Other: 3216; TOTAL: 164843 TOTAL SWAP PSS: 0;
+[aktualisieren] 390s:  Java Heap: 118348; Native Heap: 13004; Graphics: 0; Private Other: 3216; TOTAL: 164855 TOTAL SWAP PSS: 0;
+[aktualisieren] 420s:  Java Heap: 118336; Native Heap: 13008; Graphics: 0; Private Other: 3216; TOTAL: 164847 TOTAL SWAP PSS: 0;
+[aktualisieren] ok nach 420s – höchster Java-Heap 199012 kB
+[aktualisieren] vor GC:  Java Heap: 118336; Native Heap: 13008; Graphics: 0; Private Other: 3224; TOTAL: 164855 TOTAL SWAP PSS: 0;
+[aktualisieren] nach GC:  Java Heap: 118220; Native Heap: 13304; Graphics: 0; Private Other: 3104; TOTAL: 164915 TOTAL SWAP PSS: 0;
  App Summary
                        Pss(KB)
                         ------
-           Java Heap:   118464
-         Native Heap:    16464
-                Code:    20812
+           Java Heap:   118336
+         Native Heap:    13304
+                Code:    24504
                Stack:      264
             Graphics:        0
-       Private Other:     3252
-              System:     5849
+       Private Other:     3108
+              System:     5519
  
-               TOTAL:   165105       TOTAL SWAP PSS:        0
+               TOTAL:   165035       TOTAL SWAP PSS:        0
 == 5. Bereiche öffnen
 == 6. Suche beim Tippen (schnell nacheinander, wie mit der Fernbedienungs-Tastatur)
-[tippen] höchster Java-Heap 122884 kB
+[tippen] höchster Java-Heap 122776 kB
 ERGEBNIS: bestanden
