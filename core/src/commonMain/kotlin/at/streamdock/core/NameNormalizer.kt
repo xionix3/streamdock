@@ -52,10 +52,27 @@ object NameNormalizer {
     private val NON_ALNUM = Regex("[^a-z0-9+]+")
     private val LETTER_DIGIT = Regex("(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
 
-    /** Platz-Kanäle: "NFL | 01 - TNF ...", "NFL | 4k - ...", "PPV: 05 | UFC". */
-    private val SLOT_A = Regex("^\\s*(.+?)\\s*[|:]\\s*(\\d{1,3}|4k|uhd|fhd)\\s*(?:[-–—:|]\\s*(.*?))?\\s*$")
-    /** Event an Kanal mit Nummer: "DAZN 2 | Bayern - BVB". */
-    private val SLOT_B = Regex("^\\s*(.*?[a-z].*?\\d)\\s*[|:]\\s*(.*?)\\s*$")  // auch "PDC Board 03 :" (leer)
+    // Event-/Platz-Kanäle: fester Teil (Platz) + Event-Text, den der Anbieter laufend tauscht. Gleiche Regeln wie
+    // detect_slot in server/app/sdcore.py (Testvektoren: spec/normalization.tsv). Reihenfolge wichtig; Schlüssel:
+    // A/A2 "präfix#nummer", sonst "fester teil#".
+    private const val CC = "(?:[a-z]{2,3}(?:/[a-z]{2,3})?\\s*[|:]\\s*)?"
+    /** E: "Event @ Datum :Dienst LAND  12" bzw. leer ":Viaplay SE  19" – fester Teil hinten. */
+    private val SLOT_E = Regex("^(.*):\\s*([^:|]*?[a-z][^:|]*?)\\s+([0-9]{1,3})\\s*$")
+    /** D: "NEXT | Spiel | Datum | 8K EXCLUSIVE | DE: DAZN PPV 12". */
+    private val SLOT_D = Regex("^(.*)\\|\\s*([a-z]{2,3}(?:/[a-z]{2,3})?\\s*:\\s*[^|]*?[a-z][^|]*?\\s[0-9]{1,3})\\s*$")
+    /** A: "NFL | 15 - Spiel", "PPV: 05 | UFC 310", "NHL | 4K -" (":" direkt vor Ziffern = Uhrzeit, kein Trenner). */
+    private val SLOT_A = Regex("^\\s*(" + CC + "[^|:]+?)\\s*[|:]\\s*([0-9]{1,3}|4k|uhd|fhd)\\s*(?:(?:[-–—|]|:(?![0-9]))\\s*(.*?))?\\s*$")
+    /** A2: "UEFA - 19 Spiel". */
+    private val SLOT_A2 = Regex("^\\s*([^|:0-9]*?[a-z][^|:0-9]*?)\\s+[-–—]\\s+([0-9]{1,3})(?:\\s+(.*?))?\\s*$")
+    /** B: fester Teil, der mit einer Nummer endet, vor dem ersten Trenner ("DAZN 2 | …", "PDC Board 03 :", "(MX) (VIX 01) | …"). */
+    private val SLOT_B = Regex("^\\s*(" + CC + "[^|:]*?[a-z]{2}[^|:]*?(?<![/0-9])[0-9]+[)\\]]?)\\s*([|:]|\\s[-–—]\\s)\\s*(.*?)\\s*$")
+    /** " - " trennt nur bei Event-Text ("SPECTRUM NEWS 1 - DAYTON" nicht). */
+    private val EVENTISH = Regex("no event|\\bvs?\\b|@|\\||[0-9]{1,2}[:.][0-9]{2}|[0-9]{1,2} ?[ap]m\\b")
+    /** G: "Setanta | Event 16", "UK: LIGUE 1 PPV | MATCH 6". */
+    private val SLOT_G = Regex("^\\s*(" + CC + "[^|:]+?)\\s*\\|\\s*((?:event|match|board|court|game)\\s+[0-9]{1,3})\\b\\s*(.*?)\\s*$")
+    /** T: nur Name mit Nummer am Ende ("PPV EVENT 36") – gleicher Schlüssel wie später mit Event-Text. */
+    private val SLOT_T = Regex("^\\s*(.*?[a-z].*?\\s[0-9]{1,3})\\s*$")
+    private val TWO_LETTERS = Regex("^[a-z]{2}$")
 
     fun fold(s: String): String {
         var t = nfkd(s) // ᴴᴰ -> HD, ¹ -> 1, é -> e + ´
@@ -112,17 +129,30 @@ object NameNormalizer {
 
     fun detectSlot(raw: String): Pair<String?, String?> {
         val f = fold(raw)
-        SLOT_A.matchEntire(f)?.let { m ->
+        fun stable(text: String, ev: String?): Pair<String?, String?> {
+            val k = keyOf(text)
+            return if (k.isEmpty()) null to null else "$k#" to ev?.trim()?.ifEmpty { null }
+        }
+        SLOT_E.matchEntire(f)?.let { m ->
+            val before = m.groupValues[1]
+            if (before.isBlank() || '@' in before) return stable(m.groupValues[2] + " " + m.groupValues[3], before)
+        }
+        SLOT_D.matchEntire(f)?.let { m -> return stable(m.groupValues[2], m.groupValues[1]) }
+        for (rx in listOf(SLOT_A, SLOT_A2)) {
+            val m = rx.matchEntire(f) ?: continue
             val prefix = keyOf(m.groupValues[1])
-            if (prefix.isNotEmpty()) {
+            if (prefix.isNotEmpty() && !TWO_LETTERS.matches(prefix)) {   // "US: 007: Titel" – nur Länderkürzel
                 val slot = m.groupValues[2].let { if (it.all(Char::isDigit)) stripZeros(it) else it }
                 return "$prefix#$slot" to m.groupValues[3].trim().ifEmpty { null }
             }
         }
         SLOT_B.matchEntire(f)?.let { m ->
-            val stable = keyOf(m.groupValues[1])
-            if (stable.isNotEmpty()) return "$stable#" to m.groupValues[2].trim().ifEmpty { null }
+            if (m.groupValues[2] == "|" || m.groupValues[2] == ":" || EVENTISH.containsMatchIn(m.groupValues[3])) {
+                return stable(m.groupValues[1], m.groupValues[3])
+            }
         }
+        SLOT_G.matchEntire(f)?.let { m -> return stable(m.groupValues[1] + " " + m.groupValues[2], m.groupValues[3]) }
+        SLOT_T.matchEntire(f)?.let { m -> return stable(m.groupValues[1], null) }
         return null to null
     }
 
