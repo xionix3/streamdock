@@ -22,7 +22,16 @@ adb logcat -c
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null; }
 shot() { adb exec-out screencap -p > "$OUT-$1.png"; }
 alive() { [ -n "$(adb shell pidof $P | tr -d '\r')" ]; }
-heap() { adb shell dumpsys meminfo $P 2>/dev/null | grep -E "^ *(Java Heap|TOTAL PSS|TOTAL):" | tr -s ' ' | tr '\n' ';'; }
+heap() { adb shell dumpsys meminfo $P 2>/dev/null | grep -E "^ *(Java Heap|Native Heap|Graphics|Private Other|TOTAL PSS|TOTAL):" | tr -s ' ' | tr '\n' ';'; }
+# Speicher aufgeschlüsselt, dann GC erzwingen (ART: SIGUSR1) und nochmal – zeigt, ob Nicht-Java-Speicher nur auf den GC wartet
+gcprobe() {
+  local pid; pid="$(adb shell pidof $P | tr -d '\r')"
+  say "[$1] vor GC: $(heap)"
+  adb shell run-as $P kill -10 "$pid" 2>/dev/null; sleep 6
+  adb shell run-as $P kill -10 "$pid" 2>/dev/null; sleep 6
+  say "[$1] nach GC: $(heap)"
+  adb shell dumpsys meminfo $P 2>/dev/null | sed -n '/App Summary/,/TOTAL SWAP/p' | tee -a "$LOG" >/dev/null
+}
 crashed() {
   local c
   # nur Abstürze dieser App (Systemdienste des Emulators stürzen manchmal selbst ab)
@@ -51,7 +60,7 @@ start; watch_app 30 start; shot 1-start
 
 say "== 2. Anbieter eintragen und laden"
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"   # einfache Anführungszeichen für die Shell am Gerät (|)
-watch_app "${LOAD_SECS:-420}" laden; shot 2-geladen
+watch_app "${LOAD_SECS:-420}" laden; shot 2-geladen; gcprobe laden
 
 say "== 3. Neustart mit Zwischenspeicher"
 adb shell am force-stop $P; sleep 2; adb logcat -c
@@ -59,7 +68,7 @@ start; watch_app "${RESTART_SECS:-240}" neustart; shot 3-neustart
 
 say "== 4. Sender aktualisieren"
 start --ez sd_refresh true
-watch_app "${LOAD_SECS:-420}" aktualisieren; shot 4-aktualisiert
+watch_app "${LOAD_SECS:-420}" aktualisieren; shot 4-aktualisiert; gcprobe aktualisieren
 
 say "== 5. Bereiche öffnen"
 for s in LIVE MOVIES SERIES SEARCH; do
@@ -85,5 +94,20 @@ shot 6-suche
 crashed && fail=1
 say "[tippen] höchster Java-Heap ${max6} kB"
 adb logcat -d > "$OUT-logcat.txt" 2>/dev/null || true
+# Speicher-Proben: welche Operation lässt den Nicht-Java-Speicher wachsen? (frisch gestartet, je 300.000-mal)
+if [ "${PROBES:-0}" = 1 ]; then   # braucht eine Debug-App mit sd_probe
+  say "== 7. Speicher-Proben"
+  adb shell pm clear $P >/dev/null   # ohne Anbieter: nur die Probe läuft
+  for k in lower nfkd regex norm slot; do
+    adb shell am force-stop $P; sleep 2; adb logcat -c
+    start; sleep 12
+    say "[probe $k] vorher: $(heap)"
+    start --es sd_probe "$k"
+    for i in $(seq 1 40); do adb logcat -d -s SdProbe:I | grep -q "PROBE DONE $k" && break; sleep 3; done
+    sleep 3
+    say "[probe $k] nachher: $(heap) ($(adb logcat -d -s SdProbe:I | grep -c 'PROBE DONE') fertig)"
+  done
+fi
+
 say "ERGEBNIS: $([ $fail = 0 ] && echo bestanden || echo FEHLGESCHLAGEN)"
 exit $fail

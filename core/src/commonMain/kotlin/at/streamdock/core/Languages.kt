@@ -62,7 +62,7 @@ object Languages {
         "in" to "hi", "ind" to "hi",
     )
 
-    private val PREFIX = Regex("^\\s*[\\[(|]?\\s*([a-z]{2,3})\\s*[\\])|:\\-–]")
+    private val PREFIX = Rx("^\\s*[\\[(|]?\\s*([a-z]{2,3})\\s*[\\])|:\\-–]")
 
     fun detect(categoryName: String?, title: String): String? {
         if (categoryName != null) {
@@ -75,9 +75,9 @@ object Languages {
                 if (t.size > 1) CODES[t.last()]?.let { return it }
             }
             // "DE-Filme", "EN_Movies": Präfix direkt im (nicht zerlegten) Kategorienamen
-            PREFIX.find(NameNormalizer.fold(categoryName))?.let { m -> CODES[m.groupValues[1]]?.let { return it } }
+            PREFIX.find(NameNormalizer.fold(categoryName))?.let { m -> CODES[m[1]]?.let { return it } }
         }
-        PREFIX.find(NameNormalizer.fold(title))?.let { m -> CODES[m.groupValues[1]]?.let { return it } }
+        PREFIX.find(NameNormalizer.fold(title))?.let { m -> CODES[m[1]]?.let { return it } }
         return null
     }
 }

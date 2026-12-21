@@ -3,7 +3,7 @@ package at.streamdock.core
 /** Liest M3U/M3U8-Playlists (#EXTM3U mit tvg-id, tvg-logo, group-title …). */
 object M3uParser {
 
-    private val ATTR = Regex("([A-Za-z0-9_-]+)=\"([^\"]*)\"")
+    private val ATTR = Rx("([A-Za-z0-9_-]+)=\"([^\"]*)\"")
 
     fun parse(lines: Sequence<String>): List<Channel> {
         val out = ArrayList<Channel>()
@@ -29,7 +29,8 @@ object M3uParser {
     fun parse(text: String): List<Channel> = parse(text.lineSequence())
 
     private fun toChannel(info: String, extGrp: String?, url: String, index: Int, strings: Interner): Channel {
-        val attrs = ATTR.findAll(info).associate { it.groupValues[1].lowercase() to it.groupValues[2] }
+        val attrs = HashMap<String, String>()
+        ATTR.forEachMatch(info) { g -> attrs[g[1].lowercase()] = g[2] }
         // Name = Text nach dem ersten Komma AUSSERHALB von Anführungszeichen (Titel darf Kommas enthalten)
         var inQuote = false
         var comma = -1
