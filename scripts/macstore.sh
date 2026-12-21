@@ -52,6 +52,12 @@ codesign -dvv "$APP" 2>&1 | grep -E 'Authority|TeamIdentifier|^Identifier' | hea
 codesign -d --entitlements - "$APP" 2>/dev/null | grep -c 'app-sandbox'
 lipo -archs "$MAIN"
 
-productbuild --component "$APP" /Applications --sign "$SIGN_INSTALLER" "$OUT"
-pkgutil --check-signature "$OUT" | head -n 6
+if [ -n "${SIGN_INSTALLER:-}" ]; then
+  productbuild --component "$APP" /Applications --sign "$SIGN_INSTALLER" "$OUT"
+  pkgutil --check-signature "$OUT" | head -n 6
+else
+  # nur bauen (kein Hochladen): ohne Installer-Zertifikat, siehe scripts/apple-signing.mjs
+  productbuild --component "$APP" /Applications "$OUT"
+  echo "Paket unsigniert (wird nicht hochgeladen)"
+fi
 ls -la "$OUT"

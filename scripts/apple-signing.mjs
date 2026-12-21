@@ -6,6 +6,11 @@
 // Der Signaturschlüssel lebt also nur für die Dauer eines Laufs. Zugang: Schlüssel für App Store Connect (Admin).
 // Mit PLATFORM=mac dasselbe für den Mac App Store: dazu ein zweites Zertifikat für das Installationspaket (.pkg);
 // das Profil liegt dann als Datei bereit (MAC_PROFILE_FILE), die Namen der Zertifikate in SIGN_APP und SIGN_INSTALLER.
+// Ausnahme Installationspaket: Apple prüft dessen Zertifikat noch beim Einreichen zur Prüfung (ITMS-90721 „Certificate
+// Revoked“ → „Ungültige Binärdatei“, 21. 12. 2026). Deshalb:
+//   KEEP_INSTALLER=1 (Läufe, die hochladen)  Installer-Zertifikat bleibt gültig; ist Apples Grenze erreicht, wird das
+//                                            älteste frühere Installer-Zertifikat widerrufen (gehört zu einem älteren Build).
+//   sonst (nur bauen)                        kein Installer-Zertifikat, das .pkg bleibt unsigniert (wird nicht hochgeladen).
 // Umgebung: ASC_KEY_ID, ASC_ISSUER, ASC_KEY_FILE (.p8), BUNDLE_ID, RUNNER_TEMP, PLATFORM (leer = iPhone, mac)
 // Übernommen aus Netzblick (scripts/ios-signing.mjs); registriert die App-ID bei Bedarf selbst.
 import { createSign, randomBytes } from 'node:crypto';
@@ -66,11 +71,26 @@ async function setup() {
 
   // Schlüssel und Zertifikatsanfrage nur hier auf dem Runner
   const made = [];
-  const issue = async (label, certificateType) => {
+  const issue = async (label, certificateType, keep = false) => {
     const key = join(DIR, `${label}-key.pem`), csr = join(DIR, `${label}-csr.pem`), cer = join(DIR, `${label}.cer`);
     sh('/usr/bin/openssl', ['req', '-new', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', csr, '-subj', '/CN=StreamDock CI/C=AT']);
-    const c = (await api('POST', '/certificates', { type: 'certificates', attributes: { certificateType, csrContent: readFileSync(csr, 'utf8') } })).data;
-    (state.certificates ||= []).push(c.id); save();
+    const body = { type: 'certificates', attributes: { certificateType, csrContent: readFileSync(csr, 'utf8') } };
+    let c = null;
+    for (let tries = 0; !c; tries++) {
+      try {
+        c = (await api('POST', '/certificates', body)).data;
+      } catch (e) {
+        // Grenze erreicht (409): nur beim behaltenen Installer-Zertifikat das älteste frühere widerrufen und nochmal
+        if (!keep || tries >= 3 || !/→ 409/.test(e.message)) throw e;
+        const all = (await api('GET', `/certificates?filter[certificateType]=${certificateType}&limit=50`)).data || [];
+        all.sort((a, b) => String(a.attributes.expirationDate).localeCompare(String(b.attributes.expirationDate)));
+        if (!all.length) throw e;
+        await api('DELETE', `/certificates/${all[0].id}`);
+        console.log(`Grenze erreicht: älteres ${certificateType} (gültig bis ${all[0].attributes.expirationDate}) widerrufen`);
+      }
+    }
+    if (keep) { (state.kept ||= []).push(c.id); } else { (state.certificates ||= []).push(c.id); }
+    save();
     writeFileSync(cer, Buffer.from(c.attributes.certificateContent, 'base64'));
     console.log(`Zertifikat: ${c.attributes.name} (${c.attributes.certificateType}), gültig bis ${c.attributes.expirationDate}`);
     const subject = sh('/usr/bin/openssl', ['x509', '-inform', 'DER', '-in', cer, '-noout', '-subject', '-nameopt', 'multiline,utf8,-esc_msb']);
@@ -79,7 +99,8 @@ async function setup() {
     return { id: c.id, cn };
   };
   const cert = await issue('app', 'DISTRIBUTION');
-  const installer = MAC ? await issue('installer', 'MAC_INSTALLER_DISTRIBUTION') : null;
+  const KEEP = process.env.KEEP_INSTALLER === '1' || process.env.KEEP_INSTALLER === 'true';
+  const installer = MAC && KEEP ? await issue('installer', 'MAC_INSTALLER_DISTRIBUTION', true) : null;
 
   const name = `${PROFILE_PREFIX} ${process.env.GITHUB_RUN_ID || Date.now()}`;
   const profile = (await api('POST', '/profiles', {
@@ -117,9 +138,9 @@ async function setup() {
   sh('security', ['list-keychains', '-d', 'user', '-s', KEYCHAIN, ...before]);
   for (const m of made) { rmSync(m.key, { force: true }); rmSync(m.csr, { force: true }); }
   console.log(sh('security', ['find-identity', '-v', ...(MAC ? [] : ['-p', 'codesigning']), KEYCHAIN]).trim());
-  if (MAC && (!cert.cn || !installer.cn)) throw new Error('Name eines Zertifikats nicht lesbar');
+  if (MAC && (!cert.cn || (installer && !installer.cn))) throw new Error('Name eines Zertifikats nicht lesbar');
   const env = MAC
-    ? `SIGN_APP=${cert.cn}\nSIGN_INSTALLER=${installer.cn}\nMAC_PROFILE_FILE=${state.profileFile}\n`
+    ? `SIGN_APP=${cert.cn}\nSIGN_INSTALLER=${installer ? installer.cn : ''}\nMAC_PROFILE_FILE=${state.profileFile}\n`
     : `SIGN_PROFILE=${name}\n`;
   if (process.env.GITHUB_ENV) writeFileSync(process.env.GITHUB_ENV, env, { flag: 'a' });
 }
@@ -129,6 +150,7 @@ async function cleanup() {
   const state = JSON.parse(readFileSync(STATE, 'utf8'));
   if (state.profile) await api('DELETE', `/profiles/${state.profile}`).then(() => console.log('Profil gelöscht')).catch((e) => console.log('Profil: ' + e.message));
   for (const id of state.certificates || []) await api('DELETE', `/certificates/${id}`).then(() => console.log('Zertifikat widerrufen')).catch((e) => console.log('Zertifikat: ' + e.message));
+  if ((state.kept || []).length) console.log('Installer-Zertifikat bleibt gültig (Apple prüft es beim Einreichen)');
   for (const f of state.files || []) rmSync(f, { force: true });
   try { sh('security', ['delete-keychain', KEYCHAIN]); } catch { /* gab es nicht */ }
   rmSync(DIR, { recursive: true, force: true });
