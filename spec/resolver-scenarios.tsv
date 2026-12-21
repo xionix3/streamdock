@@ -65,6 +65,27 @@ new	706165	NFL  | 16 - SNF 8:20pm Lions at Vikings	NFL Week 17
 fav	606166
 expect	706166	SLOT
 
+title	Dienst-Platz hinten (":Sportsnet+  14"): neues Event, neue ID
+old	1538111	Eredivisie: PSV Eindhoven vs PEC Zwolle @ Dec 20 1:50 PM :Sportsnet+  14	CA Sportsnet+	
+new	1638111	NHL: Anaheim vs Edmonton @ Dec 27 7:00 PM :Sportsnet+  14	CA Sportsnet+	
+new	1638112	Eredivisie: PSV Eindhoven vs PEC Zwolle @ Dec 20 1:50 PM :Sportsnet+  15	CA Sportsnet+	
+fav	1538111
+expect	1638111	SLOT
+
+title	PPV-Platz am Ende ("| DE: DAZN PPV 15"): gleiche ID, Event wechselt
+old	700015	NEXT | Bayern vs BVB | Sat 19 Dec 18:30 CET (DE) | 8K EXCLUSIVE | DE: DAZN PPV 15	DE DAZN PPV	
+new	700015	- NO EVENT STREAMING - | 8K EXCLUSIVE | DE: DAZN PPV 15	DE DAZN PPV	
+new	700016	NEXT | Bayern vs BVB | Sat 19 Dec 18:30 CET (DE) | 8K EXCLUSIVE | DE: DAZN PPV 16	DE DAZN PPV	
+fav	700015
+expect	700015	SAME_ID
+
+title	"Event N" hinter dem Trenner: neue IDs
+old	800004	Super League Plus | Event 4 Warrington Wolves v Castleford Tigers | Round 5	UK Super League	
+new	900004	Super League Plus | Event 4	UK Super League	
+new	900005	Super League Plus | Event 5 Warrington Wolves v Castleford Tigers | Round 5	UK Super League	
+fav	800004
+expect	900004	SLOT
+
 title	Nummern werden nie verwechselt
 old	100	DE: SKY SPORT 1 HD	DE Sport	
 new	201	DE: SKY SPORT 2 HD	DE Sport	

@@ -38,8 +38,29 @@ _NUMBER_WORDS = {
 }
 _NON_ALNUM = re.compile(r"[^a-z0-9+]+")
 _LETTER_DIGIT = re.compile(r"(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
-_SLOT_A = re.compile(r"\s*(.+?)\s*[|:]\s*([0-9]{1,3}|4k|uhd|fhd)\s*(?:[-–—:|]\s*(.*?))?\s*", re.ASCII)
-_SLOT_B = re.compile(r"\s*(.*?[a-z].*?[0-9])\s*[|:]\s*(.*?)\s*", re.ASCII)  # auch "PDC Board 03 :" (leer)
+# Event-/Platz-Kanäle: ein fester Teil (Platz) und ein Event-Text, den der Anbieter laufend tauscht.
+# Reihenfolge wichtig; Formate der Schlüssel: A/A2 "präfix#nummer", sonst "fester teil#". Alle Muster stammen aus echten
+# Senderlisten (Dezember 2026) – siehe spec/normalization.tsv.
+_CC = r"(?:[a-z]{2,3}(?:/[a-z]{2,3})?\s*[|:]\s*)?"            # optionales Länderkürzel "UK:", "DE |", "BE/FR:"
+# E: "Event @ Datum :Dienst LAND  12" bzw. leer ":Viaplay SE  19" – fester Teil HINTEN
+_SLOT_E = re.compile(r"(.*):\s*([^:|]*?[a-z][^:|]*?)\s+([0-9]{1,3})\s*", re.ASCII)
+# D: "NEXT | Spiel | Datum | 8K EXCLUSIVE | DE: DAZN PPV 12" – letzter Teil "LAND: Name Nummer"
+_SLOT_D = re.compile(r"(.*)\|\s*([a-z]{2,3}(?:/[a-z]{2,3})?\s*:\s*[^|]*?[a-z][^|]*?\s[0-9]{1,3})\s*", re.ASCII)
+# A: "NFL | 15 - Spiel", "PPV: 05 | UFC 310", "NHL | 4K -"
+_SLOT_A = re.compile(r"\s*(" + _CC + r"[^|:]+?)\s*[|:]\s*([0-9]{1,3}|4k|uhd|fhd)\s*(?:(?:[-–—|]|:(?![0-9]))\s*(.*?))?\s*",
+                     re.ASCII)  # ":" direkt vor Ziffern ist eine Uhrzeit ("PSF01 | 12:00 …"), kein Trenner
+# A2: "UEFA - 19 Spiel" (gleiche Liste hat auch "UEFA | 37 -")
+_SLOT_A2 = re.compile(r"\s*([^|:0-9]*?[a-z][^|:0-9]*?)\s+[-–—]\s+([0-9]{1,3})(?:\s+(.*?))?\s*", re.ASCII)
+# G: "Setanta | Event 16", "Super League Plus | Event 4 Spiel …"
+_SLOT_G = re.compile(r"\s*(" + _CC + r"[^|:]+?)\s*\|\s*((?:event|match|board|court|game)\s+[0-9]{1,3})\b\s*(.*?)\s*", re.ASCII)
+# B: fester Teil, der mit einer Nummer endet, vor dem ersten Trenner: "DAZN 2 | Spiel", "PDC Board 03 : …",
+#    "Live Football 13:", "(MX) (VIX 01) | …", "US (ESPN+ 001) | …", "UK: EU GAME PASS 2 - NO EVENT -"
+#    (nicht "UK: LIGUE 1 PPV | MATCH 6" – Wörter nach der Nummer –, nicht "F1: FAHRER | TEAM" – braucht 2 Buchstaben)
+_SLOT_B = re.compile(r"\s*(" + _CC + r"[^|:]*?[a-z]{2}[^|:]*?(?<![/0-9])[0-9]+[)\]]?)\s*([|:]|\s[-–—]\s)\s*(.*?)\s*",
+                     re.ASCII)  # "24/7" ist keine Nummer
+_EVENTISH = re.compile(r"no event|\bvs?\b|@|\||[0-9]{1,2}[:.][0-9]{2}|[0-9]{1,2} ?[ap]m\b", re.ASCII)       # " - " trennt nur bei Event-Text („SPECTRUM NEWS 1 - DAYTON“ nicht)
+# T: nur Name mit Nummer am Ende ("PPV EVENT 36", "UK: TNT SPORTS EVENT 10") – gleicher Schlüssel wie mit Event-Text
+_SLOT_T = re.compile(r"\s*(.*?[a-z].*?\s[0-9]{1,3})\s*", re.ASCII)
 
 
 def fold(s):
@@ -100,20 +121,35 @@ def category_key(name):
 
 def detect_slot(raw):
     f = fold(raw)
-    m = _SLOT_A.fullmatch(f)
+
+    def stable(text, ev):
+        k = key_of(text)
+        return (k + "#", (ev or "").strip() or None) if k else (None, None)
+
+    m = _SLOT_E.fullmatch(f)
+    if m and (not m.group(1).strip() or "@" in m.group(1)):
+        return stable(m.group(2) + " " + m.group(3), m.group(1))
+    m = _SLOT_D.fullmatch(f)
     if m:
-        prefix = key_of(m.group(1))
-        if prefix:
-            slot = m.group(2)
-            if slot.isdigit():
-                slot = _strip_zeros(slot)
-            ev = (m.group(3) or "").strip() or None
-            return prefix + "#" + slot, ev
+        return stable(m.group(2), m.group(1))
+    for rx in (_SLOT_A, _SLOT_A2):
+        m = rx.fullmatch(f)
+        if m:
+            prefix = key_of(m.group(1))
+            if prefix and not (len(prefix) == 2 and prefix.isalpha()):   # "US: 007: Titel" – nur Länderkürzel
+                slot = m.group(2)
+                if slot.isdigit():
+                    slot = _strip_zeros(slot)
+                return prefix + "#" + slot, (m.group(3) or "").strip() or None
     m = _SLOT_B.fullmatch(f)
+    if m and (m.group(2) in "|:" or _EVENTISH.search(m.group(3))):
+        return stable(m.group(1), m.group(3))
+    m = _SLOT_G.fullmatch(f)
     if m:
-        stable = key_of(m.group(1))
-        if stable:
-            return stable + "#", (m.group(2).strip() or None)
+        return stable(m.group(1) + " " + m.group(2), m.group(3))
+    m = _SLOT_T.fullmatch(f)
+    if m:
+        return stable(m.group(1), None)
     return None, None
 
 
