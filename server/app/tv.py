@@ -355,12 +355,22 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             raise HTTPException(502, "Senderliste vom Anbieter nicht erreichbar: %s" % e)
 
     def favmap_for(u, cat: dict):
+        """Favoriten auflösen kostet bei großen Listen ~2 s (Ähnlichkeitssuche) – je Katalog-Stand, Favoriten-Version
+        und Jugendschutz-Zustand nur einmal (vorher bei jedem Gruppen- und Kategorie-Wechsel in /tv)."""
         c = db.connect()
         try:
-            _v, data = _load_favorites(c, u["id"])
+            v, data = _load_favorites(c, u["id"])
         finally:
             c.close()
-        return resolved_groups(cat, data, adult_visible(u))
+        show = adult_visible(u)
+        memo = cat.setdefault("resolved", {})
+        key = (u["id"], v, show)
+        hit = memo.get(key)
+        if hit is None:
+            if len(memo) > 50:
+                memo.clear()
+            hit = memo[key] = resolved_groups(cat, data, show)
+        return hit
 
     def adult_state(u) -> dict:
         c = db.connect()
