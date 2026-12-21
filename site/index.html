@@ -119,5 +119,26 @@
   <p>StreamDock ist ein privates, nicht-kommerzielles Projekt von Patrick Schlögl (<a href="https://www.geister-it.at/">Geister-IT</a>). Quellcode unter GPL-3.0.</p>
   <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="https://github.com/xionix3/streamdock">GitHub</a></p>
 </footer>
+<script>
+// Download-Links: die neueste Version, die die Datei auch enthält. Der Mac-Build kommt manchmal später als die
+// anderen (oder ein neuerer Build bricht ihn ab) – dann zeigt „latest“ auf eine Version ohne .dmg.
+(function () {
+  var links = document.querySelectorAll('a[href*="/releases/latest/download/"]');
+  if (!links.length || !window.fetch) { return; }
+  fetch('https://api.github.com/repos/xionix3/streamdock/releases?per_page=20')
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rels) {
+      Array.prototype.forEach.call(links, function (a) {
+        var name = a.getAttribute('href').split('/').pop();
+        for (var i = 0; i < rels.length; i++) {
+          if (rels[i].draft || rels[i].prerelease) { continue; }
+          var hit = (rels[i].assets || []).filter(function (x) { return x.name === name; })[0];
+          if (hit) { a.href = hit.browser_download_url; return; }
+        }
+      });
+    })
+    .catch(function () { /* dann eben „latest“ */ });
+})();
+</script>
 </body>
 </html>
