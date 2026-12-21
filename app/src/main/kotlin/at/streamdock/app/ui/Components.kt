@@ -397,8 +397,12 @@ fun Logo(url: String?, fallback: String = "") {
     Spacer(Modifier.width(12.dp))
 }
 
+private val INITIALS_PREFIX = at.streamdock.core.Rx("^([A-Z]{2,3}\\s*[:|]\\s*)")
+
+/** Läuft für jede sichtbare Zeile: ohne neuen Regex je Aufruf (nativer Speicher, siehe Rx). */
 fun initials(name: String): String {
-    val words = name.replace(Regex("^[A-Z]{2,3}\\s*[:|]\\s*"), "").split(Regex("[\\s|:_-]+")).filter { it.isNotBlank() }
+    val rest = INITIALS_PREFIX.find(name)?.let { name.substring(it[1].length) } ?: name
+    val words = rest.split(' ', '\t', '\n', '\r', '\u000B', '\u000C', '|', ':', '_', '-').filter { it.isNotBlank() }
     return words.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "?" }
 }
 

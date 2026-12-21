@@ -1924,7 +1924,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     }
 
     companion object {
-        private val ADULT = Regex("(?i)(xxx|adult|porn|erotik|\\b18\\+)")
+        private val ADULT = at.streamdock.core.Rx("(?i)(xxx|adult|porn|erotik|\\b18\\+)")
         @OptIn(ExperimentalUuidApi::class)
         fun newId(): String = Uuid.random().toString()
     }

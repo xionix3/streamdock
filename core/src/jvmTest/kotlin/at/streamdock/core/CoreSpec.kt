@@ -14,6 +14,7 @@ object CoreSpec {
         resolver(File(specDir, "resolver-scenarios.tsv"), failures)
         search(failures)
         m3u(failures)
+        tokenizer(failures)
         smartList(failures)
         presets(failures)
         presetFile(File(specDir, "presets-dach.tsv"), failures)
@@ -238,6 +239,59 @@ object CoreSpec {
         val ids = SmartLists.resolve(list, SearchIndex(cat.items)).map { it.channel.streamId }
         val expected = (1..12).map { "${100 + it}" }
         if (ids != expected) out += "SmartList NFL: erwartet $expected, bekommen $ids"
+    }
+
+    /** Zeichenschleifen in [NameNormalizer.rawTokens] = frühere Regex-Zerlegung; [Rx] = [Regex]. */
+    private fun tokenizer(out: MutableList<String>) {
+        val nonAlnum = Regex("[^a-z0-9+]+")
+        val letterDigit = Regex("(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
+        // wie QUALITY/NOISE/NUMBER_WORDS in NameNormalizer
+        val keep = setOf("sd", "480p", "576p", "lq", "hd", "720p", "hq", "fhd", "1080p", "1080i", "uhd", "4k", "2160p", "8k",
+            "hevc", "h265", "h264", "x265", "x264", "avc", "raw", "backup", "bkp", "bk", "alt", "test", "new", "neu",
+            "50fps", "60fps", "25fps", "fps", "vip", "premium", "prem", "multi", "multiaudio", "multisub", "sub", "subs",
+            "ac3", "eac3", "dd", "dolby", "atmos", "geo", "geoblocked", "only")
+        val words = mapOf("eins" to "1", "zwei" to "2", "drei" to "3", "vier" to "4", "one" to "1", "two" to "2", "three" to "3", "four" to "4", "five" to "5")
+        fun old(s: String): List<String> {
+            val folded = NameNormalizer.fold(s).replace("+", " plus ")
+            val r = ArrayList<String>()
+            for (part in nonAlnum.split(folded)) {
+                if (part.isEmpty()) continue
+                if (part in keep) { r += part; continue }
+                val w = words[part]
+                if (w != null) { r += w; continue }
+                for (p in letterDigit.split(part)) if (p.isNotEmpty()) r += if (p.all { it.isDigit() }) (p.trimStart('0').ifEmpty { "0" }) else p
+            }
+            return r
+        }
+        val rnd = kotlin.random.Random(7)
+        val alphabet = "abcXYZ019 |:-+_./()[]#@&ßéᴴᴰ¹²³ ▎★ДЖعربي".toCharArray()
+        val samples = ArrayList(listOf(
+            "DE: SKY SPORT 1 HD", "|DE| Sky Sport 1 ᴴᴰ", "DE ▎SKY SPORT¹ FHD", "NFL | 01 - TNF Bills @ Jets", "PDC: Board 3 - Darts 18:30",
+            "ProSieben+1", "sport1+", "a1b2c3", "007", "Sat.1 Gold", "RTL+ Crime", "", "   ", "+++", "4K UHD 2160p", "x265 HEVC 50fps", "Kabel Eins", "BBC One HD", "eins2", "2eins",
+        ))
+        repeat(20000) { samples += String(CharArray(rnd.nextInt(0, 40)) { alphabet[rnd.nextInt(alphabet.size)] }) }
+        for (s in samples) {
+            val a = NameNormalizer.rawTokens(s)
+            val b = old(s)
+            if (a != b) { out += "Zerlegung \"$s\": neu $a, alt $b"; break }
+        }
+        val nums = listOf("0", "-1", "+2", "1.5", ".5", "5.", "-.5", "1e5", "1E-5", "2.5e+3", "1e", "e5", ".", "-", "+", "", " 1", "1 ",
+            "NaN", "-Infinity", "0x1p3", "1.5f", "2d", "N/A", "6.5", "007", "1.2.3", "1e5x", "١٢", "12345678901234567890", "--1")
+        for (x in nums + samples.take(3000)) {
+            val a = x.toDoubleFast(); val b = x.toDoubleOrNull()
+            if (a != b && !(a != null && b != null && a.isNaN() && b.isNaN())) { out += "toDoubleFast(\"$x\") = $a, erwartet $b"; break }
+        }
+        val pats = listOf("^(.*):\\s*([^:|]*?[a-z][^:|]*?)\\s+([0-9]{1,3})\\s*$", "no event|\\bvs?\\b|@|\\||[0-9]{1,2}[:.][0-9]{2}",
+            "([A-Za-z0-9_-]+)=\"([^\"]*)\"", "^[a-z]{2}$", "(?i)(xxx|adult|porn|erotik|\\b18\\+)")
+        for (pat in pats) {
+            val r = Regex(pat); val x = Rx(pat)
+            for (s in samples.take(3000) + listOf("de: sky sport 12", "bills vs jets 18:30", "tvg-id=\"a\" group-title=\"B C\"", "de", "XXX 18+")) {
+                val ok = r.matchEntire(s)?.groupValues == x.matchEntire(s) && r.find(s)?.groupValues == x.find(s) &&
+                    r.containsMatchIn(s) == x.containsMatchIn(s) && r.matches(s) == x.matches(s) &&
+                    r.findAll(s).map { it.groupValues }.toList() == ArrayList<List<String>>().also { l -> x.forEachMatch(s) { l += it } }
+                if (!ok) { out += "Rx \"$pat\" weicht ab bei \"$s\""; break }
+            }
+        }
     }
 
     @JvmStatic

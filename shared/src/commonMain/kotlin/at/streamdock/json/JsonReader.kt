@@ -1,5 +1,7 @@
 package at.streamdock.json
 
+import at.streamdock.core.toDoubleFast
+
 /** Zeichenquelle für [JsonReader] (-1 = Ende). */
 fun interface CharInput {
     fun read(buf: CharArray, off: Int, len: Int): Int
@@ -54,7 +56,7 @@ class JsonReader(private val input: CharInput) : AutoCloseable {
 
     fun nextLong(): Long {
         val s = nextString().trim()
-        return s.toLongOrNull() ?: s.toDoubleOrNull()?.takeIf { it == kotlin.math.floor(it) }?.toLong()
+        return s.toLongOrNull() ?: s.toDoubleFast()?.takeIf { it == kotlin.math.floor(it) }?.toLong()
             ?: throw JSONException("Zahl erwartet: $s")
     }
 
@@ -66,7 +68,7 @@ class JsonReader(private val input: CharInput) : AutoCloseable {
 
     fun nextDouble(): Double {
         val s = nextString().trim()
-        return s.toDoubleOrNull() ?: throw JSONException("Zahl erwartet: $s")
+        return s.toDoubleFast() ?: throw JSONException("Zahl erwartet: $s")
     }
 
     /** Überspringt den nächsten Wert samt Inhalt. */
@@ -174,7 +176,7 @@ class JsonReader(private val input: CharInput) : AutoCloseable {
 
     private fun isNumber(s: String): Boolean {
         val c = s[0]
-        return (c == '-' || c in '0'..'9') && s.toDoubleOrNull() != null
+        return (c == '-' || c in '0'..'9') && s.toDoubleFast() != null
     }
 
     private fun syntax(msg: String) = JSONException("JSON: $msg")
