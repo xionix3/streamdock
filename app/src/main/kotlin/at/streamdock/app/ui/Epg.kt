@@ -82,7 +82,7 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
             val f = ((nowS - now.start).toFloat() / (now.end - now.start)).coerceIn(0f, 1f)
             Spacer(Modifier.height(5.dp))
             Box(Modifier.fillMaxWidth(0.6f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(LocalMuted().copy(alpha = 0.25f))) {
-                Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Palette.Accent))
+                Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(accentOrContent()))
             }
         }
     }

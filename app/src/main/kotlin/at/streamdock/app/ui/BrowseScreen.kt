@@ -231,7 +231,7 @@ private fun Items(
                 FocusItem(onClick = { play(i) }, onLongClick = { onMenu(c) }, selected = marks?.containsKey(c.channel.uid) == true) {
                     if (marks != null) {
                         SdIcon(if (c.channel.uid in marks) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                            tint = if (c.channel.uid in marks) Palette.Accent else LocalMuted())
+                            tint = if (c.channel.uid in marks) accentOrContent() else LocalMuted())
                         Spacer(Modifier.width(10.dp))
                     }
                     val sub = listOfNotNull(

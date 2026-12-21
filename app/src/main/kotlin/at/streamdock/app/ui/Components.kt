@@ -91,6 +91,9 @@ object Palette {
     val Accent = Color(0xFF4FC3F7)
     val AccentDeep = Color(0xFF1E88E5)
     val OnAccent = Color(0xFF061018)
+    /** Markierte Zeile/Kachel: kräftiges Blau mit weißer Schrift – auf Fernsehern besser lesbar als Schwarz auf Hellblau. */
+    val Focus = Color(0xFF1565C0)
+    val OnFocus = Color(0xFFFFFFFF)
     val Text = Color(0xFFE8EAED)
     val Muted = Color(0xFF8E98A3)
     val Warn = Color(0xFFFFB74D)
@@ -147,8 +150,8 @@ fun Pressable(
     shape: Shape = RoundedCornerShape(12.dp),
     container: Color = Color.Transparent,
     contentColor: Color = Palette.Text,
-    activeContainer: Color = Palette.Accent,
-    activeContent: Color = Palette.OnAccent,
+    activeContainer: Color = Palette.Focus,
+    activeContent: Color = Palette.OnFocus,
     focusScale: Float = 1.02f,
     drag: DragHandler? = null,
     body: @Composable () -> Unit,
@@ -233,7 +236,10 @@ fun Pressable(
                 },
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides if (active) activeContent else contentColor) { body() }
+        CompositionLocalProvider(
+            LocalContentColor provides if (active) activeContent else contentColor,
+            LocalActive provides active,
+        ) { body() }
     }
 }
 
@@ -346,7 +352,8 @@ fun Hint(text: String, modifier: Modifier = Modifier, color: Color = Palette.Mut
 }
 
 @Composable
-fun Badge(text: String, color: Color) {
+fun Badge(text: String, colorIn: Color) {
+    val color = accentOrContent(colorIn)
     Box(
         Modifier.padding(start = 6.dp).clip(RoundedCornerShape(6.dp)).background(color.copy(alpha = 0.16f))
             .padding(horizontal = 8.dp, vertical = 3.dp)
@@ -364,8 +371,15 @@ fun RowScope.TwoLines(title: String, subtitle: String?) {
     }
 }
 
+/** true im markierten (fokussierten) Element: Akzentfarben weichen dann der Schriftfarbe (sonst Blau auf Blau). */
+val LocalActive = staticCompositionLocalOf { false }
+
 @Composable
-fun LocalMuted(): Color = LocalContentColor.current.copy(alpha = 0.65f)
+fun LocalMuted(): Color = LocalContentColor.current.copy(alpha = if (LocalActive.current) 0.85f else 0.65f)
+
+/** Akzentfarbe, im markierten Element die Schriftfarbe. */
+@Composable
+fun accentOrContent(c: Color = Palette.Accent): Color = if (LocalActive.current) LocalContentColor.current else c
 
 /** Senderlogo in einer ruhigen Kachel (Logos haben oft transparente/weiße Hintergründe). */
 @Composable

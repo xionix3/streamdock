@@ -144,7 +144,7 @@ private fun ChannelProgrammeDialog(vm: AppViewModel, guide: Guide, c: IndexedCha
             }
             val running = e.start <= now && now < e.end
             FocusItem(onClick = { onPick(e) }) {
-                Text("${hm(e.start)}–${hm(e.end)}", fontSize = 13.sp, color = if (running) Palette.Accent else LocalMuted(), modifier = Modifier.width(92.dp))
+                Text("${hm(e.start)}–${hm(e.end)}", fontSize = 13.sp, color = if (running) accentOrContent() else LocalMuted(), modifier = Modifier.width(92.dp))
                 Text(e.title, fontSize = 14.sp, fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (running) Badge("läuft", Palette.Ok)
@@ -280,7 +280,7 @@ private fun GuideSearch(vm: AppViewModel, guide: Guide, query: String, onChannel
             val running = e.start <= now && now < e.end
             FocusItem(onClick = { onPick(hit.channel, e) }) {
                 Column(Modifier.width(86.dp)) {
-                    Text(Guide.dayLabel(e.start), fontSize = 12.sp, color = if (running) Palette.Accent else LocalMuted())
+                    Text(Guide.dayLabel(e.start), fontSize = 12.sp, color = if (running) accentOrContent() else LocalMuted())
                     Text("${hm(e.start)}–${hm(e.end)}", fontSize = 13.sp)
                 }
                 Spacer(Modifier.width(8.dp))
@@ -312,7 +312,7 @@ private fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: 
             val f = ((now - e.start).toFloat() / (e.end - e.start)).coerceIn(0f, 1f)
             Spacer(Modifier.height(10.dp))
             Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Palette.Line)) {
-                Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Palette.Accent))
+                Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(accentOrContent()))
             }
         }
         if (desc.isNotBlank()) {

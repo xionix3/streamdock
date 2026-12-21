@@ -153,7 +153,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                 ) {
                     if (selecting) {
                         SdIcon(if (c.channel.uid in chosen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                            tint = if (c.channel.uid in chosen) Palette.Accent else LocalMuted())
+                            tint = if (c.channel.uid in chosen) accentOrContent() else LocalMuted())
                         Spacer(Modifier.width(10.dp))
                     }
                     val sub = listOfNotNull(
