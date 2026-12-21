@@ -17,8 +17,13 @@
   }
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   var VERSION = (function () { var m = document.querySelector('meta[name="sd-version"]'); return m ? m.getAttribute('content') : ''; })();
-  // Weg zur Verwaltung nur, wenn in diesem Browser ein Admin angemeldet ist (setzt der Server)
-  var ADMIN = (function () { var m = document.querySelector('meta[name="sd-admin"]'); return !!(m && m.getAttribute('content') === '1'); })();
+  // Weg zur Verwaltung (Konto-Menü und unten) nur im Browser des Admins: gültige Admin-Sitzung (setzt der Server)
+  // oder hier schon einmal in der Verwaltung angemeldet (Merker von admin.js). Die Verwaltung selbst verlangt weiter Passwort + 2FA.
+  var ADMIN = (function () {
+    var m = document.querySelector('meta[name="sd-admin"]');
+    if (m && m.getAttribute('content') === '1') { return true; }
+    try { return window.localStorage.getItem('sd.adminBrowser') === '1'; } catch (e) { return false; }
+  })();
   // Fernseher (dort nützt ein Download-Link nichts) – sonst Hinweis auf die Apps für Windows, macOS und Linux
   var IS_TV = /SmartTV|SMART-TV|Web0S|WebOS|Tizen|VIDAA|HbbTV|BRAVIA|NetCast|AFT[A-Z]|Android TV|GoogleTV|CrKey|Viera|Philips|Hisense/i.test(navigator.userAgent || '');
   var APPS_URL = 'https://xionix3.github.io/streamdock/#download';
