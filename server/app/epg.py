@@ -606,8 +606,26 @@ def generated_at() -> int:
 
 # ------------------------------------------------------------------ Hintergrund
 
+def _first_wait() -> float:
+    """Nach einem Neustart (Selbst-Update alle paar Minuten möglich) nicht jedes Mal das ganze Programm neu laden:
+    das sperrt die Datenbank minutenlang. Nur wenn der letzte erfolgreiche Lauf älter als INTERVAL ist."""
+    if os.environ.get("STREAMDOCK_EPG_DELAY"):
+        return float(os.environ["STREAMDOCK_EPG_DELAY"])
+    try:
+        st = status()
+    except Exception:
+        return 20.0
+    fin = float(st.get("finishedAt") or 0)
+    if st.get("state") == "done" and not st.get("retry") and fin and st.get("programmes"):
+        age = time.time() - fin
+        if 0 <= age < INTERVAL:
+            return max(20.0, INTERVAL - age)
+    return 20.0
+
+
 def _loop() -> None:
-    time.sleep(int(os.environ.get("STREAMDOCK_EPG_DELAY", "20")))
+    _wake.wait(_first_wait())                       # „Jetzt aktualisieren“ in der Verwaltung weckt sofort
+    _wake.clear()
     while True:
         wait = INTERVAL
         if _lock.acquire(blocking=False):

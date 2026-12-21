@@ -15,6 +15,7 @@ import os
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import threading
 import time
@@ -25,6 +26,7 @@ from typing import Callable, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from . import db, epg, sdcore
@@ -32,6 +34,19 @@ from .security import Throttle
 
 PLAY_HOURS = 12
 UPSTREAM_UA = "VLC/3.0.20 LibVLC/3.0.20"
+
+
+def close_upstream(resp) -> None:
+    """Verbindung zum Anbieter sofort trennen – viele erlauben nur eine gleichzeitige Verbindung je Zugang, und der
+    nächste Sender bzw. Versuch (z. B. mit umgewandeltem Ton) startet sonst nicht."""
+    try:
+        resp.fp.raw._sock.shutdown(socket.SHUT_RDWR)
+    except Exception:
+        pass
+    try:
+        resp.close()
+    except Exception:
+        pass
 
 
 def ffmpeg_path() -> Optional[str]:
@@ -563,15 +578,16 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             code = getattr(ex, "code", None)
             raise HTTPException(502, "Anbieter liefert den Sender nicht%s" % ((" (%s)" % code) if code else ""))
 
-        def body():
+        async def body():
+            # asynchron: verlässt der Fernseher den Sender, endet das hier sofort (nicht erst beim nächsten Datenpaket)
             try:
                 while True:
-                    chunk = resp.read(64 * 1024)
+                    chunk = await run_in_threadpool(resp.read1 if hasattr(resp, "read1") else resp.read, 64 * 1024)
                     if not chunk:
                         break
                     yield chunk
             finally:
-                resp.close()
+                close_upstream(resp)
 
         return StreamingResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
 
@@ -592,18 +608,18 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             err = (proc.stderr.read() or b"").decode("utf-8", "replace").strip().splitlines()
             raise HTTPException(502, "Anbieter liefert den Sender nicht" + ((" (%s)" % err[-1][:120]) if err else ""))
 
-        def body():
+        async def body():
             try:
                 yield first
                 while True:
-                    chunk = proc.stdout.read1(64 * 1024)
+                    chunk = await run_in_threadpool(proc.stdout.read1, 64 * 1024)
                     if not chunk:
                         break
                     yield chunk
             finally:
                 proc.kill()                               # Verbindung zum Anbieter sofort freigeben
                 try:
-                    proc.wait(timeout=5)
+                    await run_in_threadpool(proc.wait, 5)
                 except Exception:
                     pass
 

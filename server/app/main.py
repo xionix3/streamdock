@@ -15,6 +15,7 @@ import logging
 import os
 import re
 import secrets
+import sqlite3
 import threading
 import time
 import uuid
@@ -250,19 +251,35 @@ def current_user(authorization: Optional[str] = Header(default=None)):
     return _session_user(authorization[7:].strip())
 
 
+def _touch(sql: str, args: tuple) -> None:
+    """Nebensache wie „zuletzt gesehen“: nie warten. Schreibt gerade ein großer Vorgang (TV-Programm nach einem
+    Neustart), klappt es beim nächsten Mal – vorher hing hier jede Anfrage 10 s und endete mit Fehler 500."""
+    c = db.connect()
+    try:
+        c.execute("PRAGMA busy_timeout = 300")
+        c.execute(sql, args)
+    except sqlite3.OperationalError:
+        pass
+    finally:
+        c.close()
+
+
 def _session_user(token: str):
     th = token_hash(token)
     c = db.connect()
     try:
         row = c.execute(
-            "SELECT u.*, s.token_hash AS th FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?", (th,)
+            "SELECT u.*, s.token_hash AS th, s.last_seen AS s_seen FROM sessions s JOIN users u ON u.id = s.user_id "
+            "WHERE s.token_hash = ?", (th,)
         ).fetchone()
-        if row is None or row["disabled"] or row["is_admin"]:
-            raise HTTPException(401, "Sitzung abgelaufen – bitte neu anmelden")
-        c.execute("UPDATE sessions SET last_seen = ? WHERE token_hash = ?", (db.now(), th))
-        return row
     finally:
         c.close()
+    if row is None or row["disabled"] or row["is_admin"]:
+        raise HTTPException(401, "Sitzung abgelaufen – bitte neu anmelden")
+    t = db.now()
+    if t - (row["s_seen"] or 0) >= 60:
+        _touch("UPDATE sessions SET last_seen = ? WHERE token_hash = ?", (t, th))
+    return row
 
 
 def admin_user(u=Depends(current_user)):
@@ -1045,14 +1062,18 @@ def admin_user(request: Request, ip: str = Depends(admin_network)):
         raise HTTPException(401, "Nicht angemeldet")
     th = token_hash(token)
     t = db.now()
-    with db.tx() as c:
+    c = db.connect()
+    try:
         row = c.execute(
-            "SELECT u.*, s.token_hash AS th, s.created_at AS s_created, s.last_seen AS s_seen FROM admin_sessions s "
+            "SELECT u.*, s.token_hash AS th, s.created_at AS s_created, s.last_seen AS s_seen, s.ip AS s_ip FROM admin_sessions s "
             "JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?", (th,)).fetchone()
-        if row is None or not row["is_admin"] or row["disabled"] or t - row["s_seen"] > ADMIN_IDLE or t - row["s_created"] > ADMIN_MAX:
-            c.execute("DELETE FROM admin_sessions WHERE token_hash = ?", (th,))
-            raise HTTPException(401, "Sitzung abgelaufen – bitte neu anmelden")
-        c.execute("UPDATE admin_sessions SET last_seen = ?, ip = ? WHERE token_hash = ?", (t, ip, th))
+    finally:
+        c.close()
+    if row is None or not row["is_admin"] or row["disabled"] or t - row["s_seen"] > ADMIN_IDLE or t - row["s_created"] > ADMIN_MAX:
+        _touch("DELETE FROM admin_sessions WHERE token_hash = ?", (th,))
+        raise HTTPException(401, "Sitzung abgelaufen – bitte neu anmelden")
+    if t - row["s_seen"] >= 30 or row["s_ip"] != ip:
+        _touch("UPDATE admin_sessions SET last_seen = ?, ip = ? WHERE token_hash = ?", (t, ip, th))
     return row
 
 
@@ -2064,10 +2085,13 @@ def _admin_signed_in(request: Request) -> bool:
     if not admin_anywhere() and _home_problem(request):
         return False
     t = db.now()
-    with db.tx() as c:
+    c = db.connect()                                      # nur lesen – nicht hinter Schreibvorgängen anstellen
+    try:
         row = c.execute(
             "SELECT u.is_admin, u.disabled, s.created_at AS s_created, s.last_seen AS s_seen FROM admin_sessions s "
             "JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?", (token_hash(token),)).fetchone()
+    finally:
+        c.close()
     return bool(row and row["is_admin"] and not row["disabled"]
                 and t - row["s_seen"] <= ADMIN_IDLE and t - row["s_created"] <= ADMIN_MAX)
 
