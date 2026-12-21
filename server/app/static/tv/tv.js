@@ -17,9 +17,10 @@
   }
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   var VERSION = (function () { var m = document.querySelector('meta[name="sd-version"]'); return m ? m.getAttribute('content') : ''; })();
-  // Weg zur Verwaltung (Konto-Menü und unten) nur im Browser des Admins: gültige Admin-Sitzung (setzt der Server)
+  // Weg zur Verwaltung (Konto-Menü und unten) nur, wenn beides stimmt: der Benutzer hat in der Verwaltung den Haken
+  // „Link zur Verwaltung“ (S.adminLink, vom Server) UND das ist der Browser des Admins – gültige Admin-Sitzung (setzt der Server)
   // oder hier schon einmal in der Verwaltung angemeldet (Merker von admin.js). Die Verwaltung selbst verlangt weiter Passwort + 2FA.
-  var ADMIN = (function () {
+  var ADMIN_BROWSER = (function () {
     var m = document.querySelector('meta[name="sd-admin"]');
     if (m && m.getAttribute('content') === '1') { return true; }
     try { return window.localStorage.getItem('sd.adminBrowser') === '1'; } catch (e) { return false; }
@@ -41,10 +42,11 @@
     return a.join('&');
   }
   function show(id, on) { $(id).classList[on ? 'remove' : 'add']('hidden'); }
-  (function () {
-    var a = document.querySelectorAll('.sdadmin');
-    for (var i = 0; i < a.length; i++) { a[i].classList[ADMIN ? 'remove' : 'add']('hidden'); }
-  })();
+  function adminLinkOn() { return ADMIN_BROWSER && !!S.adminLink; }
+  function showAdminLink() {
+    var a = document.querySelectorAll('.sdadmin'), on = !!(S.token && adminLinkOn());
+    for (var i = 0; i < a.length; i++) { a[i].classList[on ? 'remove' : 'add']('hidden'); }
+  }
   function visible(id) { return !$(id).classList.contains('hidden'); }
 
   var S = {
@@ -359,7 +361,7 @@
         : { label: 'Erwachsenen-Inhalte zeigen …' + (a.pin ? ' (PIN)' : ''), v: 'unlock' });
     }
     items.push({ label: 'Passwort ändern', v: 'pw' }, { label: 'Apps für Windows, macOS und Linux …', v: 'apps' });
-    if (ADMIN) { items.push({ label: 'Verwaltung (Admin)', v: 'admin' }); }
+    if (adminLinkOn()) { items.push({ label: 'Verwaltung (Admin)', v: 'admin' }); }
     items.push({ label: 'Abmelden', v: 'out' });
     var text = !a ? 'Gilt für die Anmeldung auf allen Geräten.'
       : a.visible ? ('Erwachsenen-Inhalte werden gezeigt' + (a.until ? ' bis ' + hhmm(a.until) + ' Uhr.' : ' (auf diesem Fernseher dauerhaft).'))
@@ -1189,7 +1191,7 @@
     if (S.token && !expired) { api('POST', '/api/v1/auth/logout').then(null, function () { /* egal */ }); }
     S.token = null;
     store('sd.token', null);
-    S.groups = []; S.sources = [];
+    S.groups = []; S.sources = []; S.adminLink = false; showAdminLink();
     showLogin();
     if (expired) { $('lerr').textContent = 'Anmeldung abgelaufen – bitte neu anmelden.'; }
   }
@@ -1201,6 +1203,10 @@
     show('login', false); show('main', true);
     tick();
     busy('Lade Senderliste …');
+    S.adminLink = false; showAdminLink();
+    if (ADMIN_BROWSER) {                                  // nur im Admin-Browser überhaupt nachfragen
+      api('GET', '/api/v1/tv/account').then(function (a) { S.adminLink = !!(a && a.adminLink); showAdminLink(); }, function () { /* egal */ });
+    }
     api('GET', '/api/v1/tv/sources').then(function (src) {
       S.sources = src || [];
       var ok = false;
