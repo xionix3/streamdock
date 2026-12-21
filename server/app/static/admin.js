@@ -147,6 +147,7 @@
       if (st.setupRequired) return show("setup");
       if (!st.user) return show("login");
       $("who").textContent = st.user.username;
+      try { localStorage.setItem("sd.adminBrowser", "1"); } catch (_) { /* privat */ }  // /tv zeigt hier den Weg zur Verwaltung
       loadServer();
       show("app");
       await reload();
