@@ -1,0 +1,51 @@
+Gerät: sdk_google_atv_x86 · Android 9 · heapsize 384m · heapgrowthlimit 
+installiert
+== 1. Frischer Start (ohne Anbieter)
+[start] 30s:  Java Heap: 9304; TOTAL: 93654 TOTAL SWAP PSS: 0;
+[start] ok nach 30s – höchster Java-Heap 11284 kB
+== 2. Anbieter eintragen und laden
+[laden] 30s:  Java Heap: 125244; TOTAL: 215539 TOTAL SWAP PSS: 0;
+[laden] 60s:  Java Heap: 118816; TOTAL: 209019 TOTAL SWAP PSS: 0;
+[laden] 90s:  Java Heap: 118812; TOTAL: 209148 TOTAL SWAP PSS: 0;
+[laden] 120s:  Java Heap: 118824; TOTAL: 209056 TOTAL SWAP PSS: 0;
+[laden] 150s:  Java Heap: 118812; TOTAL: 209056 TOTAL SWAP PSS: 0;
+[laden] 180s:  Java Heap: 118816; TOTAL: 209020 TOTAL SWAP PSS: 0;
+[laden] 210s:  Java Heap: 118816; TOTAL: 208738 TOTAL SWAP PSS: 0;
+[laden] 240s:  Java Heap: 118812; TOTAL: 208734 TOTAL SWAP PSS: 0;
+[laden] 270s:  Java Heap: 118824; TOTAL: 208860 TOTAL SWAP PSS: 0;
+[laden] 300s:  Java Heap: 118816; TOTAL: 208851 TOTAL SWAP PSS: 0;
+[laden] 330s:  Java Heap: 118812; TOTAL: 208855 TOTAL SWAP PSS: 0;
+[laden] 360s:  Java Heap: 118824; TOTAL: 208823 TOTAL SWAP PSS: 0;
+[laden] 390s:  Java Heap: 118812; TOTAL: 208815 TOTAL SWAP PSS: 0;
+[laden] 420s:  Java Heap: 118812; TOTAL: 208811 TOTAL SWAP PSS: 0;
+[laden] ok nach 420s – höchster Java-Heap 125244 kB
+== 3. Neustart mit Zwischenspeicher
+[neustart] 30s:  Java Heap: 118240; TOTAL: 169295 TOTAL SWAP PSS: 0;
+[neustart] 60s:  Java Heap: 118256; TOTAL: 168925 TOTAL SWAP PSS: 0;
+[neustart] 90s:  Java Heap: 118244; TOTAL: 168781 TOTAL SWAP PSS: 0;
+[neustart] 120s:  Java Heap: 118240; TOTAL: 168762 TOTAL SWAP PSS: 0;
+[neustart] 150s:  Java Heap: 118252; TOTAL: 168807 TOTAL SWAP PSS: 0;
+[neustart] 180s:  Java Heap: 118240; TOTAL: 168799 TOTAL SWAP PSS: 0;
+[neustart] 210s:  Java Heap: 118240; TOTAL: 168811 TOTAL SWAP PSS: 0;
+[neustart] 240s:  Java Heap: 118248; TOTAL: 168482 TOTAL SWAP PSS: 0;
+[neustart] ok nach 240s – höchster Java-Heap 126260 kB
+== 4. Sender aktualisieren
+[aktualisieren] 30s:  Java Heap: 119900; TOTAL: 177691 TOTAL SWAP PSS: 0;
+[aktualisieren] 60s:  Java Heap: 119848; TOTAL: 175495 TOTAL SWAP PSS: 0;
+[aktualisieren] 90s:  Java Heap: 119840; TOTAL: 175572 TOTAL SWAP PSS: 0;
+[aktualisieren] 120s:  Java Heap: 119832; TOTAL: 175560 TOTAL SWAP PSS: 0;
+[aktualisieren] 150s:  Java Heap: 118372; TOTAL: 169100 TOTAL SWAP PSS: 0;
+[aktualisieren] 180s:  Java Heap: 118376; TOTAL: 169019 TOTAL SWAP PSS: 0;
+[aktualisieren] 210s:  Java Heap: 118368; TOTAL: 168803 TOTAL SWAP PSS: 0;
+[aktualisieren] 240s:  Java Heap: 118372; TOTAL: 168445 TOTAL SWAP PSS: 0;
+[aktualisieren] 270s:  Java Heap: 118380; TOTAL: 168514 TOTAL SWAP PSS: 0;
+[aktualisieren] 300s:  Java Heap: 118368; TOTAL: 168514 TOTAL SWAP PSS: 0;
+[aktualisieren] 330s:  Java Heap: 118368; TOTAL: 168494 TOTAL SWAP PSS: 0;
+[aktualisieren] 360s:  Java Heap: 118360; TOTAL: 167508 TOTAL SWAP PSS: 0;
+[aktualisieren] 390s:  Java Heap: 118364; TOTAL: 167384 TOTAL SWAP PSS: 0;
+[aktualisieren] 420s:  Java Heap: 118368; TOTAL: 167284 TOTAL SWAP PSS: 0;
+[aktualisieren] ok nach 420s – höchster Java-Heap 197968 kB
+== 5. Bereiche öffnen
+== 6. Suche beim Tippen (schnell nacheinander, wie mit der Fernbedienungs-Tastatur)
+[tippen] höchster Java-Heap 122772 kB
+ERGEBNIS: bestanden
