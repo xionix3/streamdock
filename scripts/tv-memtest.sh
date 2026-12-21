@@ -22,7 +22,16 @@ adb logcat -c
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null; }
 shot() { adb exec-out screencap -p > "$OUT-$1.png"; }
 alive() { [ -n "$(adb shell pidof $P | tr -d '\r')" ]; }
-heap() { adb shell dumpsys meminfo $P 2>/dev/null | grep -E "^ *(Java Heap|TOTAL PSS|TOTAL):" | tr -s ' ' | tr '\n' ';'; }
+heap() { adb shell dumpsys meminfo $P 2>/dev/null | grep -E "^ *(Java Heap|Native Heap|Graphics|Private Other|TOTAL PSS|TOTAL):" | tr -s ' ' | tr '\n' ';'; }
+# Speicher aufgeschlüsselt, dann GC erzwingen (ART: SIGUSR1) und nochmal – zeigt, ob Nicht-Java-Speicher nur auf den GC wartet
+gcprobe() {
+  local pid; pid="$(adb shell pidof $P | tr -d '\r')"
+  say "[$1] vor GC: $(heap)"
+  adb shell run-as $P kill -10 "$pid" 2>/dev/null; sleep 6
+  adb shell run-as $P kill -10 "$pid" 2>/dev/null; sleep 6
+  say "[$1] nach GC: $(heap)"
+  adb shell dumpsys meminfo $P 2>/dev/null | sed -n '/App Summary/,/TOTAL SWAP/p' | tee -a "$LOG" >/dev/null
+}
 crashed() {
   local c
   # nur Abstürze dieser App (Systemdienste des Emulators stürzen manchmal selbst ab)
@@ -51,7 +60,7 @@ start; watch_app 30 start; shot 1-start
 
 say "== 2. Anbieter eintragen und laden"
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"   # einfache Anführungszeichen für die Shell am Gerät (|)
-watch_app "${LOAD_SECS:-420}" laden; shot 2-geladen
+watch_app "${LOAD_SECS:-420}" laden; shot 2-geladen; gcprobe laden
 
 say "== 3. Neustart mit Zwischenspeicher"
 adb shell am force-stop $P; sleep 2; adb logcat -c
@@ -59,7 +68,7 @@ start; watch_app "${RESTART_SECS:-240}" neustart; shot 3-neustart
 
 say "== 4. Sender aktualisieren"
 start --ez sd_refresh true
-watch_app "${LOAD_SECS:-420}" aktualisieren; shot 4-aktualisiert
+watch_app "${LOAD_SECS:-420}" aktualisieren; shot 4-aktualisiert; gcprobe aktualisieren
 
 say "== 5. Bereiche öffnen"
 for s in LIVE MOVIES SERIES SEARCH; do
