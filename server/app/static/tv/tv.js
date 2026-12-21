@@ -113,9 +113,9 @@
   function pct(p) { var t = now(); return Math.max(0, Math.min(100, (t - p[0]) * 100 / Math.max(60, p[1] - p[0]))); }
 
   function keys(red, green, yellow, blue, hint) {
-    var h = [], cols = [['#e53935', red], ['#43a047', green], ['#fbc02d', yellow], ['#1e88e5', blue]];
+    var h = [], cols = [['#e53935', red, 'red'], ['#43a047', green, 'green'], ['#fbc02d', yellow, 'yellow'], ['#1e88e5', blue, 'blue']];
     for (var i = 0; i < cols.length; i++) {
-      if (cols[i][1]) { h.push('<span class="k"><i style="background:' + cols[i][0] + '"></i>' + esc(cols[i][1]) + '</span>'); }
+      if (cols[i][1]) { h.push('<span class="k" data-key="' + cols[i][2] + '"><i style="background:' + cols[i][0] + '"></i>' + esc(cols[i][1]) + '</span>'); }
     }
     h.push('<span class="hint">' + esc(hint || '') + '</span>');
     $('keys').innerHTML = h.join('');
@@ -129,6 +129,7 @@
     this.el = el; this.rowH = rowH; this.render = render; this.opts = opts || {};
     this.items = []; this.index = 0; this.top = 0; this.active = true;
     this.rows = Math.max(1, Math.floor((this.opts.height || el.offsetHeight || 400) / rowH));
+    el.sdList = this;                                  // fürs Mausrad
     var self = this, holdTimer = null, held = false;
     function rowOf(e) {
       var t = e.target;
@@ -488,7 +489,7 @@
   function drawTabs(names, cur) {
     var h = [], start = Math.max(0, Math.min(cur - 2, names.length - 5));
     for (var i = start; i < Math.min(names.length, start + 5); i++) {
-      h.push('<span class="tab' + (i === cur ? ' cur' : '') + '">' + esc(names[i]) + '</span>');
+      h.push('<span class="tab' + (i === cur ? ' cur' : '') + '" data-g="' + i + '">' + esc(names[i]) + '</span>');
     }
     if (names.length > 5) { h.push('<span class="tabmore">' + (cur + 1) + ' / ' + names.length + '</span>'); }
     $('tabs').innerHTML = h.join('');
@@ -1290,6 +1291,66 @@
     403: 'red', 404: 'green', 405: 'yellow', 406: 'blue', 33: 'pgup', 34: 'pgdn', 427: 'pgup', 428: 'pgdn', 457: 'info',
     82: 'red', 71: 'green', 89: 'yellow', 66: 'blue', 73: 'info', 93: 'menu', 10135: 'menu'
   };
+  // ---------------------------------------------------------------- Maus (PC-Browser, Magic Remote)
+  function attrUp(t, name, stop) {
+    while (t && t !== stop && t.getAttribute) { if (t.getAttribute(name) !== null) { return t; } t = t.parentNode; }
+    return null;
+  }
+  function within(t, id) {
+    while (t && t.getAttribute) { if (t.id === id) { return true; } t = t.parentNode; }
+    return false;
+  }
+  // Reiter (Gruppen) anklicken
+  $('tabs').onclick = function (e) {
+    var t = attrUp(e.target, 'data-g', this);
+    if (t && S.section === 'live' && !S.watching) { S.focus = 'list'; selectGroup(+t.getAttribute('data-g')); }
+  };
+  // Farbtasten unten anklicken = wie die Taste auf der Fernbedienung
+  $('keys').onclick = function (e) {
+    var t = attrUp(e.target, 'data-key', this);
+    if (t) { handle(t.getAttribute('data-key')); }
+  };
+  // Bild: Vorschau anklicken = Vollbild; im Vollbild Klick = Senderliste, Doppelklick/Rechtsklick = zurück
+  function onPicture(e) {
+    var t = e.target;
+    return !!t && !within(t, 'olist') && (t.id === 'video' || within(t, 'osd'));
+  }
+  var picTimer = null;
+  document.addEventListener('click', function (e) {
+    if (!onPicture(e) || visible('modal') || visible('login')) { return; }
+    if (!S.watching) { if (S.playing) { watch(true); } return; }
+    // kurz warten: zweiter Klick = Doppelklick = zurück
+    clearTimeout(picTimer);
+    picTimer = setTimeout(function () { picTimer = null; if (S.watching && !visible('olist')) { handle('ok'); } }, 300);
+  });
+  document.addEventListener('dblclick', function (e) {
+    if (S.watching && onPicture(e)) { e.preventDefault(); clearTimeout(picTimer); picTimer = null; handle('back'); }
+  });
+  document.addEventListener('contextmenu', function (e) {
+    if (S.watching && onPicture(e)) { e.preventDefault(); handle('back'); }
+  });
+  // Mausrad: Liste unter dem Zeiger blättern (sonst die gerade aktive), über den Reitern die Gruppe wechseln
+  var wheelAcc = 0, wheelTabs = 0;
+  document.addEventListener('wheel', function (e) {
+    if (visible('login')) { return; }
+    e.preventDefault();
+    var dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+    if (within(e.target, 'tabs') && S.section === 'live') {
+      wheelTabs += dy;
+      if (Math.abs(wheelTabs) >= 100) { handle(wheelTabs > 0 ? 'right' : 'left'); wheelTabs = 0; }
+      return;
+    }
+    wheelAcc += dy;
+    var steps = wheelAcc > 0 ? Math.floor(wheelAcc / 40) : Math.ceil(wheelAcc / 40);
+    if (!steps) { return; }
+    wheelAcc -= steps * 40;
+    var t = e.target;
+    while (t && !t.sdList) { t = t.parentNode; }
+    if (t && t.sdList) { t.sdList.move(steps); return; }
+    if (S.watching && !visible('olist')) { return; }     // im Vollbild nicht aus Versehen umschalten
+    for (var i = 0; i < Math.abs(steps); i++) { handle(steps > 0 ? 'down' : 'up'); }
+  }, { passive: false });
+
   function handle(k) {
     if (visible('login')) { loginKey(k); return; }
     if (visible('modal')) { modalKey(k); return; }
