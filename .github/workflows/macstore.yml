@@ -39,6 +39,12 @@ jobs:
             B="${V##*.}"
           fi
           echo "VERSION=$V" >> "$GITHUB_ENV"
+          # Hochladen: Aufruf mit Version, per Hand oder Branch macstore/upload… – nur dann ein (bleibendes) Installer-Zertifikat
+          if [ -n "${{ inputs.version }}" ] || [ "${{ github.event_name }}" = workflow_dispatch ] || [[ "${{ github.ref_name }}" == macstore/upload* ]]; then
+            echo "UPLOAD=1" >> "$GITHUB_ENV"
+          else
+            echo "UPLOAD=0" >> "$GITHUB_ENV"
+          fi
           # Build-Nummer muss bei jedem Hochladen steigen: Build des Releases + Lauf dieses Workflows
           echo "ASC_BUILD=$B.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
           echo "Version $V, Build $B.$GITHUB_RUN_NUMBER"
@@ -89,6 +95,7 @@ jobs:
           ASC_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
           PLATFORM: mac
           BUNDLE_ID: at.streamdock.app
+          KEEP_INSTALLER: ${{ env.UPLOAD }}
         run: ASC_KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" node scripts/apple-signing.mjs setup
 
       - name: Für die Sandbox signieren und verpacken
@@ -98,7 +105,7 @@ jobs:
           shasum -a 256 out/*.pkg
 
       - name: Zu App Store Connect hochladen
-        if: steps.asc.outputs.ok == 'true' && (inputs.version != '' || github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'macstore/upload'))
+        if: steps.asc.outputs.ok == 'true' && env.UPLOAD == '1'
         env:
           KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
@@ -112,7 +119,7 @@ jobs:
           fi
           echo "::notice::StreamDock $VERSION ($ASC_BUILD) für den Mac ist zu App Store Connect hochgeladen."
 
-      - name: Zertifikate widerrufen, Profil und Schlüssel entfernen
+      - name: Zertifikate widerrufen (außer Installer beim Hochladen), Profil und Schlüssel entfernen
         if: always()
         env:
           ASC_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
