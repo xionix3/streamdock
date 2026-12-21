@@ -414,6 +414,18 @@ def run():
         check(web.get("/api/v1/tv/sources").status_code == 401, "TV-Schnittstelle nur angemeldet")
         S_ = central["id"]
         check([x["name"] for x in web.get("/api/v1/tv/sources", headers=tk2).json()] == ["Zentral"], "TV: Anbieter")
+        # Großer Schreibvorgang (TV-Programm nach Neustart) sperrt die Datenbank: Lesen + Anmeldung dürfen nicht hängen
+        _lk = main.db.connect()
+        _lk.execute("UPDATE sessions SET last_seen = last_seen - 3600")
+        _lk.execute("BEGIN IMMEDIATE")
+        _t0 = time.time()
+        _r1 = web.get("/api/v1/tv/sources", headers=tk2)
+        _r2 = web.get("/api/admin/users", headers=H)
+        _dt = time.time() - _t0
+        _lk.execute("ROLLBACK")
+        _lk.close()
+        check(_r1.status_code == 200 and _r2.status_code == 200 and _dt < 3,
+              "Datenbank gesperrt: Anfragen laufen trotzdem (%s %s, %.1f s)" % (_r1.status_code, _r2.status_code, _dt))
         check(web.get("/api/v1/tv/account", headers=tk2).json() == {"adminLink": False}, "TV: kein Link zur Verwaltung ohne Haken")
         oma = next(x for x in web.get("/api/admin/users", headers=H).json() if x["username"] == "oma")
         check(oma["adminLink"] is False, "Benutzerliste: Haken Link zur Verwaltung aus")
