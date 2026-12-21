@@ -44,6 +44,27 @@ new	51800	NFL  | 13 - MNF	NFL
 fav	41801
 expect	51801	SLOT
 
+title	Dart-Board: gleiche ID, Event wechselt
+old	617902	PDC Board 03 : World Championship - Littler vs Humphries	PDC	
+new	617902	PDC Board 03 : Grand Slam - Wright vs Aspinall	PDC	
+new	617901	PDC Board 04 : Grand Slam - Littler vs Humphries	PDC	
+fav	617902
+expect	617902	SAME_ID
+
+title	Dart-Board: neue IDs, Board bleibt (nicht dem Spieler hinterher)
+old	617902	PDC Board 03 : World Championship - Littler vs Humphries	PDC	
+new	700002	PDC Board 03 :	PDC	
+new	700001	PDC Board 04 : Grand Slam - Littler vs Humphries	PDC	
+fav	617902
+expect	700002	SLOT
+
+title	NFL: neue IDs und neue Kategorie (Spielwoche), Platz bleibt
+old	606166	NFL  | 15 - SNF 8:20pm Lions at Vikings	NFL	
+new	706166	NFL  | 15 - TNF 8:15pm Rams at Seahawks	NFL Week 17	
+new	706165	NFL  | 16 - SNF 8:20pm Lions at Vikings	NFL Week 17	
+fav	606166
+expect	706166	SLOT
+
 title	Nummern werden nie verwechselt
 old	100	DE: SKY SPORT 1 HD	DE Sport	
 new	201	DE: SKY SPORT 2 HD	DE Sport	

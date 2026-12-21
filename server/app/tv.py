@@ -509,7 +509,7 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             raise HTTPException(404, "Sender nicht gefunden")
         if fav is not None:
             cur = sdcore.resolve(fav, cat["catalog"])[0]
-            alts = alternatives(cat, fav.anchor_key, fav.slot_key, fav.category_key, fav.label, strict=bool(auto))
+            alts = alternatives(cat, fav.anchor_key, sdcore.fav_slot(fav), fav.category_key, fav.label, strict=bool(auto))
         else:
             cur = ch
             alts = alternatives(cat, ch.norm.key, ch.norm.slot_key, ch.category_key, ch.name, strict=bool(auto))
