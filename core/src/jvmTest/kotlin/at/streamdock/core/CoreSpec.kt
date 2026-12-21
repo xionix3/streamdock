@@ -275,6 +275,12 @@ object CoreSpec {
             val b = old(s)
             if (a != b) { out += "Zerlegung \"$s\": neu $a, alt $b"; break }
         }
+        val nums = listOf("0", "-1", "+2", "1.5", ".5", "5.", "-.5", "1e5", "1E-5", "2.5e+3", "1e", "e5", ".", "-", "+", "", " 1", "1 ",
+            "NaN", "-Infinity", "0x1p3", "1.5f", "2d", "N/A", "6.5", "007", "1.2.3", "1e5x", "١٢", "12345678901234567890", "--1")
+        for (x in nums + samples.take(3000)) {
+            val a = x.toDoubleFast(); val b = x.toDoubleOrNull()
+            if (a != b && !(a != null && b != null && a.isNaN() && b.isNaN())) { out += "toDoubleFast(\"$x\") = $a, erwartet $b"; break }
+        }
         val pats = listOf("^(.*):\\s*([^:|]*?[a-z][^:|]*?)\\s+([0-9]{1,3})\\s*$", "no event|\\bvs?\\b|@|\\||[0-9]{1,2}[:.][0-9]{2}",
             "([A-Za-z0-9_-]+)=\"([^\"]*)\"", "^[a-z]{2}$", "(?i)(xxx|adult|porn|erotik|\\b18\\+)")
         for (pat in pats) {

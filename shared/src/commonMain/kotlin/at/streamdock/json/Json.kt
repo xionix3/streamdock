@@ -1,5 +1,7 @@
 package at.streamdock.json
 
+import at.streamdock.core.toDoubleFast
+
 /**
  * Kleines JSON-Modell mit derselben API wie org.json (Android), damit der gemeinsame Code
  * auf Android, Desktop und iOS gleich läuft. Reihenfolge der Schlüssel bleibt erhalten.
@@ -143,7 +145,7 @@ private fun toDouble(v: Any?): Double? = when (v) {
     is Double -> v
     is Int -> v.toDouble()
     is Long -> v.toDouble()
-    is String -> v.trim().toDoubleOrNull()
+    is String -> v.trim().toDoubleFast()
     else -> null
 }
 
@@ -151,7 +153,7 @@ private fun toInt(v: Any?): Int? = when (v) {
     is Int -> v
     is Long -> v.toInt()
     is Double -> v.toInt()
-    is String -> v.trim().let { s -> s.toIntOrNull() ?: s.toDoubleOrNull()?.toInt() }
+    is String -> v.trim().let { s -> s.toIntOrNull() ?: s.toDoubleFast()?.toInt() }
     else -> null
 }
 
@@ -159,7 +161,7 @@ private fun toLong(v: Any?): Long? = when (v) {
     is Long -> v
     is Int -> v.toLong()
     is Double -> v.toLong()
-    is String -> v.trim().let { s -> s.toLongOrNull() ?: s.toDoubleOrNull()?.toLong() }
+    is String -> v.trim().let { s -> s.toLongOrNull() ?: s.toDoubleFast()?.toLong() }
     else -> null
 }
 
@@ -258,7 +260,7 @@ internal class JsonParser(private val s: String) {
         if (lit.none { it == '.' || it == 'e' || it == 'E' }) {
             lit.toLongOrNull()?.let { l -> return if (l in Int.MIN_VALUE..Int.MAX_VALUE) l.toInt() else l }
         }
-        return lit.toDoubleOrNull()
+        return lit.toDoubleFast()
     }
 
     private fun obj(): JSONObject {
