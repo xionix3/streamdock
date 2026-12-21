@@ -39,7 +39,7 @@ _NUMBER_WORDS = {
 _NON_ALNUM = re.compile(r"[^a-z0-9+]+")
 _LETTER_DIGIT = re.compile(r"(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
 _SLOT_A = re.compile(r"\s*(.+?)\s*[|:]\s*([0-9]{1,3}|4k|uhd|fhd)\s*(?:[-–—:|]\s*(.*?))?\s*", re.ASCII)
-_SLOT_B = re.compile(r"\s*(.*?[a-z].*?[0-9])\s*\|\s*(.+?)\s*", re.ASCII)
+_SLOT_B = re.compile(r"\s*(.*?[a-z].*?[0-9])\s*[|:]\s*(.*?)\s*", re.ASCII)  # auch "PDC Board 03 :" (leer)
 
 
 def fold(s):
@@ -362,11 +362,17 @@ def _best_fuzzy(anchor, pool, minimum):
     return (best, best_score) if best is not None and best_score >= minimum else None
 
 
+def fav_slot(f):
+    """Platz des Favoriten; ältere Favoriten (vor neuen Platz-Mustern angelegt) aus dem gemerkten Namen."""
+    return f.slot_key or detect_slot(f.label or "")[0]
+
+
 def resolve(f, cat):
     """-> (channel|None, method, score)"""
     anchor = _anchor(f)
+    slot = fav_slot(f)
     prev = cat.by_id(f.kind, f.last_stream_id)
-    if prev is not None and (prev.norm.key == f.anchor_key or (f.slot_key and prev.norm.slot_key == f.slot_key)):
+    if prev is not None and (prev.norm.key == f.anchor_key or (slot and prev.norm.slot_key == slot)):
         return prev, "SAME_ID", 1.0
     c = _pick(cat.by_key(f.kind, f.anchor_key), f)
     if c is not None:
@@ -382,8 +388,8 @@ def resolve(f, cat):
         c = _pick(pool, f)
         if c is not None:
             return c, "NAME", 0.97
-    if f.slot_key:
-        alls = cat.by_slot(f.kind, f.slot_key)
+    if slot:
+        alls = cat.by_slot(f.kind, slot)
         same = [x for x in alls if x.category_key == f.category_key]
         pool = same or (alls if len(alls) == 1 else [])
         c = _pick(pool, f)

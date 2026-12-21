@@ -55,7 +55,7 @@ object NameNormalizer {
     /** Platz-Kanäle: "NFL | 01 - TNF ...", "NFL | 4k - ...", "PPV: 05 | UFC". */
     private val SLOT_A = Regex("^\\s*(.+?)\\s*[|:]\\s*(\\d{1,3}|4k|uhd|fhd)\\s*(?:[-–—:|]\\s*(.*?))?\\s*$")
     /** Event an Kanal mit Nummer: "DAZN 2 | Bayern - BVB". */
-    private val SLOT_B = Regex("^\\s*(.*?[a-z].*?\\d)\\s*\\|\\s*(.+?)\\s*$")
+    private val SLOT_B = Regex("^\\s*(.*?[a-z].*?\\d)\\s*[|:]\\s*(.*?)\\s*$")  // auch "PDC Board 03 :" (leer)
 
     fun fold(s: String): String {
         var t = nfkd(s) // ᴴᴰ -> HD, ¹ -> 1, é -> e + ´

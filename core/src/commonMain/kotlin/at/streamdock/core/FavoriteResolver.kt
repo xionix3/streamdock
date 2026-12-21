@@ -17,13 +17,17 @@ object FavoriteResolver {
     fun resolveAll(favorites: List<Favorite>, catalog: Catalog): List<Resolution> =
         favorites.map { resolve(it, catalog) }
 
+    /** Platz des Favoriten; ältere Favoriten (vor neuen Platz-Mustern angelegt) aus dem gemerkten Namen. */
+    fun slotOf(f: Favorite): String? = f.slotKey ?: NameNormalizer.detectSlot(f.label).first
+
     fun resolve(f: Favorite, cat: Catalog): Resolution {
         val anchor = anchorOf(f)
+        val slot = slotOf(f)
         val previous = cat.byId(f.kind, f.lastStreamId, f.lastSource)
 
         // 1) Alte Stream-ID gibt es noch und sie zeigt auf denselben Sender
         if (previous != null &&
-            (previous.norm.key == f.anchorKey || (f.slotKey != null && previous.norm.slotKey == f.slotKey))
+            (previous.norm.key == f.anchorKey || (slot != null && previous.norm.slotKey == slot))
         ) return Resolution(f, previous, MatchMethod.SAME_ID, 1.0)
 
         // 2) Gleicher bereinigter Name (HD/FHD/ᴿᴬᵂ/"DE:"/"|DE|" egal)
@@ -41,8 +45,8 @@ object FavoriteResolver {
         }
 
         // 3) Event-/Platz-Kanal: gleicher Platz, Event-Text darf sich ändern
-        if (f.slotKey != null) {
-            val all = cat.bySlot(f.kind, f.slotKey)
+        if (slot != null) {
+            val all = cat.bySlot(f.kind, slot)
             val sameCategory = all.filter { it.categoryKey == f.categoryKey }
             val pool = sameCategory.ifEmpty { if (all.size == 1) all else emptyList() }
             pick(pool, f)?.let { return Resolution(f, it, MatchMethod.SLOT, 0.95) }
@@ -81,7 +85,7 @@ object FavoriteResolver {
     fun alternatives(f: Favorite, cat: Catalog): List<IndexedChannel> {
         val set = LinkedHashSet<IndexedChannel>()
         set += cat.byKey(f.kind, f.anchorKey)
-        f.slotKey?.let { set += cat.bySlot(f.kind, it).filter { c -> c.categoryKey == f.categoryKey } }
+        slotOf(f)?.let { set += cat.bySlot(f.kind, it).filter { c -> c.categoryKey == f.categoryKey } }
         return set.sortedWith(order(f))
     }
 
