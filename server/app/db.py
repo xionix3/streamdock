@@ -174,6 +174,9 @@ def migrate(c: sqlite3.Connection) -> None:
     # Will der Benutzer per Mail an sein Abo erinnert werden? (schaltet er selbst in der App ein)
     if "abo_mail" not in ucols:
         c.execute("ALTER TABLE users ADD COLUMN abo_mail INTEGER NOT NULL DEFAULT 0")
+    # Sieht in /tv den Link zur Verwaltung (setzt der Admin für seinen eigenen Benutzer)
+    if "admin_link" not in ucols:
+        c.execute("ALTER TABLE users ADD COLUMN admin_link INTEGER NOT NULL DEFAULT 0")
     # Abo-Laufzeit: von Hand eingetragen (expires_at) bzw. vom Anbieter gemeldet (expires_auto)
     for table in ("sources", "assignments"):
         have = {r[1] for r in c.execute("PRAGMA table_info(%s)" % table)}

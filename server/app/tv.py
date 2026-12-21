@@ -368,6 +368,11 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             c.execute("UPDATE sessions SET adult_until = ? WHERE token_hash = ?", (until, u["th"]))
         return adult_state(u)
 
+    @r.get("/api/v1/tv/account")
+    def tv_account(u=Depends(current_user)):
+        """Kleinkram fürs Konto-Menü: Link zur Verwaltung nur für den Benutzer, bei dem der Admin das eingeschaltet hat."""
+        return {"adminLink": bool(u["admin_link"]) if "admin_link" in u.keys() else False}
+
     @r.get("/api/v1/tv/sources")
     def tv_sources(u=Depends(current_user)):
         c = db.connect()

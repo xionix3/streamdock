@@ -191,6 +191,7 @@ class UserIn(BaseModel):
     assignments: Optional[list[AssignmentIn]] = None
     email: Optional[str] = Field(default=None, max_length=200)   # "" = löschen
     aboMail: Optional[bool] = None                                 # Abo-Erinnerung per Mail an den Benutzer
+    adminLink: Optional[bool] = None                               # sieht in /tv den Link zur Verwaltung
 
 
 # ------------------------------------------------------------------ Hilfsfunktionen
@@ -1199,6 +1200,7 @@ def _user_full(c, row) -> dict:
     j["ownSources"] = c.execute("SELECT COUNT(*) FROM sources WHERE owner_id = ?", (row["id"],)).fetchone()[0]
     j["email"] = row["email"] if "email" in row.keys() else None
     j["aboMail"] = bool(row["abo_mail"]) if "abo_mail" in row.keys() else False
+    j["adminLink"] = bool(row["admin_link"]) if "admin_link" in row.keys() else False
     # Abo je zugewiesenem Anbieter: eigene Zugangsdaten -> Ablauf der Zuweisung, sonst der Zugang am Anbieter
     warn = abo.public_settings(c)["warnDays"]
     j["abos"] = {}
@@ -1288,6 +1290,8 @@ def admin_create_user(body: UserIn, _a=Depends(admin_user)):
             c.execute("UPDATE users SET email = ? WHERE id = ?", (body.email.strip() or None, cur.lastrowid))
         if body.aboMail is not None:
             c.execute("UPDATE users SET abo_mail = ? WHERE id = ?", (int(body.aboMail), cur.lastrowid))
+        if body.adminLink is not None:
+            c.execute("UPDATE users SET admin_link = ? WHERE id = ?", (int(body.adminLink), cur.lastrowid))
         if body.assignments is not None:
             _write_assignments(c, cur.lastrowid, body.assignments)
         elif body.sourceIds is not None:
@@ -1331,6 +1335,8 @@ def admin_update_user(uid: int, body: UserIn, _a=Depends(admin_user)):
             c.execute("UPDATE users SET email = ? WHERE id = ?", (body.email.strip() or None, uid))
         if body.aboMail is not None:
             c.execute("UPDATE users SET abo_mail = ? WHERE id = ?", (int(body.aboMail), uid))
+        if body.adminLink is not None:
+            c.execute("UPDATE users SET admin_link = ? WHERE id = ?", (int(body.adminLink), uid))
         if body.assignments is not None:
             _write_assignments(c, uid, body.assignments)
         elif body.sourceIds is not None:

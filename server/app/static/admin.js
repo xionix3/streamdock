@@ -262,7 +262,8 @@
           : el("span", { class: "sub" }, "keine"),
           u.ownSources ? el("span", { class: "chip" }, "+" + u.ownSources + " eigene") : null),
         el("td", {}, u.disabled ? el("span", { class: "chip err" }, "gesperrt") : el("span", { class: "chip ok" }, "aktiv"),
-          u.canAddSources ? null : el("span", { class: "chip" }, "nur zugewiesene")),
+          u.canAddSources ? null : el("span", { class: "chip" }, "nur zugewiesene"),
+          u.adminLink ? el("span", { class: "chip", title: "sieht in /tv den Link zur Verwaltung" }, "Link zur Verwaltung") : null),
         el("td", {}, String(u.devices || 0)),
         el("td", {}, fmtTime(u.lastSeen)),
         el("td", { class: "act" },
@@ -553,6 +554,7 @@
     if (!u) suggestPass();
     $("u-canadd").checked = u ? u.canAddSources : true;
     $("u-disabled").checked = u ? u.disabled : false;
+    $("u-adminlink").checked = !!(u && u.adminLink);
     assignmentRows(u);
     msg("du-msg", "");
     $("d-user").showModal();
@@ -569,6 +571,7 @@
       username: $("u-name").value.trim(), displayName: $("u-display").value.trim() || null,
       canAddSources: $("u-canadd").checked, disabled: $("u-disabled").checked, assignments,
       email: $("u-email").value.trim(), aboMail: $("u-abomail").checked && !!$("u-email").value.trim(),
+      adminLink: $("u-adminlink").checked,
     };
     if (!state.editUser) {
       if ($("u-pass").value && $("u-pass").value.length < 6) return msg("du-msg", "Das Passwort braucht mindestens 6 Zeichen (oder leer lassen = wird erzeugt).");
