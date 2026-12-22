@@ -15,12 +15,20 @@ on:
         description: Zu TestFlight hochladen
         type: boolean
         default: false
+      runner:
+        description: Mac für den App-Job (bei Engpass bei Apple-Silicon-Macs „macos-15-intel“)
+        default: macos-latest
+      nur_app:
+        description: Nur den App-Job (ohne Kern-Tests und Simulator)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   kern:
+    if: ${{ !inputs.nur_app }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -39,6 +47,7 @@ jobs:
 
   # App im iPhone-Simulator starten (Demo), Absturzbericht und Bild prüfen – wie mpvSmoke am Desktop
   simulator:
+    if: ${{ !inputs.nur_app }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -95,7 +104,7 @@ jobs:
           retention-days: 7
 
   app:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     env:
       UPLOAD: ${{ (github.event_name == 'workflow_dispatch' && inputs.upload) || startsWith(github.ref_name, 'ios/testflight') }}
     steps:
