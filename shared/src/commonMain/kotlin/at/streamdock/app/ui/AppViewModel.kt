@@ -357,6 +357,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             _state.update { it.copy(catalog = c1, index = i1, categories = k1, status = "Filme und Serien aufbereiten …") }
             reconcileFavorites(announce = false)
         }
+        // Beim Aktualisieren den alten Suchindex vorher freigeben: alter und neuer lägen sonst gleichzeitig im
+        // Speicher (auf TV-Sticks mit 384 MB Java-Speicher zu viel). Die Suche ist dafür ein paar Sekunden leer.
+        if (prev != null) _state.update { it.copy(index = null) }
         val full = try {
             withContext(Dispatchers.Default) {
                 val c = Catalog.fromIndexed(indexed)
@@ -369,7 +372,11 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         if (full == null) {
             // Schwache Geräte (TV-Sticks): statt Absturz weiter mit der bisherigen bzw. der Live-Liste
             lowMemory(refresh = prev != null)
-            _state.update { it.copy(lastRefresh = last) }
+            // Suchindex der bisherigen Liste wieder aufbauen (wurde oben freigegeben)
+            val oldIndex = if (prev != null && _state.value.index == null) withContext(Dispatchers.Default) {
+                try { SearchIndex(_state.value.catalog?.items ?: prev.items) } catch (e: OutOfMemoryError) { null }
+            } else null
+            _state.update { it.copy(lastRefresh = last, index = it.index ?: oldIndex) }
             reconcileFavorites(announce)
             pendingPlayCheck()
             return

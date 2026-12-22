@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Nachgemachter Xtream-Anbieter mit sehr großer Senderliste – für Speichertests am Emulator.
 
-    python3 scripts/fake-xtream.py 8080 20000 140000 40000   # Port, Live, Filme, Serien
+    python3 scripts/fake-xtream.py 8080 20000 140000 40000 [epg.json]   # Port, Live, Filme, Serien[, Programm-Datei]
 
 Antwortet auf player_api.php (Anmeldung, Kategorien, Listen, Kurz-EPG). Namen, Kategorien und
 Bild-Adressen wie bei echten großen Anbietern; Bilder und Streams gibt es nicht (404).
 """
 import json
+import os
 import random
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-PORT, LIVE, MOVIES, SERIES = (int(a) for a in (sys.argv[1:] + ["8080", "20000", "140000", "40000"][len(sys.argv) - 1:])[:4])
+PORT, LIVE, MOVIES, SERIES = (int(a) for a in (sys.argv[1:5] + ["8080", "20000", "140000", "40000"][len(sys.argv[1:5]):])[:4])
+EPG_FILE = sys.argv[5] if len(sys.argv) > 5 else None
 rnd = random.Random(7)
 WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
          "light last first secret story world life death city road girl boy home time dead lost black white red blue star "
@@ -20,8 +22,21 @@ WORDS = ("der die das und mit von im am zum the of and a in on to love night day
 LANGS = ["DE", "AT", "CH", "EN", "FR", "IT", "ES", "TR", "PL", "NL", "AR", "RU"]
 
 
+# Echte Listen haben zehntausende verschiedene Wörter (Filmtitel, Namen) – mit nur ~80 Wörtern teilt die App fast
+# alle Bausteine und braucht viel weniger Speicher als bei echten Anbietern.
+SYL = "ka lo mi ra ne to su ber lin wald stein man der ster ion ell ach rich burg ton ia ex or ung heit".split()
+VOCAB = ["".join(rnd.choice(SYL) for _ in range(rnd.randint(2, 4))) for _ in range(40000)]
+
+
+def word():
+    if rnd.random() < 0.45:
+        return rnd.choice(WORDS)
+    u = rnd.random()
+    return VOCAB[int(len(VOCAB) * u * u * u)]
+
+
 def title(n=None):
-    return " ".join(rnd.choice(WORDS).capitalize() for _ in range(n or rnd.randint(2, 5)))
+    return " ".join(word().capitalize() for _ in range(n or rnd.randint(2, 5)))
 
 
 def cats(prefix, n):
@@ -69,6 +84,29 @@ def series():
     return out
 
 
+def epg_file(path, streams):
+    """Programm wie vom Sync-Server (/api/v1/epg): je Stream eine Liste, HD/FHD/4K-Varianten (je 3 Streams) mit
+    gleichem Programm, 70 % der Sender mit Programm, -3 h bis +36 h."""
+    import time
+    now = int(time.time())
+    shows = [title(rnd.randint(1, 3)) for _ in range(400)]
+    items, progs = [], 0
+    for g in range(0, len(streams), 3):
+        if rnd.random() > 0.7:
+            continue
+        p, t = [], now - 3 * 3600 - rnd.randint(0, 3600)
+        while t < now + 36 * 3600:
+            d = rnd.choice([15, 25, 30, 45, 60, 90, 120]) * 60
+            p.append([t, t + d, rnd.choice(shows) if rnd.random() < 0.5 else title()])
+            t += d
+        for s in streams[g:g + 3]:
+            items.append({"s": "testanbieter", "i": str(s["stream_id"]), "p": p})
+            progs += len(p)
+    with open(path, "w") as f:
+        json.dump({"generatedAt": now, "items": items}, f, separators=(",", ":"), ensure_ascii=False)
+    print("Programm: %d Streams, %d Sendungen, %.1f MB" % (len(items), progs, os.path.getsize(path) / 1e6), flush=True)
+
+
 print("erzeuge Listen …", flush=True)
 DATA = {
     None: {"user_info": {"username": "test", "auth": 1, "status": "Active", "exp_date": "1893456000", "max_connections": "1"},
@@ -78,6 +116,8 @@ DATA = {
     "get_short_epg": {"epg_listings": []},
 }
 BODY = {k: json.dumps(v, separators=(",", ":")).encode() for k, v in DATA.items()}
+if EPG_FILE:
+    epg_file(EPG_FILE, DATA["get_live_streams"])
 print("Größen:", {k: "%.1f MB" % (len(v) / 1e6) for k, v in BODY.items() if len(v) > 100000}, flush=True)
 
 

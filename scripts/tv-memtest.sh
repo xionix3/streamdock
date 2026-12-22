@@ -58,6 +58,14 @@ watch_app() {
 say "== 1. Frischer Start (ohne Anbieter)"
 start; watch_app 30 start; shot 1-start
 
+if [ -n "${EPG_FILE:-}" ] && [ -f "$EPG_FILE" ]; then
+  # Programm wie vom Sync-Server (die App lädt files/epg.json beim Start)
+  adb shell am force-stop $P; sleep 1
+  adb push "$EPG_FILE" /data/local/tmp/sd-epg.json >/dev/null
+  adb shell "cat /data/local/tmp/sd-epg.json | run-as $P sh -c 'cat > files/epg.json'"
+  say "Programm-Datei: $(adb shell run-as $P ls -l files/epg.json 2>&1 | awk '{print $5}') Bytes"
+fi
+
 say "== 2. Anbieter eintragen und laden"
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"   # einfache Anführungszeichen für die Shell am Gerät (|)
 watch_app "${LOAD_SECS:-420}" laden; shot 2-geladen; gcprobe laden
