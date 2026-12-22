@@ -1,0 +1,82 @@
+Gerät: AOSP TV on x86 · Android 11 · heapsize 512m · heapgrowthlimit 192m
+installiert
+== 1. Frischer Start (ohne Anbieter)
+[start] 30s:  Java Heap: 8052 21600; Native Heap: 13176 15256; Graphics: 0 0; Private Other: 3492; TOTAL PSS: 100373 TOTAL RSS: 206472 TOTAL SWAP (KB): 32;
+[start] ok nach 30s – höchster Java-Heap 8072 kB
+Programm-Datei: 129628401 Bytes
+== 2. Anbieter eintragen und laden
+[laden] 30s:  Java Heap: 270208 283236; Native Heap: 13560 15516; Graphics: 0 0; Private Other: 6888; TOTAL PSS: 324871 TOTAL RSS: 422248 TOTAL SWAP PSS: 14;
+[laden] 60s:  Java Heap: 289140 301636; Native Heap: 14692 16400; Graphics: 0 0; Private Other: 6588; TOTAL PSS: 344832 TOTAL RSS: 440408 TOTAL SWAP PSS: 30;
+[laden] 90s:  Java Heap: 289140 301636; Native Heap: 14036 15744; Graphics: 0 0; Private Other: 6592; TOTAL PSS: 344318 TOTAL RSS: 439756 TOTAL SWAP PSS: 32;
+[laden] 120s:  Java Heap: 289132 301628; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6660; TOTAL PSS: 344320 TOTAL RSS: 439816 TOTAL SWAP PSS: 32;
+[laden] 150s:  Java Heap: 289132 301628; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6660; TOTAL PSS: 344327 TOTAL RSS: 439832 TOTAL SWAP PSS: 32;
+[laden] 180s:  Java Heap: 289132 301628; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6660; TOTAL PSS: 344331 TOTAL RSS: 439840 TOTAL SWAP PSS: 32;
+[laden] 210s:  Java Heap: 289140 301636; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6664; TOTAL PSS: 344347 TOTAL RSS: 439856 TOTAL SWAP PSS: 32;
+[laden] 240s:  Java Heap: 289132 301628; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6660; TOTAL PSS: 344534 TOTAL RSS: 440168 TOTAL SWAP PSS: 32;
+[laden] 270s:  Java Heap: 289136 301632; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6660; TOTAL PSS: 344542 TOTAL RSS: 440176 TOTAL SWAP PSS: 32;
+[laden] 300s:  Java Heap: 289144 301640; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6664; TOTAL PSS: 344596 TOTAL RSS: 440308 TOTAL SWAP PSS: 32;
+[laden] 330s:  Java Heap: 289132 301628; Native Heap: 13972 15680; Graphics: 0 0; Private Other: 6656; TOTAL PSS: 344553 TOTAL RSS: 440276 TOTAL SWAP PSS: 32;
+[laden] 360s:  Java Heap: 289132 301628; Native Heap: 13956 15664; Graphics: 0 0; Private Other: 6656; TOTAL PSS: 344573 TOTAL RSS: 440296 TOTAL SWAP PSS: 32;
+[laden] 390s:  Java Heap: 289132 301628; Native Heap: 13956 15664; Graphics: 0 0; Private Other: 6656; TOTAL PSS: 344581 TOTAL RSS: 440304 TOTAL SWAP PSS: 32;
+[laden] 420s:  Java Heap: 289140 301636; Native Heap: 13956 15664; Graphics: 0 0; Private Other: 6660; TOTAL PSS: 344593 TOTAL RSS: 440316 TOTAL SWAP PSS: 32;
+[laden] ok nach 420s – höchster Java-Heap 448204 kB
+[laden] vor GC:  Java Heap: 289132 301628; Native Heap: 13956 15664; Graphics: 0 0; Private Other: 6652; TOTAL PSS: 344577 TOTAL RSS: 440300 TOTAL SWAP PSS: 32;
+[laden] nach GC:  Java Heap: 288988 301484; Native Heap: 14216 15868; Graphics: 0 0; Private Other: 6584; TOTAL PSS: 344626 TOTAL RSS: 440296 TOTAL SWAP PSS: 32;
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:   289132                         301628
+         Native Heap:    14216                          15868
+                Code:    26888                         113676
+               Stack:      496                            500
+            Graphics:        0                              0
+       Private Other:     6584
+              System:     7454
+             Unknown:                                    8768
+ 
+           TOTAL PSS:   344770            TOTAL RSS:   440440       TOTAL SWAP PSS:       32
+== 3. Neustart mit Zwischenspeicher
+[neustart] 30s:  Java Heap: 435216 447720; Native Heap: 14888 16560; Graphics: 0 0; Private Other: 17828; TOTAL PSS: 506555 TOTAL RSS: 602516 TOTAL SWAP PSS: 35;
+[neustart] 60s:  Java Heap: 289164 301640; Native Heap: 13984 15640; Graphics: 0 0; Private Other: 6612; TOTAL PSS: 347728 TOTAL RSS: 444544 TOTAL SWAP PSS: 35;
+[neustart] 90s:  Java Heap: 289168 301644; Native Heap: 13936 15588; Graphics: 0 0; Private Other: 6804; TOTAL PSS: 348179 TOTAL RSS: 444568 TOTAL SWAP PSS: 39;
+[neustart] 120s:  Java Heap: 289160 301636; Native Heap: 13944 15592; Graphics: 0 0; Private Other: 6804; TOTAL PSS: 347433 TOTAL RSS: 444564 TOTAL SWAP PSS: 35;
+[neustart] 150s:  Java Heap: 289160 301636; Native Heap: 13960 15608; Graphics: 0 0; Private Other: 6804; TOTAL PSS: 347464 TOTAL RSS: 444596 TOTAL SWAP PSS: 35;
+[neustart] 180s:  Java Heap: 289160 301636; Native Heap: 13968 15608; Graphics: 0 0; Private Other: 6804; TOTAL PSS: 347466 TOTAL RSS: 444596 TOTAL SWAP PSS: 35;
+[neustart] 210s:  Java Heap: 289168 301644; Native Heap: 13972 15612; Graphics: 0 0; Private Other: 6804; TOTAL PSS: 347478 TOTAL RSS: 444608 TOTAL SWAP PSS: 35;
+[neustart] 240s:  Java Heap: 289160 301636; Native Heap: 15136 16768; Graphics: 0 0; Private Other: 6800; TOTAL PSS: 348678 TOTAL RSS: 446076 TOTAL SWAP PSS: 35;
+[neustart] ok nach 240s – höchster Java-Heap 516956 kB
+== 4. Sender aktualisieren
+[aktualisieren] 30s:  Java Heap: 289188 301664; Native Heap: 14056 15668; Graphics: 0 0; Private Other: 6864; TOTAL PSS: 348588 TOTAL RSS: 446244 TOTAL SWAP PSS: 35;
+[aktualisieren] 60s:  Java Heap: 289196 301672; Native Heap: 14396 16000; Graphics: 0 0; Private Other: 6796; TOTAL PSS: 348855 TOTAL RSS: 446528 TOTAL SWAP PSS: 35;
+[aktualisieren] 90s:  Java Heap: 289188 301664; Native Heap: 14196 15800; Graphics: 0 0; Private Other: 6872; TOTAL PSS: 348723 TOTAL RSS: 446396 TOTAL SWAP PSS: 35;
+[aktualisieren] 120s:  Java Heap: 289188 301664; Native Heap: 14196 15800; Graphics: 0 0; Private Other: 6872; TOTAL PSS: 348727 TOTAL RSS: 446404 TOTAL SWAP PSS: 35;
+[aktualisieren] 150s:  Java Heap: 289188 301664; Native Heap: 14196 15800; Graphics: 0 0; Private Other: 6872; TOTAL PSS: 348731 TOTAL RSS: 446420 TOTAL SWAP PSS: 35;
+[aktualisieren] 180s:  Java Heap: 289196 301672; Native Heap: 14196 15800; Graphics: 0 0; Private Other: 6868; TOTAL PSS: 348719 TOTAL RSS: 446408 TOTAL SWAP PSS: 35;
+[aktualisieren] 210s:  Java Heap: 289188 301664; Native Heap: 14196 15800; Graphics: 0 0; Private Other: 6868; TOTAL PSS: 348715 TOTAL RSS: 446404 TOTAL SWAP PSS: 35;
+[aktualisieren] 240s:  Java Heap: 289188 301664; Native Heap: 14196 15800; Graphics: 0 0; Private Other: 6864; TOTAL PSS: 348711 TOTAL RSS: 446400 TOTAL SWAP PSS: 35;
+[aktualisieren] 270s:  Java Heap: 289200 301676; Native Heap: 14200 15804; Graphics: 0 0; Private Other: 6876; TOTAL PSS: 348755 TOTAL RSS: 446452 TOTAL SWAP PSS: 35;
+[aktualisieren] 300s:  Java Heap: 289188 301664; Native Heap: 14200 15804; Graphics: 0 0; Private Other: 6868; TOTAL PSS: 348735 TOTAL RSS: 446440 TOTAL SWAP PSS: 35;
+[aktualisieren] 330s:  Java Heap: 289188 301664; Native Heap: 14200 15804; Graphics: 0 0; Private Other: 6864; TOTAL PSS: 348711 TOTAL RSS: 446416 TOTAL SWAP PSS: 35;
+[aktualisieren] 360s:  Java Heap: 289188 301664; Native Heap: 15360 16960; Graphics: 0 0; Private Other: 6864; TOTAL PSS: 349878 TOTAL RSS: 447596 TOTAL SWAP PSS: 35;
+[aktualisieren] 390s:  Java Heap: 289196 301672; Native Heap: 14232 15832; Graphics: 0 0; Private Other: 6864; TOTAL PSS: 348758 TOTAL RSS: 446476 TOTAL SWAP PSS: 35;
+[aktualisieren] 420s:  Java Heap: 289188 301664; Native Heap: 14232 15832; Graphics: 0 0; Private Other: 6864; TOTAL PSS: 348750 TOTAL RSS: 446468 TOTAL SWAP PSS: 35;
+[aktualisieren] ok nach 420s – höchster Java-Heap 361460 kB
+[aktualisieren] vor GC:  Java Heap: 289188 301664; Native Heap: 14232 15832; Graphics: 0 0; Private Other: 6872; TOTAL PSS: 348758 TOTAL RSS: 446476 TOTAL SWAP PSS: 35;
+[aktualisieren] nach GC:  Java Heap: 289040 301516; Native Heap: 14332 15932; Graphics: 0 0; Private Other: 6788; TOTAL PSS: 348630 TOTAL RSS: 446348 TOTAL SWAP PSS: 35;
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:   289188                         301664
+         Native Heap:    14332                          15932
+                Code:    30068                         119228
+               Stack:      520                            524
+            Graphics:        0                              0
+       Private Other:     6788
+              System:     7882
+             Unknown:                                    9148
+ 
+           TOTAL PSS:   348778            TOTAL RSS:   446496       TOTAL SWAP PSS:       35
+== 5. Bereiche öffnen
+== 6. Suche beim Tippen (schnell nacheinander, wie mit der Fernbedienungs-Tastatur)
+[tippen] höchster Java-Heap 295688 kB
+ERGEBNIS: bestanden
