@@ -38,6 +38,15 @@ internal object IosApp {
             center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground() }
             center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onBackground() }
             if (IosShots.active) vm.startDemo()
+            IosShots.xtream?.let { (url, user, pass) ->
+                if (vm.state.value.playlists.none { it.server == url }) vm.savePlaylist(
+                    at.streamdock.app.data.PlaylistConfig(
+                        id = "testanbieter", name = "Testanbieter", type = at.streamdock.app.data.PlaylistConfig.Type.XTREAM,
+                        server = url, username = user, password = pass,
+                    ),
+                )
+            }
+            if (IosShots.refresh) vm.load(force = true)
         }
     }
 
