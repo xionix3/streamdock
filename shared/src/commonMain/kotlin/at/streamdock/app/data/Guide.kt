@@ -61,6 +61,11 @@ class Guide(val generatedAt: Long, val byUid: Map<String, List<XtreamClient.EpgE
                 JsonReader(utf8Chars(fileSystem.source(file).buffer())).use { r ->
                     var generated = 0L
                     val map = HashMap<String, List<XtreamClient.EpgEntry>>()
+                    // Speicher: Der Server schickt das Programm je Stream – HD/FHD/4K-Varianten desselben Senders haben
+                    // dieselbe Liste. Gleiche Listen und gleiche Titel nur einmal halten (auf TV-Sticks mit 384 MB
+                    // Java-Speicher machte das Programm sonst ein Drittel davon aus).
+                    val lists = HashMap<List<XtreamClient.EpgEntry>, List<XtreamClient.EpgEntry>>()
+                    val titles = HashMap<String, String>()
                     r.beginObject()
                     while (r.hasNext()) {
                         when (r.nextName()) {
@@ -82,7 +87,7 @@ class Guide(val generatedAt: Long, val byUid: Map<String, List<XtreamClient.EpgE
                                                     r.beginArray()
                                                     val start = r.nextLong()
                                                     val end = r.nextLong()
-                                                    val title = r.nextString()
+                                                    val title = r.nextString().let { t -> titles.getOrPut(t) { t } }
                                                     val desc = if (r.hasNext() && r.peek() == JsonToken.STRING) r.nextString() else ""
                                                     while (r.hasNext()) r.skipValue()
                                                     r.endArray()
@@ -94,7 +99,10 @@ class Guide(val generatedAt: Long, val byUid: Map<String, List<XtreamClient.EpgE
                                         }
                                     }
                                     r.endObject()
-                                    if (id.isNotEmpty() && list.isNotEmpty()) map["$src|$id"] = list
+                                    if (id.isNotEmpty() && list.isNotEmpty()) {
+                                        list.trimToSize()
+                                        map["$src|$id"] = lists.getOrPut(list) { list }
+                                    }
                                 }
                                 r.endArray()
                             }

@@ -42,35 +42,56 @@ class Catalog private constructor(val items: List<IndexedChannel>, @Suppress("UN
     }
 
     private val kinds = MediaKind.values()
-    /** Je Art: Quelle -> Stream-ID -> Eintrag. */
-    private val byId = Array(kinds.size) { HashMap<String, HashMap<String, IndexedChannel>>() }
-    private val byKey = Array(kinds.size) { HashMap<String, Any>() }
-    private val bySlot = Array(kinds.size) { HashMap<String, Any>() }
-    private val byEpg = Array(kinds.size) { HashMap<String, Any>() }
-    private val byCore = Array(kinds.size) { HashMap<String, Any>() }
     private val byCategory = HashMap<String?, MutableList<IndexedChannel>>()
 
     init {
-        for (c in items) {
-            val k = c.channel.kind.ordinal
-            byId[k].getOrPut(c.channel.source.orEmpty()) { HashMap() }[c.channel.streamId] = c
-            add(byKey[k], c.norm.key, c)
-            c.norm.slotKey?.let { add(bySlot[k], it, c) }
-            c.channel.epgId?.takeIf { it.isNotBlank() }?.let { add(byEpg[k], it.lowercase(), c) }
-            byCategory.getOrPut(c.categoryKey) { ArrayList() } += c
-            val core = NameNormalizer.coreKey(c.norm.tokens, c.norm.key)
-            add(byCore[k], if (' ' in core) compact(core) else core, c)
+        for (c in items) byCategory.getOrPut(c.categoryKey) { ArrayList() } += c
+    }
+
+    /**
+     * Nachschlage-Tabellen je Art erst bei der ersten Anfrage für diese Art bauen: Favoriten sind fast immer
+     * Live-Sender, die Tabellen für 100.000+ Filme und Serien kosteten sonst ~200 B je Eintrag – auf TV-Sticks
+     * (384 MB Java-Speicher) war das der Unterschied zwischen „läuft“ und OutOfMemory.
+     */
+    private class Lookup {
+        val byKey = HashMap<String, Any>()
+        val bySlot = HashMap<String, Any>()
+        val byEpg = HashMap<String, Any>()
+        val byCore = HashMap<String, Any>()
+    }
+
+    private val lookups = Array(kinds.size) { k ->
+        lazy {
+            val t = Lookup()
+            for (c in items) {
+                if (c.channel.kind.ordinal != k) continue
+                add(t.byKey, c.norm.key, c)
+                c.norm.slotKey?.let { add(t.bySlot, it, c) }
+                c.channel.epgId?.takeIf { it.isNotBlank() }?.let { add(t.byEpg, it.lowercase(), c) }
+                val core = NameNormalizer.coreKey(c.norm.tokens, c.norm.key)
+                add(t.byCore, if (' ' in core) compact(core) else core, c)
+            }
+            t
+        }
+    }
+
+    /** Je Art: Quelle -> Stream-ID -> Eintrag (eigene Tabelle: auch beim Aktualisieren für alle Arten gebraucht). */
+    private val ids = Array(kinds.size) { k ->
+        lazy {
+            val t = HashMap<String, HashMap<String, IndexedChannel>>()
+            for (c in items) if (c.channel.kind.ordinal == k) t.getOrPut(c.channel.source.orEmpty()) { HashMap() }[c.channel.streamId] = c
+            t
         }
     }
 
     fun byId(kind: MediaKind, id: String?, source: String? = null): IndexedChannel? =
-        id?.let { byId[kind.ordinal][source.orEmpty()]?.get(it) }
-    fun byKey(kind: MediaKind, key: String): List<IndexedChannel> = get(byKey[kind.ordinal], key)
-    fun bySlot(kind: MediaKind, slot: String): List<IndexedChannel> = get(bySlot[kind.ordinal], slot)
-    fun byEpg(kind: MediaKind, epg: String): List<IndexedChannel> = get(byEpg[kind.ordinal], epg.lowercase())
+        id?.let { ids[kind.ordinal].value[source.orEmpty()]?.get(it) }
+    fun byKey(kind: MediaKind, key: String): List<IndexedChannel> = get(lookups[kind.ordinal].value.byKey, key)
+    fun bySlot(kind: MediaKind, slot: String): List<IndexedChannel> = get(lookups[kind.ordinal].value.bySlot, slot)
+    fun byEpg(kind: MediaKind, epg: String): List<IndexedChannel> = get(lookups[kind.ordinal].value.byEpg, epg.lowercase())
     fun inCategory(categoryKey: String?): List<IndexedChannel> = byCategory[categoryKey].orEmpty()
     /** Name ohne Länderkürzel; Leerzeichen zählen nicht ("ServusTV" = "Servus TV"). */
-    fun byCoreKey(kind: MediaKind, core: String): List<IndexedChannel> = get(byCore[kind.ordinal], compact(core))
+    fun byCoreKey(kind: MediaKind, core: String): List<IndexedChannel> = get(lookups[kind.ordinal].value.byCore, compact(core))
 
     private fun compact(s: String) = s.replace(" ", "")
 
