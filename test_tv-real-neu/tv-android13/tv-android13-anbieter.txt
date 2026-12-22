@@ -1,0 +1,24 @@
+erzeuge Listen …
+Programm: 39795 Streams, 1740786 Sendungen, 82.5 MB
+Größen: {'get_live_streams': '18.3 MB', 'get_vod_streams': '58.4 MB', 'get_series': '15.8 MB'}
+GET None 153
+GET None 153
+GET get_live_categories 22778
+GET get_live_streams 18305504
+GET get_vod_categories 46727
+GET get_vod_streams 58353334
+GET get_series_categories 23393
+GET get_series 15810436
+GET None 153
+GET get_live_categories 22778
+GET get_live_streams 18305504
+GET get_vod_categories 46727
+GET get_vod_streams 58353334
+GET get_series_categories 23393
+GET get_series 15810436
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
