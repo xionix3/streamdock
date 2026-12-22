@@ -107,6 +107,7 @@ object Playback {
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
         val p = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(ctx, http)))
+            .setLoadControl(loadControl())
             // Anruf/andere App: leiser bzw. Pause; Kopfhörer raus: Pause; WLAN und CPU bleiben bei gesperrtem Bildschirm wach
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
@@ -335,4 +336,19 @@ class ZapPlayer(player: Player) : ForwardingPlayer(player) {
     override fun seekToPrevious() { if (!Playback.zap(-1)) super.seekToPrevious() }
     override fun seekToNextMediaItem() { if (!Playback.zap(+1)) super.seekToNextMediaItem() }
     override fun seekToPreviousMediaItem() { if (!Playback.zap(-1)) super.seekToPreviousMediaItem() }
+}
+
+/**
+ * Puffer: ExoPlayer hält ihn als 64-KB-Blöcke im Java-Speicher, Standard bis 50 s bzw. ~130 MB bei 4K. Auf TV-Sticks
+ * (384 MB Java, davon ~180 MB für große Senderlisten mit Programm) wäre das zu viel. Für Live-TV reichen 30 s;
+ * die Bytes werden nach dem Java-Speicher des Geräts begrenzt (384 MB → 48 MB, 512 MB+ → 64 MB).
+ */
+private fun loadControl(): androidx.media3.exoplayer.DefaultLoadControl {
+    val max = Runtime.getRuntime().maxMemory()
+    val bytes = (max / 8).coerceIn(24L * 1024 * 1024, 64L * 1024 * 1024).toInt()
+    return androidx.media3.exoplayer.DefaultLoadControl.Builder()
+        .setBufferDurationsMs(15_000, 30_000, 2_500, 5_000)
+        .setTargetBufferBytes(bytes)
+        .setPrioritizeTimeOverSizeThresholds(false)
+        .build()
 }

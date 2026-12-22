@@ -8,8 +8,8 @@ name: TV-Test
 on:
   workflow_dispatch:
     inputs:
-      live: { description: 'Live-Sender', default: '20000' }
-      movies: { description: 'Filme', default: '140000' }
+      live: { description: 'Live-Sender', default: '57000' }
+      movies: { description: 'Filme', default: '180000' }
       series: { description: 'Serien', default: '40000' }
   push:
     branches: ['test/tv**']
@@ -25,9 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: tv-android9, api: 28, target: android-tv, arch: x86, ram: 1536M, heap: 256m, growth: 128m }
-          - { name: tv-android11, api: 30, target: android-tv, arch: x86, ram: 2048M, heap: 256m, growth: 192m }
-          - { name: tv-android13, api: 33, target: android-tv, arch: x86, ram: 2048M, heap: 256m, growth: 192m }
+          - { name: tv-android9, api: 28, target: android-tv, arch: x86, ram: 1536M, heap: 384m, growth: 256m }
+          - { name: tv-android11, api: 30, target: android-tv, arch: x86, ram: 2048M, heap: 384m, growth: 256m }
+          - { name: tv-android13, api: 33, target: android-tv, arch: x86, ram: 2048M, heap: 384m, growth: 256m }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -57,9 +57,9 @@ jobs:
           profile: tv_1080p
           ram-size: ${{ matrix.ram }}
           disable-animations: true
-          # Heap-Grenze wie bei günstigen Fernsehern (die App nutzt largeHeap → dalvik.vm.heapsize)
+          # Heap-Grenze wie am Skyworth-Stick (256/384 MB); greift erst über tv-memtest.sh (root + Neustart des Systems)
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop dalvik.vm.heapsize=${{ matrix.heap }} -prop dalvik.vm.heapgrowthlimit=${{ matrix.growth }}
-          script: EPG_FILE="$RUNNER_TEMP/epg.json" bash scripts/tv-memtest.sh out/${{ matrix.name }}
+          script: EPG_FILE="$RUNNER_TEMP/epg.json" HEAP=${{ matrix.heap }} GROWTH=${{ matrix.growth }} bash scripts/tv-memtest.sh out/${{ matrix.name }}
       - name: Anbieter-Protokoll
         if: always()
         run: cp fake-xtream.log out/${{ matrix.name }}-anbieter.txt 2>/dev/null || true

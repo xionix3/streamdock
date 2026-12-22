@@ -53,6 +53,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import at.streamdock.app.sys.SyncLock
 import at.streamdock.app.sys.availableProcessors
+import at.streamdock.app.sys.maxHeapBytes
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.fileSystem
 import at.streamdock.app.sys.hhmm
@@ -291,6 +292,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             return
         }
         loadJob = viewModelScope.launch(safe) {
+            lowMemoryNote = null
             _state.update { it.copy(busy = true, error = null, status = "Lade Senderliste …") }
             val lists = LinkedHashMap<String, List<Channel>>()
             val errors = ArrayList<String>()
@@ -304,20 +306,29 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     val stale = currentTimeMillis() - settings.lastRefresh(p.id) > settings.refreshHours * 3_600_000L
                     if (!force && p.id in lists && !stale) continue
                     try {
+                        val prev = _state.value.catalog
                         lists[p.id] = withContext(ioDispatcher) {
-                            repo.download(p) { msg -> _state.update { s -> s.copy(status = msg) } }
+                            repo.download(p, progress = { msg -> _state.update { s -> s.copy(status = msg) } },
+                                reuse = { c -> prev?.byId(c.kind, c.streamId, c.source)?.channel?.takeIf { it == c } ?: c })
                         }
                         changed = true
                     } catch (e: CancellationException) {
                         throw e
+                    } catch (e: OutOfMemoryError) {
+                        errors += "${p.name}: zu wenig Speicher beim Laden der Liste – die bisherige bleibt."
                     } catch (e: Exception) {
                         errors += "${p.name}: ${e.message ?: (e::class.simpleName ?: "Fehler")}"
                     }
                 }
                 if (changed) applyCatalog(active.mapNotNull { lists[it.id] }.flatten(), announce = true)
-                _state.update { it.copy(busy = false, status = null, error = errors.joinToString("\n").ifEmpty { null }) }
+                // Hinweis „zu wenig Speicher“ aus applyCatalog nicht gleich wieder überschreiben
+                val notes = errors + listOfNotNull(lowMemoryNote)
+                _state.update { it.copy(busy = false, status = null, error = notes.joinToString("\n").ifEmpty { null }) }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: OutOfMemoryError) {
+                lowMemory(refresh = _state.value.catalog != null)
+                _state.update { it.copy(busy = false, status = null) }
             } catch (e: Exception) {
                 _state.update { it.copy(busy = false, status = null, error = e.message ?: (e::class.simpleName ?: "Fehler")) }
             }
@@ -350,10 +361,17 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val live = indexed.filter { it.channel.kind == MediaKind.LIVE }
         if (live.size < indexed.size && _state.value.catalog == null) {
             // Live-TV und Favoriten zuerst benutzbar machen, Filme/Serien folgen
-            val (c1, i1, k1) = withContext(Dispatchers.Default) {
-                val c = Catalog.fromIndexed(live)
-                Triple(c, SearchIndex(c.items), buildCategories(c, hideAdult))
+            val first = try {
+                withContext(Dispatchers.Default) {
+                    val c = Catalog.fromIndexed(live)
+                    Triple(c, SearchIndex(c.items), buildCategories(c, hideAdult))
+                }
+            } catch (e: OutOfMemoryError) {
+                // Früher landete das im allgemeinen Fehler-Auffänger: „Interner Fehler“ und gar keine Liste
+                lowMemory(refresh = false)
+                return
             }
+            val (c1, i1, k1) = first
             _state.update { it.copy(catalog = c1, index = i1, categories = k1, status = "Filme und Serien aufbereiten …") }
             reconcileFavorites(announce = false)
         }
@@ -387,13 +405,16 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         pendingPlayCheck()
     }
 
+    private var lowMemoryNote: String? = null
+
     private fun lowMemory(refresh: Boolean) {
         val tip = " Unter Einstellungen → Inhalte Filme/Serien abwählen oder Sprachen einschränken."
-        _state.update {
-            it.copy(error = (if (refresh) "Zu wenig Speicher zum Aktualisieren – die bisherige Senderliste bleibt."
-                else if (it.catalog != null) "Zu wenig Speicher für alle Filme und Serien auf diesem Gerät – Live-TV ist da."
-                else "Zu wenig Speicher für diese Senderliste auf diesem Gerät.") + tip)
-        }
+        val cat = _state.value.catalog
+        val msg = (if (refresh) "Zu wenig Speicher zum Aktualisieren – die bisherige Senderliste bleibt."
+            else if (cat != null) "Zu wenig Speicher für alle Filme und Serien auf diesem Gerät – Live-TV ist da."
+            else "Zu wenig Speicher für diese Senderliste auf diesem Gerät.") + tip
+        lowMemoryNote = msg
+        _state.update { it.copy(error = msg) }
     }
 
     /** Inhaltsauswahl + Sprachfilter (Filme/Serien) dieses Geräts. */
@@ -1536,6 +1557,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             if (!force && remote == settings.epgGeneratedAt && _guide.value != null) return
             val g = withContext(ioDispatcher) {
                 client.downloadEpg(repo.guideFile)
+                // Geräte mit wenig Java-Speicher (TV-Sticks: 384 MB): altes Programm vorher freigeben, sonst lägen
+                // altes und neues gleichzeitig im Speicher. Das Programm fehlt dafür ein paar Sekunden.
+                if (maxHeapBytes() < 600L * 1024 * 1024) _guide.value = null
                 repo.loadGuide()
             }
             if (g != null) {
