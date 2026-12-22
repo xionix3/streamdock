@@ -44,10 +44,11 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
     fun xtream(p: PlaylistConfig) = XtreamClient(http, p)
 
     /** Lädt die Senderliste neu vom Anbieter (nur die eingeschalteten Inhalte) und speichert sie lokal. */
-    fun download(p: PlaylistConfig, progress: (String) -> Unit): List<Channel> {
+    fun download(p: PlaylistConfig, progress: (String) -> Unit, reuse: (Channel) -> Channel = { it }): List<Channel> {
         val list: List<Channel> = when (p.type) {
             PlaylistConfig.Type.XTREAM -> {
                 val x = xtream(p)
+                x.reuse = reuse
                 progress("${p.name}: Anmelden …")
                 x.authenticate()
                 val live = if (settings.loadLive) {
@@ -56,11 +57,11 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
                 } else emptyList()
                 val movies = if (settings.loadMovies) {
                     progress("${p.name}: Filme …")
-                    runCatching { x.vodStreams(x.categories("get_vod_categories")) }.getOrDefault(emptyList())
+                    orEmpty { x.vodStreams(x.categories("get_vod_categories")) }
                 } else emptyList()
                 val series = if (settings.loadSeries) {
                     progress("${p.name}: Serien …")
-                    runCatching { x.series(x.categories("get_series_categories")) }.getOrDefault(emptyList())
+                    orEmpty { x.series(x.categories("get_series_categories")) }
                 } else emptyList()
                 live + movies + series
             }
@@ -68,7 +69,7 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
                 progress("${p.name}: Playlist …")
                 http.execute("GET", p.m3uUrl).use { resp ->
                     if (!resp.isSuccessful) throw IOException("Playlist nicht erreichbar (HTTP ${resp.code})")
-                    M3uParser.parse(generateSequence { resp.body.readUtf8Line() })
+                    M3uParser.parse(generateSequence { resp.body.readUtf8Line() }).map(reuse)
                 }
             }
         }
@@ -77,6 +78,15 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
         settings.setLastRefresh(p.id, currentTimeMillis())
         // Xtream trägt die Quelle schon beim Lesen ein – keine Kopie aller Einträge (Speicher bei großen Listen)
         return if (list.all { it.source == p.id }) list else list.map { it.copy(source = p.id) }
+    }
+
+    /** Filme/Serien sind optional: Fehler → leer. Speichermangel aber weiterreichen (sonst fehlten sie stillschweigend). */
+    private inline fun orEmpty(block: () -> List<Channel>): List<Channel> = try {
+        block()
+    } catch (e: OutOfMemoryError) {
+        throw e
+    } catch (e: Throwable) {
+        emptyList()
     }
 
     fun playUrl(p: PlaylistConfig, c: Channel): String? = c.url ?: when (c.kind) {

@@ -17,6 +17,12 @@ import okio.IOException
  * auf schwachen TV-Boxen nicht den Speicher sprengen.
  */
 class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig) {
+    /**
+     * Beim Aktualisieren: unveränderte Einträge durch die schon geladenen ersetzen, sobald sie gelesen sind. Sonst lägen
+     * alle Einträge zweimal im Speicher (alte Liste + frisch gelesene) – auf TV-Sticks mit 384 MB fast an der Grenze.
+     */
+    var reuse: (Channel) -> Channel = { it }
+
 
     val base: String = normalizeBase(cfg.server)
 
@@ -60,13 +66,13 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         r.forEachObject(setOf("num", "name", "stream_id", "stream_icon", "epg_channel_id", "category_id")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
-            out += Channel(
+            out += reuse(Channel(
                 streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.LIVE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 epgId = m["epg_channel_id"]?.takeIf { it.isNotBlank() },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 number = m["num"]?.toIntOrNull(),
-            )
+            ))
         }
         out
     }
@@ -77,12 +83,12 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         r.forEachObject(setOf("name", "stream_id", "stream_icon", "category_id", "container_extension")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
-            out += Channel(
+            out += reuse(Channel(
                 streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.MOVIE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 extension = strings.ofOrNull(m["container_extension"]?.takeIf { it.isNotBlank() }),
-            )
+            ))
         }
         out
     }
@@ -93,11 +99,11 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         r.forEachObject(setOf("name", "series_id", "cover", "category_id")) { m ->
             val id = m["series_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
-            out += Channel(
+            out += reuse(Channel(
                 streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.SERIES, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["cover"]?.takeIf { it.isNotBlank() },
-            )
+            ))
         }
         out
     }

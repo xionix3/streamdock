@@ -306,8 +306,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     val stale = currentTimeMillis() - settings.lastRefresh(p.id) > settings.refreshHours * 3_600_000L
                     if (!force && p.id in lists && !stale) continue
                     try {
+                        val prev = _state.value.catalog
                         lists[p.id] = withContext(ioDispatcher) {
-                            repo.download(p) { msg -> _state.update { s -> s.copy(status = msg) } }
+                            repo.download(p, progress = { msg -> _state.update { s -> s.copy(status = msg) } },
+                                reuse = { c -> prev?.byId(c.kind, c.streamId, c.source)?.channel?.takeIf { it == c } ?: c })
                         }
                         changed = true
                     } catch (e: CancellationException) {
