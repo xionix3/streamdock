@@ -53,6 +53,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import at.streamdock.app.sys.SyncLock
 import at.streamdock.app.sys.availableProcessors
+import at.streamdock.app.sys.maxHeapBytes
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.fileSystem
 import at.streamdock.app.sys.hhmm
@@ -1536,6 +1537,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             if (!force && remote == settings.epgGeneratedAt && _guide.value != null) return
             val g = withContext(ioDispatcher) {
                 client.downloadEpg(repo.guideFile)
+                // Geräte mit wenig Java-Speicher (TV-Sticks: 384 MB): altes Programm vorher freigeben, sonst lägen
+                // altes und neues gleichzeitig im Speicher. Das Programm fehlt dafür ein paar Sekunden.
+                if (maxHeapBytes() < 600L * 1024 * 1024) _guide.value = null
                 repo.loadGuide()
             }
             if (g != null) {

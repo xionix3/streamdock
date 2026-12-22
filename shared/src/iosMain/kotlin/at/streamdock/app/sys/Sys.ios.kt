@@ -67,6 +67,8 @@ actual fun secureRandomBytes(n: Int): ByteArray {
 
 actual fun availableProcessors(): Int = NSProcessInfo.processInfo.activeProcessorCount.toInt().coerceAtLeast(1)
 
+actual fun maxHeapBytes(): Long = Long.MAX_VALUE
+
 actual val ioDispatcher: CoroutineDispatcher get() = Dispatchers.IO
 
 actual val fileSystem: FileSystem get() = FileSystem.SYSTEM

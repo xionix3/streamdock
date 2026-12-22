@@ -13,9 +13,23 @@ LOG="$OUT-log.txt"
 say() { echo "$*" | tee -a "$LOG"; }
 fail=0
 
+# Echte Heap-Grenze wie am TV-Stick (Skyworth: 256/384 MB). Über -prop beim Emulator-Start greift sie nicht –
+# deshalb als root setzen und das Android-System neu starten (die App bekommt dann wirklich nur so viel).
+if [ -n "${HEAP:-}" ]; then
+  adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+  adb shell setprop dalvik.vm.heapsize "$HEAP"
+  [ -n "${GROWTH:-}" ] && adb shell setprop dalvik.vm.heapgrowthlimit "$GROWTH"
+  adb shell stop; sleep 2; adb shell start
+  for i in $(seq 1 120); do
+    sleep 2
+    adb shell pm path android >/dev/null 2>&1 && [ "$(adb shell getprop init.svc.bootanim | tr -d '\r')" != running ] && break
+  done
+  sleep 20
+fi
 say "Gerät: $(adb shell getprop ro.product.model) · Android $(adb shell getprop ro.build.version.release)" \
     "· heapsize $(adb shell getprop dalvik.vm.heapsize) · heapgrowthlimit $(adb shell getprop dalvik.vm.heapgrowthlimit)"
 adb install -r "$APK" >/dev/null && say "installiert"
+adb shell pm path android >/dev/null 2>&1 || say "WARNUNG: Paketdienst nach Neustart nicht bereit"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb logcat -c
 

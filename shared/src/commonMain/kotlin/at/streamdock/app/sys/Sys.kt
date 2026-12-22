@@ -29,6 +29,9 @@ expect fun secureRandomBytes(n: Int): ByteArray
 /** Anzahl der Prozessorkerne (für paralleles Aufbereiten großer Listen). */
 expect fun availableProcessors(): Int
 
+/** Obergrenze für den App-Speicher (JVM/Android: Java-Heap, z. B. 384 MB auf TV-Sticks); iOS: Long.MAX_VALUE. */
+expect fun maxHeapBytes(): Long
+
 /** Für blockierende Datei- und Netzzugriffe. */
 expect val ioDispatcher: CoroutineDispatcher
 

@@ -36,6 +36,8 @@ actual fun secureRandomBytes(n: Int): ByteArray = ByteArray(n).also { random.nex
 
 actual fun availableProcessors(): Int = Runtime.getRuntime().availableProcessors()
 
+actual fun maxHeapBytes(): Long = Runtime.getRuntime().maxMemory()
+
 actual val ioDispatcher: CoroutineDispatcher get() = Dispatchers.IO
 
 actual val fileSystem: FileSystem get() = FileSystem.SYSTEM

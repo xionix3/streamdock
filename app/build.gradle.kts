@@ -106,6 +106,8 @@ dependencies {
     implementation("sh.calvin.reorderable:reorderable:2.4.3")
     // „Gerät hinzufügen“: QR-Code scannen über die Google-Dienste (kein Kamera-Recht nötig)
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // play-services-base zieht sonst androidx.fragment 1.0.0 (Play Console: „SDK-Version veraltet“)
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
