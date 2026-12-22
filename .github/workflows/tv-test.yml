@@ -43,7 +43,7 @@ jobs:
       - name: Nachgemachter Anbieter
         run: |
           # Größe wie bei Patricks Anbieter (57.000 Live-Sender) plus Programm vom Sync-Server
-          nohup python3 scripts/fake-xtream.py 8080 "${{ inputs.live || '57000' }}" "${{ inputs.movies || '180000' }}" "${{ inputs.series || '40000' }}" "$RUNNER_TEMP/epg.json" > fake-xtream.log 2>&1 &
+          nohup python3 scripts/fake-xtream.py 8080 "${{ inputs.live || '90000' }}" "${{ inputs.movies || '320000' }}" "${{ inputs.series || '70000' }}" "$RUNNER_TEMP/epg.json" > fake-xtream.log 2>&1 &
           for i in $(seq 1 150); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
           head -4 fake-xtream.log
       - name: Emulator und Test
