@@ -1,0 +1,56 @@
+Simulator: iPhone 17 Pro Max (FE35E0E6-E9D0-43D9-B622-8DC82794E7D8) (Booted)  · macOS 26.7.3
+== 1. Anbieter eintragen und laden
+[laden] 15s: footprint 263 MB · RSS 345 MB
+[laden] 30s: footprint 304 MB · RSS 389 MB
+[laden] 45s: footprint 341 MB · RSS 426 MB
+[laden] 60s: footprint 411 MB · RSS 501 MB
+[laden] 75s: footprint 522 MB · RSS 626 MB
+[laden] 90s: footprint 516 MB · RSS 623 MB
+[laden] 105s: footprint 499 MB · RSS 570 MB
+[laden] 120s: footprint 498 MB · RSS 533 MB
+[laden] 135s: footprint 498 MB · RSS 491 MB
+[laden] 150s: footprint 498 MB · RSS 473 MB
+[laden] 165s: footprint 498 MB · RSS 467 MB
+[laden] 180s: footprint 498 MB · RSS 431 MB
+[laden] 195s: footprint 498 MB · RSS 456 MB
+[laden] 210s: footprint 498 MB · RSS 456 MB
+[laden] 225s: footprint 498 MB · RSS 452 MB
+[laden] 240s: footprint 498 MB · RSS 453 MB
+[laden] 255s: footprint 498 MB · RSS 453 MB
+[laden] 270s: footprint 498 MB · RSS 452 MB
+[laden] 285s: footprint 498 MB · RSS 450 MB
+[laden] 300s: footprint 498 MB · RSS 450 MB
+[laden] höchster RSS: 634 MB
+== 2. Neustart (Zwischenspeicher)
+[neustart] 15s: footprint 305 MB · RSS 463 MB
+[neustart] 30s: footprint 368 MB · RSS 526 MB
+[neustart] 45s: footprint 596 MB · RSS 757 MB
+[neustart] 60s: footprint 566 MB · RSS 733 MB
+[neustart] 75s: footprint 475 MB · RSS 643 MB
+[neustart] 90s: footprint 475 MB · RSS 642 MB
+[neustart] 105s: footprint 475 MB · RSS 642 MB
+[neustart] 120s: footprint 475 MB · RSS 642 MB
+[neustart] höchster RSS: 756 MB
+== 3. Sender aktualisieren
+[aktualisieren] 15s: footprint 300 MB · RSS 467 MB
+[aktualisieren] 30s: footprint 373 MB · RSS 541 MB
+[aktualisieren] 45s: footprint 429 MB · RSS 569 MB
+[aktualisieren] 60s: footprint 590 MB · RSS 754 MB
+[aktualisieren] 75s: footprint 520 MB · RSS 684 MB
+[aktualisieren] 90s: footprint 496 MB · RSS 660 MB
+[aktualisieren] 105s: footprint 496 MB · RSS 660 MB
+[aktualisieren] 120s: footprint 496 MB · RSS 660 MB
+[aktualisieren] 135s: footprint 496 MB · RSS 649 MB
+[aktualisieren] 150s: footprint 496 MB · RSS 649 MB
+[aktualisieren] 165s: footprint 496 MB · RSS 649 MB
+[aktualisieren] 180s: footprint 496 MB · RSS 649 MB
+[aktualisieren] 195s: footprint 496 MB · RSS 649 MB
+[aktualisieren] 210s: footprint 496 MB · RSS 649 MB
+[aktualisieren] 225s: footprint 496 MB · RSS 648 MB
+[aktualisieren] 240s: footprint 496 MB · RSS 648 MB
+[aktualisieren] 255s: footprint 496 MB · RSS 648 MB
+[aktualisieren] 270s: footprint 496 MB · RSS 648 MB
+[aktualisieren] 285s: footprint 496 MB · RSS 648 MB
+[aktualisieren] 300s: footprint 496 MB · RSS 638 MB
+[aktualisieren] höchster RSS: 753 MB
+ERGEBNIS: ok

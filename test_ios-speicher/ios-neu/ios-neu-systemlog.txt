@@ -1,0 +1,23 @@
+2026-12-22 08:36:17.782 Df StreamDock[23237:1060c] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-22 08:36:17.967 Df StreamDock[23237:105ca] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-22 08:36:18.585 Df StreamDock[23237:10612] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:36:18.752 E  StreamDock[23237:105ca] (libCoreFSCache.dylib) Errors found! Invalidating cache...
+2026-12-22 08:36:19.753 E  StreamDock[23237:105ca] (libCoreFSCache.dylib) Errors found! Invalidating cache...
+2026-12-22 08:36:22.953 Df StreamDock[23237:1060f] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:36:23.502 Df StreamDock[23237:1060f] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:36:24.709 Df StreamDock[23237:10611] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:36:24.729 Df StreamDock[23237:10611] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:36:44.626 Df StreamDock[23237:10612] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:36:48.252 Df StreamDock[23237:10610] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:41:22.541 Df StreamDock[23237:109c5] [com.apple.xpc:connection] [0x103615420] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 08:42:37.048 Df StreamDock[39445:19d6e] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-22 08:42:37.170 Df StreamDock[39445:19d46] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-22 08:44:41.287 Df StreamDock[46634:1daf3] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-22 08:44:41.382 Df StreamDock[46634:1dabb] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-22 08:44:41.656 Df StreamDock[46634:1daf4] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:44:41.741 Df StreamDock[46634:1daf8] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:44:41.749 Df StreamDock[46634:1daed] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:44:42.152 Df StreamDock[46634:1daf6] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:44:42.159 Df StreamDock[46634:1daed] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:44:44.665 Df StreamDock[46634:1daf9] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
+2026-12-22 08:44:44.669 Df StreamDock[46634:1daf4] [com.apple.securityd:SecError] SecTrustReportNetworkingAnalytics failed with error: -4
