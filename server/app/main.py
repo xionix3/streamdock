@@ -320,7 +320,7 @@ def health():
 
 @app.post("/api/v1/auth/login")
 def login(body: LoginIn, request: Request):
-    key = "%s|%s" % (body.username.lower(), request.client.host if request.client else "-")
+    key = "%s|%s" % (body.username.lower(), _client_ip(request) or "-")
     if throttle.blocked(key):
         raise HTTPException(429, "Zu viele Fehlversuche – bitte eine Minute warten")
     c = db.connect()
@@ -388,7 +388,7 @@ def pair_invite(u=Depends(current_user)):
 @app.post("/api/v1/auth/redeem")
 def pair_redeem(body: RedeemIn, request: Request):
     """Neues Gerät löst eine Einladung ein -> Sitzung wie nach der Anmeldung."""
-    key = "redeem|%s" % (request.client.host if request.client else "-")
+    key = "redeem|%s" % (_client_ip(request) or "-")
     if throttle.blocked(key):
         raise HTTPException(429, "Zu viele Fehlversuche – bitte eine Minute warten")
     code = _norm_code(body.code)
@@ -466,7 +466,7 @@ def pair_approve(body: PairCodeIn, request: Request, u=Depends(current_user)):
 @app.post("/api/v1/pair/login")
 def pair_login(body: PairLoginIn, request: Request):
     """Freigabe im Browser des Handys (ohne App): mit Benutzername und Passwort."""
-    key = "%s|%s" % (body.username.lower(), request.client.host if request.client else "-")
+    key = "%s|%s" % (body.username.lower(), _client_ip(request) or "-")
     if throttle.blocked(key):
         raise HTTPException(429, "Zu viele Fehlversuche – bitte eine Minute warten")
     c = db.connect()

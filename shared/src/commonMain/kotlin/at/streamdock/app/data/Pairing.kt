@@ -31,7 +31,16 @@ object Pairing {
     fun send(http: HttpClient, url: String, body: JSONObject): String {
         val u = Url.parse(url) ?: throw IllegalArgumentException("Das ist kein StreamDock-QR-Code")
         val target = "${u.scheme}://${u.host}:${if (u.port > 0) u.port else PORT}/pair"
-        http.execute("POST", target, body = body.toString(), contentType = "application/json", readTimeoutSeconds = 45).use { r ->
+        val r = try {
+            http.execute("POST", target, body = body.toString(), contentType = "application/json", readTimeoutSeconds = 45)
+        } catch (e: okio.IOException) {
+            // Häufigster Grund: Handy nicht im selben WLAN (mobile Daten, Gäste-WLAN, VPN) – statt „failed to connect …“
+            throw IllegalStateException(
+                "Keine Verbindung zum Gerät mit dem QR-Code. Handy und Gerät müssen im selben WLAN sein – " +
+                    "nicht über mobile Daten, kein Gäste-WLAN, kein VPN am Handy. Sonst am Gerät „Manuell anmelden“.",
+            )
+        }
+        r.use {
             val o = runCatching { JSONObject(r.text()) }.getOrElse { JSONObject() }
             if (!r.isSuccessful) throw IllegalStateException(o.optString("error").ifEmpty { "Gerät antwortet nicht (HTTP ${r.code})" })
             return o.optString("device").ifEmpty { "Gerät" }
