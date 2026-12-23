@@ -779,9 +779,17 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         stopPairing()
         val r = createPairServer(settings.deviceName) { p ->
             // Empfangs-Thread: anmelden (Netz), dann im Hintergrund übernehmen und abgleichen
-            val acc = when (p) {
-                is PairPayload.Invite -> repo.syncAnonymous(p.server).redeem(p.code).account
-                is PairPayload.Credentials -> repo.syncAnonymous(p.server).login(p.username, p.password).account
+            val acc = try {
+                when (p) {
+                    is PairPayload.Invite -> repo.syncAnonymous(p.server).redeem(p.code).account
+                    is PairPayload.Credentials -> repo.syncAnonymous(p.server).login(p.username, p.password).account
+                }
+            } catch (e: at.streamdock.app.data.SyncClient.HttpError) {
+                return@createPairServer e.message ?: "Anmeldung abgelehnt"   // Server erreicht, sagt aber nein
+            } catch (e: okio.IOException) {
+                // Antwort geht ans Handy: dieses Gerät kommt nicht zum Sync-Server (Adresse nur im Heimnetz gültig?)
+                return@createPairServer "Dieses Gerät erreicht den StreamDock-Server (${p.server}) nicht. " +
+                    "Am Handy unter Einstellungen die Server-Adresse prüfen – sie muss auch von hier aus erreichbar sein."
             }
             viewModelScope.launch(safe) {
                 applyLogin(acc)
