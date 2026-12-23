@@ -28,4 +28,9 @@ internal object IosShots {
 
     /** UI-Test (Review-Video, `-sdUiTest YES`): Bedienungshilfen-Baum immer aufbauen, damit XCTest die Elemente findet. */
     val uiTest: Boolean = d.boolForKey("sdUiTest")
+
+    /** Speichertest im Simulator (.github/workflows/ios-memtest.yml): `-sdXtream "url|user|pass"` trägt einen Anbieter ein
+     *  (wie sd_xtream auf Android), `-sdRefresh YES` lädt die Senderliste neu. */
+    val xtream: List<String>? = d.stringForKey("sdXtream")?.split('|')?.takeIf { it.size == 3 }
+    val refresh: Boolean = d.boolForKey("sdRefresh")
 }
