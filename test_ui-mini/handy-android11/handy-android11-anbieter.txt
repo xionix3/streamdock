@@ -18,3 +18,12 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
+GET get_short_epg 19
+STREAM 100001.ts
+GET get_short_epg 19
+STREAM 100001.ts
+STREAM 100001.ts
+STREAM 100000.ts
+GET get_short_epg 19
+STREAM 100000.ts
+STREAM 100000.ts
