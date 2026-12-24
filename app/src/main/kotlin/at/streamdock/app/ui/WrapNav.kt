@@ -14,9 +14,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -84,6 +86,23 @@ fun Modifier.wrapNav(nav: WrapNav?, index: Int, count: Int): Modifier = if (nav 
                 nav.jump(minOf(col, count - 1))
                 true
             } else false
+            else -> false
+        }
+    }
+}
+
+/**
+ * Fernbedienung bzw. Tastatur: ▲/▼ verlassen ein einzeiliges Eingabefeld. Sonst schluckt das Feld die Tasten
+ * (Cursor an Anfang/Ende) und man kommt am Fernseher nicht mehr in die Liste darunter.
+ */
+fun Modifier.dpadLeavesField(): Modifier = composed {
+    val focus = LocalFocusManager.current
+    onPreviewKeyEvent { ev ->
+        val k = ev.nativeKeyEvent
+        if (k.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+        when (k.keyCode) {
+            KeyEvent.KEYCODE_DPAD_DOWN -> focus.moveFocus(FocusDirection.Down)
+            KeyEvent.KEYCODE_DPAD_UP -> focus.moveFocus(FocusDirection.Up)
             else -> false
         }
     }

@@ -343,6 +343,6 @@ private fun QuickFilter(query: String, label: String, onChange: (String) -> Unit
             focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
             focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().dpadLeavesField(),
     )
 }

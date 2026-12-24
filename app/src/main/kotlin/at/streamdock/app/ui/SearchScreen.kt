@@ -111,7 +111,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                 focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
                 focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().dpadLeavesField(),
         )
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
