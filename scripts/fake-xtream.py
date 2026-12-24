@@ -4,7 +4,7 @@
     python3 scripts/fake-xtream.py 8080 20000 140000 40000 [epg.json]   # Port, Live, Filme, Serien[, Programm-Datei]
 
 Antwortet auf player_api.php (Anmeldung, Kategorien, Listen, Kurz-EPG). Namen, Kategorien und
-Bild-Adressen wie bei echten großen Anbietern; Bilder und Streams gibt es nicht (404).
+Bild-Adressen wie bei echten großen Anbietern; Bilder gibt es nicht (404), Streams nur mit STREAM_FILE (Testbild).
 """
 import json
 import os
@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 PORT, LIVE, MOVIES, SERIES = (int(a) for a in (sys.argv[1:5] + ["8080", "20000", "140000", "40000"][len(sys.argv[1:5]):])[:4])
 EPG_FILE = sys.argv[5] if len(sys.argv) > 5 else None
+STREAM = os.environ.get("STREAM_FILE")
 rnd = random.Random(7)
 WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
          "light last first secret story world life death city road girl boy home time dead lost black white red blue star "
@@ -63,11 +64,26 @@ def live():
     return out
 
 
+ARABIC, WIDE = "٠١٢٣٤٥٦٧٨٩", "０１２３４５６７８９"
+
+
+def vod_title(i):
+    # Wie bei großen arabischen/asiatischen Anbietern: Zahlen auch in anderen Ziffern (machte die Sortierung widersprüchlich)
+    k = rnd.randrange(4)   # zufällig, nicht nach Nummer (sonst hängt die Art an der Sprache der Kategorie)
+    if k == 0:
+        return "".join(rnd.choice(ARABIC) for _ in range(rnd.randint(1, 3))) + " " + title(2)
+    if k == 1:
+        return str(rnd.randint(1, 999)) + " " + title(2)
+    if k == 2:
+        return "".join(rnd.choice(WIDE) for _ in range(rnd.randint(1, 3))) + " " + title(2)
+    return title()
+
+
 def vod():
     out = []
     for i in range(MOVIES):
         c = VOD_CATS[i % len(VOD_CATS)]
-        out.append({"num": i + 1, "name": "%s - %s (%d)%s" % (c["category_name"][:2], title(), rnd.randint(1950, 2026), " [4K]" if i % 7 == 0 else ""),
+        out.append({"num": i + 1, "name": "%s - %s (%d)%s" % (c["category_name"][:2], vod_title(i), rnd.randint(1950, 2026), " [4K]" if i % 7 == 0 else ""),
                     "stream_type": "movie", "stream_id": 500000 + i, "stream_icon": logo(), "rating": "6.5", "rating_5based": 3.2,
                     "added": "1700000000", "category_id": c["category_id"], "container_extension": "mkv" if i % 3 else "mp4",
                     "custom_sid": "", "direct_source": ""})
@@ -124,6 +140,8 @@ print("Größen:", {k: "%.1f MB" % (len(v) / 1e6) for k, v in BODY.items() if le
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
+        if STREAM and (u.path.startswith("/live/") or u.path.startswith("/movie/")):
+            self.stream(); return
         if not u.path.endswith("player_api.php"):
             self.send_response(404); self.end_headers(); return
         action = parse_qs(u.query).get("action", [None])[0]
@@ -134,6 +152,24 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
         print("GET", action, len(body), flush=True)
+
+    def stream(self):
+        # Testbild mit Ton (STREAM_FILE, MPEG-TS) für jeden Sender und Film
+        size = os.path.getsize(STREAM)
+        self.send_response(200)
+        self.send_header("Content-Type", "video/mp2t")
+        self.send_header("Content-Length", str(size))
+        self.end_headers()
+        print("STREAM", self.path.rsplit("/", 1)[-1], flush=True)
+        try:
+            with open(STREAM, "rb") as f:
+                while True:
+                    b = f.read(188 * 700)
+                    if not b:
+                        break
+                    self.wfile.write(b)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def log_message(self, *a):
         pass

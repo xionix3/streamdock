@@ -142,7 +142,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
             itemsIndexed(results) { ri, hit ->
                 val c = hit.item
                 FocusItem(
-                    modifier = Modifier.wrapNav(wrap, ri, results.size),
+                    modifier = Modifier.wrapNav(if (selecting) null else wrap, ri, results.size),
                     selected = selecting && c.channel.uid in chosen,
                     onClick = {
                         if (selecting) { if (chosen.remove(c.channel.uid) == null) chosen[c.channel.uid] = c }
