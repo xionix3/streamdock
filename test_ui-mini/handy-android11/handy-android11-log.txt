@@ -1,0 +1,59 @@
+Gerät: sdk_gphone_x86_64 · Android 11
+installiert
+== 1. Start, Anbieter eintragen, laden
+== 2. Filme (fremde Ziffern in den Namen)
+OK     Filme ohne Sortierfehler
+== 3. Live-Liste rundherum
+Fokus am Anfang: 
+Fokus in der Liste: Kategorie|Alle|
+  ▲ 1: Kategorie|Alle|
+  ▲ 2: Kategorie|Alle|
+  ▲ 3: Kategorie|Alle|
+  ▲ 4: Kategorie|Alle|
+  ▲ 5: Kategorie|Alle|
+  ▲ 6: Kategorie|Alle|
+  ▲ 7: Kategorie|Alle|
+  ▲ 8: Kategorie|Alle|
+  ▲ 9: Kategorie|Alle|
+  ▲ 10: Kategorie|Alle|
+  ▲ 11: Kategorie|Alle|
+  ▲ 12: Kategorie|Alle|
+  ▲ 13: Kategorie|Alle|
+  ▲ 14: Kategorie|Alle|
+  ▲ 15: Kategorie|Alle|
+  ▲ 16: Kategorie|Alle|
+  → bleibt stehen: 1 · wiederholt sich alle 2 Schritte
+FEHLER Liste rundherum nach oben
+  ▼ 1: Kategorie|Alle|
+  ▼ 2: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 3: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 4: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 5: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 6: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 7: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 8: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 9: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 10: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 11: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 12: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 13: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 14: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 15: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  ▼ 16: Sender suchen …|AT: Water Waldrich Steinburgkaung Sport Light HD|
+  → bleibt stehen: 1 · wiederholt sich alle 0 Schritte
+FEHLER Liste rundherum nach unten
+== 4. Abspielen und kleines Bild
+vorne: .MainActivity · Ton: 0
+FEHLER Sender läuft nicht
+vorne: .MainActivity · Ton: 0
+FEHLER kleines Bild mit Ton
+  kleines Bild sichtbar (Text gefunden)
+== 5. Anderen Sender wählen
+vorne: .MainActivity · Ton: 0
+FEHLER anderer Sender
+FEHLER wieder klein
+== 6. Beenden über Zurück auf den Favoriten
+vorne: .NexusLauncherActivity · Ton: 0
+vorne: .NexusLauncherActivity · Ton: 0
+FEHLER Beenden des kleinen Bilds
+== Ergebnis: FEHLER
