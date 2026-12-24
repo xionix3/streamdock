@@ -62,6 +62,8 @@ class PlayerActivity : ComponentActivity() {
     private var isTv = false
     /** Steuerung per OK geöffnet: ▲/▼ bewegen dann den Fokus darin statt umzuschalten. */
     private var controllerByUser = false
+    /** Mit Zurück verlassen, Live-TV läuft im kleinen Bild in der App weiter. */
+    private var toMini = false
 
     private val listener = object : Player.Listener {
         override fun onVideoSizeChanged(videoSize: VideoSize) = updatePip()
@@ -71,6 +73,8 @@ class PlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        Playback.opening = false
+        Playback.mini = false
         if (Playback.items.isEmpty()) { finish(); return }
         isTv = isTvDevice(this)
 
@@ -127,6 +131,14 @@ class PlayerActivity : ComponentActivity() {
         val resume = running && (savedInstanceState != null || intent.getBooleanExtra(EXTRA_RESUME, false))
         if (resume) showInfo(current().title) else Playback.playCurrent()
         updatePip()
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Live-TV: klein mit Ton weiter, während man in der App einen anderen Sender sucht
+                toMini = current().live && player.playWhenReady && !inPip() && PlayerPrefs.mini(this@PlayerActivity)
+                if (toMini) Playback.mini = true
+                finish()
+            }
+        })
     }
 
     private fun attachCallbacks() {
@@ -141,6 +153,9 @@ class PlayerActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        Playback.opening = false
+        Playback.mini = false
+        toMini = false
         if (intent.getBooleanExtra(EXTRA_RESUME, false) && Playback.player?.currentMediaItem != null) return
         if (PlaybackQueue.items.isEmpty()) return
         Playback.playCurrent()
@@ -284,7 +299,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!::player.isInitialized || isChangingConfigurations) return
+        if (!::player.isInitialized || isChangingConfigurations || toMini) return
         // Gesperrter Bildschirm bzw. andere App: mit „Ton bei gesperrtem Bildschirm“ weiterspielen, sonst Pause
         if (!PlayerPrefs.backgroundAllowed(this) && player.playWhenReady) {
             player.playWhenReady = false
@@ -302,7 +317,8 @@ class PlayerActivity : ComponentActivity() {
             Playback.onEpg = null
             // Fenster wirklich zu (Zurück, kleines Fenster weggewischt) bzw. ohne Hintergrund-Wiedergabe: Schluss.
             // Hat Android nur das Fenster im Hintergrund abgebaut, läuft der Ton über den Dienst weiter.
-            if (isFinishing || !PlayerPrefs.backgroundAllowed(this)) Playback.stop(this)
+            // Mit Zurück ins kleine Bild: läuft in der App weiter (die beendet es selbst, wenn man sie verlässt).
+            if (!toMini && (isFinishing || !PlayerPrefs.backgroundAllowed(this))) Playback.stop(this)
         }
         super.onDestroy()
     }

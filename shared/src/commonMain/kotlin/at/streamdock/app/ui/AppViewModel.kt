@@ -317,6 +317,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     } catch (e: OutOfMemoryError) {
                         errors += "${p.name}: zu wenig Speicher beim Laden der Liste – die bisherige bleibt."
                     } catch (e: Exception) {
+                        if (e !is okio.IOException) {
+                            runCatching { platform.writeCrash("Abgefangener Fehler beim Laden (${p.name})", e) }
+                            sendCaughtNow()
+                        }
                         errors += "${p.name}: ${e.message ?: (e::class.simpleName ?: "Fehler")}"
                     }
                 }
@@ -330,6 +334,11 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 lowMemory(refresh = _state.value.catalog != null)
                 _state.update { it.copy(busy = false, status = null) }
             } catch (e: Exception) {
+                // Netzwerkfehler sind keine Programmfehler – alles andere soll im Fehlerprotokoll landen
+                if (e !is okio.IOException) {
+                    runCatching { platform.writeCrash("Abgefangener Fehler beim Laden", e) }
+                    sendCaughtNow()
+                }
                 _state.update { it.copy(busy = false, status = null, error = e.message ?: (e::class.simpleName ?: "Fehler")) }
             }
         }

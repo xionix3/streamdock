@@ -111,7 +111,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                 focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
                 focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().dpadLeavesField(),
         )
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
@@ -136,10 +136,13 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
             onAll = { results.forEach { chosen[it.item.channel.uid] = it.item } }, onDone = { selecting = false; chosen.clear() },
             everything = results.isNotEmpty() && results.all { it.item.channel.uid in chosen },
             onNone = { results.forEach { chosen.remove(it.item.channel.uid) } })
-        LazyColumn(contentPadding = ContentPadding) {
-            itemsIndexed(results) { _, hit ->
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val wrap = rememberWrapNav(listState)
+        LazyColumn(state = listState, contentPadding = ContentPadding) {
+            itemsIndexed(results) { ri, hit ->
                 val c = hit.item
                 FocusItem(
+                    modifier = Modifier.wrapNav(if (selecting) null else wrap, ri, results.size),
                     selected = selecting && c.channel.uid in chosen,
                     onClick = {
                         if (selecting) { if (chosen.remove(c.channel.uid) == null) chosen[c.channel.uid] = c }

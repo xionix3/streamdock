@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
+import at.streamdock.app.player.Playback
 import at.streamdock.core.MediaKind
 import kotlinx.coroutines.delay
 
@@ -92,6 +93,8 @@ fun AppRoot(vm: AppViewModel) {
     val screen = if (chosen in visibleScreens(s)) chosen else Screen.FAVORITES
     // Zurück-Taste: erst zu den Favoriten, dann App verlassen
     BackHandler(enabled = screen != Screen.FAVORITES) { chosen = Screen.FAVORITES }
+    // Kleines Bild läuft: Zurück auf den Favoriten beendet erst das, dann erst die App
+    BackHandler(enabled = Playback.mini && screen == Screen.FAVORITES) { Playback.stop(ctx) }
     var showReminders by remember { mutableStateOf(false) }
     // Link „Mit der StreamDock-App übernehmen“ von der Seite eines neuen Geräts
     s.pairRequest?.let { url -> AddDeviceDialog(vm, initial = url) { vm.clearPairRequest() } }
@@ -123,6 +126,7 @@ fun AppRoot(vm: AppViewModel) {
                     }
                 }
             }
+            if (Playback.mini) MiniPlayer(ui)
             DueReminderWatcher(s, vm)
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             CrashNotice(s, vm)
