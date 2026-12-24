@@ -115,7 +115,7 @@ say "vorne: $(top) · Ton: $(sound)"
 key KEYCODE_BACK; sleep 6; shot 5-klein
 say "vorne: $(top) · Ton: $(sound)"
 if [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -ge 1 ]; then ok "Zurück: Liste vorne, Ton läuft weiter (kleines Bild)"; else bad "kleines Bild mit Ton"; fi
-ui | grep -q "OK: groß\|text=\"$(echo "$first" | cut -d'|' -f1 | cut -c1-12)" && say "  kleines Bild sichtbar (Text gefunden)"
+ui | grep -q "OK = groß\|text=\"$(echo "$first" | cut -d'|' -f1 | cut -c1-12)" && say "  kleines Bild sichtbar (Text gefunden)"
 
 say "== 5. Anderen Sender wählen"
 key KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 12; shot 6-anderer-sender

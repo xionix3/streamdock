@@ -95,7 +95,7 @@ fun BoxScope.MiniPlayer(ui: UiInfo) {
                 }
             }
             Text(
-                if (ui.tv) "$title  ·  OK: groß" else title,
+                if (ui.tv) "OK = groß  ·  $title" else title,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
             )
