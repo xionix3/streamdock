@@ -255,7 +255,7 @@ fun Field(
             focusedLabelColor = Palette.Accent, cursorColor = Palette.Accent,
             focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text,
         ),
-        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp).dpadLeavesField(),
     )
 }
 

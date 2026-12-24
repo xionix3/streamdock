@@ -15,6 +15,7 @@ object CoreSpec {
         search(failures)
         m3u(failures)
         tokenizer(failures)
+        ordering(failures)
         smartList(failures)
         presets(failures)
         presetFile(File(specDir, "presets-dach.tsv"), failures)
@@ -292,6 +293,48 @@ object CoreSpec {
                 if (!ok) { out += "Rx \"$pat\" weicht ab bei \"$s\""; break }
             }
         }
+    }
+
+    /** Sortierungen müssen eine echte Ordnung sein (sonst TimSort: „Comparison method violates its general contract!“). */
+    private fun ordering(out: MutableList<String>) {
+        val rnd = kotlin.random.Random(11)
+        val chars = "0123456789ab :xz\u0661\u0662\u0663\uFF11".toCharArray()   // auch arabische und breite Ziffern
+        val keys = List(400) { String(CharArray(rnd.nextInt(0, 7)) { chars[rnd.nextInt(chars.size)] }) }
+        fun sgn(x: Int) = x.coerceIn(-1, 1)
+        val c = NaturalOrder::compareKeys
+        loop@ for (a in keys) for (b in keys) {
+            if (sgn(c(a, b)) != -sgn(c(b, a))) { out += "NaturalOrder nicht antisymmetrisch: \"$a\" / \"$b\""; break@loop }
+        }
+        repeat(200_000) {
+            val a = keys[rnd.nextInt(keys.size)]; val b = keys[rnd.nextInt(keys.size)]; val d = keys[rnd.nextInt(keys.size)]
+            if (c(a, b) < 0 && c(b, d) < 0 && c(a, d) >= 0) { out += "NaturalOrder nicht transitiv: \"$a\" < \"$b\" < \"$d\""; return@repeat }
+        }
+        // Wort-Ordnung der selbstaktualisierenden Listen
+        val words = listOf("4k", "5", "3", "10", "z", "a", "m", "2160p", "007", "7", "h265", "x")
+        val items = List(300) { i ->
+            val name = List(rnd.nextInt(1, 4)) { words[rnd.nextInt(words.size)] }.joinToString(" ")
+            Catalog.Indexer().index(Channel(streamId = "$i", name = name, kind = MediaKind.LIVE))
+        }
+        val o = SmartLists.NaturalOrder
+        repeat(100_000) {
+            val a = items[rnd.nextInt(items.size)]; val b = items[rnd.nextInt(items.size)]; val d = items[rnd.nextInt(items.size)]
+            if (o.compare(a, b) < 0 && o.compare(b, d) < 0 && o.compare(a, d) >= 0) {
+                out += "SmartLists.NaturalOrder nicht transitiv: ${a.norm.tokens} < ${b.norm.tokens} < ${d.norm.tokens}"; return@repeat
+            }
+        }
+        runCatching { (keys + keys.reversed() + keys.shuffled(rnd)).sortedWith(Comparator(c)) }.onFailure { out += "Sortieren: ${it.message}" }
+        // Filmliste wie bei großen Anbietern: arabische Ziffern, ASCII-Zahlen, lateinische und arabische Wörter gemischt
+        // (mit der alten Ordnung bricht das Sortieren hier sicher ab)
+        val ar = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"
+        val vocab = listOf("love", "man", "night", "\u0628\u064A\u062A", "\u062D\u0628")
+        val mix = List(20000) {
+            when (rnd.nextInt(3)) {
+                0 -> "AR - " + ar[rnd.nextInt(10)] + " " + vocab[rnd.nextInt(vocab.size)]
+                1 -> "AR - " + (10 + rnd.nextInt(990)) + " " + vocab[rnd.nextInt(vocab.size)]
+                else -> "AR - " + vocab[rnd.nextInt(vocab.size)] + " " + rnd.nextInt(99)
+            }
+        }
+        runCatching { NaturalOrder.sort(mix) { it } }.onFailure { out += "Filmliste sortieren: ${it.message}" }
     }
 
     @JvmStatic

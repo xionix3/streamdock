@@ -28,6 +28,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -41,6 +43,9 @@ object PlayerPrefs {
     fun setBackground(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("background", on).apply()
     fun pip(ctx: Context) = p(ctx).getBoolean("pip", true)
     fun setPip(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("pip", on).apply()
+    /** Zurück aus dem Player (Live-TV): klein mit Ton in der App weiterlaufen lassen (alle Geräte, auch TV). */
+    fun mini(ctx: Context) = p(ctx).getBoolean("mini", true)
+    fun setMini(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("mini", on).apply()
 
     /** Ton läuft weiter, wenn der Bildschirm gesperrt bzw. die App verlassen wird (nicht am Fernseher). */
     fun backgroundAllowed(ctx: Context) = !isTvDevice(ctx) && background(ctx)
@@ -77,6 +82,11 @@ object Playback {
     private const val BUFFERING_LIMIT_MS = 15_000L
     private const val FROZEN_LIMIT_MS = 12_000L
     private const val STABLE_MS = 30_000L
+
+    /** Läuft gerade im kleinen Bild in der App (nach Zurück aus dem Player, während man einen anderen Sender sucht). */
+    var mini by androidx.compose.runtime.mutableStateOf(false)
+    /** Die App öffnet gerade den Player – beim Verlassen des Hauptfensters deshalb nicht anhalten. */
+    @Volatile var opening = false
 
     /** Meldung für die Oberfläche (Text, Anzeigedauer in ms) – nur solange ein Fenster offen ist. */
     var onMessage: ((String, Long) -> Unit)? = null
@@ -303,6 +313,8 @@ object Playback {
 
     /** Wiedergabe ganz beenden: Player freigeben, Hintergrund-Dienst und Benachrichtigung weg. */
     fun stop(ctx: Context) {
+        mini = false
+        opening = false
         epgJob?.cancel()
         watchJob?.cancel()
         retryJob?.cancel()

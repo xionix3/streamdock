@@ -156,9 +156,12 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(if (ui.tv) 300.dp else 260.dp).fillMaxHeight()) {
                 SourceFilterRow(s, vm)
-                LazyColumn(contentPadding = ContentPadding) {
-                    items(cats, key = { it.key }) { c ->
-                        FocusItem(onClick = { selectedKey = c.key; query = "" }, selected = query.isBlank() && c.key == selected.key) {
+                val catState = rememberLazyListState()
+                val catWrap = rememberWrapNav(catState)
+                LazyColumn(state = catState, contentPadding = ContentPadding) {
+                    itemsIndexed(cats, key = { _, c -> c.key }) { ci, c ->
+                        FocusItem(onClick = { selectedKey = c.key; query = "" }, selected = query.isBlank() && c.key == selected.key,
+                            modifier = Modifier.wrapNav(catWrap, ci, cats.size)) {
                             TwoLines(c.name, if (s.multiSource && s.sourceFilter == null) s.sourceName(c.source) else null)
                             Text("${c.items.size}", color = LocalMuted(), fontSize = 13.sp)
                         }
@@ -226,9 +229,11 @@ private fun Items(
     if (kind == MediaKind.LIVE) {
         val state = rememberLazyListState()
         LaunchedEffect(cat.key) { state.scrollToItem(0) }
+        val wrap = rememberWrapNav(state)
         LazyColumn(state = state, contentPadding = ContentPadding) {
             itemsIndexed(cat.items) { i, c ->
-                FocusItem(onClick = { play(i) }, onLongClick = { onMenu(c) }, selected = marks?.containsKey(c.channel.uid) == true) {
+                FocusItem(onClick = { play(i) }, onLongClick = { onMenu(c) }, selected = marks?.containsKey(c.channel.uid) == true,
+                    modifier = Modifier.wrapNav(if (marks == null) wrap else null, i, cat.items.size)) {
                     if (marks != null) {
                         SdIcon(if (c.channel.uid in marks) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                             tint = if (c.channel.uid in marks) accentOrContent() else LocalMuted())
@@ -246,13 +251,15 @@ private fun Items(
     } else {
         val state = rememberLazyGridState()
         LaunchedEffect(cat.key) { state.scrollToItem(0) }
+        val wrap = rememberWrapNav(state)
         LazyVerticalGrid(
             columns = GridCells.Adaptive(ui.posterMin), state = state, contentPadding = ContentPadding,
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             itemsIndexed(cat.items) { i, c ->
                 val mark = when { marks == null -> ""; c.channel.uid in marks -> "✓ "; else -> "○ " }
-                PosterCard(mark + c.channel.name, c.channel.logo, vm.isFavorite(c), onClick = { play(i) }, onLongClick = { onMenu(c) })
+                PosterCard(mark + c.channel.name, c.channel.logo, vm.isFavorite(c), onClick = { play(i) }, onLongClick = { onMenu(c) },
+                    modifier = Modifier.wrapNav(if (marks == null) wrap else null, i, cat.items.size))
             }
         }
     }
@@ -336,6 +343,6 @@ private fun QuickFilter(query: String, label: String, onChange: (String) -> Unit
             focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
             focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().dpadLeavesField(),
     )
 }

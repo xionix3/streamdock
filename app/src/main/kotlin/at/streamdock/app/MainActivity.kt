@@ -9,6 +9,8 @@ import androidx.activity.viewModels
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlayerActions
+import at.streamdock.app.player.Playback
+import at.streamdock.app.player.PlayerPrefs
 import at.streamdock.app.reminders.Reminders
 import at.streamdock.app.ui.AppRoot
 import at.streamdock.app.ui.AppViewModel
@@ -47,6 +49,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         vm.onBackground()
+        // App verlassen (nicht in den Player gewechselt), während das kleine Bild läuft: ohne Ton im Hintergrund beenden
+        if (Playback.mini && !Playback.opening && !isChangingConfigurations && !PlayerPrefs.backgroundAllowed(this)) Playback.stop(this)
     }
 
     override fun onNewIntent(intent: Intent) {

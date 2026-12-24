@@ -59,10 +59,17 @@ class AndroidPlatform(private val app: Application) : Platform {
     override fun installUpdate(file: String): String? = UpdateInstaller.installApk(app, java.io.File(file))
 
     override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) {
+        // Läuft genau dieser Sender schon im kleinen Bild: nur groß machen, nicht neu verbinden
+        val same = at.streamdock.app.player.Playback.mini && at.streamdock.app.player.Playback.player?.currentMediaItem != null &&
+            items.getOrNull(index)?.let { it.url == at.streamdock.app.player.Playback.current()?.url } == true
         PlaybackQueue.items = items
         PlaybackQueue.index = index
         PlaybackQueue.playlists = playlists
-        app.startActivity(Intent(app, PlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        at.streamdock.app.player.Playback.opening = true
+        app.startActivity(
+            Intent(app, PlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(PlayerActivity.EXTRA_RESUME, same),
+        )
     }
 }
 

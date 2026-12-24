@@ -18,14 +18,10 @@ object SmartLists {
     object NaturalOrder : Comparator<IndexedChannel> {
         override fun compare(a: IndexedChannel, b: IndexedChannel): Int {
             val x = a.norm.tokens; val y = b.norm.tokens
+            // Jedes Wort mit derselben natürlichen Ordnung vergleichen. Früher wurden „4k“ und „5“ als gleich
+            // übersprungen, Zahlen numerisch, der Rest als Text – das ergab Kreise (4k < z, z < 5, 5 < 4k).
             for (i in 0 until minOf(x.size, y.size)) {
-                val p = x[i]; val q = y[i]
-                val c = if (p[0].isDigit() && q[0].isDigit()) {
-                    if (!p.all { it.isDigit() } || !q.all { it.isDigit() }) continue
-                    // beliebig lange Zahlen ohne BigInteger: führende Nullen weg, dann Länge, dann Ziffern
-                    val a = p.trimStart('0'); val b = q.trimStart('0')
-                    if (a.length != b.length) a.length.compareTo(b.length) else a.compareTo(b)
-                } else p.compareTo(q)
+                val c = at.streamdock.core.NaturalOrder.compareKeys(x[i], y[i])
                 if (c != 0) return c
             }
             return x.size.compareTo(y.size)
