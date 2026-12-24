@@ -323,6 +323,18 @@ object CoreSpec {
             }
         }
         runCatching { (keys + keys.reversed() + keys.shuffled(rnd)).sortedWith(Comparator(c)) }.onFailure { out += "Sortieren: ${it.message}" }
+        // Filmliste wie bei großen Anbietern: arabische Ziffern, ASCII-Zahlen, lateinische und arabische Wörter gemischt
+        // (mit der alten Ordnung bricht das Sortieren hier sicher ab)
+        val ar = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"
+        val vocab = listOf("love", "man", "night", "\u0628\u064A\u062A", "\u062D\u0628")
+        val mix = List(20000) {
+            when (rnd.nextInt(3)) {
+                0 -> "AR - " + ar[rnd.nextInt(10)] + " " + vocab[rnd.nextInt(vocab.size)]
+                1 -> "AR - " + (10 + rnd.nextInt(990)) + " " + vocab[rnd.nextInt(vocab.size)]
+                else -> "AR - " + vocab[rnd.nextInt(vocab.size)] + " " + rnd.nextInt(99)
+            }
+        }
+        runCatching { NaturalOrder.sort(mix) { it } }.onFailure { out += "Filmliste sortieren: ${it.message}" }
     }
 
     @JvmStatic

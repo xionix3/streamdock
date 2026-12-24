@@ -233,7 +233,7 @@ private fun Items(
         LazyColumn(state = state, contentPadding = ContentPadding) {
             itemsIndexed(cat.items) { i, c ->
                 FocusItem(onClick = { play(i) }, onLongClick = { onMenu(c) }, selected = marks?.containsKey(c.channel.uid) == true,
-                    modifier = Modifier.wrapNav(wrap, i, cat.items.size)) {
+                    modifier = Modifier.wrapNav(if (marks == null) wrap else null, i, cat.items.size)) {
                     if (marks != null) {
                         SdIcon(if (c.channel.uid in marks) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                             tint = if (c.channel.uid in marks) accentOrContent() else LocalMuted())
@@ -259,7 +259,7 @@ private fun Items(
             itemsIndexed(cat.items) { i, c ->
                 val mark = when { marks == null -> ""; c.channel.uid in marks -> "✓ "; else -> "○ " }
                 PosterCard(mark + c.channel.name, c.channel.logo, vm.isFavorite(c), onClick = { play(i) }, onLongClick = { onMenu(c) },
-                    modifier = Modifier.wrapNav(wrap, i, cat.items.size))
+                    modifier = Modifier.wrapNav(if (marks == null) wrap else null, i, cat.items.size))
             }
         }
     }

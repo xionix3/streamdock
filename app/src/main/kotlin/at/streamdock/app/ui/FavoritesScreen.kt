@@ -125,11 +125,17 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         Row(Modifier.fillMaxSize()) {
             val groupState = androidx.compose.foundation.lazy.rememberLazyListState()
             val groupWrap = rememberWrapNav(groupState)
+            // rundherum über die ganze Spalte: Gruppen, Smart-Listen, „Neue Gruppe“, Ausgeblendete, Gesperrt
+            val nG = listGroups.size
+            val nS = s.smartLists.size
+            val iHidden = nG + nS + 1
+            val iLocked = iHidden + (if (hiddenCount > 0) 1 else 0)
+            val total = iLocked + (if (locked > 0) 1 else 0)
             LazyColumn(Modifier.width(if (ui.tv) 280.dp else 240.dp).fillMaxHeight(), state = groupState, contentPadding = ContentPadding) {
                 itemsIndexed(listGroups, key = { _, g -> "g:$g" }) { gi, g ->
                     val count = s.favorites.count { it.group == g }
                     FocusItem(onClick = { selected = "g:$g" }, onLongClick = { groupMenu = "g:$g" }, selected = current == "g:$g",
-                        modifier = Modifier.wrapNav(groupWrap, gi, listGroups.size)) {
+                        modifier = Modifier.wrapNav(groupWrap, gi, total)) {
                         SdIcon(
                             when {
                                 g in s.hiddenGroups -> Icons.Rounded.VisibilityOff
@@ -144,29 +150,30 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
                         Text("$count", color = LocalMuted(), fontSize = 14.sp)
                     }
                 }
-                items(s.smartLists, key = { "s:${it.id}" }) { sl ->
-                    FocusItem(onClick = { selected = "s:${sl.id}" }, onLongClick = { groupMenu = "s:${sl.id}" }, selected = current == "s:${sl.id}") {
+                itemsIndexed(s.smartLists, key = { _, sl -> "s:${sl.id}" }) { si, sl ->
+                    FocusItem(onClick = { selected = "s:${sl.id}" }, onLongClick = { groupMenu = "s:${sl.id}" }, selected = current == "s:${sl.id}",
+                        modifier = Modifier.wrapNav(groupWrap, nG + si, total)) {
                         SdIcon(Icons.Rounded.Bolt, size = 20.dp, tint = Palette.Warn)
                         Spacer(Modifier.width(12.dp))
                         Text(sl.title, Modifier.weight(1f), maxLines = 1)
                     }
                 }
                 item {
-                    FocusItem(onClick = { newGroup = true }) {
+                    FocusItem(onClick = { newGroup = true }, modifier = Modifier.wrapNav(groupWrap, nG + nS, total)) {
                         SdIcon(Icons.Rounded.Add, size = 20.dp, tint = LocalMuted())
                         Spacer(Modifier.width(12.dp))
                         Text("Neue Gruppe", color = LocalMuted())
                     }
                 }
                 if (hiddenCount > 0) item {
-                    FocusItem(onClick = { showHidden = !showHidden }, selected = showHidden) {
+                    FocusItem(onClick = { showHidden = !showHidden }, selected = showHidden, modifier = Modifier.wrapNav(groupWrap, iHidden, total)) {
                         SdIcon(Icons.Rounded.VisibilityOff, size = 20.dp, tint = LocalMuted())
                         Spacer(Modifier.width(12.dp))
                         Text(if (showHidden) "Ausgeblendete verbergen" else "Ausgeblendete zeigen ($hiddenCount)", color = LocalMuted())
                     }
                 }
                 if (locked > 0) item {
-                    FocusItem(onClick = { unlock = true }) {
+                    FocusItem(onClick = { unlock = true }, modifier = Modifier.wrapNav(groupWrap, iLocked, total)) {
                         SdIcon(Icons.Rounded.Lock, size = 20.dp, tint = LocalMuted())
                         Spacer(Modifier.width(12.dp))
                         Text("Gesperrt ($locked) – freischalten", color = LocalMuted())
