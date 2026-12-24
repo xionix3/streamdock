@@ -29,10 +29,37 @@ start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null; }
 shot() { adb exec-out screencap -p > "$OUT-$1.png"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 1.5; done; }
 ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
-# Text des fokussierten Eintrags (Compose fasst die Texte eines Eintrags zusammen; sonst die Texte darunter)
+# Texte des fokussierten Eintrags und seiner Unterelemente (aus dem Oberflächenbaum)
 focus() {
-  ui | tr '>' '\n' | grep -A8 'focused="true"' | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -2 \
-    | sed 's/text="//; s/"$//' | tr '\n' '|'
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import sys, xml.etree.ElementTree as E
+try:
+    r = E.fromstring(sys.stdin.read())
+except Exception:
+    sys.exit()
+for n in r.iter("node"):
+    if n.get("focused") == "true":
+        t = [m.get("text") or m.get("content-desc") for m in n.iter("node")]
+        print("|".join(x for x in t if x)[:140])
+        break
+'
+}
+ime() { adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true"; }
+TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
+# In die Senderliste: am TV nach rechts, am Handy nach unten; Tastatur des Suchfelds wieder zu
+enter_list() {
+  local f i
+  for i in $(seq 1 10); do
+    f="$(focus)"; say "  Fokus: $f"
+    if ime; then key KEYCODE_BACK; key KEYCODE_DPAD_DOWN; continue; fi
+    case "$f" in
+      *": "*) return 0 ;;                       # Sendername „AT: …“
+      *suchen*) key KEYCODE_DPAD_DOWN ;;
+      *) if [ $TV = 1 ]; then key KEYCODE_DPAD_RIGHT; else key KEYCODE_DPAD_DOWN; fi ;;
+    esac
+  done
+  return 1
 }
 top() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "mResumedActivity|topResumedActivity" | grep -o "\.[A-Za-z]*Activity" | head -1; }
 # Spielt die App gerade Ton ab? (AudioTrack dieser App im Zustand „started“)
@@ -59,9 +86,7 @@ crashed && bad "Absturz/abgefangener Fehler bei Filmen"
 say "== 3. Live-Liste rundherum"
 start --es sd_screen LIVE; sleep 6
 say "Fokus am Anfang: $(focus)"
-# in die Senderliste (rechte Spalte) – am Handy gibt es nur eine Spalte
-key KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT
-say "Fokus in der Liste: $(focus)"
+enter_list && ok "Senderliste erreicht: $(focus)" || bad "Senderliste nicht erreicht"
 # Kategorie „Alle“ mit allen Testsendern: ▲ bzw. ▼ immer wieder drücken (frische Tastendrücke, kein Halten).
 # Rundherum heißt: der Fokus bleibt nie stehen und dieselben Sender kommen in festem Abstand wieder.
 cycles() {   # $1 = Taste, $2 = Name
