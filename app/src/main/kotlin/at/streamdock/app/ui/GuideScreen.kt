@@ -95,7 +95,7 @@ fun GuideScreen(s: UiState, vm: AppViewModel) {
                 focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
                 focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().dpadLeavesField(),
         )
         Spacer(Modifier.height(8.dp))
         if (query.isBlank()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
