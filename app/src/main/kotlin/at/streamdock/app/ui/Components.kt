@@ -408,9 +408,9 @@ fun initials(name: String): String {
 
 /** Kachel für Filme/Serien (Hochformat). */
 @Composable
-fun PosterCard(title: String, image: String?, favorite: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+fun PosterCard(title: String, image: String?, favorite: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
     Pressable(
-        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(12.dp),
+        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(12.dp), modifier = modifier,
         activeContainer = Palette.Accent, activeContent = Palette.OnAccent, focusScale = 1.05f,
     ) {
         Column(Modifier.fillMaxWidth().padding(4.dp)) {

@@ -123,10 +123,13 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         }
     } else {
         Row(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.width(if (ui.tv) 280.dp else 240.dp).fillMaxHeight(), contentPadding = ContentPadding) {
-                items(listGroups, key = { "g:$it" }) { g ->
+            val groupState = androidx.compose.foundation.lazy.rememberLazyListState()
+            val groupWrap = rememberWrapNav(groupState)
+            LazyColumn(Modifier.width(if (ui.tv) 280.dp else 240.dp).fillMaxHeight(), state = groupState, contentPadding = ContentPadding) {
+                itemsIndexed(listGroups, key = { _, g -> "g:$g" }) { gi, g ->
                     val count = s.favorites.count { it.group == g }
-                    FocusItem(onClick = { selected = "g:$g" }, onLongClick = { groupMenu = "g:$g" }, selected = current == "g:$g") {
+                    FocusItem(onClick = { selected = "g:$g" }, onLongClick = { groupMenu = "g:$g" }, selected = current == "g:$g",
+                        modifier = Modifier.wrapNav(groupWrap, gi, listGroups.size)) {
                         SdIcon(
                             when {
                                 g in s.hiddenGroups -> Icons.Rounded.VisibilityOff
@@ -287,14 +290,16 @@ private fun GroupContent(s: UiState, vm: AppViewModel, group: String, onMenu: (F
     }
     val shown = order.mapNotNull { byId[it] } + favs.filter { it.id !in order }
 
+    val wrap = rememberWrapNav(listState)
     LazyColumn(state = listState, contentPadding = ContentPadding) {
-        items(shown, key = { it.id }) { f ->
+        itemsIndexed(shown, key = { _, f -> f.id }) { fi, f ->
             val r = s.resolutions[f.id]
             val ch = r?.channel
             ReorderableItem(reorder, key = f.id, enabled = touch) { isDragging ->
                 val item = this
                 FocusItem(
-                    modifier = if (isDragging) Modifier.background(Palette.PanelHigh, RoundedCornerShape(12.dp)) else Modifier,
+                    modifier = (if (isDragging) Modifier.background(Palette.PanelHigh, RoundedCornerShape(12.dp)) else Modifier)
+                        .wrapNav(wrap, fi, shown.size),
                     onClick = {
                         val pairs = favs.mapNotNull { fv -> s.resolutions[fv.id]?.channel?.let { fv to it } }
                         val idx = pairs.indexOfFirst { it.first.id == f.id }
@@ -358,9 +363,11 @@ private fun SmartListContent(s: UiState, vm: AppViewModel, id: String) {
     if (!LocalUi.current.phone) Title(sl.title)
     Hint("Füllt sich automatisch mit allem, was zu „${sl.query}“ passt (${items.size}).")
     Spacer(Modifier.height(8.dp))
-    LazyColumn(contentPadding = ContentPadding) {
+    val smartState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val smartWrap = rememberWrapNav(smartState)
+    LazyColumn(state = smartState, contentPadding = ContentPadding) {
         itemsIndexed(items) { i, c ->
-            FocusItem(onClick = { vm.play(items, i) }) {
+            FocusItem(onClick = { vm.play(items, i) }, modifier = Modifier.wrapNav(smartWrap, i, items.size)) {
                 if (c.channel.kind == at.streamdock.core.MediaKind.LIVE) LiveRowContent(vm, c, c.channel.name, c.channel.categoryName, favorite = false)
                 else { Logo(c.channel.logo, c.channel.name); TwoLines(c.channel.name, c.channel.categoryName) }
             }

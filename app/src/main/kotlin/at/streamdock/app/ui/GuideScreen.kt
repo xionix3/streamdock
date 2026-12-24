@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -187,13 +188,15 @@ private fun GuideGrid(
                 }
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = ContentPadding) {
-            items(channels, key = { it.channel.uid }) { c ->
+        val guideState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val guideWrap = rememberWrapNav(guideState)
+        LazyColumn(Modifier.fillMaxSize(), state = guideState, contentPadding = ContentPadding) {
+            itemsIndexed(channels, key = { _, c -> c.channel.uid }) { gi, c ->
                 val entries = guide.forChannel(c.channel.uid)
                 Row(Modifier.fillMaxWidth().height(if (ui.phone) 66.dp else 60.dp).padding(vertical = 2.dp)) {
                     Pressable(
                         onClick = { vm.play(listOf(c), 0) },
-                        modifier = Modifier.width(nameWidth).fillMaxHeight(),
+                        modifier = Modifier.width(nameWidth).fillMaxHeight().wrapNav(guideWrap, gi, channels.size),
                         shape = RoundedCornerShape(8.dp), container = Palette.Panel, focusScale = 1f,
                     ) {
                         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {

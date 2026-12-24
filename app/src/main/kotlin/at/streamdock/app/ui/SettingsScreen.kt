@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
@@ -87,6 +88,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
     val isTv = remember { isTvDevice(ctx) }
     var background by remember { mutableStateOf(PlayerPrefs.background(ctx)) }
     var pip by remember { mutableStateOf(PlayerPrefs.pip(ctx)) }
+    var mini by remember { mutableStateOf(PlayerPrefs.mini(ctx)) }
     var unlockAdult by remember { mutableStateOf(false) }
     var pinSetup by remember { mutableStateOf(false) }
     var changePass by remember { mutableStateOf(false) }
@@ -271,6 +273,11 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
                     value = if (s.parentalPin != null) "festgelegt" else "keine",
                     icon = Icons.Rounded.Lock,
                 ) { pinSetup = true }
+                SettingRow(
+                    "Kleines Bild beim Zurückgehen",
+                    "Live-TV läuft nach Zurück aus dem Player klein mit Ton weiter, während du einen anderen Sender suchst",
+                    value = if (mini) "An" else "Aus", icon = Icons.Rounded.Tv,
+                ) { mini = !mini; PlayerPrefs.setMini(ctx, mini) }
                 if (!isTv) {
                     SettingRow(
                         "Ton bei gesperrtem Bildschirm",
