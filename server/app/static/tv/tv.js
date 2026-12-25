@@ -125,6 +125,8 @@
   }
 
   // ---------------------------------------------------------------- Liste (nur sichtbare Zeilen werden gezeichnet)
+  // gehaltene Taste (siehe keydown): Listen laufen dann nicht rundherum
+  var keyRepeat = false, lastKeyCode = 0, lastKeyAt = 0;
   function List(el, rowH, render, opts) {
     this.el = el; this.rowH = rowH; this.render = render; this.opts = opts || {};
     this.items = []; this.index = 0; this.top = 0; this.active = true;
@@ -187,6 +189,15 @@
     this.draw();
     this.moved();
     return true;
+  };
+  // Ein Schritt mit der Fernbedienung: ganz oben ▲ → letzter Eintrag, ganz unten ▼ → erster (wie in den Apps).
+  // Nur beim einzelnen Drücken – wer die Taste hält, bleibt oben bzw. unten stehen.
+  List.prototype.step = function (d) {
+    var last = this.items.length - 1;
+    if (keyRepeat || last < 1) { return this.move(d); }
+    if (d < 0 && this.index === 0) { return this.move(last); }
+    if (d > 0 && this.index === last) { return this.move(-last); }
+    return this.move(d);
   };
   List.prototype.page = function (d) { return this.move(d * this.rows); };
   List.prototype.moved = function () { if (this.opts.onMove) { this.opts.onMove(this.cur(), this.index); } };
@@ -334,8 +345,9 @@
     keys('', '', '', '', '▲▼ Bereich  ·  OK öffnen  ·  ▶ zurück');
   }
   function railKey(k) {
-    if (k === 'up') { S.railIdx = Math.max(0, S.railIdx - 1); drawRail(); }
-    else if (k === 'down') { S.railIdx = Math.min(RAIL.length - 1, S.railIdx + 1); drawRail(); }
+    var n = RAIL.length;
+    if (k === 'up') { S.railIdx = S.railIdx > 0 ? S.railIdx - 1 : (keyRepeat ? 0 : n - 1); drawRail(); }
+    else if (k === 'down') { S.railIdx = S.railIdx < n - 1 ? S.railIdx + 1 : (keyRepeat ? n - 1 : 0); drawRail(); }
     else if (k === 'ok') { openSection(RAIL[S.railIdx][0]); }
     else if (k === 'right' || k === 'back') { S.focus = S.railFrom || 'list'; drawRail(); focusChanged(); }
   }
@@ -527,7 +539,7 @@
   }
   function liveKey(k) {
     var l = L.list;
-    if (k === 'up') { l.move(-1); } else if (k === 'down') { l.move(1); }
+    if (k === 'up') { l.step(-1); } else if (k === 'down') { l.step(1); }
     else if (k === 'pgup') { l.page(-1); } else if (k === 'pgdn') { l.page(1); }
     else if (k === 'left') { if (S.gi > 0) { selectGroup(S.gi - 1); } else { railOpen(); } }
     else if (k === 'right') { if (S.gi < S.groups.length - 1) { selectGroup(S.gi + 1); } }
@@ -663,7 +675,7 @@
     if (k === 'blue') { allNone(); return; }
     if (k === 'menu') { if (f === 'chans' && L.chans.cur()) { channelMenu(L.chans.cur(), L.chans.items, L.chans.index, null); } return; }
     var l = f === 'cats' ? L.cats : f === 'chans' ? L.chans : L.acts;
-    if (k === 'up') { l.move(-1); } else if (k === 'down') { l.move(1); }
+    if (k === 'up') { l.step(-1); } else if (k === 'down') { l.step(1); }
     else if (k === 'pgup') { l.page(-1); } else if (k === 'pgdn') { l.page(1); }
     else if (k === 'left') { if (f === 'cats') { railOpen(); } else { allFocus(f === 'acts' ? 'chans' : 'cats'); } }
     else if (k === 'right') {
@@ -746,8 +758,8 @@
       return;
     }
     var l = f === 'results' ? L.res : L.acts;
-    if (k === 'up') { if (f === 'results' && l.index === 0) { searchFocus('input'); } else { l.move(-1); } }
-    else if (k === 'down') { l.move(1); }
+    if (k === 'up') { if (f === 'results' && l.index === 0) { searchFocus('input'); } else { l.step(-1); } }
+    else if (k === 'down') { l.step(1); }
     else if (k === 'pgup') { l.page(-1); } else if (k === 'pgdn') { l.page(1); }
     else if (k === 'left') { if (f === 'acts') { searchFocus('results'); } else { railOpen(); } }
     else if (k === 'right') { if (f === 'results') { searchFocus('acts'); } }
@@ -842,7 +854,7 @@
     keys('', '', '', '', 'OK = diesen Anbieter verwenden  ·  ◀ Seitenleiste');
   }
   function sourcesKey(k) {
-    if (k === 'up') { L.list.move(-1); } else if (k === 'down') { L.list.move(1); }
+    if (k === 'up') { L.list.step(-1); } else if (k === 'down') { L.list.step(1); }
     else if (k === 'ok') { useSource(L.list.cur()); }
     else if (k === 'left' || k === 'back') { railOpen(); }
   }
@@ -930,7 +942,7 @@
       else if (k === 'back') { closeModal(null); }
       return;
     }
-    if (k === 'up') { M.list.move(-1); } else if (k === 'down') { M.list.move(1); }
+    if (k === 'up') { M.list.step(-1); } else if (k === 'down') { M.list.step(1); }
     else if (k === 'pgup') { M.list.page(-1); } else if (k === 'pgdn') { M.list.page(1); }
     else if (k === 'ok') { closeModal(M.list.cur()); }
     else if (k === 'back' || k === 'left') { closeModal(null); }
@@ -1146,7 +1158,7 @@
   }
   function watchKey(k) {
     if (visible('olist')) {
-      if (k === 'up') { L.osd.move(-1); } else if (k === 'down') { L.osd.move(1); }
+      if (k === 'up') { L.osd.step(-1); } else if (k === 'down') { L.osd.step(1); }
       else if (k === 'pgup') { L.osd.page(-1); } else if (k === 'pgdn') { L.osd.page(1); }
       else if (k === 'ok') { var ch = L.osd.cur(); show('olist', false); if (ch) { play(ch, S.playList, L.osd.index); } }
       else if (k === 'back' || k === 'left') { show('olist', false); }
@@ -1370,6 +1382,9 @@
   }
   document.addEventListener('keydown', function (e) {
     var code = e.keyCode, k = KEYMAP[code], inInput = document.activeElement && document.activeElement.tagName === 'INPUT';
+    var now = Date.now();
+    keyRepeat = !!e.repeat || (code === lastKeyCode && now - lastKeyAt < 170);
+    lastKeyCode = code; lastKeyAt = now;
     // Im Textfeld: Buchstaben, Löschen und Cursor gehören dem Feld
     if (inInput && (code === 8 || code === 37 || code === 39 || (code >= 48 && code <= 90) || code === 32)) { return; }
     if (!k) { return; }
