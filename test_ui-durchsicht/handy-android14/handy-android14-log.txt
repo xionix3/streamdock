@@ -1,5 +1,6 @@
 Gerät: sdk_gphone64_x86_64 · Android 14
 installiert
+Benutzer-Nummer der App: 10192
 == 1. Start, Anbieter eintragen, laden
 == 2. Filme (fremde Ziffern in den Namen)
 OK     Filme ohne Sortierfehler
@@ -48,10 +49,11 @@ OK     Liste rundherum nach oben (oben → unten)
   → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
 OK     Liste rundherum nach unten (unten → oben)
 == 4. Abspielen und kleines Bild
-vorne: .PlayerActivity · Ton: 0
-FEHLER Sender läuft nicht
-vorne: .MainActivity · Ton: 0
-FEHLER kleines Bild mit Ton
+vorne: .PlayerActivity · Ton: 1
+OK     Sender läuft im Vollbild mit Ton
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 31 Farben
+OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 961–1128 (Leiste ab 1897)
   ▼ 3: EN: Sterrichia Star Neheit Nederia Ionst · 1134–1301 (Leiste ab 1897)
@@ -65,25 +67,28 @@ FEHLER kleines Bild mit Ton
   ▼ 11: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
 OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
-vorne: .PlayerActivity · Ton: 0
-FEHLER anderer Sender
-FEHLER wieder klein
-vorne: .PlayerActivity · Ton: 0 · Verbindungen vorher/nachher: 3/3
-FEHLER gleicher Sender wieder groß
-FEHLER nochmal klein
+vorne: .PlayerActivity · Ton: 1
+OK     anderer Sender groß mit Ton
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 31 Farben
+OK     wieder klein mit Bild und Ton
+vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
+OK     gleicher Sender: groß ohne neue Verbindung
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 24 Farben
+OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
-vorne: .PlayerActivity · Ton: 0
-FEHLER nächster Sender nach schnellem Umschalten
-FEHLER klein nach schnellem Umschalten
+vorne: .PlayerActivity · Ton: 1
+OK     nächster Sender läuft
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 31 Farben
+OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
 vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
-vorne: .MainActivity · Ton: 0
-FEHLER kleines Bild nach der Störung
-vorne: .MainActivity · Ton: 0
-FEHLER Ton weg beim Wechsel zu den Favoriten
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 26 Farben
+vorne: .MainActivity · Ton: 1
+OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
 OK     kleines Bild beendet, App bleibt offen
 == 9. Handy: App verlassen, Player wieder öffnen, Zurück
@@ -91,12 +96,13 @@ OK     kleines Bild beendet, App bleibt offen
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-vorne: .NexusLauncherActivity · Ton: 0
-vorne: .PlayerActivity · Ton: 0
-vorne: .MainActivity · Ton: 0
-FEHLER Zurück aus dem wieder geöffneten Player
+vorne: .NexusLauncherActivity · Ton: 1
+vorne: .PlayerActivity · Ton: 1
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 32 Farben
+OK     Zurück landet in der App mit kleinem Bild
 == 10. Handy: App aus den letzten Apps wischen
-Startbildschirm, Ton: 0
+Startbildschirm, Ton: 1
 Aufgabe 8 (Stapel 8) entfernt, Ton: 0
 OK     App weggewischt: Ton aus
-== Ergebnis: FEHLER
+== Ergebnis: bestanden

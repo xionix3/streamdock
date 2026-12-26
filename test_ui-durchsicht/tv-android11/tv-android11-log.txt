@@ -1,5 +1,6 @@
 Gerät: AOSP TV on x86 · Android 11
 installiert
+Benutzer-Nummer der App: 10076
 == 1. Start, Anbieter eintragen, laden
 == 2. Filme (fremde Ziffern in den Namen)
 OK     Filme ohne Sortierfehler
@@ -67,16 +68,16 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 31 Farben
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 29 Farben
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 38 Farben
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 42 Farben
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 27 Farben
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 28 Farben
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0

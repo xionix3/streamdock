@@ -1,0 +1,93 @@
+Gerät: AOSP TV on x86 · Android 13
+installiert
+Benutzer-Nummer der App: 10093
+== 1. Start, Anbieter eintragen, laden
+== 2. Filme (fremde Ziffern in den Namen)
+OK     Filme ohne Sortierfehler
+== 3. Live-Liste rundherum
+Fokus am Anfang: Favoriten
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Senderliste erreicht: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 1: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 2: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 4: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 6: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▲ 7: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
+  ▲ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
+  ▲ 9: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▲ 10: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 11: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 12: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 14: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 15: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 16: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach oben (oben → unten)
+  ▼ 1: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 2: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 4: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 5: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 6: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▼ 7: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▼ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
+  ▼ 9: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
+  ▼ 10: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▼ 11: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 12: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 14: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 15: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 16: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach unten (unten → oben)
+== 4. Abspielen und kleines Bild
+vorne: .PlayerActivity · Ton: 1
+OK     Sender läuft im Vollbild mit Ton
+vorne: .MainActivity · Ton: 1
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 25 Farben
+OK     Zurück: Liste vorne, kleines Bild mit Ton
+  ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 399–517 (Leiste ab 804)
+  ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 426–544 (Leiste ab 804)
+  ▼ 3: EN: Sterrichia Star Neheit Nederia Ionst · 426–544 (Leiste ab 804)
+  ▼ 4: ES: A Dream SD|Nr. 7 · ES| Waldellion Ho · 426–544 (Leiste ab 804)
+  ▼ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman W · 426–544 (Leiste ab 804)
+  ▼ 6: IT: Berwald Linorung Road Burgder Star|N · 426–544 (Leiste ab 804)
+  ▼ 7: NL: Nederia Mister Time Toachexsu In SD| · 426–544 (Leiste ab 804)
+  ▼ 8: PL: War Linrichder World Story SD|Nr. 9  · 495–613 (Leiste ab 804)
+  ▼ 9: TR: Richion Love Ellsu HEVC|Nr. 8 · TR|  · 619–737 (Leiste ab 804)
+  ▼ 10: AT: Water Waldrich Steinburgkaung Sport  · 275–393 (Leiste ab 804)
+  ▼ 11: CH: Night Exsu First Waldkaachion HD|Nr. · 399–517 (Leiste ab 804)
+OK     ausgewählter Sender nie verdeckt
+== 5. Anderen Sender wählen, denselben wieder groß
+vorne: .PlayerActivity · Ton: 1
+OK     anderer Sender groß mit Ton
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 29 Farben
+OK     wieder klein mit Bild und Ton
+vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
+OK     gleicher Sender: groß ohne neue Verbindung
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 39 Farben
+OK     nochmal klein mit Bild und Ton
+== 6. Schnell: Zurück und sofort den nächsten Sender
+vorne: .PlayerActivity · Ton: 1
+OK     nächster Sender läuft
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 37 Farben
+OK     danach wieder klein
+== 7. Gestörter Sender
+vorne: .PlayerActivity · Ton: 0
+vorne: .MainActivity · Ton: 0
+OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
+== 8. Beenden über Zurück auf den Favoriten
+vorne: .MainActivity · Ton: 1
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 42 Farben
+vorne: .MainActivity · Ton: 1
+OK     läuft auf der Favoriten-Seite weiter
+vorne: .MainActivity · Ton: 0
+OK     kleines Bild beendet, App bleibt offen
+== Ergebnis: bestanden

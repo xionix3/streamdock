@@ -1,2 +1,1 @@
-12-26 12:15:35.736   717   717 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
-12-26 12:15:37.695  3216  3216 I ExoPlayerImpl: Release ca5cdb6 [AndroidXMedia3/1.5.1] [generic_x86_64_arm64, sdk_gphone_x86_64, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+12-26 12:29:56.762  3308  3308 I ExoPlayerImpl: Release e20717b [AndroidXMedia3/1.5.1] [generic_x86_64_arm64, sdk_gphone_x86_64, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
