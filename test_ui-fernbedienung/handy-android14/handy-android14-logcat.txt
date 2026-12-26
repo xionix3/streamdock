@@ -1,0 +1,4 @@
+12-26 12:47:33.492  8408  8408 D AndroidRuntime: Shutting down VM
+12-26 12:47:37.565  1031  1031 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
+12-26 12:47:37.635  1031  1031 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
+12-26 12:47:39.816  2789  2789 I ExoPlayerImpl: Release 25fff6f [AndroidXMedia3/1.5.1] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
