@@ -29,6 +29,8 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,9 +86,39 @@ object Playback {
     private const val STABLE_MS = 30_000L
 
     /** Läuft gerade im kleinen Bild in der App (nach Zurück aus dem Player, während man einen anderen Sender sucht). */
-    var mini by androidx.compose.runtime.mutableStateOf(false)
+    var mini by mutableStateOf(false)
+        private set
+    /** Zählt bei jedem Wechsel ins kleine Bild hoch – die Ansicht dazu wird dann neu aufgebaut. */
+    var miniSeq by mutableIntStateOf(0)
+        private set
+    /** Name des laufenden Senders und eine Störung dazu (null = alles gut) – fürs kleine Bild. */
+    var nowPlaying by mutableStateOf("")
+        private set
+    var trouble by mutableStateOf<String?>(null)
+        private set
     /** Die App öffnet gerade den Player – beim Verlassen des Hauptfensters deshalb nicht anhalten. */
     @Volatile var opening = false
+    /**
+     * Fenster, das den Player gerade bedient. Android baut ein geschlossenes Fenster erst ab, wenn die App Zeit hat –
+     * auf langsamen Geräten nach dem Öffnen des nächsten. Das alte darf dem neuen dann nichts mehr abdrehen.
+     */
+    var window: Any? = null
+
+    fun showMini() { miniSeq++; mini = true }
+    fun hideMini() { mini = false }
+
+    /** Läuft oder lädt normal: kein Fehler und keine Warteschleife bis zum nächsten Verbindungsversuch. */
+    fun healthy(): Boolean {
+        val p = player ?: return false
+        return p.playerError == null && retryJob?.isActive != true &&
+            (p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING)
+    }
+
+    /** Störung melden: im Player als Einblendung, im kleinen Bild als zweite Zeile. */
+    private fun notice(item: PlayItem, text: String, ms: Long) {
+        trouble = text.substringBefore('\n')
+        onMessage?.invoke("${item.title}\n$text", ms)
+    }
 
     /** Meldung für die Oberfläche (Text, Anzeigedauer in ms) – nur solange ein Fenster offen ist. */
     var onMessage: ((String, Long) -> Unit)? = null
@@ -126,6 +158,7 @@ object Playback {
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = handleError(error)
             override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_READY) trouble = null
                 // Live-Stream „zu Ende“ heißt: Anbieter hat die Verbindung geschlossen
                 if (state == Player.STATE_ENDED && current()?.live == true && player?.playWhenReady == true) recover("Stream unterbrochen")
             }
@@ -151,6 +184,8 @@ object Playback {
         altIndex = 0
         urlRetries = 0
         rounds = 0
+        nowPlaying = item.title
+        trouble = null
         start(item, item.url)
         onChannelChanged?.invoke()
         loadEpg()
@@ -173,6 +208,7 @@ object Playback {
         PlaybackQueue.index = (index + delta).mod(items.size)
         retryJob?.cancel()
         zapJob?.cancel()
+        nowPlaying = current()?.title.orEmpty()
         onChannelChanged?.invoke()
         zapJob = scope.launch { delay(450); zapJob = null; playCurrent() }
         return true
@@ -222,13 +258,13 @@ object Playback {
                 urlRetries++
                 url = currentUrl ?: item.url
                 wait = if (urlRetries == 1) 300L else 2_000L
-                onMessage?.invoke("${item.title}\n$reason – verbinde neu …", 4000)
+                notice(item, "$reason – verbinde neu …", 4000)
             }
             altIndex < item.alternatives.size -> {
                 url = item.alternatives[altIndex++]
                 urlRetries = 0
                 wait = 0L
-                onMessage?.invoke("${item.title}\nQuelle gestört – versuche Alternative $altIndex …", 4000)
+                notice(item, "Quelle gestört – versuche Alternative $altIndex …", 4000)
             }
             else -> {
                 rounds++
@@ -236,7 +272,7 @@ object Playback {
                 urlRetries = 0
                 url = item.url
                 wait = (5_000L * rounds).coerceAtMost(30_000L)
-                onMessage?.invoke("${item.title}\nStream nicht erreichbar – neuer Versuch in ${wait / 1000} s" +
+                notice(item, "Stream nicht erreichbar – neuer Versuch in ${wait / 1000} s" +
                     if (items.size > 1) "\n▲/▼: anderer Sender" else "", wait.coerceAtLeast(6_000L))
             }
         }
@@ -277,11 +313,11 @@ object Playback {
         if (item.live) { recover("Verbindung unterbrochen (${e.errorCodeName.removePrefix("ERROR_CODE_")})"); return }
         if (altIndex < item.alternatives.size) {
             val url = item.alternatives[altIndex++]
-            onMessage?.invoke("${item.title}\nQuelle gestört – versuche Alternative $altIndex …", 4000)
+            notice(item, "Quelle gestört – versuche Alternative $altIndex …", 4000)
             start(item, url)
             return
         }
-        onMessage?.invoke("${item.title}\nStream nicht verfügbar (${e.errorCodeName})", 8000)
+        notice(item, "Stream nicht verfügbar (${e.errorCodeName})", 8000)
     }
 
     /** Jetzt/Danach holen – fürs Fenster und für Sperrbildschirm/Benachrichtigung. */
@@ -314,6 +350,7 @@ object Playback {
     /** Wiedergabe ganz beenden: Player freigeben, Hintergrund-Dienst und Benachrichtigung weg. */
     fun stop(ctx: Context) {
         mini = false
+        trouble = null
         opening = false
         epgJob?.cancel()
         watchJob?.cancel()

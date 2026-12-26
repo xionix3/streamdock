@@ -323,7 +323,7 @@ object CoreSpec {
             }
         }
         runCatching { (keys + keys.reversed() + keys.shuffled(rnd)).sortedWith(Comparator(c)) }.onFailure { out += "Sortieren: ${it.message}" }
-        // Filmliste wie bei Stream4ktv: arabische Ziffern, ASCII-Zahlen, lateinische und arabische Wörter gemischt
+        // Filmliste wie bei großen Anbietern: arabische Ziffern, ASCII-Zahlen, lateinische und arabische Wörter gemischt
         // (mit der alten Ordnung bricht das Sortieren hier sicher ab)
         val ar = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"
         val vocab = listOf("love", "man", "night", "\u0628\u064A\u062A", "\u062D\u0628")
