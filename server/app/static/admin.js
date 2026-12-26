@@ -1438,6 +1438,8 @@
     const st = r.status || {};
     const stateText = r.pending ? "Aktualisierung startet …" : st.state === "running" ? st.message
       : st.message ? st.message + (st.at ? " (" + fmtTime(st.at) + ")" : "") : "noch nicht geprüft";
+    // Aussetzer bei GitHub: normal und nach ein paar Minuten vorbei – rot erst, wenn er länger als eine Stunde dauert
+    const off = r.pending || st.state === "running" ? null : st.offline;
     $("srv").replaceChildren(
       el("div", { class: "stat" },
         el("div", {}, el("b", {}, r.version || "–"), "Version"),
@@ -1446,6 +1448,8 @@
       r.installed
         ? el("p", { class: st.state === "error" ? "msg err" : "muted" }, stateText)
         : el("p", { class: "msg err" }, "Selbst-Update ist noch nicht eingerichtet: einmal am Proxmox-Host „streamdock-sync-update“ ausführen – danach aktualisiert sich der Server selbst."),
+      ...(off ? [el("p", { class: off.at - off.since > 3600 ? "msg err" : "muted" },
+        off.message + (off.at - off.since > 3600 ? " seit " + fmtTime(off.since) : "") + " – nächster Versuch in ein paar Minuten")] : []),
     );
     // Stand auch oben im Kopf: Version, aktuell bzw. neue Version
     const head = "Version " + (r.version || "–") + (st.latest && st.latest !== r.version ? " · neu: " + st.latest + (r.auto && r.installed ? " (wird installiert)" : "")
@@ -1469,7 +1473,8 @@
         await new Promise((res) => setTimeout(res, 5000));
         const r = await loadServer().catch(() => null);
         if (r && !r.pending && r.status && r.status.state !== "running") {
-          msg("srv-msg", r.status.message, r.status.state !== "error");
+          const o = r.status.offline;
+          msg("srv-msg", o ? o.message : r.status.message, !o && r.status.state !== "error");
           break;
         }
       }

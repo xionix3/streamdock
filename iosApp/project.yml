@@ -6,6 +6,7 @@ options:
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
+  developmentLanguage: de
 settings:
   base:
     DEVELOPMENT_TEAM: D2LY2ZKN5Y
@@ -30,6 +31,10 @@ targets:
       path: iosApp/Info.plist
       properties:
         CFBundleDisplayName: StreamDock
+        # Die App gibt es nur auf Deutsch: sonst zeigt der App Store „Sprachen: Englisch“ und iOS englische Systemtexte
+        # (Einfügen, Teilen, AirPlay …) in der deutschen App
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true

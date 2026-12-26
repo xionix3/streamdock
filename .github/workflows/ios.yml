@@ -168,6 +168,10 @@ jobs:
           du -sh "$APP"
           if strings "$APP/StreamDock" | grep -q VLCMediaPlayer; then echo "VLC (weitere Formate) eingebunden"; else echo "::error::VLC fehlt in der App"; exit 1; fi
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          # Sprache Deutsch (sonst „Sprachen: Englisch“ im App Store und englische Systemtexte in der App)
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDevelopmentRegion' "$APP/Info.plist")" = de
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleLocalizations:0' "$APP/Info.plist")" = de
+          ls -d "$APP"/*.lproj 2>/dev/null || true
 
       - name: Schlüssel für App Store Connect bereitstellen
         id: asc

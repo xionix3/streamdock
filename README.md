@@ -37,14 +37,17 @@ Zahlen müssen immer exakt übereinstimmen: Aus „ORF 1“ wird nie „ORF 2“
 - **Live-TV-Player**: ▲/▼ bzw. CH± schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht zügig durch die Liste). Hängt der Stream, lädt er zu lange oder steht das Bild, verbindet die App selbst neu (dann andere Quellen desselben Senders, danach immer wieder).
 - Ein Design für Handy (untere Leiste), Tablet und TV (Seitenleiste); Bedienung per Touch und Fernbedienung.
 - **Handy/Tablet**: Ton läuft bei gesperrtem Bildschirm weiter (Pause und ⏮/⏭ zum Umschalten am Sperrbildschirm bzw. in der Benachrichtigung); Home-Taste bzw. Wischgeste während der Wiedergabe → kleines Fenster (Bild im Bild, ab Android 8). Beides in den Einstellungen abschaltbar.
+- **Kleines Bild**: Zurück aus einem laufenden Live-Sender lässt ihn unten klein mit Ton weiterlaufen, während du einen anderen suchst (abschaltbar).
+- **Fernbedienung**: Listen laufen rundherum – ganz oben ▲ springt zum letzten Eintrag, ganz unten ▼ zum ersten.
 
 ## Installieren
 
 | Gerät | Woher |
 |---|---|
-| Android, Google TV | Google Play (in Vorbereitung) oder `StreamDock.apk` aus den [Releases](https://github.com/xionix3/StreamDock/releases) |
-| Windows | Microsoft Store (in Vorbereitung) oder `StreamDock-Windows-Setup.msi` aus den Releases |
-| macOS (ab 12) | `StreamDock-macOS.dmg` aus den Releases (noch nicht von Apple beglaubigt: beim ersten Start Rechtsklick → Öffnen) |
+| Android, Google TV | `StreamDock.apk` aus den [Releases](https://github.com/xionix3/StreamDock/releases) (Google Play: geschlossener Test) |
+| iPhone, iPad (ab iOS 16) | [App Store](https://apps.apple.com/app/id6849516541) |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9NHJDT1TSDZ0) oder `StreamDock-Windows-Setup.msi` aus den Releases |
+| macOS (ab 12, Apple-Chip) | `StreamDock-macOS.dmg` aus den Releases (signiert und von Apple beglaubigt; Mac App Store in Prüfung) |
 | Linux | `StreamDock-Linux-amd64.deb` (`sudo apt install ./StreamDock-Linux-amd64.deb`, zieht libmpv mit) oder `StreamDock-Linux.tar.gz` |
 | Enigma2 (OpenPLi) | `StreamDock-enigma2.ipk`, siehe unten |
 | Sync-Server (Proxmox) | `streamdock-sync-proxmox.sh`, siehe unten |

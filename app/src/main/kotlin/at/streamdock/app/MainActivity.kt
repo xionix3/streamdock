@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import at.streamdock.app.data.PlayItem
@@ -23,7 +24,9 @@ class MainActivity : ComponentActivity() {
     private val vm: AppViewModel get() = holder.vm
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // Die App ist immer dunkel: helle Uhr/Akku-Symbole, auch wenn das Handy auf „hell“ steht (sonst schwarz auf schwarz)
+        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
         super.onCreate(savedInstanceState)
         handleShotIntent(intent)
         handlePlayIntent(intent)

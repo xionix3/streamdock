@@ -16,6 +16,10 @@ put CFBundleShortVersionString string "$VERSION"
 put CFBundleVersion string "$BUILD"
 put LSApplicationCategoryType string public.app-category.entertainment
 put ITSAppUsesNonExemptEncryption bool false
+# Nur Deutsch (sonst „Sprachen: Englisch“ im App Store)
+put CFBundleDevelopmentRegion string de
+pb 'Delete :CFBundleLocalizations' 2>/dev/null || true
+pb 'Add :CFBundleLocalizations array'; pb 'Add :CFBundleLocalizations:0 string de'
 test "$(pb 'Print :CFBundleIdentifier')" = "at.streamdock.app"
 
 cp "$MAC_PROFILE_FILE" "$APP/Contents/embedded.provisionprofile"
