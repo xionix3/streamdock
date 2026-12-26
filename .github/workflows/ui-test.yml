@@ -21,6 +21,7 @@ jobs:
       matrix:
         include:
           - { name: tv-android11, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { name: tv-android13, api: 33, target: android-tv, arch: x86, profile: tv_1080p }
           - { name: handy-android11, api: 30, target: google_apis, arch: x86_64, profile: pixel_6 }
           - { name: handy-android14, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
     steps:

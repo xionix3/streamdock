@@ -24,7 +24,8 @@ bad() { say "FEHLER $1"; fail=1; }
 say "Gerät: $(adb shell getprop ro.product.model) · Android $(adb shell getprop ro.build.version.release)"
 adb install -r "$APK" >/dev/null && say "installiert"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
-UID_APP="$(adb shell dumpsys package $P | grep -m1 -o 'userId=[0-9]*' | cut -d= -f2)"
+UID_APP="$(adb shell pm list packages -U $P | tr -d '\r' | grep -m1 -oE "package:$P uid:[0-9]+" | grep -oE '[0-9]+$')"
+say "Benutzer-Nummer der App: ${UID_APP:-?}"
 adb logcat -c
 
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null; }
