@@ -1,0 +1,102 @@
+Gerät: sdk_gphone64_x86_64 · Android 14
+installiert
+== 1. Start, Anbieter eintragen, laden
+== 2. Filme (fremde Ziffern in den Namen)
+OK     Filme ohne Sortierfehler
+== 3. Live-Liste rundherum
+Fokus am Anfang: 
+  Fokus: 
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Senderliste erreicht: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 1: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 2: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 4: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 6: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▲ 7: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
+  ▲ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
+  ▲ 9: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▲ 10: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 11: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 12: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 14: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 15: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 16: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach oben (oben → unten)
+  ▼ 1: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 2: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 4: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 5: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 6: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▼ 7: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▼ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
+  ▼ 9: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
+  ▼ 10: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▼ 11: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 12: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 14: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 15: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 16: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach unten (unten → oben)
+== 4. Abspielen und kleines Bild
+vorne: .PlayerActivity · Ton: 0
+FEHLER Sender läuft nicht
+vorne: .MainActivity · Ton: 0
+FEHLER kleines Bild mit Ton
+  ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
+  ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 961–1128 (Leiste ab 1897)
+  ▼ 3: EN: Sterrichia Star Neheit Nederia Ionst · 1134–1301 (Leiste ab 1897)
+  ▼ 4: ES: A Dream SD|Nr. 7 · ES| Waldellion Ho · 1307–1474 (Leiste ab 1897)
+  ▼ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman W · 1480–1647 (Leiste ab 1897)
+  ▼ 6: IT: Berwald Linorung Road Burgder Star|N · 1653–1820 (Leiste ab 1897)
+  ▼ 7: NL: Nederia Mister Time Toachexsu In SD| · 1711–1878 (Leiste ab 1897)
+  ▼ 8: PL: War Linrichder World Story SD|Nr. 9  · 1711–1878 (Leiste ab 1897)
+  ▼ 9: TR: Richion Love Ellsu HEVC|Nr. 8 · TR|  · 1711–1878 (Leiste ab 1897)
+  ▼ 10: AT: Water Waldrich Steinburgkaung Sport  · 615–782 (Leiste ab 1897)
+  ▼ 11: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
+OK     ausgewählter Sender nie verdeckt
+== 5. Anderen Sender wählen, denselben wieder groß
+vorne: .PlayerActivity · Ton: 0
+FEHLER anderer Sender
+FEHLER wieder klein
+vorne: .PlayerActivity · Ton: 0 · Verbindungen vorher/nachher: 3/3
+FEHLER gleicher Sender wieder groß
+FEHLER nochmal klein
+== 6. Schnell: Zurück und sofort den nächsten Sender
+vorne: .PlayerActivity · Ton: 0
+FEHLER nächster Sender nach schnellem Umschalten
+FEHLER klein nach schnellem Umschalten
+== 7. Gestörter Sender
+vorne: .PlayerActivity · Ton: 0
+vorne: .MainActivity · Ton: 0
+OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
+== 8. Beenden über Zurück auf den Favoriten
+vorne: .MainActivity · Ton: 0
+FEHLER kleines Bild nach der Störung
+vorne: .MainActivity · Ton: 0
+FEHLER Ton weg beim Wechsel zu den Favoriten
+vorne: .MainActivity · Ton: 0
+OK     kleines Bild beendet, App bleibt offen
+== 9. Handy: App verlassen, Player wieder öffnen, Zurück
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+vorne: .NexusLauncherActivity · Ton: 0
+vorne: .PlayerActivity · Ton: 0
+vorne: .MainActivity · Ton: 0
+FEHLER Zurück aus dem wieder geöffneten Player
+== 10. Handy: App aus den letzten Apps wischen
+Startbildschirm, Ton: 0
+Aufgabe 8 (Stapel 8) entfernt, Ton: 0
+OK     App weggewischt: Ton aus
+== Ergebnis: FEHLER
