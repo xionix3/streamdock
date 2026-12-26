@@ -1,8 +1,12 @@
 /* StreamDock im Browser des Fernsehers – entworfen für 1920x1080, wird auf die Fenstergröße skaliert. */
 html, body { margin: 0; padding: 0; background: #0d0f13; overflow: hidden; width: 100%; height: 100%; }
 body { font-family: "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; color: #eef0f3; }
-#root { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
-  background: radial-gradient(ellipse at 88% 4%, rgba(79,195,247,0.14), rgba(13,15,19,0) 55%), #0d0f13; overflow: hidden; }
+/* Hintergrund über das ganze Fenster: Lag er nur auf der 16:9-Fläche, sah man in Fenstern mit anderer Form deren Kante */
+#bg { position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at 88% 4%, rgba(79,195,247,0.14), rgba(13,15,19,0) 55%), #0d0f13; }
+/* Vollbild: rundherum schwarz wie die Balken im Bild */
+body.watching, body.watching #bg { background: #000; }
+#root { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
 .hidden { display: none !important; }
 .dim { color: #8e98a3; }
 .small { font-size: 22px; }

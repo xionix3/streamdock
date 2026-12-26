@@ -73,6 +73,8 @@ compose.desktop {
                 iconFile.set(project.file("icons/streamdock.icns"))
                 // macOS verlangt für die Version X.Y.Z mit X > 0
                 packageVersion = appVersion
+                // Nur Deutsch: sonst sind Systemmenüs und -dialoge in der App englisch
+                infoPlist { extraKeysRawXml = "<key>CFBundleLocalizations</key><array><string>de</string></array>" }
                 // Signieren/Beglaubigen: per Gradle-Eigenschaften aus der CI (compose.desktop.mac.sign …)
             }
             linux {
