@@ -282,12 +282,6 @@ def _session_user(token: str):
     return row
 
 
-def admin_user(u=Depends(current_user)):
-    if not u["is_admin"]:
-        raise HTTPException(403, "Nur für Administratoren")
-    return u
-
-
 def write_source(c, sid: str, body: SourceIn, owner_id: Optional[int], insert: bool) -> None:
     t = db.now()
     vals = (body.name.strip(), body.type, body.server.strip(), body.username.strip(), body.password, body.m3uUrl.strip())

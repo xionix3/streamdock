@@ -23,6 +23,31 @@ PY
   chown streamdock:streamdock "$STATUS" 2>/dev/null || true
   chmod 0640 "$STATUS" 2>/dev/null || true
 }
+# Ergebnis der Abfrage bei GitHub vermerken, ohne den letzten Stand zu überschreiben: checked "" = erreichbar,
+# checked "Text" = gerade nicht. Früher blieb nach einem kurzen Aussetzer „GitHub nicht erreichbar“ stehen, bis die
+# nächste Version kam – GitHub antwortet danach ja nur noch „304, nichts Neues“.
+checked() {
+  python3 - "$STATUS" "$1" "$CUR" <<'PY' || true
+import json, os, sys, time
+p, text, cur = sys.argv[1:4]
+now = int(time.time())
+try:
+    d = json.load(open(p))
+except (OSError, ValueError):
+    d = {"state": "", "message": "", "version": cur, "latest": "", "at": 0}
+if text:
+    d["offline"] = {"message": text, "since": (d.get("offline") or {}).get("since", now), "at": now}
+else:
+    d.pop("offline", None)
+    if d.get("state") == "ok":
+        d["at"] = now
+with open(p + ".tmp", "w") as fh:
+    json.dump(d, fh)
+os.replace(p + ".tmp", p)
+PY
+  chown streamdock:streamdock "$STATUS" 2>/dev/null || true
+  chmod 0640 "$STATUS" 2>/dev/null || true
+}
 auto=$(python3 - "${STREAMDOCK_DB:-$STATE/streamdock.db}" <<'PY'
 import sqlite3, sys
 try:
@@ -38,27 +63,16 @@ ETAG_FILE="$STATE/selfupdate.etag"
 ETAG=$(cat "$ETAG_FILE" 2>/dev/null || true)
 hdr=$(mktemp); body=$(mktemp)
 code=$(curl -sSL --max-time 30 ${ETAG:+-H "If-None-Match: $ETAG"} -D "$hdr" -o "$body" -w '%{http_code}' \
-  "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null || echo 000)
+  "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null) || true      # ohne Verbindung meldet curl selbst „000“
 if [ "$code" = 304 ] && [ "$manual" = 0 ] && [ -n "$CUR" ]; then   # nichts Neues: nur die Prüfzeit auffrischen
-  rm -f "$hdr" "$body"
-  python3 - "$STATUS" <<'PY' || true
-import json, os, sys, time
-p = sys.argv[1]
-d = json.load(open(p))
-if d.get("state") == "ok":
-    d["at"] = int(time.time())
-    with open(p + ".tmp", "w") as fh:
-        json.dump(d, fh)
-    os.replace(p + ".tmp", p)
-PY
-  exit 0
+  rm -f "$hdr" "$body"; checked ""; exit 0
 fi
 if [ "$code" != 200 ] && [ "$code" != 304 ]; then
-  rm -f "$hdr" "$body"; status error "GitHub nicht erreichbar (HTTP $code) – nächster Versuch beim nächsten Lauf"; exit 0
+  rm -f "$hdr" "$body"; checked "GitHub nicht erreichbar (HTTP $code)"; exit 0
 fi
 if [ "$code" = 304 ]; then   # von Hand angestoßen: ohne ETag noch einmal vollständig holen
   curl -fsSL --max-time 30 -D "$hdr" -o "$body" "https://api.github.com/repos/${REPO}/releases/latest" \
-    || { rm -f "$hdr" "$body"; status error "GitHub nicht erreichbar"; exit 0; }
+    || { rm -f "$hdr" "$body"; checked "GitHub nicht erreichbar"; exit 0; }
 fi
 info=$(cat "$body")
 NEW_ETAG=$(tr -d '\r' < "$hdr" | awk 'tolower($1)=="etag:" {sub(/^[^:]*: */, ""); print}' | tail -1)

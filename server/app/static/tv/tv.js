@@ -1127,6 +1127,7 @@
   var osdTimer = null;
   function watch(on) {
     S.watching = on;
+    document.body.className = on ? 'watching' : '';
     var v = $('video');
     if (S.playing) { v.className = on ? 'full' : 'preview'; }
     show('osd', on);
@@ -1360,7 +1361,9 @@
     while (t && !t.sdList) { t = t.parentNode; }
     if (t && t.sdList) { t.sdList.move(steps); return; }
     if (S.watching && !visible('olist')) { return; }     // im Vollbild nicht aus Versehen umschalten
+    keyRepeat = true;                                    // Drehen am Rad läuft wie eine gehaltene Taste nicht rundherum
     for (var i = 0; i < Math.abs(steps); i++) { handle(steps > 0 ? 'down' : 'up'); }
+    keyRepeat = false;
   }, { passive: false });
 
   function handle(k) {
