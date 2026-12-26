@@ -64,6 +64,8 @@ class PlayerActivity : ComponentActivity() {
     private var controllerByUser = false
     /** Mit Zurück verlassen, Live-TV läuft im kleinen Bild in der App weiter. */
     private var toMini = false
+    /** Aus der App geöffnet und seither nicht verlassen: Dann liegt sie direkt unter dem Player. */
+    private var overApp = false
 
     private val listener = object : Player.Listener {
         override fun onVideoSizeChanged(videoSize: VideoSize) = updatePip()
@@ -73,9 +75,11 @@ class PlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        overApp = Playback.opening
         Playback.opening = false
-        Playback.mini = false
+        Playback.hideMini()
         if (Playback.items.isEmpty()) { finish(); return }
+        Playback.window = this
         isTv = isTvDevice(this)
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
@@ -133,9 +137,19 @@ class PlayerActivity : ComponentActivity() {
         updatePip()
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // Live-TV: klein mit Ton weiter, während man in der App einen anderen Sender sucht
-                toMini = current().live && player.playWhenReady && !inPip() && PlayerPrefs.mini(this@PlayerActivity)
-                if (toMini) Playback.mini = true
+                // Live-TV: klein mit Ton weiter, während man in der App einen anderen Sender sucht (nicht, wenn er gestört ist)
+                toMini = current().live && player.playWhenReady && Playback.healthy() && !inPip() && PlayerPrefs.mini(this@PlayerActivity)
+                if (toMini) {
+                    Playback.showMini()
+                    // Über Benachrichtigung, letzte Apps oder kleines Fenster hergekommen: Unter dem Player liegt nicht die App,
+                    // sondern z. B. der Startbildschirm – der Ton liefe ohne Bild weiter. Dann die App selbst nach vorne holen.
+                    if (!overApp) runCatching {
+                        startActivity(
+                            Intent(this@PlayerActivity, at.streamdock.app.MainActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                        )
+                    }
+                }
                 finish()
             }
         })
@@ -153,8 +167,9 @@ class PlayerActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        overApp = Playback.opening
         Playback.opening = false
-        Playback.mini = false
+        Playback.hideMini()
         toMini = false
         if (intent.getBooleanExtra(EXTRA_RESUME, false) && Playback.player?.currentMediaItem != null) return
         if (PlaybackQueue.items.isEmpty()) return
@@ -245,6 +260,7 @@ class PlayerActivity : ComponentActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         if (isInPictureInPictureMode) {
+            overApp = false
             playerView.useController = false
             info.visibility = View.GONE
             pipButton.visibility = View.GONE
@@ -299,7 +315,8 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!::player.isInitialized || isChangingConfigurations || toMini) return
+        if (!isChangingConfigurations) overApp = false
+        if (!::player.isInitialized || isChangingConfigurations || toMini || Playback.window !== this) return
         // Gesperrter Bildschirm bzw. andere App: mit „Ton bei gesperrtem Bildschirm“ weiterspielen, sonst Pause
         if (!PlayerPrefs.backgroundAllowed(this) && player.playWhenReady) {
             player.playWhenReady = false
@@ -312,13 +329,17 @@ class PlayerActivity : ComponentActivity() {
         if (::player.isInitialized) {
             player.removeListener(listener)
             playerView.player = null
-            Playback.onMessage = null
-            Playback.onChannelChanged = null
-            Playback.onEpg = null
-            // Fenster wirklich zu (Zurück, kleines Fenster weggewischt) bzw. ohne Hintergrund-Wiedergabe: Schluss.
-            // Hat Android nur das Fenster im Hintergrund abgebaut, läuft der Ton über den Dienst weiter.
-            // Mit Zurück ins kleine Bild: läuft in der App weiter (die beendet es selbst, wenn man sie verlässt).
-            if (!toMini && (isFinishing || !PlayerPrefs.backgroundAllowed(this))) Playback.stop(this)
+            // Schon ein neues Player-Fenster offen (schnell den nächsten Sender gewählt): Das bedient den Player jetzt
+            if (Playback.window === this) {
+                Playback.window = null
+                Playback.onMessage = null
+                Playback.onChannelChanged = null
+                Playback.onEpg = null
+                // Fenster wirklich zu (Zurück, kleines Fenster weggewischt) bzw. ohne Hintergrund-Wiedergabe: Schluss.
+                // Hat Android nur das Fenster im Hintergrund abgebaut, läuft der Ton über den Dienst weiter.
+                // Mit Zurück ins kleine Bild: läuft in der App weiter (die beendet es selbst, wenn man sie verlässt).
+                if (!toMini && (isFinishing || !PlayerPrefs.backgroundAllowed(this))) Playback.stop(this)
+            }
         }
         super.onDestroy()
     }

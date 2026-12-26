@@ -137,9 +137,19 @@ if EPG_FILE:
 print("Größen:", {k: "%.1f MB" % (len(v) / 1e6) for k, v in BODY.items() if len(v) > 100000}, flush=True)
 
 
+BAD = False
+
+
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
+        global BAD
         u = urlparse(self.path)
+        if u.path == "/control":                     # Test: /control?bad=1 → alle Streams gestört (404), bad=0 → wieder gut
+            BAD = parse_qs(u.query).get("bad", ["0"])[0] == "1"
+            self.send_response(200); self.end_headers(); print("CONTROL bad=%s" % BAD, flush=True); return
+        if BAD and u.path.startswith("/live/"):
+            print("STREAM-GESTOERT", self.path.rsplit("/", 1)[-1], flush=True)
+            self.send_response(404); self.end_headers(); return
         if STREAM and (u.path.startswith("/live/") or u.path.startswith("/movie/")):
             self.stream(); return
         if not u.path.endswith("player_api.php"):
@@ -158,7 +168,8 @@ class H(BaseHTTPRequestHandler):
         size = os.path.getsize(STREAM)
         self.send_response(200)
         self.send_header("Content-Type", "video/mp2t")
-        self.send_header("Content-Length", str(size))
+        if not self.path.startswith("/live/"):       # Live hat wie beim echten Anbieter keine Länge (sonst sucht der Player das Ende)
+            self.send_header("Content-Length", str(size))
         self.end_headers()
         print("STREAM", self.path.rsplit("/", 1)[-1], flush=True)
         try:

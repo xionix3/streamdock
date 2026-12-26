@@ -106,6 +106,7 @@ fun AppRoot(vm: AppViewModel) {
             else -> UiKind.TABLET
         }
         val ui = UiInfo(kind)
+        val lowHeight = maxHeight < 500.dp          // Tastatur offen bzw. Handy quer: kleines Bild noch kleiner
         CompositionLocalProvider(LocalUi provides ui) {
             when {
                 s.playlists.isEmpty() && s.account == null -> Welcome(vm)
@@ -113,7 +114,8 @@ fun AppRoot(vm: AppViewModel) {
                     TopBar(screen, s, vm, showSettings = true, onBell = { showReminders = true }) { chosen = Screen.SETTINGS }
                     Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = ui.edge)) {
                         StatusBanner(s, vm)
-                        ScreenContent(screen, s, vm)
+                        Column(Modifier.weight(1f).fillMaxWidth()) { ScreenContent(screen, s, vm) }
+                        if (Playback.mini) MiniPlayer(ui, lowHeight)
                     }
                     BottomBar(screen, visibleScreens(s)) { chosen = it }
                 }
@@ -122,11 +124,11 @@ fun AppRoot(vm: AppViewModel) {
                     Column(Modifier.weight(1f).fillMaxHeight().padding(start = ui.edge, end = ui.edge, top = if (ui.tv) 20.dp else 8.dp)) {
                         TopBar(screen, s, vm, showSettings = false, onBell = { showReminders = true }) {}
                         StatusBanner(s, vm)
-                        ScreenContent(screen, s, vm)
+                        Column(Modifier.weight(1f).fillMaxWidth()) { ScreenContent(screen, s, vm) }
+                        if (Playback.mini) MiniPlayer(ui, lowHeight)
                     }
                 }
             }
-            if (Playback.mini) MiniPlayer(ui)
             DueReminderWatcher(s, vm)
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             CrashNotice(s, vm)

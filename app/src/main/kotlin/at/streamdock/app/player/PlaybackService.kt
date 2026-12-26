@@ -45,7 +45,8 @@ class PlaybackService : MediaSessionService() {
     /** Player aus den zuletzt verwendeten Apps gewischt (oder nichts läuft): Wiedergabe beenden. */
     override fun onTaskRemoved(rootIntent: Intent?) {
         val playerTask = rootIntent?.component?.className == PlayerActivity::class.java.name
-        if (playerTask || Playback.player?.isPlaying != true) {
+        // Das kleine Bild steckt im Hauptfenster: App weggewischt heißt dann auch Schluss mit dem Ton
+        if (playerTask || Playback.mini || Playback.player?.isPlaying != true) {
             Playback.stop(this)
             stopSelf()
         } else {
