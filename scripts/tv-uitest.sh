@@ -129,6 +129,22 @@ done
 shot 5-klein-liste
 [ $hidden = 0 ] && ok "ausgewählter Sender nie verdeckt" || bad "ausgewählter Sender unter dem kleinen Bild"
 
+if [ $TV = 1 ]; then
+  say "== 4b. Fernbedienung: kleines Bild erreichen und groß machen"
+  for i in $(seq 1 6); do key KEYCODE_DPAD_LEFT; f="$(focus)"; case "$f" in Live-TV*|Favoriten*|Suche*|Einstellungen*|Filme*|Serien*|TV-Programm*) break;; esac; done
+  for i in $(seq 1 8); do f="$(focus)"; [ "$f" = "Einstellungen" ] && break; key KEYCODE_DPAD_DOWN; done
+  say "  Seitenleiste: $f"
+  key KEYCODE_DPAD_RIGHT; f="$(focus)"; say "  nach ▶: $f"; shot 5-klein-fokus
+  if echo "$f" | grep -qE "$BAR"; then
+    n1=$(streams); key KEYCODE_DPAD_CENTER; sleep 6; n2=$(streams)
+    say "  vorne: $(top) · Ton: $(sound) · Verbindungen vorher/nachher: $n1/$n2"
+    [ "$(top)" = ".PlayerActivity" ] && [ "$n1" = "$n2" ] && ok "kleines Bild per Fernbedienung groß gemacht" || bad "kleines Bild per Fernbedienung"
+    key KEYCODE_BACK; sleep 5
+  else bad "kleines Bild mit der Fernbedienung nicht erreichbar"; fi
+  # zurück in die Senderliste
+  start --es sd_screen LIVE; sleep 3; enter_list >/dev/null; say "  wieder in der Liste: $(focus)"
+fi
+
 say "== 5. Anderen Sender wählen, denselben wieder groß"
 key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 12; shot 6-anderer-sender
 say "vorne: $(top) · Ton: $(sound)"
