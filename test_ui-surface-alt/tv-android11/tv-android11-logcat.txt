@@ -1,0 +1,40 @@
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at androidx.media3.datasource.DefaultHttpDataSource.open(DefaultHttpDataSource.java:401)
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at androidx.media3.datasource.DefaultDataSource.open(DefaultDataSource.java:275)
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:87)
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1085)
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:450)
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-27 07:30:05.679  2991  5401 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:923)
+12-27 07:30:11.554 11852 11852 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 07:30:11.555 11852 11852 I AndroidRuntime: Using default boot image
+12-27 07:30:11.555 11852 11852 I AndroidRuntime: Leaving lock profiling enabled
+12-27 07:30:11.591 11852 11852 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 07:30:12.608 11852 11852 D AndroidRuntime: Shutting down VM
+12-27 07:30:13.071 11870 11870 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 07:30:13.072 11870 11870 I AndroidRuntime: Using default boot image
+12-27 07:30:13.072 11870 11870 I AndroidRuntime: Leaving lock profiling enabled
+12-27 07:30:13.108 11870 11870 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 07:30:13.113 11870 11870 D AndroidRuntime: Shutting down VM
+12-27 07:30:25.095 12188 12188 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 07:30:25.096 12188 12188 I AndroidRuntime: Using default boot image
+12-27 07:30:25.096 12188 12188 I AndroidRuntime: Leaving lock profiling enabled
+12-27 07:30:25.151 12188 12188 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 07:30:25.186 12188 12188 D AndroidRuntime: Shutting down VM
+12-27 07:30:32.505 12400 12400 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 07:30:32.506 12400 12400 I AndroidRuntime: Using default boot image
+12-27 07:30:32.506 12400 12400 I AndroidRuntime: Leaving lock profiling enabled
+12-27 07:30:32.550 12400 12400 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 07:30:33.595 12400 12400 D AndroidRuntime: Shutting down VM
+12-27 07:30:34.234 12463 12463 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 07:30:34.238 12463 12463 I AndroidRuntime: Using default boot image
+12-27 07:30:34.238 12463 12463 I AndroidRuntime: Leaving lock profiling enabled
+12-27 07:30:34.342 12463 12463 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 07:30:34.349 12463 12463 D AndroidRuntime: Shutting down VM
+12-27 07:30:39.396 12615 12615 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 07:30:39.397 12615 12615 I AndroidRuntime: Using default boot image
+12-27 07:30:39.397 12615 12615 I AndroidRuntime: Leaving lock profiling enabled
+12-27 07:30:39.469 12615 12615 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 07:30:39.483  2991  2991 I ExoPlayerImpl: Release fe709f1 [AndroidXMedia3/1.5.1] [generic_x86, AOSP TV on x86, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-27 07:30:39.492 12615 12615 D AndroidRuntime: Shutting down VM
+12-27 07:30:39.492  2991  2991 W ExoPlayerImplInternal: Ignoring messages sent after release.
