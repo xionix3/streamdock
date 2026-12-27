@@ -3,7 +3,7 @@
 # (scripts/fake-xtream.py mit STREAM_FILE auf Port 8080):
 #   1. Filme öffnen – Namen mit arabischen und breiten Ziffern („Comparison method violates …“ darf nicht kommen)
 #   2. Live-Liste: ganz oben ▲ → letzter Eintrag, dann ▼ → wieder erster
-#   3. Sender abspielen, Zurück → kleines Bild mit Ton: Bild nicht schwarz, verdeckt keinen Eintrag der Liste
+#   3. Sender abspielen, Zurück → kleines Bild mit Ton: Bild nicht schwarz, läuft über eine eigene Videofläche, verdeckt keinen Eintrag
 #   4. denselben Sender wählen → groß ohne neue Verbindung; anderer Sender → groß; schnell umschalten
 #   5. gestörter Sender + Zurück → kein kleines Bild; Favoriten + Zurück → beendet, App läuft weiter
 #   6. Handy: Player nach Verlassen der App wieder geöffnet + Zurück → App mit kleinem Bild; App weggewischt → Ton aus
@@ -43,9 +43,16 @@ mini_ok() {
   bar="$(tree bounds "$BAR")" || { say "  keine Leiste mit kleinem Bild"; return 1; }
   read -r l t r b <<< "$bar"
   local h=$((b - t)) in; in=$((h / 12))
-  pic="$(python3 scripts/picture_check.py "$OUT-$1.png" $((l + in * 2)) $((t + in * 2)) $((l + h * 16 / 9 - in * 4)) $((b - in * 2)))" \
-    || { say "  Leiste $bar – Bild schwarz/leer ($pic)"; return 1; }
-  say "  Leiste $bar · Bild: $pic"
+  local box="$((l + in * 2)) $((t + in * 2)) $((l + h * 16 / 9 - in * 4)) $((b - in * 2))"
+  pic="$(python3 scripts/picture_check.py "$OUT-$1.png" $box)" || { say "  Leiste $bar – Bild schwarz/leer ($pic)"; return 1; }
+  # Das Videobild muss direkt auf den Schirm gehen (SurfaceView): Über den Grafikchip gezeichnet blieb es auf einem TV-Stick
+  # schwarz und riss den Rest der Oberfläche mit. Am Emulator sieht man das nicht, deshalb hier der Weg selbst.
+  adb shell dumpsys SurfaceFlinger --list 2>/dev/null | grep SurfaceView | grep -q MainActivity \
+    || { say "  kleines Bild läuft nicht über eine eigene Videofläche"; return 1; }
+  adb exec-out screencap -p > "$OUT-spaeter.png"
+  python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png" $box >/dev/null || { rm -f "$OUT-spaeter.png"; say "  kleines Bild steht"; return 1; }
+  rm -f "$OUT-spaeter.png"
+  say "  Leiste $bar · Bild: $pic · bewegt sich · eigene Videofläche"
 }
 ime() { adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true"; }
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1

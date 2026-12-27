@@ -1,6 +1,7 @@
 package at.streamdock.app
 
 import android.content.Intent
+import android.graphics.PixelFormat
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,6 +29,8 @@ class MainActivity : ComponentActivity() {
         val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
         super.onCreate(savedInstanceState)
+        // Fürs kleine Bild (SurfaceView): Sonst stellt Android das Fenster erst beim ersten Einblenden um, und es wird kurz schwarz
+        window.setFormat(PixelFormat.TRANSLUCENT)
         handleShotIntent(intent)
         handlePlayIntent(intent)
         handlePairIntent(intent)

@@ -52,7 +52,8 @@ private fun openFull(ctx: Context) {
 /**
  * Live-TV läuft nach Zurück aus dem Player klein mit Ton weiter, während man einen anderen Sender sucht.
  * Eigene Leiste unter dem Inhalt (nicht darüber): So bleibt die Liste bis zum letzten Eintrag sichtbar – als das Bild
- * noch über der Liste lag, verdeckte es am Fernseher genau die Sender, die man gerade durchging.
+ * noch über der Liste lag, verdeckte es am Fernseher genau die Sender, die man gerade durchging. Außerdem darf nichts über
+ * dem Bild liegen und es nicht durchscheinen: Es läuft als SurfaceView hinter dem Fenster (Grund in mini_player.xml).
  *
  * OK/Tippen: wieder groß · lange OK bzw. ✕: beenden · denselben Sender wählen: groß · anderen Sender wählen: der läuft groß.
  * Zurück auf der Favoriten-Seite beendet das kleine Bild ebenfalls (siehe AppRoot).
