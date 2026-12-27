@@ -1,12 +1,23 @@
-"""Ist im Bildausschnitt wirklich ein Fernsehbild (Testbild) oder nur Schwarz? picture_check.py <png> l t r b"""
+"""Ist im Bildausschnitt wirklich ein Fernsehbild (Testbild) oder nur Schwarz? picture_check.py <png> l t r b
+Bewegt es sich? picture_check.py --moved <png> <späteres png> l t r b"""
 import sys
 
 from PIL import Image
 
-im = Image.open(sys.argv[1]).convert("RGB")
-l, t, r, b = (int(x) for x in sys.argv[2:6])
-box = im.crop((l, t, r, b)).resize((64, 36))
-px = [box.getpixel((x, y)) for y in range(36) for x in range(64)]
+
+def crop(path, args):
+    l, t, r, b = (int(x) for x in args)
+    box = Image.open(path).convert("RGB").crop((l, t, r, b)).resize((64, 36))
+    return [box.getpixel((x, y)) for y in range(36) for x in range(64)]
+
+
+if sys.argv[1] == "--moved":
+    one, two = crop(sys.argv[2], sys.argv[4:8]), crop(sys.argv[3], sys.argv[4:8])
+    changed = sum(1 for p, q in zip(one, two) if max(abs(p[i] - q[i]) for i in range(3)) > 40) / len(one)
+    print("verändert %.1f %%" % (changed * 100))
+    sys.exit(0 if changed > 0.002 else 1)
+
+px = crop(sys.argv[1], sys.argv[2:6])
 bright = sum(1 for p in px if max(p) > 90) / len(px)
 colors = len({(p[0] // 64, p[1] // 64, p[2] // 64) for p in px})
 print("hell %.0f %% · %d Farben" % (bright * 100, colors))

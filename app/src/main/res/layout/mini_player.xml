@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kleines Bild in der App: TextureView, damit es sich wie normale Oberfläche zuschneiden und überlagern lässt -->
+<!--
+  Kleines Bild in der App: SurfaceView wie im großen Player, das Videobild geht am Grafikchip vorbei direkt auf den Schirm.
+  Mit TextureView (bis 1.2.321) muss der Grafikchip es in die Oberfläche zeichnen. Auf einem TV-Stick (Strong LEAP-NOVA-X)
+  scheiterte er daran: kleines Bild schwarz, und alles rechts und unterhalb davon wurde schwarz und flackerte.
+  Geht nur, weil nichts über dem Bild liegt (eigene Leiste, siehe MiniPlayer.kt).
+-->
 <androidx.media3.ui.PlayerView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -11,5 +16,5 @@
     app:resize_mode="fit"
     app:show_buffering="when_playing"
     app:shutter_background_color="#000000"
-    app:surface_type="texture_view"
+    app:surface_type="surface_view"
     app:use_controller="false" />
