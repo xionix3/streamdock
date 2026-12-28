@@ -10,7 +10,7 @@ final class AppTest: XCTestCase {
     private let out = ProcessInfo.processInfo.environment["OUT"] ?? "/tmp/ios-test"
     private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     private var nr = 0
-    private var bad = 0
+    private var errors = 0
 
     func testApp() throws {
         continueAfterFailure = true
@@ -54,8 +54,8 @@ final class AppTest: XCTestCase {
         pause(3)
         shot("live-quer")
         XCUIDevice.shared.orientation = .portrait
-        say(bad == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(bad))")
-        XCTAssertEqual(bad, 0)
+        say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))")
+        XCTAssertEqual(errors, 0)
     }
 
     // MARK: - Ablauf
@@ -232,7 +232,7 @@ final class AppTest: XCTestCase {
         if let h = FileHandle(forWritingAtPath: out + "/log.txt") { h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); h.closeFile() }
     }
     private func ok(_ s: String) { say("OK     " + s) }
-    private func bad(_ s: String) { bad += 1; say("FEHLER " + s) }
+    private func bad(_ s: String) { errors += 1; say("FEHLER " + s) }
     private func check(_ good: Bool, _ s: String) { good ? ok(s) : bad(s) }
     private func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
     private func until(_ seconds: Double, _ f: () -> Bool) -> Bool {

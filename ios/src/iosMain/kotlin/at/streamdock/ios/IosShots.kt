@@ -24,8 +24,8 @@ internal object IosShots {
     val query: String? = d.stringForKey("sdShotQuery")?.takeIf { it.isNotBlank() }
     /** CI-Prüfung im Simulator (`-sdShotPlay YES`): gleich den ersten Demo-Sender im Player starten. */
     val play: Boolean = d.boolForKey("sdShotPlay")
-    /** Store-Bilder mit der Demo. Mit eigenem Testanbieter ([xtream]) wählt [screen] nur den Bereich beim Start. */
-    val active: Boolean get() = screen != null && xtream == null
+    /** Store-Bilder mit der Demo. Mit eigenem Testanbieter ([xtream]) bzw. Konto ([login]) wählt [screen] nur den Bereich beim Start. */
+    val active: Boolean get() = screen != null && xtream == null && login == null
 
     /** UI-Test (Review-Video, `-sdUiTest YES`): Bedienungshilfen-Baum immer aufbauen, damit XCTest die Elemente findet. */
     val uiTest: Boolean = d.boolForKey("sdUiTest")
