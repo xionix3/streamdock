@@ -62,8 +62,8 @@ offen() { curl -s "http://127.0.0.1:8080/control?open=1"; }                 # ge
 # Bewegt sich das Bild im Vollbild? $1 = Name des Fotos (das zweite kommt gut 2 s später)
 bewegt() {
   shot "$1"
-  local r=1 m i                                        # bis zu drei Mal: Das Testbild bewegt sich an manchen Stellen kaum
-  for i in 1 2 3; do
+  local r=1 m i                                        # bis zu fünf Mal: Das Testbild bewegt sich an manchen Stellen kaum
+  for i in 1 2 3 4 5; do
     sleep 2; adb exec-out screencap -p > "$OUT-spaeter.png"
     m="$(python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png")" && { r=0; break; }
   done
