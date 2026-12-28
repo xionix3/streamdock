@@ -2026,6 +2026,17 @@ async def _too_big(_request: Request, _exc: OverflowError):
     return JSONResponse({"detail": "Ungültige Zahl"}, status_code=400)
 
 
+@app.exception_handler(sqlite3.OperationalError)
+async def _database(_request: Request, exc: sqlite3.OperationalError):
+    """Platte voll, Datenbank gerade gesperrt (Sicherung …): sagen, was los ist, statt „Internal Server Error“."""
+    log.error("Datenbank: %s", exc)
+    t = str(exc).lower()
+    text = ("Am StreamDock-Server ist kein Speicherplatz mehr frei – bitte dem Betreiber Bescheid geben" if "full" in t or "readonly" in t else
+            "Der StreamDock-Server ist gerade beschäftigt – bitte gleich nochmal versuchen" if "locked" in t or "busy" in t else
+            "Der StreamDock-Server hat ein Problem mit seiner Datenbank – bitte dem Betreiber Bescheid geben")
+    return JSONResponse({"detail": text}, status_code=503)
+
+
 @app.middleware("http")
 async def _ui_version(request: Request, call_next):
     # Die geöffnete Verwaltung merkt so, dass der Server inzwischen aktualisiert wurde (Seite neu laden)

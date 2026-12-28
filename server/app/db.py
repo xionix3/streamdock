@@ -134,6 +134,7 @@ CREATE TABLE IF NOT EXISTS user_data (
 """
 
 _lock = threading.Lock()
+_keeper = None
 _path = None
 
 
@@ -154,6 +155,13 @@ def init(path: str) -> None:
         migrate(c)
     finally:
         c.close()
+    # Eine Verbindung bleibt immer offen. Mit der letzten räumt SQLite seine Begleitdateien (-wal, -shm) weg und legt sie bei der
+    # nächsten neu an – auf einer vollen Platte ging dann nicht einmal mehr das Lesen (Anmelden, Senderlisten).
+    global _keeper
+    old, _keeper = _keeper, sqlite3.connect(path, check_same_thread=False)
+    _keeper.execute("SELECT count(*) FROM settings").fetchone()
+    if old is not None:
+        old.close()
 
 
 def migrate(c: sqlite3.Connection) -> None:
@@ -200,6 +208,7 @@ def connect() -> sqlite3.Connection:
     c = sqlite3.connect(_path, timeout=10, isolation_level=None)
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys = ON")
+    c.execute("PRAGMA journal_size_limit = 16777216")        # nach dem Einlesen des Programms wieder klein, nicht hunderte MB
     return c
 
 
@@ -208,13 +217,27 @@ class tx:
 
     def __enter__(self) -> sqlite3.Connection:
         _lock.acquire()
-        self.c = connect()
-        self.c.execute("BEGIN IMMEDIATE")
+        try:
+            self.c = connect()
+            try:
+                self.c.execute("BEGIN IMMEDIATE")
+            except BaseException:
+                self.c.close()
+                raise
+        except BaseException:
+            _lock.release()              # sonst hinge nach einer vollen Platte jedes weitere Schreiben bis zum Neustart
+            raise
         return self.c
 
     def __exit__(self, exc_type, exc, tb):
         try:
-            self.c.execute("ROLLBACK" if exc_type else "COMMIT")
+            if exc_type:
+                try:
+                    self.c.execute("ROLLBACK")
+                except sqlite3.Error:    # hat SQLite schon selbst gemacht (Platte voll) – es zählt der eigentliche Fehler
+                    pass
+            else:
+                self.c.execute("COMMIT")
         finally:
             self.c.close()
             _lock.release()

@@ -3,8 +3,10 @@ import hashlib
 import json
 import re
 import os
+import sqlite3
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -19,7 +21,7 @@ os.environ["STREAMDOCK_ABO"] = "0"          # Abo-Erinnerungen ebenso
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import abo, epg, main, picons, security, updates  # noqa: E402
+from app import abo, db, epg, main, picons, security, updates  # noqa: E402
 from app.security import totp_at  # noqa: E402
 from app import sdcore as _sdcore, tv as _tv  # noqa: E402
 
@@ -939,6 +941,39 @@ def run():
     p = security.NetworkPolicy("192.168.0.0/16", "10.9.9.9")
     check(p.client_ip("10.9.9.9", "8.8.8.8") == "8.8.8.8", "XFF vom Proxy")
     check(p.client_ip("192.168.1.5", "8.8.8.8") == "192.168.1.5", "XFF von Fremden ignoriert")
+
+    # Platte voll bzw. Datenbank gesperrt: verständliche Meldung, nichts bleibt hängen, danach geht es normal weiter
+    connect = db.connect
+
+    def no_room():
+        c = connect()
+        c.execute("PRAGMA max_page_count = %d" % c.execute("PRAGMA page_count").fetchone()[0])
+        return c
+
+    def locked():
+        raise sqlite3.OperationalError("database is locked")
+
+    def write(size):
+        with db.tx() as c:
+            c.execute("INSERT INTO settings (key, value) VALUES ('test_platte', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", ("x" * size,))
+
+    @main.app.get("/test-platte")
+    def _write_much():
+        write(3_000_000)
+        return {}
+
+    with TestClient(main.app, raise_server_exceptions=False) as web:
+        for broken, word in ((no_room, "Speicherplatz"), (locked, "beschäftigt")):
+            db.connect = broken
+            r = web.get("/test-platte")
+            check(r.status_code == 503 and word in r.json()["detail"], "Datenbankfehler: Meldung (%s %s)" % (r.status_code, r.text[:120]))
+            db.connect = connect
+            done = threading.Thread(target=write, args=(10,), daemon=True)
+            done.start()
+            done.join(5)
+            check(not done.is_alive(), "Datenbankfehler (%s): danach klemmt nichts" % word)
+        check(web.get("/test-platte").status_code == 200, "Platte wieder frei: Schreiben geht")
+    write(0)
 
     # Throttle
     t = security.Throttle(limit=2, lock_seconds=60)
