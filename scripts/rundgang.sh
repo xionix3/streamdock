@@ -89,5 +89,15 @@ adb shell settings put system font_scale 1.3; sleep 3
 for s in LIVE FAVORITES GUIDE SETTINGS MOVIES; do bereich $s 5; foto "gross-$s"; done
 bereich LIVE 3; lang ": .*(HD|4K|SD)" && { foto gross-menue; zurueck; }
 adb shell settings put system font_scale 1.0; sleep 2
+if [ $TV = 0 ]; then                                    # schmales Handy (320 dp breit) und Tablet (800 × 1280 dp), hochkant und quer
+  adb shell wm size 720x1520; adb shell wm density 360; sleep 6
+  for s in LIVE FAVORITES GUIDE SETTINGS MOVIES SEARCH; do bereich $s 5; foto "schmal-$s"; done
+  bereich LIVE 3; lang ": .*(HD|4K|SD)" && { foto schmal-menue; zurueck; }
+  adb shell wm size 1600x2560; adb shell wm density 320; sleep 6
+  for s in LIVE FAVORITES GUIDE SETTINGS MOVIES; do bereich $s 5; foto "tablet-$s"; done
+  adb shell settings put system user_rotation 1; sleep 4
+  for s in LIVE GUIDE MOVIES; do bereich $s 5; foto "tablet-quer-$s"; done
+  adb shell settings put system user_rotation 0; adb shell wm size reset; adb shell wm density reset; sleep 4
+fi
 c="$(adb logcat -d -b crash 2>/dev/null | grep -A14 "Process: $P")"; [ -n "$c" ] && { say "ABSTURZ:"; echo "$c" | tee -a "$LOG"; exit 1; }
 say "fertig: $nr Bilder"
