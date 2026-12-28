@@ -2,6 +2,10 @@
 
 package at.streamdock.app.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
@@ -66,14 +70,20 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     val ctx = LocalContext.current
     val ui = LocalUi.current
     val all = s.categories[kind].orEmpty()
+    // Angefangene Filme/Serien als eigene Kategorie gleich nach „Alle“
+    val known by vm.positions.collectAsStateWithLifecycle()
+    val resume = remember(known, s.catalog, s.adultHidden, s.sourceFilter, kind) {
+        if (kind == MediaKind.LIVE) emptyList() else vm.resumeItems(kind, known).filter { s.sourceFilter == null || it.channel.source == s.sourceFilter }
+    }
     // Anbieter-Filter: nur Kategorien dieses Anbieters, "Alle" entsprechend eingeschränkt
-    val cats = remember(all, s.sourceFilter) {
+    val cats = remember(all, s.sourceFilter, resume) {
         val f = s.sourceFilter
-        if (f == null) all
+        val shown = if (f == null) all
         else {
             val own = all.filter { it.source == f }
             if (own.size > 1) listOf(CategoryGroup("*", "Alle", null, own.flatMap { it.items })) + own else own
         }
+        if (resume.isEmpty() || shown.isEmpty()) shown else shown.take(1) + CategoryGroup("~weiter", "Weiterschauen", null, resume) + shown.drop(1)
     }
     var selectedKey by rememberSaveable(kind) { mutableStateOf<String?>(null) }
     var menuFor by remember { mutableStateOf<IndexedChannel?>(null) }
@@ -191,7 +201,9 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                     if (kind == MediaKind.SERIES) seriesFor = c else vm.play(selected.items, selected.items.indexOf(c))
                 })
                 if (kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = c })
+                if (kind == MediaKind.MOVIE && known[vm.resumeKey(c)]?.done == false) add("Von vorn abspielen" to { vm.forgetPosition(c); vm.play(listOf(c), 0) })
                 add("Zu Favoriten …" to { addFor = c })
+                if (kind != MediaKind.LIVE && vm.hasPosition(c, known)) add("Als nicht angesehen markieren" to { vm.forgetPosition(c) })
                 add("Mehrere auswählen …" to { selecting = true; chosen.clear(); chosen[c.channel.uid] = c })
             },
         ) { menuFor = null }
@@ -219,13 +231,14 @@ fun SelectionBar(count: Int, onAdd: () -> Unit, onAll: () -> Unit, onDone: () ->
             ActionButton("Fertig", primary = false, onClick = onDone)
         }
     }
-    if (LocalUi.current.phone) Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    // Neben der Kategorienliste ist auch am Fernseher zu wenig Platz für alles in einer Zeile
+    BoxWithConstraints { if (maxWidth < 560.dp) Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         text(Modifier.padding(bottom = 6.dp))
         buttons()
     } else Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         text(Modifier.weight(1f))
         buttons()
-    }
+    } }
 }
 
 @Composable
@@ -258,6 +271,7 @@ private fun Items(
         }
     } else {
         val state = rememberLazyGridState()
+        val known by vm.positions.collectAsStateWithLifecycle()
         LaunchedEffect(cat.key) { state.scrollToItem(0) }
         val wrap = rememberWrapNav(state)
         LazyVerticalGrid(
@@ -267,7 +281,8 @@ private fun Items(
             itemsIndexed(cat.items) { i, c ->
                 val mark = when { marks == null -> ""; c.channel.uid in marks -> "✓ "; else -> "○ " }
                 PosterCard(mark + c.channel.name, c.channel.logo, vm.isFavorite(c), onClick = { play(i) }, onLongClick = { onMenu(c) },
-                    modifier = Modifier.wrapNav(if (marks == null) wrap else null, i, cat.items.size))
+                    modifier = Modifier.wrapNav(if (marks == null) wrap else null, i, cat.items.size),
+                    seen = if (kind == MediaKind.MOVIE) known[vm.resumeKey(c)] else null)
             }
         }
     }
@@ -305,6 +320,7 @@ fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Un
     val ctx = LocalContext.current
     var episodes by remember { mutableStateOf<List<XtreamClient.Episode>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    val known by vm.positions.collectAsStateWithLifecycle()
     LaunchedEffect(series.channel.uid) {
         try {
             episodes = vm.loadEpisodes(series.channel)
@@ -318,12 +334,24 @@ fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Un
             error != null -> Hint(error ?: "", color = Palette.Error)
             list == null -> Hint("Episoden werden geladen …")
             list.isEmpty() -> Hint("Keine Episoden gefunden.")
-            else -> LazyColumn(Modifier.heightIn(max = 480.dp)) {
-                itemsIndexed(list) { i, e ->
-                    FocusItem(onClick = { onDismiss(); vm.playEpisodes(series.channel, list, i) }) {
-                        TwoLines("S${e.season} · E${e.number}", e.title)
+            else -> {
+                // Dort anfangen, wo man aufgehört hat: letzte Folge bzw. (ist die fertig) die nächste
+                val next = remember(list) { vm.nextEpisode(series.channel, list) }
+                val fr = remember { FocusRequester() }
+                LazyColumn(Modifier.heightIn(max = 480.dp), state = rememberLazyListState((next - 2).coerceAtLeast(0))) {
+                    itemsIndexed(list) { i, e ->
+                        val seen = known[vm.episodeKey(series.channel, e)]
+                        FocusItem(
+                            onClick = { onDismiss(); vm.playEpisodes(series.channel, list, i) }, selected = i == next && known.values.any { it.parent == series.channel.uid },
+                            modifier = if (i == next) Modifier.focusRequester(fr) else Modifier,
+                        ) {
+                            TwoLines("S${e.season} · E${e.number}", e.title)
+                            if (seen?.done == true) SdIcon(Icons.Rounded.CheckCircle, size = 18.dp, tint = accentOrContent(Palette.Ok))
+                            else seen?.left?.let { Text(it, fontSize = 13.sp, color = LocalMuted()) }
+                        }
                     }
                 }
+                LaunchedEffect(Unit) { delay(80); runCatching { fr.requestFocus() } }
             }
         }
     }

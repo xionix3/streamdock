@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,7 +42,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -63,6 +66,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick as semanticsClick
 import androidx.compose.ui.semantics.onLongClick as semanticsLongClick
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -78,6 +84,7 @@ import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
+import at.streamdock.app.data.Positions
 import coil.compose.AsyncImage
 import androidx.compose.material3.MaterialTheme as M3Theme
 import androidx.compose.material3.darkColorScheme as m3Dark
@@ -357,9 +364,16 @@ fun Title(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Hint(text: String, modifier: Modifier = Modifier, color: Color = Palette.Muted) {
-    Text(text, modifier = modifier, fontSize = 14.sp, color = color, lineHeight = 20.sp)
+fun Hint(text: String, modifier: Modifier = Modifier, color: Color = Palette.Muted, textAlign: TextAlign? = null) {
+    Text(text, modifier = modifier, fontSize = 14.sp, color = color, lineHeight = 20.sp, textAlign = textAlign)
 }
+
+/**
+ * Schriftgröße für Beschriftungen mit festem Platz (Leisten): wächst mit der am Gerät eingestellten Schriftgröße nur ein
+ * Stück mit – sonst wird aus „Programm“ mit großer Schrift „Program“.
+ */
+@Composable
+fun barText(size: Int): TextUnit = with(LocalDensity.current) { (size * fontScale.coerceIn(1f, 1.1f)).dp.toSp() }
 
 @Composable
 fun Badge(text: String, colorIn: Color) {
@@ -416,9 +430,12 @@ fun initials(name: String): String {
     return words.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "?" }
 }
 
-/** Kachel für Filme/Serien (Hochformat). */
+/** Kachel für Filme/Serien (Hochformat). [seen]: wie weit angesehen – Balken bzw. Häkchen, wenn fertig. */
 @Composable
-fun PosterCard(title: String, image: String?, favorite: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PosterCard(
+    title: String, image: String?, favorite: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier,
+    seen: Positions.Entry? = null,
+) {
     Pressable(
         onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(12.dp), modifier = modifier,
         activeContainer = Palette.Accent, activeContent = Palette.OnAccent, focusScale = 1.05f,
@@ -436,6 +453,15 @@ fun PosterCard(title: String, image: String?, favorite: Boolean, onClick: () -> 
                 if (favorite) {
                     Box(Modifier.align(Alignment.TopEnd).padding(6.dp).clip(CircleShape).background(Color(0xAA000000)).padding(4.dp)) {
                         SdIcon(Icons.Rounded.Star, size = 16.dp, tint = Palette.Warn)
+                    }
+                }
+                if (seen?.done == true) {
+                    Box(Modifier.align(Alignment.TopStart).padding(6.dp).clip(CircleShape).background(Color(0xAA000000)).padding(4.dp)) {
+                        SdIcon(Icons.Rounded.CheckCircle, size = 16.dp, tint = Palette.Ok)
+                    }
+                } else if (seen != null && seen.share > 0f) {
+                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(5.dp).background(Color(0xAA000000))) {
+                        Box(Modifier.fillMaxWidth(seen.share).fillMaxHeight().background(Palette.Accent))
                     }
                 }
             }
@@ -473,8 +499,10 @@ fun SettingRow(title: String, subtitle: String? = null, value: String? = null, i
 
 @Composable
 fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composable ColumnScope.() -> Unit = {}) {
+    // Handy quer: höher als der Platz – dann scrollen statt die Knöpfe unten abzuschneiden
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = 16.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(vertical = if (LocalConfiguration.current.screenHeightDp < 500) 12.dp else 40.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(72.dp).clip(CircleShape).background(Palette.Accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {

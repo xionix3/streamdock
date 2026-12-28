@@ -11,14 +11,17 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Rational
+import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.annotation.OptIn
@@ -34,11 +37,15 @@ import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.isTvDevice
+import kotlin.math.abs
+import kotlin.math.hypot
 
 /**
  * Vollbild-Player. Live: ▲/▼ bzw. CH+/CH− schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht
- * zügig durch die Liste), OK zeigt Infos, zweimal OK die Steuerung (dann bewegt ▲/▼ den Fokus darin),
- * lange OK / MENÜ / lange aufs Bild tippen: laufenden Sender zu Favoriten.
+ * zügig durch die Liste), ◀ zeigt die Senderliste ([ChannelList]), OK zeigt Infos, zweimal OK die Steuerung (dann bewegt
+ * ▲/▼ den Fokus darin), lange OK / MENÜ / lange aufs Bild tippen: laufenden Sender zu Favoriten.
+ * Am Handy: nach oben/unten wischen oder ⏮/⏭ schaltet um, die Liste öffnet der Knopf oben rechts.
+ * Filme und Folgen gehen dort weiter, wo man aufgehört hat; nach einer Folge kommt von selbst die nächste.
  * Hängt ein Stream, lädt zu lange oder steht das Bild, verbindet [Playback] neu (danach andere Quellen desselben Senders).
  *
  * Handy/Tablet: Home bzw. Wischgeste → kleines Fenster (Bild im Bild); gesperrter Bildschirm bzw. andere App →
@@ -56,7 +63,11 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var player: ExoPlayer
     private lateinit var playerView: PlayerView
     private lateinit var info: TextView
+    private lateinit var root: FrameLayout
     private lateinit var pipButton: ImageButton
+    private lateinit var listButton: ImageButton
+    /** Offene Senderliste. */
+    private var list: ChannelList? = null
     private val handler = Handler(Looper.getMainLooper())
     private val hideInfo = Runnable { info.visibility = View.GONE }
     private var pausedByStop = false
@@ -85,7 +96,7 @@ class PlayerActivity : ComponentActivity() {
         Playback.window = this
         isTv = isTvDevice(this)
 
-        val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         playerView = PlayerView(this).apply {
             useController = true
             controllerAutoShow = Playback.current()?.live != true     // Live: nicht von selbst einblenden
@@ -101,14 +112,21 @@ class PlayerActivity : ComponentActivity() {
             visibility = View.GONE
         }
         val d = resources.displayMetrics.density
-        pipButton = ImageButton(this).apply {
-            setImageResource(R.drawable.ic_pip)
+        fun button(icon: Int, label: String, onClick: () -> Unit) = ImageButton(this).apply {
+            setImageResource(icon)
             setBackgroundColor(0x660E1013)
             val pad = (12 * d).toInt()
             setPadding(pad, pad, pad, pad)
-            contentDescription = "Kleines Fenster"
+            contentDescription = label
             visibility = View.GONE
-            setOnClickListener { enterPip() }
+            setOnClickListener { onClick() }
+        }
+        pipButton = button(R.drawable.ic_pip, "Kleines Fenster") { enterPip() }
+        listButton = button(R.drawable.ic_list, "Senderliste") { openList() }
+        val top = LinearLayout(this).apply {
+            val gap = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (10 * d).toInt() }
+            addView(listButton, gap)
+            addView(pipButton, gap)
         }
         root.addView(playerView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(
@@ -117,7 +135,7 @@ class PlayerActivity : ComponentActivity() {
                 .apply { setMargins(48, 40, 48, 40) },
         )
         root.addView(
-            pipButton,
+            top,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END)
                 .apply { val m = (16 * d).toInt(); setMargins(m, m, m, m) },
         )
@@ -126,10 +144,11 @@ class PlayerActivity : ComponentActivity() {
         // Läuft schon (zurück aus der Benachrichtigung bzw. Fenster neu aufgebaut): nur anhängen, nicht neu starten
         val running = Playback.player?.currentMediaItem != null
         player = Playback.ensure(this)
-        playerView.player = player
+        playerView.player = SkipPlayer(player, deferred = true)
         playerView.setOnLongClickListener { addToFavorites(); true }
         playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
             pipButton.visibility = if (v == View.VISIBLE && pipAllowed() && !inPip()) View.VISIBLE else View.GONE
+            listButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.canZap()) View.VISIBLE else View.GONE
             if (v != View.VISIBLE) controllerByUser = false
         })
         player.addListener(listener)
@@ -140,6 +159,7 @@ class PlayerActivity : ComponentActivity() {
         updatePip()
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (closeList()) return
                 // Live-TV: klein mit Ton weiter, während man in der App einen anderen Sender sucht (nicht, wenn er gestört ist)
                 toMini = current().live && player.playWhenReady && Playback.healthy() && !inPip() && PlayerPrefs.mini(this@PlayerActivity)
                 if (toMini) {
@@ -162,9 +182,63 @@ class PlayerActivity : ComponentActivity() {
         Playback.onMessage = { text, ms -> showInfo(text, ms) }
         Playback.onChannelChanged = { liveMode(); showInfo(current().title); updatePip() }
         Playback.onEpg = { item, lines ->
-            if (item === Playback.current()) showInfo(item.title + "\n" + lines.joinToString("\n") + "\nLange OK / lange tippen: zu Favoriten", 6000)
+            val hint = if (isTv) (if (Playback.canZap()) "◀ Senderliste  ·  " else "") + "lange OK: zu Favoriten"
+            else (if (Playback.canZap()) "Wischen: anderer Sender  ·  " else "") + "lange tippen: zu Favoriten"
+            if (item === Playback.current() && list == null) showInfo(item.title + "\n" + lines.joinToString("\n") + "\n" + hint, 6000)
         }
         Playback.onReminder = ::remind
+        Playback.onFinished = { finish() }
+    }
+
+    // ------------------------------------------------ Senderliste
+    private fun openList() {
+        if (list != null || inPip()) return
+        if (!Playback.canZap()) { showInfo(current().title + "\nNur ein Sender in dieser Liste"); return }
+        playerView.hideController()
+        info.visibility = View.GONE
+        list = ChannelList(this, root, isTv, onPick = { i -> closeList(); Playback.zapTo(i) }, onIdle = { closeList() })
+    }
+
+    private fun closeList(): Boolean {
+        val l = list ?: return false
+        list = null
+        l.remove()
+        playerView.requestFocus()
+        return true
+    }
+
+    // ------------------------------------------------ Handy: nach oben/unten wischen schaltet um (wie am iPhone)
+    private val swipes by lazy {
+        GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
+                val d = resources.displayMetrics.density
+                val y = e1?.y ?: return false
+                val dy = e2.y - y
+                // Vom Rand aus gehört die Geste Android (Benachrichtigungen, Startbildschirm)
+                if (y < 40 * d || y > root.height - 40 * d) return false
+                if (abs(dy) < 70 * d || abs(dy) < 1.7f * abs(e2.x - e1.x)) return false
+                playerView.hideController()
+                return Playback.zapDeferred(if (dy < 0) +1 else -1)
+            }
+        })
+    }
+    private var touchAt = 0f to 0f
+    private var swiping = false
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (!::player.isInitialized || list != null || !Playback.canZap() || inPip()) return super.dispatchTouchEvent(ev)
+        swipes.onTouchEvent(ev)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { touchAt = ev.x to ev.y; swiping = false }
+            MotionEvent.ACTION_MOVE -> if (!swiping && hypot(ev.x - touchAt.first, ev.y - touchAt.second) > 24 * resources.displayMetrics.density) {
+                // Wischen ist kein Tippen: sonst ginge zusätzlich die Steuerung auf bzw. nach kurzem Halten die Favoriten-Auswahl
+                swiping = true
+                val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                super.dispatchTouchEvent(cancel)
+                cancel.recycle()
+            }
+        }
+        return if (swiping) true else super.dispatchTouchEvent(ev)
     }
 
     /**
@@ -241,8 +315,16 @@ class PlayerActivity : ComponentActivity() {
 
     /** Live: Steuerung nicht von selbst einblenden (sonst fängt sie nach Fehlern/beim Start ▲/▼ ab). */
     private fun liveMode() {
-        playerView.controllerAutoShow = !current().live
-        if (current().live && !controllerByUser) playerView.hideController()
+        val live = current().live
+        playerView.controllerAutoShow = !live
+        if (live && !controllerByUser) playerView.hideController()
+        // Live gibt es nichts zu spulen: nur Pause und ⏮/⏭ zum Umschalten zeigen, keine Zeit und keinen Balken
+        playerView.setShowRewindButton(!live)
+        playerView.setShowFastForwardButton(!live)
+        playerView.setShowPreviousButton(!live || Playback.canZap())
+        playerView.setShowNextButton(Playback.items.size > 1)
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_time)?.visibility = if (live) View.INVISIBLE else View.VISIBLE
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.alpha = if (live) 0f else 1f
     }
 
     private fun showInfo(text: String, ms: Long = 4000) {
@@ -296,6 +378,8 @@ class PlayerActivity : ComponentActivity() {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         if (isInPictureInPictureMode) {
             overApp = false
+            closeList()
+            listButton.visibility = View.GONE
             playerView.useController = false
             info.visibility = View.GONE
             pipButton.visibility = View.GONE
@@ -307,6 +391,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        list?.let { return if (it.key(event) { closeList() }) true else super.dispatchKeyEvent(event) }
         if (Playback.items.isNotEmpty() && current().live) {
             val center = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER
             if (event.action == KeyEvent.ACTION_DOWN && (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_BOOKMARK ||
@@ -330,6 +415,7 @@ class PlayerActivity : ComponentActivity() {
                 if (!Playback.zapDeferred(delta)) showInfo(current().title + "\nNur ein Sender in dieser Liste")
                 return true
             }
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !inController && Playback.canZap()) { openList(); return true }
             if (!playerView.isControllerFullyVisible && (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER)) {
                 if (info.visibility == View.VISIBLE) { controllerByUser = true; playerView.showController() }
                 else { showInfo(current().title); Playback.loadEpg() }
@@ -374,6 +460,7 @@ class PlayerActivity : ComponentActivity() {
                 Playback.onChannelChanged = null
                 Playback.onEpg = null
                 Playback.onReminder = null
+                Playback.onFinished = null
                 // Fenster wirklich zu (Zurück, kleines Fenster weggewischt) bzw. ohne Hintergrund-Wiedergabe: Schluss.
                 // Hat Android nur das Fenster im Hintergrund abgebaut, läuft der Ton über den Dienst weiter.
                 // Mit Zurück ins kleine Bild: läuft in der App weiter (die beendet es selbst, wenn man sie verlässt).

@@ -26,6 +26,7 @@ import at.streamdock.app.data.CrashLog
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.data.Positions
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.isTvDevice
 import kotlinx.coroutines.Dispatchers
@@ -80,6 +81,7 @@ object Playback {
     private var watchJob: Job? = null
     private var retryJob: Job? = null
     private var zapJob: Job? = null
+    private var ticks = 0
     private var urlRetries = 0
     private var rounds = 0
     private var bufferingSince = 0L
@@ -143,6 +145,8 @@ object Playback {
     var onChannelChanged: (() -> Unit)? = null
     /** Jetzt/Danach des laufenden Senders. */
     var onEpg: ((PlayItem, List<String>) -> Unit)? = null
+    /** Film bzw. letzte Folge zu Ende: Das Fenster schließt sich. */
+    var onFinished: (() -> Unit)? = null
     /** Fällige Erinnerung samt Aktion zum Umschalten; true = das Vollbild ist vorne und kümmert sich darum. */
     var onReminder: ((Reminder, () -> Unit) -> Boolean)? = null
 
@@ -150,6 +154,9 @@ object Playback {
     val index: Int get() = PlaybackQueue.index.coerceIn(0, (items.size - 1).coerceAtLeast(0))
     fun current(): PlayItem? = items.getOrNull(index)
     fun canZap() = items.size > 1 && current()?.live == true
+    /** Gibt es in dieser Richtung noch etwas? Sender gehen rundherum, Folgen nicht. */
+    fun canSkip(delta: Int) = if (current()?.live == true) canZap() else index + delta in items.indices
+    private fun positions() = (app as StreamDockApp).repo.positions
 
     fun ensure(ctx: Context): ExoPlayer {
         app = ctx.applicationContext
@@ -181,9 +188,14 @@ object Playback {
                 if (state == Player.STATE_READY) trouble = null
                 // Live-Stream „zu Ende“ heißt: Anbieter hat die Verbindung geschlossen
                 if (state == Player.STATE_ENDED && current()?.live == true && player?.playWhenReady == true) recover("Stream unterbrochen")
+                // Folge zu Ende: gleich die nächste. Film bzw. letzte Folge: zurück in die App
+                if (state == Player.STATE_ENDED && current()?.live == false) {
+                    notePosition(ended = true)
+                    if (!skip(+1)) onFinished?.invoke()
+                }
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (!playWhenReady) { pausedAt = SystemClock.elapsedRealtime(); return }
+                if (!playWhenReady) { pausedAt = SystemClock.elapsedRealtime(); notePosition(now = true); return }
                 // Live nach längerer Pause: neu verbinden statt alten Puffer abzuspielen (bzw. an der toten Verbindung zu hängen)
                 val item = current()
                 if (pausedAt > 0 && item?.live == true && SystemClock.elapsedRealtime() - pausedAt > 10_000) {
@@ -193,7 +205,7 @@ object Playback {
             }
         })
         watchJob?.cancel()
-        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState() } }
+        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState(); if (++ticks % 5 == 0 && player?.isPlaying == true) notePosition() } }
         return p
     }
 
@@ -204,6 +216,16 @@ object Playback {
         val v = p.videoFormat
         val picture = v?.let { " · ${it.width}×${it.height} ${it.sampleMimeType?.substringAfter('/')}" + if (ColorInfo.isTransferHdr(it.colorInfo)) " HDR" else "" }
         CrashLog.state(app, where + picture.orEmpty() + if (p.playWhenReady) "" else " · angehalten")
+    }
+
+    /** Stand von Film bzw. Folge merken (für „Weiterschauen“). */
+    private fun notePosition(ended: Boolean = false, now: Boolean = ended) {
+        val p = player ?: return
+        val item = current() ?: return
+        // Nur, wenn dieser Eintrag wirklich geladen ist – nicht gerade beim Wechsel zum nächsten
+        if (item.live || p.currentMediaItem?.mediaId != currentUrl) return
+        val dur = p.duration.takeIf { it != C.TIME_UNSET && it > 0 }?.div(1000) ?: 0L
+        positions().note(item, if (ended && dur > 0) dur else p.currentPosition / 1000, dur, last = index == items.lastIndex, now = now)
     }
 
     fun playCurrent() {
@@ -218,17 +240,27 @@ object Playback {
         nowPlaying = item.title
         trouble = null
         limit = null
-        start(item, item.url)
+        val from = positions().startAt(item)
+        start(item, item.url, from)
         onChannelChanged?.invoke()
+        if (from > 0) onMessage?.invoke("${item.title}\nWeiter ab ${Positions.clock(from)}  ·  ⏮ = von vorn", 7_000)
         loadEpg()
     }
 
-    /** Sofort umschalten (Sperrbildschirm, Benachrichtigung). */
-    fun zap(delta: Int): Boolean {
-        if (items.size < 2) return false
+    /** Sofort zum nächsten bzw. vorigen Sender oder zur nächsten bzw. vorigen Folge (Sperrbildschirm, Benachrichtigung, Ende einer Folge). */
+    fun skip(delta: Int): Boolean {
+        if (!canSkip(delta)) return false
+        notePosition(now = true)
         PlaybackQueue.index = (index + delta).mod(items.size)
         playCurrent()
         return true
+    }
+
+    /** Bestimmten Sender starten (Senderliste im Vollbild). Läuft er schon, bleibt alles, wie es ist. */
+    fun zapTo(i: Int) {
+        if (i !in items.indices || (i == index && !switching() && healthy())) return
+        PlaybackQueue.index = i
+        playCurrent()
     }
 
     /**
@@ -330,6 +362,7 @@ object Playback {
         val p = player ?: return
         freshOnReturn = switching()
         zapJob?.cancel()
+        notePosition(now = true)
         p.playWhenReady = false
         if (current()?.live != true) return
         retryJob?.cancel()
@@ -393,13 +426,14 @@ object Playback {
             .apply { item.logo?.takeIf { it.startsWith("http") }?.let { setArtworkUri(Uri.parse(it)) } }
             .build()
 
-    private fun start(item: PlayItem, url: String) {
+    private fun start(item: PlayItem, url: String, from: Long = 0) {
         val p = player ?: return
         currentUrl = url
         pausedAt = 0
         bufferingSince = 0; lastPos = -1; stableSince = 0; lastProgressAt = SystemClock.elapsedRealtime()
         lastFrames = -1; lastFrameAt = lastProgressAt
-        p.setMediaItem(MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null)).build())
+        val media = MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null)).build()
+        if (from > 0) p.setMediaItem(media, from * 1000) else p.setMediaItem(media)
         p.prepare()
         p.playWhenReady = true
     }
@@ -452,6 +486,7 @@ object Playback {
 
     /** Wiedergabe ganz beenden: Player freigeben, Hintergrund-Dienst und Benachrichtigung weg. */
     fun stop(ctx: Context) {
+        notePosition(now = true)
         mini = false
         trouble = null
         limit = null
@@ -468,28 +503,46 @@ object Playback {
     }
 }
 
-/** Für Sperrbildschirm, Benachrichtigung und Bild-im-Bild: ⏮/⏭ schalten bei Live-TV den Sender um. */
+/**
+ * ⏮/⏭ in der Steuerung im Bild, am Sperrbildschirm, in der Benachrichtigung und bei Bild-im-Bild: anderer Sender bzw. andere
+ * Folge. [deferred]: Sender erst starten, wenn kurz nichts mehr kommt (mehrmals schnell hintereinander gedrückt).
+ */
 @OptIn(UnstableApi::class)
-class ZapPlayer(player: Player) : ForwardingPlayer(player) {
-    private val zapCommands = intArrayOf(
-        Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,
-        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-    )
-
-    override fun getAvailableCommands(): Player.Commands {
-        val c = super.getAvailableCommands()
-        return if (Playback.canZap()) c.buildUpon().addAll(*zapCommands).build() else c
+class SkipPlayer(player: Player, private val deferred: Boolean = false) : ForwardingPlayer(player) {
+    private fun can(command: Int): Boolean = when (command) {
+        Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> Playback.canSkip(+1)
+        Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> Playback.canSkip(-1)
+        else -> false
     }
 
-    override fun isCommandAvailable(command: Int): Boolean =
-        (Playback.canZap() && command in zapCommands) || super.isCommandAvailable(command)
+    private fun go(delta: Int): Boolean = if (deferred && Playback.canZap()) Playback.zapDeferred(delta) else Playback.skip(delta)
 
-    override fun hasNextMediaItem() = Playback.canZap() || super.hasNextMediaItem()
-    override fun hasPreviousMediaItem() = Playback.canZap() || super.hasPreviousMediaItem()
-    override fun seekToNext() { if (!Playback.zap(+1)) super.seekToNext() }
-    override fun seekToPrevious() { if (!Playback.zap(-1)) super.seekToPrevious() }
-    override fun seekToNextMediaItem() { if (!Playback.zap(+1)) super.seekToNextMediaItem() }
-    override fun seekToPreviousMediaItem() { if (!Playback.zap(-1)) super.seekToPreviousMediaItem() }
+    override fun getAvailableCommands(): Player.Commands {
+        val b = super.getAvailableCommands().buildUpon()
+        COMMANDS.forEach { b.addIf(it, can(it)) }
+        return b.build()
+    }
+
+    override fun isCommandAvailable(command: Int): Boolean = can(command) || super.isCommandAvailable(command)
+    override fun hasNextMediaItem() = Playback.canSkip(+1)
+    override fun hasPreviousMediaItem() = Playback.canSkip(-1)
+    override fun seekToNext() { go(+1) }
+    override fun seekToNextMediaItem() { go(+1) }
+    override fun seekToPreviousMediaItem() { go(-1) }
+
+    /** Film bzw. Folge: erst an den Anfang, ganz am Anfang zur vorigen Folge. */
+    override fun seekToPrevious() {
+        val live = Playback.current()?.live == true
+        if (live || currentPosition <= maxSeekToPreviousPosition) { if (go(-1)) return }
+        if (!live) seekTo(0)
+    }
+
+    private companion object {
+        val COMMANDS = intArrayOf(
+            Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,
+            Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+        )
+    }
 }
 
 /**

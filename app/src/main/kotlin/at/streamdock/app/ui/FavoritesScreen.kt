@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import androidx.compose.foundation.horizontalScroll
@@ -100,9 +101,9 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         ) {
             ActionButton("Österreich & Deutschland einrichten", icon = Icons.Rounded.AutoAwesome) { vm.setupDachPreset() }
             Spacer(Modifier.height(10.dp))
-            Hint("ORF, ServusTV, ATV, PULS 4, ARD/ZDF, Private, Sky, DAZN, Eurosport … – was dein Anbieter davon hat.")
+            Hint("ORF, ServusTV, ATV, PULS 4, ARD/ZDF, Private, Sky, DAZN, Eurosport … – was dein Anbieter davon hat.", textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Hint("Oder in Live-TV / Suche einen Sender lange drücken → „Zu Favoriten“.")
+            Hint("Oder in Live-TV / Suche einen Sender lange drücken → „Zu Favoriten“.", textAlign = TextAlign.Center)
         }
     } else if (ui.phone) {
         Column(Modifier.fillMaxSize()) {

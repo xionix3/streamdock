@@ -84,12 +84,15 @@ fun ActionDialog(title: String, actions: List<Pair<String, () -> Unit>>, onDismi
 @Composable
 fun ConfirmDialog(title: String, text: String, confirm: String, danger: Boolean = true, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     DialogFrame(title, onDismiss) {
+        // Fernbedienung: gleich auf dem Knopf, bei dem ein zweiter schneller Druck auf OK nichts anrichtet
+        val fr = remember { FocusRequester() }
         Hint(text)
         Spacer(Modifier.height(20.dp))
         Buttons {
-            ActionButton(confirm, primary = !danger, danger = danger) { onDismiss(); onConfirm() }
-            ActionButton("Abbrechen", primary = false, onClick = onDismiss)
+            ActionButton(confirm, if (danger) Modifier else Modifier.focusRequester(fr), primary = !danger, danger = danger) { onDismiss(); onConfirm() }
+            ActionButton("Abbrechen", if (danger) Modifier.focusRequester(fr) else Modifier, primary = false, onClick = onDismiss)
         }
+        LaunchedEffect(Unit) { delay(80); runCatching { fr.requestFocus() } }
     }
 }
 

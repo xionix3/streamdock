@@ -67,8 +67,11 @@ import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.core.Languages
 import at.streamdock.core.MediaKind
 import at.streamdock.core.Quality
-import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
+
+private val DATE = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMANY)
 
 @Composable
 fun SettingsScreen(s: UiState, vm: AppViewModel) {
@@ -165,7 +168,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
                     me?.let { vm.setDeviceSync(it, s.deviceSync != true) }
                 }
                 s.devices.filter { !it.current }.forEach { d ->
-                    val seen = if (d.lastSeen > 0) DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(d.lastSeen * 1000)) else "–"
+                    val seen = if (d.lastSeen > 0) DATE.format(Date(d.lastSeen * 1000)) else "–"
                     SettingRow(d.name, "zuletzt $seen", value = when (d.settingsSync) { true -> "Abgleich an"; false -> "nur lokal"; null -> "offen" }) {
                         deviceMenu = d
                     }
@@ -248,7 +251,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
         // ------------------------------------------------ Wiedergabe & Aktualisierung
         item {
             SectionCard("Wiedergabe & Aktualisierung") {
-                val last = if (s.lastRefresh > 0) DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(s.lastRefresh)) else "nie"
+                val last = if (s.lastRefresh > 0) DATE.format(Date(s.lastRefresh)) else "nie"
                 SettingRow("Senderlisten jetzt neu laden", "Zuletzt: $last", icon = Icons.Rounded.Refresh) { vm.load(force = true) }
                 val opts = listOf(6, 12, 24, 48)
                 SettingRow("Automatisch aktualisieren", value = "alle ${p.refreshHours} h", icon = Icons.Rounded.Schedule) {

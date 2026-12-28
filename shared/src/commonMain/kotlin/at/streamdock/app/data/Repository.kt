@@ -16,6 +16,8 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
 
     private val dir: Path = dirPath.toPath()
     private val catalogs = CatalogStore(dir)
+    /** Wie weit Filme und Folgen angesehen sind. */
+    val positions = Positions(dir / "positions.json")
     val guideFile: Path = dir / "epg.json"
 
     init {
@@ -129,6 +131,9 @@ data class PlayItem(
     val alternatives: List<String> = emptyList(),
     /** Senderlogo (Sperrbildschirm/Benachrichtigung am Handy). */
     val logo: String? = null,
+    /** Film oder Folge: Kennung, unter der [Positions] den Stand merkt; [parent] = Serie. */
+    val key: String? = null,
+    val parent: String? = null,
 )
 
 /** Übergabe an den Player (Android: Intent-Extras wären für lange Senderlisten zu groß). */
@@ -141,6 +146,8 @@ object PlaybackQueue {
 }
 
 interface PlayerActions {
+    /** Laufende Sendung (Senderliste im Player) – null, solange nichts bekannt ist; wird bei Bedarf geholt. */
+    fun nowOn(item: PlayItem): String?
     fun favoriteGroups(): List<String>
     /** -> Meldung für den Nutzer */
     fun addToFavorites(item: PlayItem, group: String): String

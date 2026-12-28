@@ -29,7 +29,7 @@ class PlaybackService : MediaSessionService() {
             flags,
         )
         setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_notification) })
-        session = MediaSession.Builder(this, ZapPlayer(player)).setSessionActivity(open).build().also { addSession(it) }
+        session = MediaSession.Builder(this, SkipPlayer(player)).setSessionActivity(open).build().also { addSession(it) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

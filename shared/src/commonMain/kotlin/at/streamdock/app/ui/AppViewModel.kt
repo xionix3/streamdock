@@ -126,6 +126,8 @@ data class UiState(
     val crashSent: Boolean = false,
     /** Aus einer Erinnerung angefordert: (Quelle, Stream-ID) – wird abgespielt, sobald geladen. */
     val pendingPlay: Pair<String?, String>? = null,
+    /** Serie, deren Folgen gezeigt werden sollen (z. B. in den Favoriten angeklickt). */
+    val openSeries: IndexedChannel? = null,
     val reminders: List<Reminder> = emptyList(),
     /** Einstellungs-Abgleich dieses Geräts laut Server (null = noch nicht entschieden). */
     val deviceSync: Boolean? = null,
@@ -1420,6 +1422,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             withContext(ioDispatcher) {
                 synced.forEach { repo.deleteCache(it.id) }
                 repo.deleteFavorites()
+                repo.positions.clear()
             }
             val rest = settings.playlists.filterNot { it.synced }
             settings.playlists = rest
@@ -1451,6 +1454,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             withContext(ioDispatcher) {
                 settings.playlists.forEach { repo.deleteCache(it.id) }
                 repo.deleteFavorites()
+                repo.positions.clear()
             }
             settings.clearAll()
             _guide.value = null
@@ -1964,9 +1968,12 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     // ================================================================ Abspielen
 
     fun play(items: List<IndexedChannel>, index: Int, favorites: List<Favorite>? = null) {
+        val chosen = items.getOrNull(index) ?: return
+        // Serie (z. B. aus den Favoriten): Folgen zeigen – hat selbst keinen Stream, sonst startete der erste Eintrag der Gruppe
+        if (chosen.channel.kind == MediaKind.SERIES) { _state.update { it.copy(openSeries = chosen) }; return }
         // Einzelner Live-Sender (aus Programm, Suche, Erinnerung): Gruppe bzw. Kategorie mitgeben,
         // damit Senderliste und ↑/↓ im Player funktionieren
-        if (items.size == 1 && favorites == null && items[0].channel.kind == MediaKind.LIVE) {
+        if (items.size == 1 && favorites == null && chosen.channel.kind == MediaKind.LIVE) {
             liveContext(items[0])?.let { (list, favs) ->
                 val i = list.indexOfFirst { it.channel.uid == items[0].channel.uid }
                 if (list.size > 1 && i >= 0) return play(list, i, favs)
@@ -1976,6 +1983,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val playable = ArrayList<PlayItem>()
         var start = 0
         items.forEachIndexed { i, c ->
+            // Umschalten geht nur zwischen Sendern; ein Film läuft allein (danach soll nicht der nächste der Liste anfangen)
+            if (if (chosen.channel.kind == MediaKind.LIVE) c.channel.kind != MediaKind.LIVE else i != index) return@forEachIndexed
             val p = s.playlist(c.channel.source) ?: return@forEachIndexed
             val url = repo.playUrl(p, c.channel) ?: return@forEachIndexed
             if (i == index) start = playable.size
@@ -1984,10 +1993,61 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     .mapNotNull { a -> s.playlist(a.channel.source)?.let { ap -> repo.playUrl(ap, a.channel) } }.take(4)
             }.orEmpty()
             val title = favorites?.getOrNull(i)?.label ?: c.channel.name
-            playable += PlayItem(title, url, c.channel.kind == MediaKind.LIVE, c.channel.streamId, c.channel.source, alts, c.channel.logo)
+            val live = c.channel.kind == MediaKind.LIVE
+            playable += PlayItem(title, url, live, c.channel.streamId, c.channel.source, alts, c.channel.logo, key = if (live) null else resumeKey(c))
         }
         if (playable.isEmpty()) return
         startPlayer(playable, start)
+    }
+
+    fun closeSeries() = _state.update { it.copy(openSeries = null) }
+
+    // ------------------------------------------------ Weiterschauen
+    val positions: StateFlow<Map<String, at.streamdock.app.data.Positions.Entry>> get() = repo.positions.all
+
+    /** Kennung, unter der der Stand eines Films steht (bei Serien steht er bei den Folgen, siehe [episodeKey]). */
+    fun resumeKey(c: IndexedChannel): String = "m|" + c.channel.uid
+    fun episodeKey(series: Channel, e: XtreamClient.Episode): String = "e|${series.source}|${e.id}"
+
+    /** Angefangene Filme bzw. Serien, zuletzt angesehene zuerst. */
+    fun resumeItems(kind: MediaKind, known: Map<String, at.streamdock.app.data.Positions.Entry> = positions.value): List<IndexedChannel> {
+        val catalog = _state.value.catalog ?: return emptyList()
+        val wanted = HashMap<String, Long>()
+        for (e in known.values) {
+            val uid = when {
+                kind == MediaKind.MOVIE && e.parent == null && !e.done -> e.key.removePrefix("m|")
+                kind == MediaKind.SERIES && e.parent != null -> e.parent
+                else -> continue
+            }
+            wanted[uid] = maxOf(wanted[uid] ?: 0L, e.at)
+        }
+        // Serie ganz durch: letzte Folge fertig und danach nichts mehr angesehen
+        for (e in known.values) if (e.parent != null && e.last && e.done && wanted[e.parent] == e.at) wanted.remove(e.parent)
+        if (wanted.isEmpty()) return emptyList()
+        return catalog.items.filter { it.channel.kind == kind && it.channel.uid in wanted && !(adultHiddenNow() && isAdult(it)) }
+            .sortedByDescending { wanted[it.channel.uid] }
+    }
+
+    /** Folge, mit der es weitergeht: die zuletzt angesehene bzw. (ist die fertig) die nächste. */
+    fun nextEpisode(series: Channel, episodes: List<XtreamClient.Episode>): Int {
+        val known = positions.value
+        val i = episodes.indices.filter { known[episodeKey(series, episodes[it])] != null }
+            .maxByOrNull { known.getValue(episodeKey(series, episodes[it])).at } ?: return 0
+        val done = known.getValue(episodeKey(series, episodes[i])).done
+        return if (done && i < episodes.lastIndex) i + 1 else i
+    }
+
+    /** Stand vergessen – beginnt wieder von vorn und verschwindet aus „Weiterschauen“. */
+    fun forgetPosition(c: IndexedChannel) = repo.positions.forget(if (c.channel.kind == MediaKind.SERIES) c.channel.uid else resumeKey(c))
+    fun hasPosition(c: IndexedChannel, known: Map<String, at.streamdock.app.data.Positions.Entry> = positions.value): Boolean =
+        if (c.channel.kind == MediaKind.SERIES) known.values.any { it.parent == c.channel.uid } else resumeKey(c) in known
+
+    /** Laufende Sendung für die Senderliste im Player; noch unbekannte wird geholt und steht beim nächsten Mal da. */
+    fun nowOn(item: PlayItem): String? {
+        val c = channelFor(item.sourceId, item.streamId) ?: return null
+        requestEpg(c)
+        val now = currentTimeMillis() / 1000
+        return _epg.value[c.channel.uid]?.firstOrNull { it.start <= now && (it.end == 0L || it.end > now) }?.title
     }
 
     /** Favoriten-Gruppe, in der der Sender steckt (erste in Gruppen-Reihenfolge) – sonst seine Kategorie. */
@@ -2013,7 +2073,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val p = _state.value.playlist(series.source) ?: return
         val x = repo.xtream(p)
         val items = episodes.map { e ->
-            PlayItem("${series.name} – S${e.season} E${e.number} ${e.title}", x.episodeUrl(e.id, e.extension), live = false, sourceId = p.id)
+            PlayItem("${series.name} – S${e.season} E${e.number} ${e.title}", x.episodeUrl(e.id, e.extension), live = false, sourceId = p.id,
+                logo = series.logo, key = episodeKey(series, e), parent = series.uid)
         }
         startPlayer(items, index)
     }

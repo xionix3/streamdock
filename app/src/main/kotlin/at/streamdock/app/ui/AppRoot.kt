@@ -137,6 +137,7 @@ fun AppRoot(vm: AppViewModel) {
             DueReminderWatcher(s, vm)
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             CrashNotice(s, vm)
+            s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
             if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
             else s.update?.let { UpdateOffer(s, it, vm) }
         }
@@ -238,7 +239,7 @@ private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen)
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                     ) { SdIcon(sc.icon, size = 22.dp) }
                     Spacer(Modifier.height(2.dp))
-                    Text(sc.short, fontSize = 11.sp, maxLines = 1, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                    Text(sc.short, fontSize = barText(11), maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
         }
@@ -262,7 +263,7 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, on
             ) { SdIcon(Icons.Rounded.LiveTv, size = 20.dp, tint = Palette.OnAccent) }
             if (!compact) {
                 Spacer(Modifier.width(10.dp))
-                Text("StreamDock", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("StreamDock", fontSize = barText(20), maxLines = 1, softWrap = false, fontWeight = FontWeight.Bold)
             }
         }
         visibleScreens(s).forEachIndexed { i, sc ->
@@ -282,13 +283,13 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, on
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         SdIcon(sc.icon, size = 24.dp)
                         Spacer(Modifier.height(4.dp))
-                        Text(sc.short.take(12), fontSize = 11.sp, maxLines = 1)
+                        Text(sc.short.take(12), fontSize = barText(11), maxLines = 1, softWrap = false)
                     }
                 } else {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         SdIcon(sc.icon, size = 24.dp)
                         Spacer(Modifier.width(14.dp))
-                        Text(sc.label, fontSize = 17.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                        Text(sc.label, fontSize = barText(17), maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
                     }
                 }
             }
@@ -339,39 +340,43 @@ private fun Welcome(vm: AppViewModel) {
     val ui = LocalUi.current
     // Handy quer: höher als der Bildschirm – dann scrollen statt oben und unten abschneiden
     BoxWithConstraints(Modifier.fillMaxSize()) {
+    val low = maxHeight < 640.dp                       // Fernseher (540 dp hoch): alles enger, damit es ohne Scrollen ganz da ist
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(24.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 24.dp, vertical = if (low) 14.dp else 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         androidx.compose.foundation.layout.Box(
-            Modifier.size(84.dp).clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(Palette.Accent, Palette.AccentDeep))),
+            Modifier.size(if (low) 60.dp else 84.dp).clip(RoundedCornerShape(if (low) 18.dp else 24.dp))
+                .background(Brush.linearGradient(listOf(Palette.Accent, Palette.AccentDeep))),
             contentAlignment = Alignment.Center,
-        ) { SdIcon(Icons.Rounded.LiveTv, size = 44.dp, tint = Palette.OnAccent) }
-        Spacer(Modifier.height(20.dp))
-        Text("StreamDock", fontSize = 34.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
+        ) { SdIcon(Icons.Rounded.LiveTv, size = if (low) 32.dp else 44.dp, tint = Palette.OnAccent) }
+        Spacer(Modifier.height(if (low) 10.dp else 20.dp))
+        Text("StreamDock", fontSize = if (low) 28.sp else 34.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(if (low) 4.dp else 8.dp))
         Text(
             "Favoriten, die bleiben – auch wenn dein Anbieter die Senderliste umbaut.",
-            color = Palette.Muted, fontSize = 16.sp, modifier = Modifier.widthIn(max = 520.dp),
+            color = Palette.Muted, fontSize = if (low) 15.sp else 16.sp, modifier = Modifier.widthIn(max = 620.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        Spacer(Modifier.height(32.dp))
+        val gap = if (low) 8.dp else 12.dp
+        Spacer(Modifier.height(if (low) 16.dp else 32.dp))
         Column(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
             ActionButton("Mit Handy anmelden (QR-Code)", Modifier.fillMaxWidth().focusRequester(fr), icon = Icons.Rounded.QrCode2) { qr = true }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(gap))
             ActionButton("Mit StreamDock-Konto anmelden", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.Cloud) { login = true }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(gap))
             ActionButton("Anbieter direkt eintragen", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.Dns) { adding = true }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(gap))
             ActionButton("Demo ansehen (freie Teststreams)", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.PlayCircle) { vm.startDemo() }
-            Spacer(Modifier.height(16.dp))
-            Hint(
-                "StreamDock enthält keine Sender – du brauchst den Zugang eines Anbieters (Xtream Codes oder M3U). " +
-                    "Mit Konto sind deine Anbieter und Favoriten auf allen Geräten gleich, ohne Konto bleiben sie auf diesem Gerät.",
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
         }
+        Spacer(Modifier.height(if (low) 10.dp else 16.dp))
+        Hint(
+            "StreamDock enthält keine Sender – du brauchst den Zugang eines Anbieters (Xtream Codes oder M3U). " +
+                "Mit Konto sind deine Anbieter und Favoriten auf allen Geräten gleich, ohne Konto bleiben sie auf diesem Gerät.",
+            modifier = Modifier.widthIn(max = 620.dp).padding(horizontal = 8.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
     }
     }
     if (ui.tv) LaunchedEffect(Unit) { delay(200); runCatching { fr.requestFocus() } }

@@ -72,27 +72,21 @@ jobs:
       - name: Anbieter-Protokoll
         if: always()
         run: cp anbieter.txt "out/${{ matrix.name }}/anbieter.txt" || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'pc-${{ matrix.name }}', path: out/, retention-days: 7 }
-      - name: Ergebnis
-        if: steps.test.outcome != 'success'
-        run: exit 1
-
-  ergebnis:
-    needs: pc
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: in, pattern: pc-* }
       - name: In Branch tv-test-ergebnis ablegen
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
           SRC: ${{ github.ref_name }}
         run: |
-          git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res
-          D="res/${SRC//\//_}"
-          rm -rf "$D" && mkdir -p "$D"
-          for a in in/pc-*; do cp -r "$a"/. "$D/"; done
-          cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "PC-Test $SRC ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis
+          # Jedes System legt sein Ergebnis gleich ab (der Mac steht oft lange in der Warteschlange)
+          for i in 1 2 3 4 5; do
+            rm -rf res
+            git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res || { sleep 5; continue; }
+            D="res/${SRC//\//_}/${{ matrix.name }}"
+            rm -rf "$D" && mkdir -p "$D" && cp -r "out/${{ matrix.name }}/." "$D/"
+            (cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "PC-Test $SRC ${{ matrix.name }} ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis) && break
+            sleep $((i * 3))
+          done
+      - name: Ergebnis
+        if: steps.test.outcome != 'success'
+        run: exit 1
