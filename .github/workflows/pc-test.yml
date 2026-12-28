@@ -72,6 +72,12 @@ jobs:
       - name: Anbieter-Protokoll
         if: always()
         run: cp anbieter.txt "out/${{ matrix.name }}/anbieter.txt" || true
+      - name: Klassen mit ablegen (zum Nachstellen von Fehlern ohne Gradle)
+        if: always() && matrix.name == 'linux'
+        run: |
+          (cd desktop/build/classes/kotlin && zip -q -r "$GITHUB_WORKSPACE/out/linux/klassen.zip" main test)
+          cp shared/build/libs/shared-jvm*.jar out/linux/shared.jar || ls -l shared/build/libs
+          ls -l out/linux/*.zip out/linux/*.jar
       - name: In Branch tv-test-ergebnis ablegen
         if: always()
         env:
