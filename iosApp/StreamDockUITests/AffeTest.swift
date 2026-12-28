@@ -2,7 +2,7 @@ import XCTest
 
 /// Zufällige Bedienung am iPhone und iPad (Workflow ios-test.yml, Branch test/iphone-affe…): tippen, wischen, lange drücken,
 /// schreiben, drehen, verlassen und zurückkommen – findet Abstürze und Hänger. Die letzten Schritte vor einem Fehler stehen im
-/// Protokoll (OUT/log.txt); jeder Lauf beginnt in einem anderen Bereich.
+/// Protokoll (OUT/log.txt). BEREICH: nur dieser Bereich (so ruft ihn der Workflow auf, jeden für sich), leer = alle nacheinander.
 final class AffeTest: XCTestCase {
     private let app = XCUIApplication()
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -25,11 +25,12 @@ final class AffeTest: XCTestCase {
     func testAffe() throws {
         continueAfterFailure = true
         try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
-        FileManager.default.createFile(atPath: out + "/log.txt", contents: nil)
-        for (n, screen) in ["live", "favorites", "movies", "guide", "series", "settings"].enumerated() {
+        if !FileManager.default.fileExists(atPath: out + "/log.txt") { FileManager.default.createFile(atPath: out + "/log.txt", contents: nil) }
+        let only = ProcessInfo.processInfo.environment["BEREICH"] ?? ""
+        for (n, screen) in ["live", "favorites", "movies", "guide", "series", "settings"].enumerated() where only.isEmpty || only == screen {
             var dice = Dice(s: UInt64(n + 1) &* 7919)
-            start(screen)
             last = []
+            start(screen)
             let end = Date().addingTimeInterval(110)
             var steps = 0
             var crashed = false
@@ -49,7 +50,7 @@ final class AffeTest: XCTestCase {
             if !crashed { say("OK     \(screen): \(steps) Schritte ohne Absturz") }
         }
         XCUIDevice.shared.orientation = .portrait
-        say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))")
+        if only.isEmpty { say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))") }
         XCTAssertEqual(errors, 0)
     }
 
@@ -84,10 +85,12 @@ final class AffeTest: XCTestCase {
     }
 
     private func start(_ screen: String) {
+        note("starten: \(screen)")
         app.terminate()
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_AT", "-sdUiTest", "YES", "-sdShotScreen", screen,
                                "-sdLogin", "http://127.0.0.1:8787|test|testtest"]
         app.launch()
+        note("gestartet")
         Thread.sleep(forTimeInterval: 6)
     }
     /// Den Schritt vorher aufschreiben: Bleibt er hängen, hält der Wächter im Workflow fest, wo die App gerade steht.

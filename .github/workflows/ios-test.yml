@@ -75,8 +75,39 @@ jobs:
       - name: Bedienungstest
         id: test
         continue-on-error: true
+        env:
+          AFFE: ${{ contains(github.ref_name, 'affe') && '1' || '' }}
         run: |
           fehler=0
+          # Ein Testlauf: Gerät, Simulator, Testklasse, Bereich (nur AffeTest). Beim Affen passt ein Wächter auf: Steht ein Schritt
+          # 90 s still, hält er fest, was App und Simulator gerade tun, und bricht ab ($RUNNER_TEMP/steht: app oder simulator)
+          lauf() {
+            local name="$1" U="$2" klasse="$3" bereich="$4" log="$RUNNER_TEMP/test-$1-${4:-alles}.log" r=0
+            rm -f "out/$name/schritt.txt" "$RUNNER_TEMP/steht"
+            if [ -n "$bereich" ]; then
+              ( t0=$(date +%s); sleep 30
+                while pgrep -q xcodebuild; do
+                  jetzt=$(date +%s); a=$(( jetzt - $(stat -f %m "out/$name/schritt.txt" 2>/dev/null || echo "$jetzt") ))
+                  if [ $a -gt 90 ] || [ $(( jetzt - t0 )) -gt 480 ]; then
+                    xcrun simctl io "$U" screenshot "out/$name/haengt-$bereich.png" >/dev/null 2>&1 || true
+                    { echo "steht seit $a s, letzte Schritte:"; cat "out/$name/schritt.txt"; echo; ps -axo pid,etime,stat,command | grep -E 'StreamDock|SpringBoard' | grep -v grep | cut -c1-220
+                      echo; xcrun simctl spawn "$U" launchctl list | grep -i streamdock; echo; tail -n 40 "$log"; } > "out/$name/haengt-$bereich.txt" 2>&1
+                    P="$(pgrep -f 'StreamDock.app/StreamDock' | head -1)"
+                    if [ -n "$P" ]; then echo app > "$RUNNER_TEMP/steht"; else echo simulator > "$RUNNER_TEMP/steht"; P="$(pgrep -x SpringBoard | head -1)"; fi
+                    [ -n "$P" ] && sample "$P" 3 -file "out/$name/haengt-$bereich-ablauf.txt" >/dev/null 2>&1
+                    xcrun simctl spawn "$U" log show --last 4m --style compact --predicate 'process == "SpringBoard" OR process == "StreamDock"' 2>/dev/null | tail -n 400 | cut -c1-300 > "out/$name/haengt-$bereich-meldungen.txt"
+                    pkill xcodebuild; break
+                  fi
+                  sleep 10
+                done ) &
+            fi
+            TEST_RUNNER_OUT="$PWD/out/$name" TEST_RUNNER_BEREICH="$bereich" xcodebuild test-without-building -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
+              -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -only-testing:StreamDockUITests/$klasse > "$log" 2>&1 || r=1
+            wait
+            grep -E 'APPTEST:|error:|Executed' "$log" | head -120
+            return $r
+          }
+          neu_starten() { xcrun simctl shutdown "$1" || true; xcrun simctl boot "$1" || true; xcrun simctl bootstatus "$1" -b; }
           for name in iphone ipad; do
             U="$IPHONE"; [ $name = ipad ] && U="$IPAD"
             mkdir -p "out/$name"
@@ -84,26 +115,26 @@ jobs:
             xcrun simctl spawn "$U" defaults write -g AppleLanguages -array de-AT de
             xcrun simctl spawn "$U" defaults write -g AppleLocale de_AT
             xcrun simctl spawn "$U" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
-            # Wächter für AffeTest: Steht ein Schritt 90 s, festhalten, was die App gerade tut; nach 6 Minuten abbrechen
-            ( sleep 60; while pgrep -q xcodebuild; do
-                a=$(( $(date +%s) - $(stat -f %m "out/$name/schritt.txt" 2>/dev/null || date +%s) ))
-                if [ $a -gt 90 ] && [ ! -f "out/$name/haengt.txt" ]; then
-                  echo "FEHLER steht seit $a s still: $(tail -n 1 "out/$name/schritt.txt")" >> "out/$name/log.txt"
-                  xcrun simctl io "$U" screenshot "out/$name/haengt.png" >/dev/null 2>&1 || true
-                  P="$(pgrep -x StreamDock | head -1)"; [ -n "$P" ] && sample "$P" 3 -file "out/$name/haengt.txt" >/dev/null 2>&1
-                  tail -n 80 "$RUNNER_TEMP/test-$name.log" > "out/$name/haengt-test.txt"
-                fi
-                [ $a -gt 360 ] && pkill xcodebuild
-                sleep 10
-              done ) &
-            TEST_RUNNER_OUT="$PWD/out/$name" xcodebuild test-without-building -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
-              -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -only-testing:StreamDockUITests/${{ contains(github.ref_name, 'affe') && 'AffeTest' || 'AppTest' }} \
-              > "$RUNNER_TEMP/test-$name.log" 2>&1 || fehler=1
-            grep -E 'APPTEST:|error:|Executed' "$RUNNER_TEMP/test-$name.log" | head -120
-            [ -s "out/$name/log.txt" ] || { echo "FEHLER Test nicht gestartet" > "out/$name/log.txt"; tail -n 60 "$RUNNER_TEMP/test-$name.log" >> "out/$name/log.txt"; }
+            if [ -z "$AFFE" ]; then lauf $name "$U" AppTest "" || fehler=1
+            else
+              # Jeder Bereich für sich: Startet der Simulator die App nicht mehr (kommt vor), ihn neu starten und den Bereich wiederholen
+              for b in live favorites movies guide series settings; do
+                for versuch in 1 2 3; do
+                  ok=1; lauf $name "$U" AffeTest $b || ok=0
+                  [ $ok = 1 ] && break
+                  case "$(cat "$RUNNER_TEMP/steht" 2>/dev/null)" in
+                    simulator) echo "HINWEIS $b: Der Simulator hat die App nicht gestartet (Versuch $versuch)" | tee -a "out/$name/log.txt"; neu_starten "$U"; [ $versuch = 3 ] && fehler=1 ;;
+                    app) echo "FEHLER $b: Die App steht still (haengt-$b-ablauf.txt)" | tee -a "out/$name/log.txt"; fehler=1; neu_starten "$U"; break ;;
+                    *) fehler=1; break ;;
+                  esac
+                done
+              done
+            fi
+            [ -s "out/$name/log.txt" ] || { echo "FEHLER Test nicht gestartet" > "out/$name/log.txt"; cat "$RUNNER_TEMP/test-$name"-*.log | tail -n 60 >> "out/$name/log.txt"; fehler=1; }
             D="$(xcrun simctl get_app_container "$U" at.streamdock.app data 2>/dev/null || true)/Library/Application Support/StreamDock"
             [ -f "$D/crash-last.txt" ] && { cp "$D/crash-last.txt" "out/$name/fehlerbericht.txt"; echo "FEHLER Absturzbericht:" | tee -a "out/$name/log.txt"; head -30 "$D/crash-last.txt" | tee -a "out/$name/log.txt"; fehler=1; }
             for f in $(ls -t ~/Library/Logs/DiagnosticReports/StreamDock-*.ips 2>/dev/null | head -3); do echo "FEHLER Absturz: $(basename "$f")" | tee -a "out/$name/log.txt"; head -c 60000 "$f" > "out/$name/$(basename "$f").txt"; rm -f "$f"; fehler=1; done
+            [ -z "$AFFE" ] || { grep -q FEHLER "out/$name/log.txt" && fehler=1; echo "== Ergebnis: $(grep -q FEHLER "out/$name/log.txt" && echo FEHLER || echo bestanden)" | tee -a "out/$name/log.txt"; }
             tail -n 300 "$D/player-log.txt" > "out/$name/player-log.txt" 2>/dev/null || true
             cp anbieter.txt "out/$name/anbieter.txt"; tail -n 200 server.txt > "out/$name/server.txt"
             xcrun simctl shutdown "$U" || true
