@@ -51,7 +51,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 28 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 399–517 (Leiste ab 804)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 426–544 (Leiste ab 804)
@@ -78,11 +78,11 @@ OK     kleines Bild per Fernbedienung groß gemacht
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 21 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 22 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 35 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
@@ -95,7 +95,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 41 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -105,26 +105,48 @@ OK     kleines Bild beendet, App bleibt offen
   Fokus: Alle|10
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-läuft: Ton 1 · offene Verbindungen 1
-nach HOME: Ton 0 · offene Verbindungen 0
+läuft: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
+nach HOME: vorne com.google.android.tvlauncher/.MainActivity · Ton 0 · offene Verbindungen 0
 OK     HOME: still und Verbindung frei
-zurück: vorne .MainActivity · Ton 0 · offene Verbindungen 0
-FEHLER nach HOME läuft der Sender nicht weiter
-nach SLEEP: Ton 0 · offene Verbindungen 0
+App wieder geöffnet: vorne .MainActivity · Ton 0 · Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
+  Bild: verändert 5.1 %
+OK     nach HOME läuft der Sender wieder
+nach SLEEP: vorne ? · Ton 0 · offene Verbindungen 0
 OK     SLEEP: still und Verbindung frei
-zurück: vorne .MainActivity · Ton 0 · offene Verbindungen 0
-FEHLER nach SLEEP läuft der Sender nicht weiter
+zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
+  Bild: verändert 0.7 %
+OK     nach SLEEP läuft der Sender wieder
 == 12. Bild steht, Ton läuft weiter
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Bild: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
-Verbindungen vorher/nachher: 6/8 · Ton 1
-  Bild: verändert 5.6 %
-OK     stehendes Bild: einmal neu verbunden, läuft wieder
-dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 8/11 · Ton 1
+Verbindungen vorher/nachher: 8/10 · Ton 1
+  Bild: verändert 0.2 %
+FEHLER stehendes Bild
+dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 10/13 · Ton 1
 OK     dauerhaft stehendes Bild: nach zwei Versuchen Ruhe, Ton läuft
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
-FEHLER kein Hinweis im Player
+OK     Hinweis „Kein Ton“ im Player
 OK     Hinweis auch beim kleinen Bild
+== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten
+im Programm: Erst 100002 · Dann 100001
+nach „Erinnern“ vorne: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+OK     fragt nach der Erlaubnis für Benachrichtigungen
+vorgemerkt: Erst 100002 Dann 100001 
+  Fokus: 
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:01 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 200 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 59 s vor Beginn
+OK     Erinnerung fragt im Vollbild
+danach: Sender 100002 · vorne .PlayerActivity · Ton 1
+OK     „Jetzt ansehen“ wechselt zum Sender
+Umschalten: Sender 100001 · 56 s vor Beginn
+OK     schaltet im Vollbild von selbst um
+OK     Benachrichtigung ist auch da
 == Ergebnis: FEHLER

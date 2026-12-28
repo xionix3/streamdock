@@ -1,9 +1,2 @@
-12-28 07:30:34.720  1021  1021 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
-12-28 07:30:34.720  1021  1021 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
-12-28 07:30:37.722  1021  1021 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
-12-28 07:30:37.723  1021  1021 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
-12-28 07:30:40.019  8678  8678 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-12-28 07:30:40.024  8678  8678 I AndroidRuntime: Using default boot image
-12-28 07:30:40.024  8678  8678 I AndroidRuntime: Leaving lock profiling enabled
-12-28 07:30:40.152  8678  8678 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 07:30:41.311  8678  8678 D AndroidRuntime: Shutting down VM
+12-28 07:58:51.666  1033  1033 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
+12-28 07:58:51.750  1033  1033 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
