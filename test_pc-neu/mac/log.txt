@@ -22,6 +22,10 @@ OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
+== Anbieter länger gestört
+OK     sagt, dass er es wieder versucht (Stream nicht erreichbar – neuer Versuch in 5 s)
+OK     Fenster wieder vorne: versucht es sofort
+OK     nach der Störung: Bild ist zu sehen und läuft
 == Letzter Sender
 OK     → springt zum letzten Sender
 OK     letzter Sender: Bild ist zu sehen und läuft
@@ -76,6 +80,8 @@ OK     Film nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet einen Film (kein kleines Bild)
 OK     Stelle gemerkt (188 von 600 s)
 OK     steht unter „Weiterschauen“
+OK     Infos zum Film gehen auf
+OK     Esc schließt sie
 OK     geht dort weiter (184 s)
 OK     Pos1: von vorn (2 s)
 OK     Film zu: Verbindung ist frei
@@ -92,5 +98,5 @@ OK     alles gesehen: nicht mehr unter „Weiterschauen“
 OK     keine Verbindung mehr offen
 == Noch einmal starten
 OK     zweiter Start beendet sich von selbst
-Maus: java.awt.Point[x=346,y=415] · Schirme: java.awt.Dimension[width=1024,height=768]
+Maus: java.awt.Point[x=510,y=375] · Schirme: java.awt.Dimension[width=1024,height=768]
 == Ergebnis: OK
