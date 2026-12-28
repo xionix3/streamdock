@@ -470,6 +470,10 @@ class PlayerActivity : ComponentActivity() {
         attachCallbacks()
         // Bringt ein neuer Sender das Fenster nach vorne (onNewIntent), startet der – nicht noch einmal der alte
         if (pausedByStop && !Playback.opening) Playback.comeBack()
+        else if (!Playback.opening && player.playbackState == Player.STATE_IDLE && !player.playWhenReady && player.playerError == null && player.currentMediaItem != null) {
+            // Vorher selbst angehalten: das Bild des Films wieder zeigen – bei Live-TV gibt es keins mehr, dann die Steuerung mit ▶
+            if (current().live) { controllerByUser = true; playerView.showController() } else player.prepare()
+        }
         pausedByStop = false
         // Hintergrund-Dienst (Benachrichtigung/Sperrbildschirm) starten, solange das Fenster vorne ist – das erlaubt Android
         if (PlayerPrefs.backgroundAllowed(this)) runCatching { startService(Intent(this, PlaybackService::class.java)) }

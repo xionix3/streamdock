@@ -465,6 +465,8 @@ if [ $TV = 1 ]; then                                    # Standby mitten im Film
   say "Standby im Film: Ton $s, offene Verbindungen $o, bei ${p1:-?} s · danach vorne $v, Ton $t, bei ${p2:-?} s"
   [ "$s" -eq 0 ] && [ "$o" = 0 ] && ok "Standby im Film: still und Verbindung frei" || bad "Standby im Film: Verbindung bleibt offen"
   [ "$t" -ge 1 ] && [ "${p2:-0}" -gt "${p1:-999999}" ] && [ "${p2:-0}" -lt $((${p1:-0} + 60)) ] && ok "Film läuft nach dem Standby an derselben Stelle weiter" || bad "Film nach dem Standby"
+  key KEYCODE_MEDIA_PAUSE KEYCODE_SLEEP; sleep 4; key KEYCODE_WAKEUP; sleep 6; shot 22-film-angehalten; s="$(sound)"; key KEYCODE_MEDIA_PLAY; sleep 6
+  [ "$s" -eq 0 ] && [ "$(sound)" -ge 1 ] && ok "angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort" || bad "angehaltener Film nach dem Standby (Ton $s, dann $(sound))"
 fi
 sleep 5; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
 
