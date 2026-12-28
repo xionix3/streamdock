@@ -14,55 +14,50 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
-HLS 100010/seg237.ts
-HLS 100010/seg238.ts
-HLS 100010/seg239.ts
-HLS 100010/seg240.ts
-HLS 100010/seg241.ts
+HLS 100010/seg338.ts
+HLS 100010/seg339.ts
+HLS 100010/seg340.ts
+HLS 100010/seg341.ts
+HLS 100010/seg342.ts
 GET get_short_epg 19
-HLS 100037/seg240.ts
-HLS 100037/seg241.ts
-HLS 100037/seg242.ts
-HLS 100037/seg243.ts
-HLS 100037/seg244.ts
-HLS 100037/seg245.ts
-HLS 100037/seg246.ts
-HLS 100037/seg247.ts
-HLS 100037/seg248.ts
-HLS 100037/seg249.ts
-HLS 100037/seg250.ts
-HLS 100037/seg251.ts
-HLS 100037/seg252.ts
+HLS 100010/seg343.ts
+HLS 100037/seg341.ts
+HLS 100037/seg342.ts
+HLS 100037/seg343.ts
+HLS 100037/seg344.ts
+HLS 100037/seg345.ts
+HLS 100037/seg346.ts
+HLS 100037/seg347.ts
+HLS 100037/seg348.ts
+HLS 100037/seg349.ts
+HLS 100037/seg350.ts
+HLS 100037/seg351.ts
+HLS 100037/seg352.ts
+HLS 100037/seg353.ts
+HLS 100037/seg354.ts
 GET get_short_epg 19
-HLS 100034/seg250.ts
-HLS 100034/seg251.ts
-HLS 100034/seg252.ts
+HLS 100034/seg352.ts
+HLS 100034/seg353.ts
+HLS 100034/seg354.ts
 GET get_short_epg 19
-HLS 100037/seg251.ts
-HLS 100037/seg252.ts
-HLS 100037/seg253.ts
+HLS 100037/seg353.ts
+HLS 100037/seg354.ts
+HLS 100037/seg355.ts
 GET get_short_epg 19
-HLS 100034/seg251.ts
-HLS 100034/seg252.ts
-HLS 100034/seg253.ts
-HLS 100034/seg254.ts
-HLS 100034/seg255.ts
-HLS 100034/seg256.ts
+HLS 100034/seg353.ts
+HLS 100034/seg354.ts
+HLS 100034/seg355.ts
+HLS 100034/seg356.ts
+HLS 100034/seg357.ts
+HLS 100034/seg358.ts
+HLS 100034/seg359.ts
 GET get_short_epg 19
-HLS 100037/seg255.ts
-HLS 100037/seg256.ts
-HLS 100037/seg257.ts
-HLS 100037/seg258.ts
-HLS 100037/seg259.ts
-HLS 100037/seg260.ts
-HLS 100037/seg261.ts
-GET get_short_epg 19
-HLS 100037/seg262.ts
+HLS 100034/seg360.ts
 ----------------------------------------
-Exception occurred during processing of request from ('127.0.0.1', 52407)
-HLS 100034/seg260.ts
-HLS 100034/seg261.ts
-HLS 100034/seg262.ts
+Exception occurred during processing of request from ('127.0.0.1', 52594)
+HLS 100037/seg358.ts
+HLS 100037/seg359.ts
+HLS 100037/seg360.ts
 Traceback (most recent call last):
   File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 694, in process_request_thread
     self.finish_request(request, client_address)
@@ -90,15 +85,24 @@ Traceback (most recent call last):
     ~~~~~~~~~~~~~~~~~~^^^
 BrokenPipeError: [Errno 32] Broken pipe
 ----------------------------------------
+HLS 100037/seg361.ts
+HLS 100037/seg362.ts
+HLS 100037/seg363.ts
+HLS 100037/seg364.ts
+HLS 100037/seg365.ts
 GET get_short_epg 19
-HLS 100037/seg261.ts
-HLS 100037/seg262.ts
-HLS 100037/seg263.ts
-HLS 100037/seg264.ts
-HLS 100037/seg265.ts
-HLS 100037/seg266.ts
-HLS 100037/seg267.ts
-HLS 100037/seg268.ts
+HLS 100034/seg364.ts
+HLS 100034/seg365.ts
+HLS 100034/seg366.ts
+GET get_short_epg 19
+HLS 100037/seg364.ts
+HLS 100037/seg365.ts
+HLS 100037/seg366.ts
+HLS 100037/seg367.ts
+HLS 100037/seg368.ts
+HLS 100037/seg369.ts
+HLS 100037/seg370.ts
+HLS 100037/seg371.ts
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
@@ -107,8 +111,8 @@ GET get_short_epg 19
 STREAM 500250.mkv film.mkv
 STREAM-AB-99% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
-STREAM-AB-0% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
+STREAM-AB-0% 500250.mkv film.mkv
 STREAM-AB-60% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
@@ -117,6 +121,8 @@ STREAM-AB-99% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 STREAM-AB-0% 500250.mkv film.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
 STREAM-AB-60% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv

@@ -10,7 +10,7 @@ OK     Bild läuft
 OK     läuft klein weiter
 OK     kleines Bild ist zu sehen
 OK     kleines Bild läuft
-FEHLER anderer Sender aus der Liste, während es klein läuft
+OK     anderer Sender aus der Liste, während es klein läuft
 OK     sein Bild ist zu sehen
 OK     wieder klein
        laut System nicht antippbar: Suche
@@ -38,11 +38,11 @@ OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-OK     Film geht dort weiter (187 s)
+OK     Film geht dort weiter (191 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
 OK     danach von selbst Folge 2
 OK     nach der letzten zurück in der App
 == Übrige Bereiche
-== Ergebnis: FEHLER (1)
+== Ergebnis: bestanden
