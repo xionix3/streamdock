@@ -39,10 +39,6 @@ STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
 CONTROL bad=0 · offen: 0
 STREAM 100006.ts stream.ts
 GET get_short_epg 19
@@ -74,46 +70,51 @@ STREAM-ZU 100000.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100001.ts
+GET get_short_epg 19
 STREAM 100002.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100002.ts
 STREAM 100000.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100000.ts
-GET get_short_epg 19
 STREAM 100002.ts stream.ts
 STREAM-ZU 100002.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
+GET get_short_epg 19
 STREAM-ZU 100001.ts
 STREAM 100003.ts stream.ts
-GET get_short_epg 19
-GET get_short_epg 19
 STREAM-ZU 100003.ts
+GET get_short_epg 19
 STREAM 100006.ts stream.ts
+GET get_short_epg 19
 STREAM-ZU 100006.ts
 STREAM 100003.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100003.ts
+STREAM 100006.ts stream.ts
+GET get_short_epg 19
+STREAM-ZU 100006.ts
+STREAM 100003.ts stream.ts
+GET get_short_epg 19
+STREAM-ZU 100003.ts
+STREAM 100006.ts stream.ts
+STREAM-ZU 100006.ts
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM-AB-99% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
-STREAM-AB-42% 501666.mkv stream.ts
-STREAM-ZU 501666.mkv
-STREAM-AB-44% 501666.mkv stream.ts
-STREAM-ZU 501666.mkv
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM-AB-99% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
-STREAM-AB-42% 501666.mkv stream.ts
+STREAM-AB-43% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
-STREAM-AB-44% 501666.mkv stream.ts
+STREAM-AB-45% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 GET get_series_info 374
 STREAM 9000341.ts stream.ts

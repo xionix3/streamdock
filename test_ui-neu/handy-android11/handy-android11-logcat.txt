@@ -1,17 +1,17 @@
-12-28 12:10:42.270   741   741 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AR - Achraionex Orexrastein Secret Tonung Orberlinia – S2 E1 Folge 3" artist="StreamDock" album="" duration=14960 trackPosition=1/1 }
-12-28 12:10:43.635  9851  9851 I ExoPlayerImpl: Release 99de9ed [AndroidXMedia3/1.5.1] [generic_x86_64_arm64, sdk_gphone_x86_64, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
-12-28 12:10:50.962 12747 12747 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-12-28 12:10:50.963 12747 12747 I AndroidRuntime: Using default boot image
-12-28 12:10:50.963 12747 12747 I AndroidRuntime: Leaving lock profiling enabled
-12-28 12:10:51.014 12747 12747 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 12:10:52.054 12747 12747 D AndroidRuntime: Shutting down VM
-12-28 12:10:52.541 12764 12764 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-12-28 12:10:52.542 12764 12764 I AndroidRuntime: Using default boot image
-12-28 12:10:52.542 12764 12764 I AndroidRuntime: Leaving lock profiling enabled
-12-28 12:10:52.590 12764 12764 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 12:10:52.598 12764 12764 D AndroidRuntime: Shutting down VM
-12-28 12:11:00.333 12782 12782 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-12-28 12:11:00.334 12782 12782 I AndroidRuntime: Using default boot image
-12-28 12:11:00.334 12782 12782 I AndroidRuntime: Leaving lock profiling enabled
-12-28 12:11:00.385 12782 12782 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 12:11:00.389 12782 12782 D AndroidRuntime: Shutting down VM
+12-28 12:42:16.455   683   683 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AR - Achraionex Orexrastein Secret Tonung Orberlinia – S2 E1 Folge 3" artist="StreamDock" album="" duration=14960 trackPosition=1/1 }
+12-28 12:42:18.192  9250  9250 I ExoPlayerImpl: Release 74f2f66 [AndroidXMedia3/1.5.1] [generic_x86_64_arm64, sdk_gphone_x86_64, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+12-28 12:42:24.528 12502 12502 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:42:24.529 12502 12502 I AndroidRuntime: Using default boot image
+12-28 12:42:24.529 12502 12502 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:42:24.563 12502 12502 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 12:42:25.583 12502 12502 D AndroidRuntime: Shutting down VM
+12-28 12:42:26.044 12520 12520 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:42:26.045 12520 12520 I AndroidRuntime: Using default boot image
+12-28 12:42:26.045 12520 12520 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:42:26.078 12520 12520 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 12:42:26.083 12520 12520 D AndroidRuntime: Shutting down VM
+12-28 12:42:33.684 12537 12537 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:42:33.685 12537 12537 I AndroidRuntime: Using default boot image
+12-28 12:42:33.685 12537 12537 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:42:33.720 12537 12537 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 12:42:33.723 12537 12537 D AndroidRuntime: Shutting down VM
