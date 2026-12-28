@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.ui.DEVICE_REMOVE_TEXT
+import at.streamdock.app.ui.providerDeleteText
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
 import at.streamdock.core.Languages
@@ -59,6 +61,8 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
     var expiryFor by remember { mutableStateOf<PlaylistConfig?>(null) }
     var add by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<PlaylistConfig?>(null) }
+    var removing by remember { mutableStateOf<at.streamdock.app.data.SyncClient.Device?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
     var languages by remember { mutableStateOf(false) }
     var unlockAdult by remember { mutableStateOf(false) }
@@ -123,7 +127,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                 val seen = if (d.lastSeen > 0) SimpleDateFormat("dd.MM. HH:mm", Locale.GERMANY).format(Date(d.lastSeen * 1000)) else "–"
                 ListRow(
                     onClick = { vm.setDeviceSync(d, !on) },
-                    menu = listOf(if (d.current) "Abmelden" to { vm.removeDevice(d) } else "Gerät entfernen (abmelden)" to { vm.removeDevice(d) }),
+                    menu = listOf(if (d.current) "Abmelden …" to { confirmLogout = true } else "Gerät entfernen (abmelden) …" to { removing = d }),
                 ) {
                     TwoLines(
                         d.name + if (d.current) " (dieses Gerät)" else "",
@@ -150,7 +154,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                     onClick = { vm.toggleActive(pl) },
                     menu = (if (pl.managed) emptyList() else listOf(
                         "Bearbeiten …" to { edit = pl },
-                        "Löschen" to { vm.deletePlaylist(pl) },
+                        "Löschen …" to { deleting = pl },
                     )) + listOfNotNull(
                         "Abo gültig bis …" to { expiryFor = pl },
                         if (pl.expiresAt != null) ("Abo-Datum löschen" to { vm.setExpiry(pl, null) { err -> if (err != null) vm.showError(err) } }) else null,
@@ -265,7 +269,8 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                     else -> " · neueste am Server: Build $latest"
                 })
             Spacer(Modifier.height(6.dp))
-            SecondaryButton("Nach Update suchen", Icons.Rounded.Refresh) { vm.checkForUpdate() }
+            vm.updateStore?.let { Hint("Updates kommen über $it.") }
+                ?: SecondaryButton("Nach Update suchen", Icons.Rounded.Refresh) { vm.checkForUpdate() }
             Spacer(Modifier.height(10.dp))
             SecondaryButton("Alles zurücksetzen", Icons.Rounded.DeleteForever, danger = true) { confirmReset = true }
         }
@@ -281,6 +286,12 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
     edit?.let { ProviderDialog(it, vm) { edit = null } }
     if (languages) LanguageDialog(s, vm) { languages = false }
     if (liveLanguages) LanguageDialog(s, vm, live = true) { liveLanguages = false }
+    deleting?.let { pl ->
+        ConfirmDialog("„${pl.name}“ löschen?", providerDeleteText(pl), "Löschen", { deleting = null }) { vm.deletePlaylist(pl) }
+    }
+    removing?.let { d ->
+        ConfirmDialog("„${d.name}“ abmelden?", DEVICE_REMOVE_TEXT, "Abmelden", { removing = null }) { vm.removeDevice(d) }
+    }
     if (confirmLogout) ConfirmDialog(
         "Abmelden?", "Anbieter und Favoriten des Kontos verschwinden von diesem Gerät (am Server bleiben sie).",
         "Abmelden", { confirmLogout = false },

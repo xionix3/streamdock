@@ -65,6 +65,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     var moveFor by remember { mutableStateOf<Favorite?>(null) }
     var copyFor by remember { mutableStateOf<Favorite?>(null) }
     var renameGroup by remember { mutableStateOf<String?>(null) }
+    var deleteGroup by remember { mutableStateOf<String?>(null) }
     var newGroup by remember { mutableStateOf(false) }
     var programmeFor by remember { mutableStateOf<Pair<IndexedChannel, String>?>(null) }
     var showHidden by rememberSaveable { mutableStateOf(false) }
@@ -230,7 +231,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
                     } else "Als Erwachsene markieren (nur freigeschaltet sichtbar)" to { vm.setGroupAdult(g, true) },
                     "Nach oben" to { vm.moveGroup(g, -1) },
                     "Nach unten" to { vm.moveGroup(g, +1) },
-                    "Gruppe samt Favoriten löschen" to { vm.deleteGroup(g) },
+                    "Gruppe samt Favoriten löschen …" to { deleteGroup = g },
                 ),
             ) { groupMenu = null }
         }
@@ -240,6 +241,9 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         PinDialog("„$g“ für alle freigeben", "Die Gruppe ist dann auch ohne Freischalten sichtbar.", onDismiss = { unmarkAdult = null }) { pin ->
             vm.setGroupAdult(g, false, pin)
         }
+    }
+    deleteGroup?.let { g ->
+        ConfirmDialog("„$g“ löschen?", groupDeleteText(s, g), "Löschen", onDismiss = { deleteGroup = null }) { vm.deleteGroup(g) }
     }
     renameGroup?.let { g ->
         TextInputDialog("Gruppe umbenennen", "Name", initial = g, onDismiss = { renameGroup = null }) { n ->

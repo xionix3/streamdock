@@ -79,6 +79,8 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
     var login by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<PlaylistConfig?>(null) }
+    var removing by remember { mutableStateOf<at.streamdock.app.data.SyncClient.Device?>(null) }
     var languages by remember { mutableStateOf(false) }
     var liveLanguages by remember { mutableStateOf(false) }
     var deviceMenu by remember { mutableStateOf<at.streamdock.app.data.SyncClient.Device?>(null) }
@@ -301,16 +303,18 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
                 }
                 val latest = s.latestBuild
                 val installed = BuildConfig.VERSION_CODE
+                val store = vm.updateStore
                 SettingRow(
                     "StreamDock ${BuildConfig.VERSION_NAME} · installiert: Build $installed",
                     when {
+                        store != null -> "Updates kommen über $store · antippen = dort nachsehen"
                         s.account == null -> "Updates kommen über deinen StreamDock-Server (mit Konto)"
                         latest == null -> "Neueste Version: wird geprüft … · antippen = jetzt prüfen"
                         latest > installed -> "Neu: Build $latest verfügbar · antippen = installieren"
                         else -> "Aktuell – neueste Version am Server: Build $latest · antippen = nochmal prüfen"
                     },
                     icon = Icons.Rounded.Info,
-                ) { vm.checkForUpdate() }
+                ) { if (store == null || !openStore(ctx)) vm.checkForUpdate() }
             }
         }
     }
@@ -323,7 +327,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
                 add((if (on) "Auf diesem Gerät deaktivieren" else "Auf diesem Gerät aktivieren") to { vm.toggleActive(pl) })
                 if (!pl.managed) {
                     add("Bearbeiten …" to { editing = pl })
-                    add((if (pl.synced) "Löschen (auch im Konto)" else "Löschen") to { vm.deletePlaylist(pl) })
+                    add((if (pl.synced) "Löschen (auch im Konto) …" else "Löschen …") to { deleting = pl })
                 }
                 add("Abo gültig bis …" to { expiryFor = pl })
                 if (pl.expiresAt != null) add("Abo-Datum löschen" to { vm.setExpiry(pl, null) { err -> if (err != null) vm.showError(err) } })
@@ -345,9 +349,15 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
             d.name,
             listOf(
                 (if (d.settingsSync == true) "Einstellungs-Abgleich aus" else "Einstellungs-Abgleich an") to { vm.setDeviceSync(d, d.settingsSync != true) },
-                "Gerät entfernen (abmelden)" to { vm.removeDevice(d) },
+                "Gerät entfernen (abmelden) …" to { removing = d },
             ),
         ) { deviceMenu = null }
+    }
+    deleting?.let { pl ->
+        ConfirmDialog("„${pl.name}“ löschen?", providerDeleteText(pl), "Löschen", onDismiss = { deleting = null }) { vm.deletePlaylist(pl) }
+    }
+    removing?.let { d ->
+        ConfirmDialog("„${d.name}“ abmelden?", DEVICE_REMOVE_TEXT, "Abmelden", onDismiss = { removing = null }) { vm.removeDevice(d) }
     }
     if (confirmLogout) {
         ConfirmDialog(
@@ -362,6 +372,14 @@ fun SettingsScreen(s: UiState, vm: AppViewModel) {
         ) { vm.resetDevice() }
     }
 }
+
+/** Seite der App im Play Store öffnen; false = kein Play Store auf dem Gerät. */
+private fun openStore(ctx: android.content.Context): Boolean = runCatching {
+    ctx.startActivity(
+        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=${ctx.packageName}"))
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+}.isSuccess
 
 /** Sprachauswahl für Filme & Serien (Mehrfachauswahl). */
 @Composable

@@ -57,6 +57,15 @@ class AndroidPlatform(private val app: Application) : Platform {
     override fun updateFile(build: Int): String = java.io.File(app.cacheDir, "updates/StreamDock-$build.apk").path
 
     override fun installUpdate(file: String): String? = UpdateInstaller.installApk(app, java.io.File(file))
+    override val store: String? get() = if (UpdateInstaller.SUPPORTED) null else "Google Play"
+
+    /** Läuft das kleine Bild und ist der Speicher knapp (TV-Sticks), bleibt es dabei – sonst könnte die Wiedergabe abreißen. */
+    override val canRefresh: Boolean
+        get() {
+            val rt = Runtime.getRuntime()
+            val free = rt.maxMemory() - (rt.totalMemory() - rt.freeMemory())
+            return at.streamdock.app.player.Playback.player == null || free > 170L * 1024 * 1024
+        }
 
     override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) {
         // Läuft genau dieser Sender schon im kleinen Bild: nur groß machen, nicht neu verbinden (außer er ist gestört)

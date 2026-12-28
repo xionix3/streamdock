@@ -76,6 +76,9 @@ internal class IosPlatform(private val dir: String, private val settings: Settin
         return keep.sortedBy { it.start }
     }
 
+    override val store: String get() = "den App Store"
+    override val canRefresh: Boolean get() = IosPlayer.session == null
+
     override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) {
         IosPlayer.play(items, index, settings.userAgent.takeIf { it.isNotBlank() })
     }

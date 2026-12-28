@@ -42,7 +42,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -162,6 +165,10 @@ interface Platform {
     fun updateFile(build: Int): String? = null
     /** Installation starten. Rückgabe: null = läuft, sonst Hinweis für den Benutzer. */
     fun installUpdate(file: String): String? = "Wird auf diesem Gerät nicht unterstützt"
+    /** Woher Updates kommen, wenn die App sich nicht selbst aktualisiert („Google Play“, „den App Store“ …), sonst null. */
+    val store: String? get() = null
+    /** Jetzt nebenbei große Senderlisten neu aufbereiten? Nein, wenn es die Wiedergabe stören würde. */
+    val canRefresh: Boolean get() = true
 }
 
 /**
@@ -222,6 +229,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     val guideLoading: StateFlow<Boolean> = _guideLoading
     /** Plant das Wieder-Sperren nach zeitweiser Freischaltung (vor init deklariert, init plant schon). */
     private var relockJob: Job? = null
+    /** Dieser Hinweis bleibt stehen, bis man ihn wegdrückt (Abo läuft ab). */
+    private var stickyNotice: String? = null
 
     init {
         val fav = repo.loadFavorites()
@@ -253,8 +262,19 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             var n = 0
             while (true) {
                 delay(120_000L)
-                if (settings.account == null || !foreground) continue
+                if (!foreground) continue
+                refreshIfStale()
+                if (settings.account == null) continue
                 if (++n % 90 == 0) syncNow(quiet = true) else quickSync()
+            }
+        }
+        // Hinweise verschwinden von selbst (Fehler bleiben) – am Fernseher müsste man sonst zu jedem hin und ihn wegdrücken
+        viewModelScope.launch(safe) {
+            state.map { it.notice }.distinctUntilChanged().collectLatest { n ->
+                if (n == null || n == stickyNotice) return@collectLatest
+                var left = 8_000L + n.length * 60L
+                while (left > 0) { delay(1_000); if (foreground) left -= 1_000 }      // Player davor: Zeit läuft nicht
+                _state.update { if (it.notice == n) it.copy(notice = null) else it }
             }
         }
         sendCrashReport()
@@ -284,7 +304,28 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     // ================================================================ Laden (mehrere Anbieter)
 
-    fun load(force: Boolean) {
+    private fun stale(p: PlaylistConfig): Boolean = currentTimeMillis() - settings.lastRefresh(p.id) > settings.refreshHours * 3_600_000L
+
+    private var lastAutoLoad = 0L
+
+    /**
+     * „Automatisch aktualisieren alle … h“ gilt auch, wenn die App tagelang offen bleibt (Fernseher, PC). Nur beim Start
+     * geprüft, blieben dort z. B. die Namen der NFL- und Dart-Sender von letzter Woche stehen. Hat beim Start das Laden nicht
+     * geklappt (WLAN des Fernsehers noch nicht da), wird es ebenfalls nachgeholt.
+     */
+    private fun refreshIfStale() {
+        val s = _state.value
+        if (s.active.isEmpty() || loadJob?.isActive == true || lowMemoryNote != null || !platform.canRefresh) return
+        val first = s.catalog == null
+        if (!first && s.active.none { stale(it) }) return
+        val now = currentTimeMillis()
+        if (now - lastAutoLoad < (if (first) 1 else 30) * 60_000L) return          // Anbieter gerade nicht erreichbar: nicht dauernd
+        lastAutoLoad = now
+        load(force = false, auto = !first)
+    }
+
+    /** [auto]: von selbst, während die App offen ist – nur Veraltetes holen, Fehler nicht anzeigen (die Liste ist ja da). */
+    fun load(force: Boolean, auto: Boolean = false) {
         val active = _state.value.active
         loadJob?.cancel()
         if (active.isEmpty()) {
@@ -293,23 +334,27 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         }
         loadJob = viewModelScope.launch(safe) {
             lowMemoryNote = null
-            _state.update { it.copy(busy = true, error = null, status = "Lade Senderliste …") }
+            _state.update { it.copy(busy = true, error = if (auto) it.error else null, status = "Lade Senderliste …") }
             val lists = LinkedHashMap<String, List<Channel>>()
             val errors = ArrayList<String>()
+            val expiry = HashMap<PlaylistConfig, Long>()
             try {
-                if (!force) {
+                if (auto) {
+                    val have = _state.value.catalog?.items.orEmpty().groupBy({ it.channel.source }, { it.channel })
+                    for (p in active) have[p.id]?.let { lists[p.id] = it }
+                } else if (!force) {
                     for (p in active) withContext(ioDispatcher) { repo.cached(p) }?.let { lists[p.id] = it }
                     if (lists.isNotEmpty()) applyCatalog(active.mapNotNull { lists[it.id] }.flatten(), announce = false)
                 }
                 var changed = false
                 for (p in active) {
-                    val stale = currentTimeMillis() - settings.lastRefresh(p.id) > settings.refreshHours * 3_600_000L
-                    if (!force && p.id in lists && !stale) continue
+                    if (!force && p.id in lists && !stale(p)) continue
                     try {
                         val prev = _state.value.catalog
                         lists[p.id] = withContext(ioDispatcher) {
                             repo.download(p, progress = { msg -> _state.update { s -> s.copy(status = msg) } },
-                                reuse = { c -> prev?.byId(c.kind, c.streamId, c.source)?.channel?.takeIf { it == c } ?: c })
+                                reuse = { c -> prev?.byId(c.kind, c.streamId, c.source)?.channel?.takeIf { it == c } ?: c },
+                                warn = { errors += it }, account = { a -> a.expires?.takeIf { it > 0 }?.let { expiry[p] = it } })
                         }
                         changed = true
                     } catch (e: CancellationException) {
@@ -325,9 +370,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     }
                 }
                 if (changed) applyCatalog(active.mapNotNull { lists[it.id] }.flatten(), announce = true)
+                noteExpiry(expiry)
                 // Hinweis „zu wenig Speicher“ aus applyCatalog nicht gleich wieder überschreiben
-                val notes = errors + listOfNotNull(lowMemoryNote)
-                _state.update { it.copy(busy = false, status = null, error = notes.joinToString("\n").ifEmpty { null }) }
+                val notes = (if (auto) emptyList() else errors) + listOfNotNull(lowMemoryNote)
+                _state.update { it.copy(busy = false, status = null, error = notes.joinToString("\n").ifEmpty { if (auto) it.error else null }) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: OutOfMemoryError) {
@@ -342,6 +388,16 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 _state.update { it.copy(busy = false, status = null, error = e.message ?: (e::class.simpleName ?: "Fehler")) }
             }
         }
+    }
+
+    /** Abo-Ende, das der Anbieter bei der Anmeldung mitschickt. Mit Konto kümmert sich der Server darum, ohne die App selbst. */
+    private fun noteExpiry(found: Map<PlaylistConfig, Long>) {
+        val new = found.filter { (p, exp) -> !p.synced && exp != p.expiresAt }.mapKeys { it.key.id }
+        if (new.isEmpty()) return
+        val list = settings.playlists.map { p -> new[p.id]?.let { p.copy(expiresAt = it) } ?: p }
+        settings.playlists = list
+        _state.update { it.copy(playlists = list) }
+        checkAbos()
     }
 
     private suspend fun applyCatalog(channels: List<Channel>, announce: Boolean) {
@@ -896,6 +952,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     /** App wieder vorne (Handy entsperrt, Fenster aktiv): abgleichen, wenn es länger her ist oder etwas offen ist. */
     fun onForeground() {
         foreground = true
+        refreshIfStale()
         if (settings.account == null || syncLock.isLocked) return
         if (currentTimeMillis() - settings.lastSyncAt > 60_000L || settings.favoritesDirty) syncNow(quiet = true)
     }
@@ -1158,6 +1215,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     /** „Nach Update suchen“ in den Einstellungen – fragt auch bei übersprungener Version. */
     fun checkForUpdate() {
+        platform.store?.let { st -> _state.update { it.copy(notice = "Updates kommen über $st.") }; return }
         val acc = settings.account
         if (acc == null) {
             _state.update { it.copy(notice = "Updates kommen über deinen StreamDock-Server – dafür mit dem Konto anmelden.") }
@@ -1165,6 +1223,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         }
         viewModelScope.launch(safe) { checkUpdate(repo.sync(acc), manual = true) }
     }
+
+    /** Store, über den diese Fassung aktualisiert wird; null = über den eigenen Server. */
+    val updateStore: String? get() = platform.store
 
     /** Installierter Build dieser App (0 = Entwicklung). */
     val installedBuild: Int get() = platform.buildNumber
@@ -1373,6 +1434,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     account = null, playlists = rest, activeIds = settings.activeIds,
                     favorites = emptyList(), groups = listOf(Favorite.DEFAULT_GROUP), smartLists = emptyList(),
                     resolutions = emptyMap(), catalog = null, index = null, categories = emptyMap(),
+                    customOrder = emptySet(), hiddenGroups = emptySet(), adultGroups = emptySet(), parentalPin = null,
                     notice = "Abgemeldet", error = null,
                 )
             }
@@ -1500,6 +1562,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         if (settings.aboNoticeDay == today) return
         settings.aboNoticeDay = today
         val text = due.joinToString(" · ") { p -> "${p.name}: ${at.streamdock.app.data.Abo.label(p.expiresAt)}" }
+        stickyNotice = text
         _state.update { it.copy(notice = text) }
     }
 
@@ -1941,7 +2004,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 .distinctBy { it.second.channel.uid }
             return pairs.map { it.second } to pairs.map { it.first }
         }
-        val cat = s.categories[MediaKind.LIVE].orEmpty().firstOrNull { g -> g.items.any { it.channel.uid == uid } } ?: return null
+        // nicht „Alle“ – sonst ginge ▲/▼ durch sämtliche Sender statt durch die der Kategorie
+        val cat = s.categories[MediaKind.LIVE].orEmpty().firstOrNull { g -> g.key != "*" && g.items.any { it.channel.uid == uid } } ?: return null
         return cat.items.distinctBy { it.channel.uid } to null
     }
 
@@ -1995,6 +2059,19 @@ fun UiState.shownGroups(): List<String> = groups.filter { it !in hiddenGroups &&
 
 /** Gruppen zum Verwalten und Hinzufügen: alle außer gesperrten Erwachsenen-Gruppen (Kinder sehen sie nicht). */
 fun UiState.editableGroups(): List<String> = groups.filter { !(adultHidden && it in adultGroups) }
+
+/** Rückfragen vor dem Löschen – es wirkt sofort und mit Konto auf allen Geräten. */
+fun groupDeleteText(s: UiState, group: String): String {
+    val n = s.favorites.count { it.group == group }
+    val what = when (n) { 0 -> "Die Gruppe ist leer."; 1 -> "Der Favorit darin wird mit gelöscht."; else -> "Die $n Favoriten darin werden mit gelöscht." }
+    return what + if (s.account != null) " Das gilt auch auf deinen anderen Geräten." else ""
+}
+
+fun providerDeleteText(p: PlaylistConfig): String =
+    if (p.synced) "Er verschwindet aus deinem Konto und damit von allen deinen Geräten. Deine Favoriten bleiben erhalten."
+    else "Er wird von diesem Gerät entfernt. Deine Favoriten bleiben erhalten."
+
+const val DEVICE_REMOVE_TEXT = "Auf dem Gerät muss man sich danach neu anmelden."
 
 /** Anzahl gerade gesperrter Erwachsenen-Gruppen. */
 fun UiState.lockedGroups(): Int = if (adultHidden) groups.count { it in adultGroups } else 0

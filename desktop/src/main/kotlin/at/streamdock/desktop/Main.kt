@@ -150,8 +150,24 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
             else -> null
         }
 
+    /** Mac App Store: Das Paket trägt eine Quittung des Stores. */
+    override val store: String?
+        get() = when {
+            os.contains("win") && appPath?.contains("\\WindowsApps\\", ignoreCase = true) == true -> "den Microsoft Store"
+            os.contains("mac") && appPath != null && File(File(appPath).parentFile?.parentFile, "_MASReceipt/receipt").exists() -> "den Mac App Store"
+            else -> null
+        }
+
     override fun updateFile(build: Int): String =
         File(dir, "updates/StreamDock-$build" + if (os.contains("win")) ".msi" else ".deb").path
+
+    init {
+        // Schon installierte Update-Datei wieder weg (rund 150 MB)
+        val mine = buildNumber
+        if (mine > 0) File(dir, "updates").listFiles().orEmpty()
+            .filter { f -> f.name.startsWith("StreamDock-") && (f.name.substringAfter('-').substringBefore('.').toIntOrNull() ?: 0) <= mine }
+            .forEach { it.delete() }
+    }
 
     override fun installUpdate(path: String): String? {
         val file = File(path)

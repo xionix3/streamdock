@@ -72,6 +72,7 @@ import androidx.compose.ui.zIndex
 import at.streamdock.app.data.XtreamClient
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
+import at.streamdock.app.ui.groupDeleteText
 import at.streamdock.app.ui.groupFavorites
 import at.streamdock.app.ui.editableGroups
 import at.streamdock.app.ui.lockedGroups
@@ -140,6 +141,7 @@ private fun StatusBadge(r: Resolution?) {
 fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     var selected by remember { mutableStateOf("") }
     var renameGroup by remember { mutableStateOf<String?>(null) }
+    var deleteGroup by remember { mutableStateOf<String?>(null) }
     var newGroup by remember { mutableStateOf(false) }
     var altFor by remember { mutableStateOf<Favorite?>(null) }
     var moveFor by remember { mutableStateOf<Favorite?>(null) }
@@ -192,7 +194,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
                             } else "Als Erwachsene markieren (nur freigeschaltet sichtbar)" to { vm.setGroupAdult(g, true) },
                             "Nach oben" to { vm.moveGroup(g, -1) },
                             "Nach unten" to { vm.moveGroup(g, +1) },
-                            "Gruppe samt Favoriten löschen" to { vm.deleteGroup(g) },
+                            "Gruppe samt Favoriten löschen …" to { deleteGroup = g },
                         ),
                     ) {
                         Icon(
@@ -274,6 +276,9 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     }
     copyFor?.let { f ->
         ChooseGroupDialog("„${f.label}“ kopieren nach", editable.filter { it != f.group }, onDismiss = { copyFor = null }) { vm.copyToGroup(f, it) }
+    }
+    deleteGroup?.let { g ->
+        ConfirmDialog("„$g“ löschen?", groupDeleteText(s, g), "Löschen", { deleteGroup = null }) { vm.deleteGroup(g) }
     }
     renameGroup?.let { g ->
         TextInputDialog("Gruppe umbenennen", "Name", initial = g, onDismiss = { renameGroup = null }) { n -> vm.renameGroup(g, n); selected = "g:$n" }

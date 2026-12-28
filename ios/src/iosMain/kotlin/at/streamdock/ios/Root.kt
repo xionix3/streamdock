@@ -135,6 +135,7 @@ internal fun IosRoot(vm: AppViewModel) {
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Background)) {
         val wide = maxWidth >= 700.dp
+        val low = maxHeight < 500.dp
         CompositionLocalProvider(LocalWide provides wide) {
             if (s.playlists.isEmpty() && s.account == null) {
                 WelcomeScreen(s, vm)
@@ -158,18 +159,21 @@ internal fun IosRoot(vm: AppViewModel) {
                 if (wide) {
                     Row(Modifier.fillMaxSize()) {
                         NavigationRail(containerColor = Palette.Panel, modifier = Modifier.fillMaxHeight()) {
-                            Spacer(Modifier.height(12.dp))
+                            // iPhone quer: weniger Höhe als Bereiche – dann scrollt die Leiste
+                            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+                            Spacer(Modifier.height(if (low) 2.dp else 12.dp))
                             screens.forEach { sc ->
                                 NavigationRailItem(
                                     selected = current == sc,
                                     onClick = { screen = sc },
                                     icon = { Icon(sc.icon, sc.label) },
-                                    label = { Text(sc.label, fontSize = 12.sp) },
+                                    label = if (low) null else ({ Text(sc.label, fontSize = 12.sp) }),
                                     colors = NavigationRailItemDefaults.colors(
                                         selectedIconColor = Palette.OnAccent, indicatorColor = Palette.Accent,
                                         unselectedIconColor = Palette.Muted, unselectedTextColor = Palette.Muted, selectedTextColor = Palette.Accent,
                                     ),
                                 )
+                            }
                             }
                         }
                         Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp)) {

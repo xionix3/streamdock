@@ -166,7 +166,8 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             if (r.nextName() != "epg_listings") { r.skipValue(); continue }
             r.forEachObject(setOf("title", "start_timestamp", "stop_timestamp")) { m ->
                 val raw = m["title"].orEmpty()
-                val title = raw.decodeBase64()?.utf8() ?: raw
+                // Manche Panels schicken den Titel unverschlüsselt: „News“ ist zufällig auch gültiges Base64 und ergäbe Zeichensalat
+                val title = raw.decodeBase64()?.utf8()?.takeIf { t -> t.none { it == '\uFFFD' || it < ' ' && !it.isWhitespace() } } ?: raw
                 out += EpgEntry(title.trim(), m["start_timestamp"]?.toLongOrNull() ?: 0, m["stop_timestamp"]?.toLongOrNull() ?: 0)
             }
         }

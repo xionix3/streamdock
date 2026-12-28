@@ -14,13 +14,16 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -52,6 +55,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -120,7 +125,7 @@ fun AppRoot(vm: AppViewModel) {
                     BottomBar(screen, visibleScreens(s)) { chosen = it }
                 }
                 else -> Row(Modifier.fillMaxSize()) {
-                    Rail(screen, s, compact = kind == UiKind.TABLET) { chosen = it }
+                    Rail(screen, s, compact = kind == UiKind.TABLET, low = lowHeight) { chosen = it }
                     Column(Modifier.weight(1f).fillMaxHeight().padding(start = ui.edge, end = ui.edge, top = if (ui.tv) 20.dp else 8.dp)) {
                         TopBar(screen, s, vm, showSettings = false, onBell = { showReminders = true }) {}
                         StatusBanner(s, vm)
@@ -240,15 +245,17 @@ private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen)
     }
 }
 
+/** Seitenleiste. [low]: Handy quer – für alle Bereiche samt Beschriftung fehlt die Höhe, daher nur Symbole (und zur Not scrollt sie). */
 @Composable
-private fun Rail(current: Screen, s: UiState, compact: Boolean, onSelect: (Screen) -> Unit) {
+private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, onSelect: (Screen) -> Unit) {
     val ui = LocalUi.current
     val first = remember { FocusRequester() }
+    BoxWithConstraints(Modifier.width(if (compact) (if (low) 68.dp else 92.dp) else 228.dp).fillMaxHeight().background(Palette.Panel)) {
     Column(
-        Modifier.width(if (compact) 92.dp else 228.dp).fillMaxHeight().background(Palette.Panel)
-            .padding(horizontal = if (compact) 8.dp else 14.dp, vertical = if (ui.tv) 24.dp else 12.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+            .padding(horizontal = if (compact) 8.dp else 14.dp, vertical = if (ui.tv) 24.dp else if (low) 4.dp else 12.dp),
     ) {
-        Row(Modifier.padding(start = if (compact) 10.dp else 12.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!(compact && low)) Row(Modifier.padding(start = if (compact) 10.dp else 12.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Box(
                 Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Palette.Accent, Palette.AccentDeep))),
                 contentAlignment = Alignment.Center,
@@ -267,7 +274,11 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, onSelect: (Scree
                 container = if (sel) Palette.Accent.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent,
                 contentColor = if (sel) Palette.Accent else Palette.Text,
             ) {
-                if (compact) {
+                if (compact && low) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics { contentDescription = sc.label }, contentAlignment = Alignment.Center,
+                    ) { SdIcon(sc.icon, size = 24.dp) }
+                } else if (compact) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         SdIcon(sc.icon, size = 24.dp)
                         Spacer(Modifier.height(4.dp))
@@ -289,6 +300,7 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, onSelect: (Scree
                 modifier = Modifier.padding(start = 14.dp),
             )
         }
+    }
     }
     if (ui.tv) LaunchedEffect(Unit) { delay(200); runCatching { first.requestFocus() } }
 }
@@ -325,8 +337,10 @@ private fun Welcome(vm: AppViewModel) {
     var qr by remember { mutableStateOf(false) }
     val fr = remember { FocusRequester() }
     val ui = LocalUi.current
+    // Handy quer: höher als der Bildschirm – dann scrollen statt oben und unten abschneiden
+    BoxWithConstraints(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -358,6 +372,7 @@ private fun Welcome(vm: AppViewModel) {
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
+    }
     }
     if (ui.tv) LaunchedEffect(Unit) { delay(200); runCatching { fr.requestFocus() } }
     if (adding) PlaylistDialog(null, s = null, onDismiss = { adding = false }) { cfg, done -> vm.savePlaylist(cfg, done) }

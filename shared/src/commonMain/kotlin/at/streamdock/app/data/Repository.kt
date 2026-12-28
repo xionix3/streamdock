@@ -18,6 +18,16 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
     private val catalogs = CatalogStore(dir)
     val guideFile: Path = dir / "epg.json"
 
+    init {
+        // Reste abgebrochener Schreibvorgänge (App mittendrin beendet) – eine große Senderliste hat leicht 30 MB
+        runCatching {
+            val old = currentTimeMillis() - 3_600_000L
+            fileSystem.list(dir).filter { it.name.endsWith(".tmp") || it.name.endsWith(".part") }
+                .filter { (fileSystem.metadataOrNull(it)?.lastModifiedAtMillis ?: 0L) < old }
+                .forEach { fileSystem.delete(it) }
+        }
+    }
+
     fun loadGuide(): Guide? = Guide.read(guideFile)
     fun deleteGuide() { runCatching { fileSystem.delete(guideFile) } }
     private val favorites = FavoriteStore(dir / "favorites.json")
@@ -43,25 +53,31 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
 
     fun xtream(p: PlaylistConfig) = XtreamClient(http, p)
 
-    /** Lädt die Senderliste neu vom Anbieter (nur die eingeschalteten Inhalte) und speichert sie lokal. */
-    fun download(p: PlaylistConfig, progress: (String) -> Unit, reuse: (Channel) -> Channel = { it }): List<Channel> {
+    /**
+     * Lädt die Senderliste neu vom Anbieter (nur die eingeschalteten Inhalte) und speichert sie lokal.
+     * [warn]: Hinweis, wenn ein Teil nicht zu bekommen war · [account]: Angaben des Anbieters zum Zugang (Abo-Ende).
+     */
+    fun download(
+        p: PlaylistConfig, progress: (String) -> Unit, reuse: (Channel) -> Channel = { it },
+        warn: (String) -> Unit = {}, account: (XtreamClient.Account) -> Unit = {},
+    ): List<Channel> {
         val list: List<Channel> = when (p.type) {
             PlaylistConfig.Type.XTREAM -> {
                 val x = xtream(p)
                 x.reuse = reuse
                 progress("${p.name}: Anmelden …")
-                x.authenticate()
+                account(x.authenticate())
                 val live = if (settings.loadLive) {
                     progress("${p.name}: Live-Sender …")
                     x.liveStreams(x.categories("get_live_categories"))
                 } else emptyList()
                 val movies = if (settings.loadMovies) {
                     progress("${p.name}: Filme …")
-                    orEmpty { x.vodStreams(x.categories("get_vod_categories")) }
+                    orOld(p, MediaKind.MOVIE, "Filme", warn) { x.vodStreams(x.categories("get_vod_categories")) }
                 } else emptyList()
                 val series = if (settings.loadSeries) {
                     progress("${p.name}: Serien …")
-                    orEmpty { x.series(x.categories("get_series_categories")) }
+                    orOld(p, MediaKind.SERIES, "Serien", warn) { x.series(x.categories("get_series_categories")) }
                 } else emptyList()
                 live + movies + series
             }
@@ -80,13 +96,20 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
         return if (list.all { it.source == p.id }) list else list.map { it.copy(source = p.id) }
     }
 
-    /** Filme/Serien sind optional: Fehler → leer. Speichermangel aber weiterreichen (sonst fehlten sie stillschweigend). */
-    private inline fun orEmpty(block: () -> List<Channel>): List<Channel> = try {
+    /**
+     * Filme/Serien sind optional. Liefert der Anbieter sie gerade nicht, bleiben die bisherigen – sonst wären sie bis zur
+     * nächsten Aktualisierung einfach weg. Speichermangel weiterreichen: Dann bleibt die ganze bisherige Liste.
+     */
+    private inline fun orOld(
+        p: PlaylistConfig, kind: MediaKind, what: String, warn: (String) -> Unit, block: () -> List<Channel>,
+    ): List<Channel> = try {
         block()
     } catch (e: OutOfMemoryError) {
         throw e
     } catch (e: Throwable) {
-        emptyList()
+        val old = cached(p)?.filter { it.kind == kind }.orEmpty()
+        if (old.isNotEmpty()) warn("${p.name}: $what gerade nicht zu laden – die bisherigen bleiben (${e.message ?: "Fehler"})")
+        old
     }
 
     fun playUrl(p: PlaylistConfig, c: Channel): String? = c.url ?: when (c.kind) {

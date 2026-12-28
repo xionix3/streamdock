@@ -12,7 +12,8 @@
 #      (Teststreams: $STEHT und $DOLBY, siehe ui-test.yml)
 #   9. Sendungen im TV-Programm vormerken (ab Android 13 mit Frage nach der Erlaubnis für Benachrichtigungen): Im Vollbild
 #      wird rechtzeitig gefragt bzw. von selbst umgeschaltet
-#  10. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
+#  10. Handy quer: Auch „Einstellungen“ ganz unten in der Seitenleiste ist zu sehen und lässt sich öffnen
+#  11. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -340,14 +341,25 @@ say "Umschalten: Sender $(letzter) · $((T + 400 - $(uhr))) s vor Beginn"; sleep
 adb shell dumpsys notification --noredact 2>/dev/null | grep -q "Gleich: ${A:-Erst}" && ok "Benachrichtigung ist auch da" || bad "keine Benachrichtigung"
 key KEYCODE_BACK; sleep 4
 
+if [ $TV = 0 ]; then
+  say "== 15. Handy quer"
+  adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
+  start --es sd_screen LIVE; sleep 6; shot 19-quer
+  q="$(tree bounds "Einstellunge")"; say "Einstellungen in der Seitenleiste: ${q:-nicht zu sehen}"; read -r l t r b <<< "${q:-0 0 0 0}"
+  if [ $((b - t)) -gt 60 ] && adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)) && sleep 4 && tree has "Jetzt synchronisieren|Nicht angemeldet"; then
+    ok "quer: Einstellungen erreichbar"; else bad "quer: Einstellungen nicht erreichbar"; fi
+  shot 19-quer-einstellungen
+  adb shell settings put system user_rotation 0; sleep 4
+fi
+
 crashed && bad "Absturz/abgefangener Fehler"
 adb logcat -d -t 400 2>/dev/null | grep -E "AndroidRuntime|ExoPlayer|StreamDock" | tail -40 > "$OUT-logcat.txt"
 
-say "== 15. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start"
+say "== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start"
 start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_BACK; sleep 6
 say "vorher: vorne $(top) · Ton $(sound)"
 adb shell run-as $P kill -6 "$(adb shell pidof $P | tr -d '\r')"; sleep 8
-start; sleep 10; shot 19-nach-absturz
+start; sleep 10; shot 20-nach-absturz
 R="$OUT-absturzbericht.txt"; adb shell run-as $P cat files/crash-last.txt 2>/dev/null > "$R"
 say "Bericht: $(wc -c < "$R") Zeichen"; head -40 "$R" | cut -c1-160 | tee -a "$LOG"
 grep -q "^Absturz im System-Code" "$R" && ok "Bericht ist da" || bad "kein Bericht"

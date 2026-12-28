@@ -131,8 +131,21 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
     private fun headers(): Map<String, String> =
         if (token != null) mapOf("X-Device" to deviceHeader, "Authorization" to "Bearer $token") else mapOf("X-Device" to deviceHeader)
 
-    private fun get(path: String, readTimeout: Int = 120): HttpResponse =
-        http.execute("GET", base + path, headers(), followRedirects = false, readTimeoutSeconds = readTimeout)
+    private fun get(path: String, readTimeout: Int = 120, redirects: Int = 0): HttpResponse {
+        val resp = http.execute("GET", base + path, headers(), followRedirects = false, readTimeoutSeconds = readTimeout)
+        if (redirects >= 3 || !moved(resp, path)) return resp
+        resp.close()
+        return get(path, readTimeout, redirects + 1)
+    }
+
+    /** Leitet der Server auf eine andere Adresse um (z. B. http://domain/api/… → https://domain/api/…)? Dann gilt ab jetzt die. */
+    private fun moved(resp: HttpResponse, path: String): Boolean {
+        if (resp.code !in 300..399) return false
+        val loc = resp.header("Location") ?: return false
+        if (!loc.startsWith("http", ignoreCase = true) || path !in loc) return false
+        base = normalize(loc.substringBefore(path))
+        return true
+    }
 
     private fun callArray(path: String): JSONArray {
         get(path).use { resp ->
@@ -188,7 +201,11 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
         get("/api/v1/update/$platform/file", readTimeout = 300).use { resp ->
             if (!resp.isSuccessful) throw HttpError(resp.code, "Update nicht verfügbar (HTTP ${resp.code})")
             val total = resp.contentLength
-            dest.parent?.let { fileSystem.createDirectories(it) }
+            dest.parent?.let { dir ->
+                fileSystem.createDirectories(dir)
+                // ältere Update-Dateien weg (am PC je rund 150 MB)
+                runCatching { fileSystem.list(dir).filter { it.name.startsWith("StreamDock-") }.forEach { fileSystem.delete(it) } }
+            }
             val tmp = (dest.toString() + ".part").toPath()
             fileSystem.sink(tmp).buffer().use { out ->
                 val buf = ByteArray(1 shl 16)
@@ -227,14 +244,7 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
             else -> body?.toString() ?: "{}"
         }
         http.execute(method, base + path, headers(), body = sendBody, followRedirects = false).use { resp ->
-            if (resp.code in 300..399 && redirects < 3) {
-                val loc = resp.header("Location")
-                if (loc != null && loc.startsWith("http", ignoreCase = true) && loc.contains(path)) {
-                    // z. B. http://domain/api/... -> https://domain/api/...: neue Basis übernehmen und erneut senden
-                    base = normalize(loc.substringBefore(path))
-                    return call(method, path, body, redirects + 1)
-                }
-            }
+            if (redirects < 3 && moved(resp, path)) return call(method, path, body, redirects + 1)
             val text = resp.text()
             val json = runCatching { JSONObject(text) }.getOrNull() ?: JSONObject()
             if (resp.code == 409) throw Conflict409(json)
