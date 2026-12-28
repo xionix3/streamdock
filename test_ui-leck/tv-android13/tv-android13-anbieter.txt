@@ -32,8 +32,8 @@ STREAM-ZU 100001.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100001.ts
-STREAM 100001.ts stream.ts
 GET get_short_epg 19
+STREAM 100001.ts stream.ts
 STREAM-ZU 100001.ts
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv

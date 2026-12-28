@@ -1,24 +1,6 @@
 Gerät: sdk_gphone64_x86_64 · Android 14
-Anfang: Fenster 1 · Ansichten 6 · 115416 kB
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 6 · 121348 kB
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: : .*(HD|4K|SD)
-6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 1 · Ansichten 6 · 120665 kB
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-6x Film, mit Zurück beendet: Fenster 1 · Ansichten 6 · 121621 kB
+Anfang: Fenster 1 · Ansichten 6 · 116496 kB
+6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 151915 kB
+6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 58 · 153503 kB
+6x Film, mit Zurück beendet: Fenster 1 · Ansichten 7 · 136567 kB
 == Ergebnis: OK

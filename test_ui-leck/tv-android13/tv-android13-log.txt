@@ -1,6 +1,6 @@
 Gerät: AOSP TV on x86 · Android 13
-Anfang: Fenster 1 · Ansichten 7 · 114935 kB
-6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 147625 kB
-6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 57 · 131674 kB
-6x Film, mit Zurück beendet: Fenster 1 · Ansichten 7 · 133426 kB
+Anfang: Fenster 1 · Ansichten 7 · 113473 kB
+6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 144915 kB
+6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 57 · 129219 kB
+6x Film, mit Zurück beendet: Fenster 1 · Ansichten 7 · 130121 kB
 == Ergebnis: OK

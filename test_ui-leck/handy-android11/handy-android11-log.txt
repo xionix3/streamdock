@@ -1,6 +1,6 @@
 Gerät: sdk_gphone_x86_64 · Android 11
-Anfang: Fenster 1 · Ansichten 6 · 121764 kB
-6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 153603 kB
-6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 58 · 155409 kB
-6x Film, mit Zurück beendet: Fenster 1 · Ansichten 7 · 138111 kB
+Anfang: Fenster 1 · Ansichten 6 · 121323 kB
+6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 152690 kB
+6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 59 · 154382 kB
+6x Film, mit Zurück beendet: Fenster 1 · Ansichten 7 · 137143 kB
 == Ergebnis: OK
