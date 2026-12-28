@@ -1,0 +1,26 @@
+System: Windows Server 2025 10.0 · Java 17.0.21.1 · Schirm 1024×768 · Fenster 1044×788 · libmpv (Client-API 2.7)
+== Anbieter eintragen, Listen laden
+OK     Senderlisten geladen (510 Einträge)
+== Bereiche
+== Gruppe wählen, Sender abspielen
+OK     Klick auf einen Sender öffnet den Player
+OK     Player im Fenster: Bild ist zu sehen und läuft
+OK     eine Verbindung zum Anbieter (offen: 1)
+== Menü und Hinweis über dem Bild
+OK     Player nach dem Menü: Bild ist zu sehen und läuft
+== Umschalten
+OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
+FEHLER 3× ▼ schnell hintereinander: 3 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
+== Anbieter trennt die Verbindung
+OK     verbindet nach einem Abbruch von selbst neu
+OK     nach dem Abbruch: Bild ist zu sehen und läuft
+== Vollbild
+OK     Vollbild: Bild ist zu sehen und läuft
+OK     Esc beendet das Vollbild
+OK     nach dem Vollbild: Bild ist zu sehen und läuft
+== Zurück
+  Player offen: false · Verbindungen offen: 0
+OK     geschlossen: Verbindung zum Anbieter ist frei (offen: 0)
+OK     danach steht wieder dieselbe Gruppe da (2.2 % anders)
+Maus: java.awt.Point[x=598,y=148] · Schirme: java.awt.Dimension[width=1024,height=768]
+== Ergebnis: FEHLER

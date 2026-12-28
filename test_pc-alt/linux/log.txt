@@ -1,0 +1,10 @@
+System: Linux 7.0.0-1024-azure · Java 17.0.21.1 · Schirm 1920×1080 · Fenster 1360×860 · libmpv (Client-API 2.5)
+== Anbieter eintragen, Listen laden
+OK     Senderlisten geladen (510 Einträge)
+== Bereiche
+== Gruppe wählen, Sender abspielen
+OK     Klick auf einen Sender öffnet den Player
+FEHLER Player im Fenster: Bild ist zu sehen und läuft – kein Bild
+FEHLER eine Verbindung zum Anbieter (offen: 0)
+== Menü und Hinweis über dem Bild
+FEHLER Zeit abgelaufen
