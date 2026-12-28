@@ -7,39 +7,40 @@ OK     Klick auf einen Sender öffnet den Player
 OK     Player im Fenster: Bild ist zu sehen und läuft
 OK     eine Verbindung zum Anbieter (offen: 1, insgesamt 1)
 == Favoriten und Hinweis neben dem Bild
-FEHLER Stern öffnet die Auswahl der Gruppe neben dem Bild
-FEHLER Feld „Neue Gruppe“ nimmt den Klick an
+OK     Stern öffnet die Auswahl der Gruppe neben dem Bild
+OK     Feld „Neue Gruppe“ nimmt den Klick an
+OK     Tippen im Feld löst keine Player-Tasten aus
 OK     Esc schließt nur die Auswahl
-FEHLER fällige Erinnerung fragt neben dem Bild
-FEHLER Frage ist zu sehen
+OK     fällige Erinnerung fragt neben dem Bild
+OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
 == Umschalten
-FEHLER 3× ▼ geht drei Sender weiter
+OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-FEHLER dabei nur 0 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 == Letzter Sender
-FEHLER → springt zum letzten Sender
+OK     → springt zum letzten Sender
 OK     letzter Sender: Bild ist zu sehen und läuft
-FEHLER dabei nur eine neue Verbindung (0)
+OK     dabei nur eine neue Verbindung (1)
 OK     nochmal → wieder zurück
 OK     beide stehen unter „Zuletzt gesehen“
 OK     wieder zurück: Bild ist zu sehen und läuft
 == Kleines Fenster im Vordergrund
-FEHLER kleines Fenster, bleibt vorne (1024×677 bei 0,31)
+OK     kleines Fenster, bleibt vorne (480×340 bei 528,352)
 OK     kleines Fenster: Bild ist zu sehen und läuft
 OK     Esc: Fenster wieder wie vorher (1024×677 bei 0,31, vorher 1024×677 bei 0,31)
 OK     wieder normal: Bild ist zu sehen und läuft
 OK     ohne neue Verbindung (0)
 == Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
-FEHLER Erinnerung im Vollbild
-FEHLER Frage ist zu sehen
-FEHLER Vollbild mit Frage: Bild ist zu sehen und läuft – kein Bild
-FEHLER Esc beendet das Vollbild
+OK     Erinnerung im Vollbild
+OK     Frage ist zu sehen
+OK     Vollbild mit Frage: Bild ist zu sehen und läuft
+OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (1024×677 bei 0,31, vorher 1024×677 bei 0,31)
 OK     ohne neue Verbindung (0)
@@ -47,7 +48,7 @@ OK     ohne neue Verbindung (0)
 OK     Esc: läuft klein weiter
 OK     kleines Bild: Bild ist zu sehen und läuft
 OK     ohne neue Verbindung (0)
-OK     darüber dieselbe Gruppe wie vorher (0.0 % anders)
+FEHLER darüber dieselbe Gruppe wie vorher (6.4 % anders)
 OK     Suchen, während das kleine Bild läuft: Tasten gehen ins Suchfeld
 OK     kleines Bild beim Suchen: Bild ist zu sehen und läuft
 OK     Klick auf das kleine Bild macht es wieder groß
