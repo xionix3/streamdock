@@ -210,12 +210,13 @@ private fun TopBar(screen: Screen, s: UiState, vm: AppViewModel, showSettings: B
             }
         }
         if (s.account != null) {
-            SdIcon(if (s.syncing) Icons.Rounded.CloudSync else Icons.Rounded.Cloud, tint = if (s.syncing) Palette.Accent else Palette.Muted, size = 20.dp)
+            SdIcon(if (s.syncing) Icons.Rounded.CloudSync else Icons.Rounded.Cloud, tint = if (s.syncing) Palette.Accent else Palette.Muted, size = 20.dp,
+                label = if (s.syncing) "Wird abgeglichen" else "Mit Konto verbunden")
             Spacer(Modifier.width(6.dp))
         }
         BellAction(s, onBell)
-        if (screen != Screen.SETTINGS && screen != Screen.SEARCH) IconAction(Icons.Rounded.Refresh, onClick = { vm.load(force = true) })
-        if (showSettings) IconAction(Icons.Rounded.Settings, onClick = onSettings)
+        if (screen != Screen.SETTINGS && screen != Screen.SEARCH) IconAction(Icons.Rounded.Refresh, "Senderlisten neu laden", onClick = { vm.load(force = true) })
+        if (showSettings) IconAction(Icons.Rounded.Settings, "Einstellungen", onClick = onSettings)
     }
 }
 
@@ -231,7 +232,7 @@ private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen)
                 onClick = { onSelect(sc) }, shape = RoundedCornerShape(14.dp),
                 contentColor = if (sel) Palette.Accent else Palette.Muted,
                 activeContainer = Palette.PanelHigh, activeContent = Palette.Accent,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).markSelected(sel),
             ) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     androidx.compose.foundation.layout.Box(
@@ -271,7 +272,7 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, on
             val sel = sc == current
             Pressable(
                 onClick = { onSelect(sc) },
-                modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().padding(vertical = 3.dp),
+                modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().padding(vertical = 3.dp).markSelected(sel),
                 container = if (sel) Palette.Accent.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent,
                 contentColor = if (sel) Palette.Accent else Palette.Text,
             ) {

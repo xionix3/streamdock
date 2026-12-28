@@ -13,16 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.activity.compose.BackHandler
@@ -37,8 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import at.streamdock.core.IndexedChannel
@@ -48,12 +39,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.Text as M3Text
 
 @Composable
 fun SearchScreen(s: UiState, vm: AppViewModel) {
     val ctx = LocalContext.current
-    val keyboard = LocalSoftwareKeyboardController.current
     var query by rememberSaveable { mutableStateOf("") }
     val shotQuery by ShotControl.query.collectAsStateWithLifecycle()
     LaunchedEffect(shotQuery) { shotQuery?.let { query = it; ShotControl.query.value = null } }
@@ -98,21 +87,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     }
 
     Column {
-        OutlinedTextField(
-            value = query, onValueChange = { query = it }, singleLine = true,
-            placeholder = { M3Text("Sender, Film oder Serie …") },
-            leadingIcon = { SdIcon(Icons.Rounded.Search, tint = Palette.Muted) },
-            trailingIcon = if (query.isNotEmpty()) ({ IconAction(Icons.Rounded.Close, onClick = { query = "" }) }) else null,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Palette.Accent, unfocusedBorderColor = Palette.Line,
-                focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
-                focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
-            ),
-            modifier = Modifier.fillMaxWidth().dpadLeavesField(),
-        )
+        SearchField(query, "Sender, Film oder Serie …", direct = true) { query = it }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
             FocusChip("Alles", filter == null) { filterName = null }
@@ -167,7 +142,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                     else {
                         Logo(c.channel.logo, c.channel.name)
                         TwoLines(c.channel.name, sub)
-                        if (vm.isFavorite(c)) SdIcon(Icons.Rounded.Star, size = 18.dp, tint = Palette.Warn)
+                        if (vm.isFavorite(c)) SdIcon(Icons.Rounded.Star, size = 18.dp, tint = Palette.Warn, label = "Favorit")
                     }
                 }
             }

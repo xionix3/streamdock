@@ -111,7 +111,7 @@ fun MiniPlayer(ui: UiInfo, compact: Boolean) {
                     maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = LocalMuted(),
                 )
             }
-            if (!ui.tv) IconAction(Icons.Rounded.Close, onClick = { Playback.stop(ctx) })
+            if (!ui.tv) IconAction(Icons.Rounded.Close, "Kleines Bild beenden", onClick = { Playback.stop(ctx) })
         }
     }
 }

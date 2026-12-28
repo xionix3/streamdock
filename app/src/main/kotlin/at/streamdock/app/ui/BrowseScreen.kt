@@ -11,12 +11,6 @@ import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LiveTv
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.runtime.mutableStateMapOf
@@ -161,7 +154,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            QuickFilter(query, searchLabel) { query = it }
+            SearchField(query, searchLabel) { query = it }
             Spacer(Modifier.height(8.dp))
             bar()
             Items(s, vm, kind, selected, play, marks) { menuFor = it }
@@ -186,7 +179,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Title(selected.name, Modifier.weight(1f))
-                    Box(Modifier.width(if (ui.tv) 360.dp else 300.dp)) { QuickFilter(query, searchLabel) { query = it } }
+                    Box(Modifier.width(if (ui.tv) 360.dp else 300.dp)) { SearchField(query, searchLabel) { query = it } }
                 }
                 bar()
                 Items(s, vm, kind, selected, play, marks) { menuFor = it }
@@ -371,24 +364,4 @@ fun MediaKind.label() = when (this) {
     MediaKind.LIVE -> "Live-TV"
     MediaKind.MOVIE -> "Filme"
     MediaKind.SERIES -> "Serien"
-}
-
-@Composable
-private fun QuickFilter(query: String, label: String, onChange: (String) -> Unit) {
-    val keyboard = LocalSoftwareKeyboardController.current
-    androidx.compose.material3.OutlinedTextField(
-        value = query, onValueChange = onChange, singleLine = true,
-        placeholder = { androidx.compose.material3.Text(label) },
-        leadingIcon = { SdIcon(Icons.Rounded.Search, tint = Palette.Muted) },
-        trailingIcon = if (query.isNotEmpty()) ({ IconAction(Icons.Rounded.Close, onClick = { onChange("") }) }) else null,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-        shape = RoundedCornerShape(14.dp),
-        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Palette.Accent, unfocusedBorderColor = Palette.Line,
-            focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
-            focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
-        ),
-        modifier = Modifier.fillMaxWidth().dpadLeavesField(),
-    )
 }

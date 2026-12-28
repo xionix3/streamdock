@@ -15,7 +15,8 @@
 #  10. Handy quer: Auch „Einstellungen“ ganz unten in der Seitenleiste ist zu sehen und lässt sich öffnen
 #  11. Senderliste im Vollbild (Fernseher ◀, Handy Knopf), Handy: nach oben/unten wischen schaltet um
 #  12. Film verlassen und wieder geöffnet: läuft dort weiter, steht unter „Weiterschauen“; Serie: Folgen laufen nacheinander
-#  13. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
+#  13. Fernseher: Die Tastatur geht erst mit OK auf, nicht schon, wenn man über das Suchfeld fährt
+#  14. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -90,12 +91,15 @@ mini_ok() {
 }
 ime() { adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true"; }
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
-# In die Senderliste: am TV nach rechts, am Handy nach unten; Tastatur des Suchfelds wieder zu
+# Handy wieder hochkant: „uiautomator dump“ friert es in der Lage ein, die es gerade hat (Player = quer)
+hoch() { [ $TV = 1 ] && return; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 0; sleep 2; }
+# In die Senderliste: am TV nach rechts, am Handy nach unten. Geht dabei die Tastatur auf, merkt sich das TASTATUR
+TASTATUR=0
 enter_list() {
   local f i
   for i in $(seq 1 10); do
     f="$(focus)"; say "  Fokus: $f"
-    if ime; then key KEYCODE_BACK; key KEYCODE_DPAD_DOWN; continue; fi
+    if ime; then TASTATUR=1; say "  (Tastatur offen)"; key KEYCODE_BACK; key KEYCODE_DPAD_DOWN; continue; fi
     case "$f" in
       *": "*) return 0 ;;                       # Sendername „AT: …“
       *suchen*) key KEYCODE_DPAD_DOWN ;;
@@ -129,12 +133,22 @@ crashed && bad "Absturz beim Laden"
 say "== 2. Filme (fremde Ziffern in den Namen)"
 start --es sd_screen MOVIES; sleep 8; shot 2-filme
 if ui | grep -q "Comparison method"; then bad "Filme: Sortierfehler angezeigt"; else ok "Filme ohne Sortierfehler"; fi
+if [ $TV = 1 ]; then
+  for i in $(seq 1 6); do f="$(focus)"; case "$f" in *suchen*) break ;; *) key KEYCODE_DPAD_RIGHT ;; esac; done
+  say "  Fokus: $f"; sleep 2; vorher="$(ime && echo offen || echo zu)"
+  key KEYCODE_DPAD_CENTER; sleep 3; nachher="$(ime && echo offen || echo zu)"; shot 2-tastatur
+  say "  Tastatur vor OK: $vorher, danach: $nachher"
+  [ "$vorher" = zu ] && [ "$nachher" = offen ] && ok "Suchfeld: Tastatur erst mit OK" || bad "Suchfeld: Tastatur"
+  adb shell input text moon; sleep 3; ime && key KEYCODE_BACK; sleep 1; key KEYCODE_DPAD_DOWN; f="$(focus)"; shot 2-suche
+  case "$f" in *[Mm]oon*) ok "Suche in Filmen, ▼ zum Treffer: $f" ;; *) bad "Suche in Filmen: $f" ;; esac
+fi
 crashed && bad "Absturz/abgefangener Fehler bei Filmen"
 
 say "== 3. Live-Liste rundherum"
 start --es sd_screen LIVE; sleep 6
 say "Fokus am Anfang: $(focus)"
 enter_list && ok "Senderliste erreicht: $(focus)" || bad "Senderliste nicht erreicht"
+[ $TV = 1 ] && [ $TASTATUR = 1 ] && bad "Tastatur geht auf, wenn man nur über das Suchfeld fährt"
 # Kategorie „Alle“ mit allen Testsendern: ▲ bzw. ▼ immer wieder drücken (frische Tastendrücke, kein Halten).
 # Rundherum heißt: der Fokus bleibt nie stehen und dieselben Sender kommen in festem Abstand wieder.
 cycles() {   # $1 = Taste, $2 = Name
@@ -368,12 +382,11 @@ if [ $TV = 0 ]; then
   if [ $((b - t)) -gt 60 ] && adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)) && sleep 4 && tree has "Jetzt synchronisieren|Nicht angemeldet"; then
     ok "quer: Einstellungen erreichbar"; else bad "quer: Einstellungen nicht erreichbar"; fi
   shot 19-quer-einstellungen
-  # Drehen wieder freigeben: Sonst friert „uiautomator dump“ das Handy in der Lage ein, die es gerade hat (Player = quer)
-  adb shell settings put system user_rotation 0; adb shell settings put system accelerometer_rotation 1; sleep 4
+  hoch
 fi
 
 say "== 17. Senderliste im Vollbild"
-start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; n1="$(letzter)"
+hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; n1="$(letzter)"
 liste() {                                              # öffnen: ◀ bzw. antippen und auf den Knopf (die Steuerung verschwindet nach 4 s)
   local i
   if [ $TV = 1 ]; then key KEYCODE_DPAD_LEFT; return; fi
@@ -411,14 +424,14 @@ plakat() {                                             # erstes Plakat der Seite
   done
   say "  Fokus: $f"; key KEYCODE_DPAD_CENTER
 }
-start --es sd_screen MOVIES; sleep 6; plakat; sleep 8
+hoch; start --es sd_screen MOVIES; sleep 6; plakat; sleep 8
 say "vorne $(top) · Ton $(sound)"
 adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 0.5; done'; sleep 6; shot 22-film
 key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 4
 pos="$(adb shell run-as $P cat files/positions.json 2>/dev/null | grep -oE '"p":[0-9]+' | head -1 | cut -d: -f2)"
 say "vorne $(top) · Ton $(sound) · gemerkt: ${pos:-nichts} s"
 [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -eq 0 ] && [ "${pos:-0}" -ge 100 ] && ok "Film zu, Stelle gemerkt" || bad "Stelle im Film nicht gemerkt"
-[ $TV = 0 ] && tippe "^Kategorie"
+hoch; [ $TV = 0 ] && tippe "^Kategorie"
 shot 22-weiterschauen; tree has "^Weiterschauen" && ok "„Weiterschauen“ ist da" || bad "„Weiterschauen“ fehlt"
 [ $TV = 0 ] && key KEYCODE_BACK
 zeilen="$(wc -l < fake-xtream.log)"; start --es sd_screen MOVIES; sleep 4; plakat; da=0; shot 22-film-hinweis
@@ -432,7 +445,7 @@ say "Hinweis: $da · geladen ab ${ab:-0} % (gemerkt $soll %) · Ton $(sound)"
 sleep 5; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
 
 say "== 19. Serie: Folgen nacheinander"
-start --es sd_screen SERIES; sleep 6; plakat; sleep 5; shot 23-folgen
+hoch; start --es sd_screen SERIES; sleep 6; plakat; sleep 5; shot 23-folgen
 if tree has "Folge 1"; then
   if [ $TV = 1 ]; then key KEYCODE_DPAD_CENTER; else tippe "Folge 1"; fi
   sleep 6; f1="$(letzter)"; say "läuft: $f1 · vorne $(top) · Ton $(sound)"; f2="$f1"; f3=""
@@ -440,14 +453,14 @@ if tree has "Folge 1"; then
   say "danach: $f2, $f3 · vorne $(top) · Ton $(sound)"
   [ "$f2" = "$((f1 + 1))" ] && [ "$f3" = "$((f1 + 2))" ] && ok "nächste Folge startet von selbst" || bad "nächste Folge startet nicht"
   [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -eq 0 ] && ok "nach der letzten Folge zurück in der App" || bad "nach der letzten Folge"
-  start --es sd_screen SERIES; sleep 4; plakat; sleep 4; shot 23-folgen-gesehen; key KEYCODE_BACK
+  hoch; start --es sd_screen SERIES; sleep 4; plakat; sleep 4; shot 23-folgen-gesehen; key KEYCODE_BACK
 else bad "Serie zeigt keine Folgen"; fi
 
 crashed && bad "Absturz/abgefangener Fehler"
 adb logcat -d -t 400 2>/dev/null | grep -E "AndroidRuntime|ExoPlayer|StreamDock" | tail -40 > "$OUT-logcat.txt"
 
 say "== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start"
-start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_BACK; sleep 6
+hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_BACK; sleep 6
 say "vorher: vorne $(top) · Ton $(sound)"
 adb shell run-as $P kill -6 "$(adb shell pidof $P | tr -d '\r')"; sleep 8
 start; sleep 10; shot 20-nach-absturz

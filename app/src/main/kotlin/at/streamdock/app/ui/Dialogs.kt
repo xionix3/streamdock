@@ -169,7 +169,8 @@ fun PlaylistDialog(
             }
             Field("Benutzername", user) { user = it }
             Field("Passwort", pass, keyboard = KeyboardType.Password, hidden = !showPass,
-                trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, onClick = { showPass = !showPass }) }) { pass = it }
+                trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (showPass) "Passwort verbergen" else "Passwort anzeigen",
+                onClick = { showPass = !showPass }) }) { pass = it }
         } else {
             Field("M3U-Link", url, keyboard = KeyboardType.Uri) { url = it }
             Hint("Ein Xtream-Link (…/get.php?username=…) wird automatisch als Xtream-Zugang erkannt.")
@@ -221,7 +222,8 @@ fun LoginDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         Field("Server-Adresse (z. B. http://192.168.1.50:8787)", server, keyboard = KeyboardType.Uri) { server = it }
         Field("Benutzername", user) { user = it }
         Field("Passwort", pass, keyboard = KeyboardType.Password, hidden = !showPass, ime = ImeAction.Done,
-            trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, onClick = { showPass = !showPass }) }) { pass = it }
+            trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (showPass) "Passwort verbergen" else "Passwort anzeigen",
+                onClick = { showPass = !showPass }) }) { pass = it }
         error?.let { Spacer(Modifier.height(10.dp)); Hint(it, color = Palette.Error) }
         Spacer(Modifier.height(18.dp))
         Buttons {

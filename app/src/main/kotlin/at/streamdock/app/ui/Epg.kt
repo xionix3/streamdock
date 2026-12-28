@@ -89,7 +89,7 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
             }
         }
     }
-    if (favorite) SdIcon(Icons.Rounded.Star, size = 18.dp, tint = Palette.Warn)
+    if (favorite) SdIcon(Icons.Rounded.Star, size = 18.dp, tint = Palette.Warn, label = "Favorit")
     trailing()
 }
 
@@ -221,6 +221,6 @@ fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
 fun BellAction(s: UiState, onClick: () -> Unit) {
     if (s.reminders.isEmpty()) return
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconAction(Icons.Rounded.NotificationsActive, onClick = onClick, tint = Palette.Warn)
+        IconAction(Icons.Rounded.NotificationsActive, "Erinnerungen", onClick = onClick, tint = Palette.Warn)
     }
 }

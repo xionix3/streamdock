@@ -70,6 +70,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick as semanticsClick
 import androidx.compose.ui.semantics.onLongClick as semanticsLongClick
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -270,10 +272,14 @@ private suspend fun AwaitPointerEventScope.awaitRelease(ms: Long): PressOutcome 
     return outcome
 }
 
+/** [label]: was das Symbol bedeutet – für die Sprachausgabe, wenn es nicht ohnehin daneben steht. */
 @Composable
-fun SdIcon(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 22.dp, tint: Color = LocalContentColor.current) {
-    Icon(icon, contentDescription = null, modifier = modifier.size(size), tint = tint)
+fun SdIcon(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 22.dp, tint: Color = LocalContentColor.current, label: String? = null) {
+    Icon(icon, contentDescription = label, modifier = modifier.size(size), tint = tint)
 }
+
+/** Sprachausgabe: gewählter Eintrag (sonst nur an der Farbe zu erkennen). */
+fun Modifier.markSelected(on: Boolean): Modifier = semantics { if (on) selected = true }
 
 /** Listenzeile. */
 @Composable
@@ -288,7 +294,7 @@ fun FocusItem(
     val ui = LocalUi.current
     Pressable(
         onClick = onClick, onLongClick = onLongClick, drag = drag,
-        modifier = modifier.fillMaxWidth().padding(vertical = 2.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 2.dp).markSelected(selected),
         container = if (selected) Palette.PanelHigh else Color.Transparent,
         contentColor = if (selected) Palette.Accent else Palette.Text,
     ) {
@@ -307,7 +313,7 @@ fun FocusChip(text: String, selected: Boolean, icon: ImageVector? = null, onLong
         shape = RoundedCornerShape(50),
         container = if (selected) Palette.Accent.copy(alpha = 0.16f) else Palette.Panel,
         contentColor = if (selected) Palette.Accent else Palette.Text,
-        modifier = Modifier.padding(end = 6.dp),
+        modifier = Modifier.padding(end = 6.dp).markSelected(selected),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) { SdIcon(icon, size = 18.dp); Spacer(Modifier.width(6.dp)) }
@@ -346,8 +352,8 @@ fun Buttons(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun IconAction(icon: ImageVector, onClick: () -> Unit, tint: Color = Palette.Text) {
-    Pressable(onClick = onClick, shape = CircleShape, contentColor = tint, focusScale = 1.08f) {
+fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = Palette.Text) {
+    Pressable(onClick = onClick, modifier = Modifier.semantics { contentDescription = label }, shape = CircleShape, contentColor = tint, focusScale = 1.08f) {
         Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) { SdIcon(icon) }
     }
 }
@@ -452,12 +458,12 @@ fun PosterCard(
                 }
                 if (favorite) {
                     Box(Modifier.align(Alignment.TopEnd).padding(6.dp).clip(CircleShape).background(Color(0xAA000000)).padding(4.dp)) {
-                        SdIcon(Icons.Rounded.Star, size = 16.dp, tint = Palette.Warn)
+                        SdIcon(Icons.Rounded.Star, size = 16.dp, tint = Palette.Warn, label = "Favorit")
                     }
                 }
                 if (seen?.done == true) {
                     Box(Modifier.align(Alignment.TopStart).padding(6.dp).clip(CircleShape).background(Color(0xAA000000)).padding(4.dp)) {
-                        SdIcon(Icons.Rounded.CheckCircle, size = 16.dp, tint = Palette.Ok)
+                        SdIcon(Icons.Rounded.CheckCircle, size = 16.dp, tint = Palette.Ok, label = "Angesehen")
                     }
                 } else if (seen != null && seen.share > 0f) {
                     Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(5.dp).background(Color(0xAA000000))) {

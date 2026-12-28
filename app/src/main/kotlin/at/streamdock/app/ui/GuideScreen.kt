@@ -21,17 +21,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -52,9 +46,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -70,7 +62,6 @@ import at.streamdock.core.MediaKind
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import androidx.compose.material3.Text as M3Text
 
 private const val HOURS = 36
 
@@ -80,7 +71,6 @@ fun GuideScreen(s: UiState, vm: AppViewModel) {
     val ui = LocalUi.current
     val guide by vm.guide.collectAsStateWithLifecycle()
     val loading by vm.guideLoading.collectAsStateWithLifecycle()
-    val keyboard = LocalSoftwareKeyboardController.current
     var query by rememberSaveable { mutableStateOf("") }
     val groups = remember(s.favorites, s.groups) { vm.liveFavoriteGroups() }
     var chosen by rememberSaveable { mutableStateOf(groups.firstOrNull()?.let { "g:$it" } ?: "all") }
@@ -92,21 +82,7 @@ fun GuideScreen(s: UiState, vm: AppViewModel) {
     val liveCats = s.categories[MediaKind.LIVE].orEmpty().filter { it.key != "*" }
 
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            value = query, onValueChange = { query = it }, singleLine = true,
-            placeholder = { M3Text("Sender oder Sendung suchen …") },
-            leadingIcon = { SdIcon(Icons.Rounded.Search, tint = Palette.Muted) },
-            trailingIcon = if (query.isNotEmpty()) ({ IconAction(Icons.Rounded.Close, onClick = { query = "" }) }) else null,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Palette.Accent, unfocusedBorderColor = Palette.Line,
-                focusedContainerColor = Palette.Panel, unfocusedContainerColor = Palette.Panel,
-                focusedTextColor = Palette.Text, unfocusedTextColor = Palette.Text, cursorColor = Palette.Accent,
-            ),
-            modifier = Modifier.fillMaxWidth().dpadLeavesField(),
-        )
+        SearchField(query, "Sender oder Sendung suchen …") { query = it }
         Spacer(Modifier.height(8.dp))
         if (query.isBlank()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             groups.forEach { g -> FocusChip(g, selection == "g:$g", icon = Icons.Rounded.Star) { chosen = "g:$g" } }
