@@ -98,10 +98,10 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     BackHandler(enabled = selecting) { selecting = false; chosen.clear() }
     // Schnellsuche innerhalb von Live-TV / Filme / Serien (über alle Kategorien)
     var query by rememberSaveable(kind) { mutableStateOf("") }
-    var results by remember(kind) { mutableStateOf<List<IndexedChannel>>(emptyList()) }
+    var results by remember(kind) { mutableStateOf<List<IndexedChannel>?>(null) }          // null = (noch) nichts gesucht
     LaunchedEffect(query, s.index, s.sourceFilter, kind) {
         val index = s.index
-        if (query.trim().length < 2 || index == null) { results = emptyList(); return@LaunchedEffect }
+        if (query.trim().length < 2 || index == null) { results = null; return@LaunchedEffect }
         delay(250)                                    // erst suchen, wenn kurz nichts getippt wird
         val src = s.sourceFilter
         results = try {
@@ -125,7 +125,8 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
         return
     }
     val category = cats.firstOrNull { it.key == selectedKey } ?: cats.first()
-    val selected = if (query.isBlank()) category else CategoryGroup("?", "Treffer für „$query“", null, results)
+    // Beim ersten Buchstaben bleibt die Liste stehen – gesucht wird ab zwei
+    val selected = results?.takeIf { query.isNotBlank() }?.let { CategoryGroup("?", "Treffer für „$query“", null, it) } ?: category
     val play: (Int) -> Unit = { i ->
         val c = selected.items[i]
         if (selecting) { if (chosen.remove(c.channel.uid) == null) chosen[c.channel.uid] = c }
@@ -136,6 +137,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
             onAll = { selected.items.forEach { chosen[it.channel.uid] = it } }, onDone = { selecting = false; chosen.clear() },
             everything = selected.items.isNotEmpty() && selected.items.all { it.channel.uid in chosen },
             onNone = { selected.items.forEach { chosen.remove(it.channel.uid) } })
+        if (selected !== category && selected.items.isEmpty()) Hint("Nichts gefunden – anders schreiben oder kürzer suchen.")
     }
     val marks: Map<String, IndexedChannel>? = if (selecting) chosen else null
 
@@ -170,7 +172,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                 val catWrap = rememberWrapNav(catState)
                 LazyColumn(state = catState, contentPadding = ContentPadding) {
                     itemsIndexed(cats, key = { _, c -> c.key }) { ci, c ->
-                        FocusItem(onClick = { selectedKey = c.key; query = "" }, selected = query.isBlank() && c.key == selected.key,
+                        FocusItem(onClick = { selectedKey = c.key; query = "" }, selected = c.key == selected.key,
                             modifier = Modifier.wrapNav(catWrap, ci, cats.size)) {
                             TwoLines(c.name, if (s.multiSource && s.sourceFilter == null) s.sourceName(c.source) else null)
                             Text("${c.items.size}", color = LocalMuted(), fontSize = 13.sp)

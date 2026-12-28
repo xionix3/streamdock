@@ -31,6 +31,7 @@ object PcTest {
     @JvmStatic
     fun main(args: Array<String>) {
         val out = File(args.firstOrNull() ?: "pc-test").absoluteFile.apply { mkdirs() }
+        guide()
         PcHook.ready = { vm, player, window ->
             Thread({
                 val run = PcRun(out, vm, player, window)
@@ -40,6 +41,18 @@ object PcTest {
             }, "pc-test").start()
         }
         main()
+    }
+
+    /** Programm, wie es sonst vom eigenen Server kommt: 40 Stunden für alle Testsender. */
+    private fun guide() {
+        val from = System.currentTimeMillis() / 1000 / 1800 * 1800 - 7200
+        val titles = listOf("Zeit im Bild", "Universum: Die Alpen von oben – Leben zwischen Fels und Eis", "Tatort", "Sport am Sonntag", "Wetter", "Der Bergdoktor", "Kulturmontag")
+        val items = (0 until 60).map { n ->
+            var a = from
+            val list = generateSequence(n) { it + 1 }.map { k -> val b = a + (15 + 15 * (k % 6)) * 60L; "[$a,$b,\"${titles[k % 7]}\"]".also { a = b } }.takeWhile { a < from + 40 * 3600 }
+            """{"s":"testanbieter","i":"${100000 + n}","p":[${list.joinToString(",")}]}"""
+        }
+        File(appDir(), "epg.json").writeText("""{"generatedAt":$from,"items":[${items.joinToString(",")}]}""")
     }
 }
 
@@ -175,14 +188,15 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
 
     private fun areas() {
         say("== Bereiche")
+        ui { vm.dismissNotice() }
         for ((s, name) in listOf(Screen.LIVE to "03-live", Screen.GUIDE to "04-programm", Screen.MOVIES to "05-filme", Screen.SERIES to "06-serien",
             Screen.SEARCH to "07-suche", Screen.SETTINGS to "08-einstellungen", Screen.FAVORITES to "09-favoriten")) {
             if (s == Screen.SEARCH) Shots.query.value = "de"
             Shots.screen.value = s
             pause(2_500)
             shot(name)
+            if (s == Screen.GUIDE) { click(335, 207); pause(1_500); shot("04b-programm-abend") }          // „Morgen 20:15“
         }
-        ui { vm.dismissNotice() }
     }
 
     private fun group(live: List<at.streamdock.core.IndexedChannel>): BufferedImage {

@@ -281,14 +281,17 @@ fun main() {
             val full = remember(mainWindow) { mainWindow?.let { WindowsFullscreen(it) } }
             LaunchedEffect(player.fullscreen) { full?.set(player.fullscreen) }
         } else {
-            val settle = if (com.sun.jna.Platform.isMac()) 1_500L else 300L          // so lange dauert der Übergang des Systems
+            val mac = com.sun.jna.Platform.isMac()
+            val settle = if (mac) 1_500L else 300L                                   // so lange dauert der Übergang des Systems
             var before by remember { mutableStateOf(WindowPlacement.Floating) }
+            var place by remember { mutableStateOf(ws.position) }
             LaunchedEffect(player.fullscreen) {
-                if (player.fullscreen) { before = ws.placement; ws.placement = WindowPlacement.Fullscreen }
+                if (player.fullscreen) { before = ws.placement; place = ws.position; ws.placement = WindowPlacement.Fullscreen }
                 else if (ws.placement == WindowPlacement.Fullscreen && before != WindowPlacement.Fullscreen) {
                     // Nur „Floating“ verlässt das Vollbild; ein vorher maximiertes Fenster danach wieder maximieren
                     ws.placement = WindowPlacement.Floating
                     if (before == WindowPlacement.Maximized) { kotlinx.coroutines.delay(settle); ws.placement = WindowPlacement.Maximized }
+                    else if (!mac) { kotlinx.coroutines.delay(settle); ws.position = place }      // Linux: sonst links oben am Schirm
                 }
             }
             // Über den grünen Knopf bzw. die Menüleiste oder die Fensterverwaltung verlassen

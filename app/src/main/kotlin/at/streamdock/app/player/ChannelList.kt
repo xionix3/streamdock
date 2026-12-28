@@ -38,9 +38,13 @@ class ChannelList(
         override fun getItemId(i: Int) = i.toLong()
         override fun getView(i: Int, old: View?, parent: ViewGroup): View = (old ?: row()).also { fill(it, i) }
     }
-    // Sendungen kommen nach und nach (die sichtbaren Sender werden beim Anzeigen abgefragt)
+    // Sendungen kommen nach und nach (die sichtbaren Sender werden beim Anzeigen abgefragt). Die Zeilen direkt ergänzen:
+    // Meldet man der Liste stattdessen neue Daten, geht ein Tippen genau in diesem Augenblick verloren.
     private val refresh = object : Runnable {
-        override fun run() { rows.notifyDataSetChanged(); handler.postDelayed(this, 1_500) }
+        override fun run() {
+            for (k in 0 until view.childCount) fill(view.getChildAt(k), view.firstVisiblePosition + k)
+            handler.postDelayed(this, 1_500)
+        }
     }
 
     private val view = ListView(activity).apply {

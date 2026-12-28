@@ -122,7 +122,7 @@ class PlayerActivity : ComponentActivity() {
             setOnClickListener { onClick() }
         }
         pipButton = button(R.drawable.ic_pip, "Kleines Fenster") { enterPip() }
-        listButton = button(R.drawable.ic_list, "Senderliste") { openList() }
+        listButton = button(R.drawable.ic_list, "Senderliste öffnen") { openList() }
         val top = LinearLayout(this).apply {
             val gap = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (10 * d).toInt() }
             addView(listButton, gap)

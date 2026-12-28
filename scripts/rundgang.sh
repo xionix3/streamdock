@@ -74,7 +74,7 @@ runter; foto einstellungen-3; tippe "Jugendschutz-PIN" && { foto pin; zurueck; z
 bereich SETTINGS 2; runter; runter; runter; foto einstellungen-4; tippe "Alle Daten" && { foto alles-loeschen; tippe "Abbrechen"; }
 bereich LIVE 3; tippe ": .*(HD|4K|SD)"; sleep 8; adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 1; foto player-info
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 1; foto player-steuerung; sleep 5; adb shell input keyevent KEYCODE_MENU; sleep 2; foto player-favoriten; zurueck
-if [ $TV = 1 ]; then adb shell input keyevent KEYCODE_DPAD_LEFT; else adb shell input tap 500 500; read -r l t r b <<< "$(tree bounds "^Senderliste$")"; sleep 5; adb shell "input tap 500 500; sleep 0.8; input tap $((( ${l:-0} + ${r:-0} ) / 2)) $((( ${t:-0} + ${b:-0} ) / 2))"; fi
+if [ $TV = 1 ]; then adb shell input keyevent KEYCODE_DPAD_LEFT; else adb shell input tap 500 500; read -r l t r b <<< "$(tree bounds "^Senderliste öffnen$")"; sleep 5; adb shell "input tap 500 500; sleep 0.8; input tap $((( ${l:-0} + ${r:-0} ) / 2)) $((( ${t:-0} + ${b:-0} ) / 2))"; fi
 sleep 3; foto player-senderliste; zurueck; adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 1; zurueck; [ "$(vorne)" = 1 ] || zurueck; sleep 4; foto kleines-bild
 bereich FAVORITES 3; foto favoriten-kleines-bild
 if [ $TV = 0 ]; then

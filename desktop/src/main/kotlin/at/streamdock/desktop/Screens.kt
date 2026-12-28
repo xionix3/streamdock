@@ -94,6 +94,7 @@ import at.streamdock.core.Resolution
 import at.streamdock.core.SmartLists
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 // ====================================================================== Gemeinsame Zeilen
@@ -447,14 +448,14 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     val sel = remember(kind) { Selection() }
     var addMany by remember { mutableStateOf(false) }
     var query by remember(kind) { mutableStateOf("") }
-    var results by remember(kind) { mutableStateOf<List<IndexedChannel>>(emptyList()) }
+    var results by remember(kind) { mutableStateOf<List<IndexedChannel>?>(null) }          // null = (noch) nichts gesucht
     LaunchedEffect(query, s.index, s.sourceFilter, kind) {
         val index = s.index
-        if (query.isBlank() || index == null) { results = emptyList(); return@LaunchedEffect }
+        if (query.trim().length < 2 || index == null) { results = null; return@LaunchedEffect }
         delay(100)
         val src = s.sourceFilter
         results = withContext(Dispatchers.Default) {
-            index.search(query, limit = 300, kinds = setOf(kind),
+            index.search(query, limit = 300, kinds = setOf(kind), cancelled = { !isActive },
                 exclude = { (s.adultHidden && vm.isAdult(it)) || (src != null && it.channel.source != src) }).map { it.item }
                 .let { list -> at.streamdock.core.NaturalOrder.sort(list) { it.channel.name } }
         }
@@ -469,7 +470,9 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
         return
     }
     val selected = all.firstOrNull { it.key == catKey } ?: all.first()
-    val items = if (query.isNotBlank()) results else selected.items.filter { s.sourceFilter == null || it.channel.source == s.sourceFilter }
+    // Beim ersten Buchstaben bleibt die Liste stehen – gesucht wird ab zwei
+    val found = results?.takeIf { query.isNotBlank() }
+    val items = found ?: selected.items.filter { s.sourceFilter == null || it.channel.source == s.sourceFilter }
 
     Column(Modifier.fillMaxSize()) {
         if (s.multiSource) {
@@ -487,7 +490,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                 val cats = if (catFilter.isBlank()) all else all.filter { it.name.contains(catFilter.trim(), ignoreCase = true) || it.key == "*" }
                 LazyColumn(Modifier.weight(1f)) {
                     items(cats, key = { it.key }) { g ->
-                        ListRow(onClick = { catKey = g.key; query = "" }, selected = query.isBlank() && g.key == selected.key) {
+                        ListRow(onClick = { catKey = g.key; query = "" }, selected = found == null && g.key == selected.key) {
                             Text(g.name, color = Palette.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             if (s.multiSource && g.source != null) Text(s.sourceName(g.source).orEmpty(), color = Palette.Muted, fontSize = 11.sp, maxLines = 1)
                             Spacer(Modifier.width(6.dp))
@@ -508,7 +511,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                 }
               }
               SelectionBar(sel, items) { addMany = true }
-              if (query.isNotBlank() && items.isEmpty()) Hint("Keine Treffer.")
+              if (found?.isEmpty() == true) Hint("Nichts gefunden – anders schreiben oder kürzer suchen.")
               Box(Modifier.weight(1f).fillMaxWidth()) {
                 val open = { i: Int, c: IndexedChannel ->
                     if (sel.active) sel.toggle(c) else if (kind == MediaKind.SERIES) seriesFor = c else vm.play(items, i)
@@ -594,7 +597,8 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
         if (s.prefs.loadSeries) add(MediaKind.SERIES)
     }
     var kind by remember { mutableStateOf<MediaKind?>(null) }
-    var results by remember { mutableStateOf<List<IndexedChannel>>(emptyList()) }
+    var found by remember { mutableStateOf<List<IndexedChannel>?>(null) }                  // null = (noch) nichts gesucht
+    val results = found.orEmpty()
     var favFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
@@ -604,11 +608,12 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     LaunchedEffect(q, kind, s.index) {
         val index = s.index
-        if (q.isBlank() || index == null) { results = emptyList(); return@LaunchedEffect }
+        if (q.trim().length < 2 || index == null) { found = null; return@LaunchedEffect }
         delay(120)
         val kinds = kind?.let { setOf(it) } ?: enabled.toSet()
-        results = withContext(Dispatchers.Default) {
-            at.streamdock.core.NaturalOrder.sort(index.search(q, limit = 300, kinds = kinds).map { it.item }.filter { !(s.adultHidden && vm.isAdult(it)) }) { it.channel.name }
+        found = withContext(Dispatchers.Default) {
+            val hits = index.search(q, limit = 300, kinds = kinds, cancelled = { !isActive }, exclude = { s.adultHidden && vm.isAdult(it) })
+            at.streamdock.core.NaturalOrder.sort(hits.map { it.item }) { it.channel.name }
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -629,7 +634,8 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                 enabled.forEach { k -> Chip(kindLabel(k), kind == k) { kind = k } }
             }
         }
-        if (q.isNotBlank() && results.isEmpty()) Hint("Keine Treffer.", Modifier.padding(top = 12.dp))
+        if (q.trim().length == 1) Hint("Mindestens 2 Zeichen eingeben …", Modifier.padding(top = 12.dp))
+        else if (found?.isEmpty() == true) Hint("Nichts gefunden – anders schreiben oder kürzer suchen.", Modifier.padding(top = 12.dp))
         Spacer(Modifier.height(6.dp))
         SelectionBar(sel, results) { addMany = true }
         LazyColumn(Modifier.fillMaxSize()) {

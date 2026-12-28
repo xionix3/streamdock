@@ -190,6 +190,7 @@ fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
  */
 @Composable
 fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
+    val ctx = LocalContext.current
     var due by remember { mutableStateOf<Reminder?>(null) }
     val shown = remember { HashSet<String>() }
     DisposableEffect(Unit) { Reminders.watchers++; onDispose { Reminders.watchers-- } }
@@ -199,7 +200,7 @@ fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
             val visible = StreamDockApp.visibleActivities > 0
             s.reminders.firstOrNull { it.id !in shown && it.start - nowS in -120..70 && (visible || !it.switch) }?.let { r ->
                 shown += r.id
-                val inPlayer = Playback.onReminder?.invoke(r) { if (r.switch) vm.switchFor(r) else vm.watch(r) } == true
+                val inPlayer = Playback.onReminder?.invoke(r) { if (r.switch) vm.switchFor(r) else vm.watch(r); Reminders.clear(ctx, r) } == true
                 if (!inPlayer) { if (r.switch) vm.switchFor(r) else due = r }
             }
             delay(20_000)
@@ -211,7 +212,7 @@ fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
         ConfirmDialog(
             (if (nowS < r.start + 60) "Gleich: " else "Läuft schon: ") + r.title, Reminders.format(r), "Jetzt ansehen", danger = false,
             onDismiss = { due = null },
-        ) { vm.requestPlay(r.source, r.streamId) }
+        ) { Reminders.clear(ctx, r); vm.requestPlay(r.source, r.streamId) }
     }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 }

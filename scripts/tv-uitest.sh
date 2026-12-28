@@ -314,6 +314,7 @@ tippe() {                                              # auf das Element mit die
   [ -n "${b:-}" ] || { say "  nicht gefunden: $1"; return 1; }
   adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 3
 }
+bis() { local i; for i in $(seq 1 "$1"); do eval "$2" && return 0; sleep 1; done; return 1; }       # höchstens so viele Sekunden warten
 # Wie frisch installiert: Erlaubnis noch nicht erteilt (beendet die App); Programm mit Sendungen, die in wenigen Minuten beginnen
 adb shell pm revoke $P android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell pm clear-permission-flags $P android.permission.POST_NOTIFICATIONS user-set user-fixed 2>/dev/null
@@ -345,6 +346,8 @@ say "läuft: Sender $(letzter) · vorne $(top) · Ton $(sound) · noch $((T + 29
 da=0
 while [ "$(uhr)" -lt $((T + 330)) ]; do tree has "Gleich: ${A:-Erst}" && { da=1; break; }; sleep 2; done
 shot 18-frage; say "Frage zu sehen: $da · vorne $(top) · $((T + 290 - $(uhr))) s vor Beginn"
+hinweis() { adb shell dumpsys notification --noredact 2>/dev/null | grep -q "Gleich: ${A:-Erst}"; }
+bis 15 hinweis && ok "Benachrichtigung ist auch da" || bad "keine Benachrichtigung"
 if [ $da = 1 ] && [ "$(top)" = ".PlayerActivity" ]; then
   ok "Erinnerung fragt im Vollbild"
   if [ $TV = 1 ]; then key KEYCODE_DPAD_CENTER; sleep 5; else tippe "^(Jetzt ansehen|JETZT ANSEHEN)$"; sleep 3; fi
@@ -354,7 +357,7 @@ else bad "Erinnerung im Vollbild nicht zu sehen"; fi
 while [ "$(uhr)" -lt $((T + 430)) ] && [ "$(letzter)" != "${B#* }" ]; do sleep 2; done
 say "Umschalten: Sender $(letzter) · $((T + 400 - $(uhr))) s vor Beginn"; sleep 3; shot 18-umgeschaltet
 [ "$(letzter)" = "${B#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "schaltet im Vollbild von selbst um" || bad "schaltet nicht von selbst um"
-adb shell dumpsys notification --noredact 2>/dev/null | grep -q "Gleich: ${A:-Erst}" && ok "Benachrichtigung ist auch da" || bad "keine Benachrichtigung"
+hinweis && bad "Benachrichtigung bleibt nach der Antwort stehen" || ok "Benachrichtigung ist nach der Antwort weg"
 key KEYCODE_BACK; sleep 4
 
 if [ $TV = 0 ]; then
@@ -365,32 +368,35 @@ if [ $TV = 0 ]; then
   if [ $((b - t)) -gt 60 ] && adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)) && sleep 4 && tree has "Jetzt synchronisieren|Nicht angemeldet"; then
     ok "quer: Einstellungen erreichbar"; else bad "quer: Einstellungen nicht erreichbar"; fi
   shot 19-quer-einstellungen
-  adb shell settings put system user_rotation 0; sleep 4
+  # Drehen wieder freigeben: Sonst friert „uiautomator dump“ das Handy in der Lage ein, die es gerade hat (Player = quer)
+  adb shell settings put system user_rotation 0; adb shell settings put system accelerometer_rotation 1; sleep 4
 fi
 
 say "== 17. Senderliste im Vollbild"
 start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; n1="$(letzter)"
 liste() {                                              # öffnen: ◀ bzw. antippen und auf den Knopf (die Steuerung verschwindet nach 4 s)
+  local i
   if [ $TV = 1 ]; then key KEYCODE_DPAD_LEFT; return; fi
-  if [ -z "${KNOPF:-}" ]; then
-    adb shell input tap 500 500; read -r l t r b <<< "$(tree bounds "^Senderliste$")"
+  if [ -z "${KNOPF:-}" ]; then                         # Wo ist er? Angehalten bleibt die Steuerung stehen
+    adb shell "input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; input tap 500 500; sleep 1"; read -r l t r b <<< "$(tree bounds "^Senderliste öffnen$")"
+    adb shell "input keyevent KEYCODE_MEDIA_PLAY"; sleep 6
     [ -n "${b:-}" ] || { say "  kein Knopf „Senderliste“"; return; }
-    KNOPF="$(((l + r) / 2)) $(((t + b) / 2))"; sleep 5
+    KNOPF="$(((l + r) / 2)) $(((t + b) / 2))"
   fi
-  adb shell "input tap 500 500; sleep 0.8; input tap $KNOPF"; sleep 2
+  for i in 1 2 3; do adb shell "input tap 500 500; sleep 1; input tap $KNOPF"; sleep 2; tree has "^Senderliste$" && return; sleep 5; done
 }
 liste; shot 21-senderliste
 if tree has "^Senderliste$"; then
   ok "Senderliste offen"
   if [ $TV = 1 ]; then key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; else tippe "^Senderliste$"; fi
-  sleep 6; n2="$(letzter)"; say "vorher Sender $n1, jetzt $n2 · vorne $(top) · Ton $(sound)"
+  bis 25 '[ "$(letzter)" != "$n1" ]'; sleep 4; n2="$(letzter)"; say "vorher Sender $n1, jetzt $n2 · vorne $(top) · Ton $(sound)"
   [ "$n1" != "$n2" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "anderer Sender aus der Liste" || bad "Auswahl aus der Senderliste"
   liste; key KEYCODE_BACK
   [ "$(top)" = ".PlayerActivity" ] && ! tree has "^Senderliste$" && ok "Zurück schließt nur die Liste" || bad "Zurück bei offener Senderliste"
 else bad "Senderliste geht nicht auf"; fi
 if [ $TV = 0 ]; then
-  n1="$(letzter)"; adb shell input swipe 600 800 600 300 150; sleep 6; n2="$(letzter)"; shot 21-gewischt
-  adb shell input swipe 600 300 600 800 150; sleep 6; n3="$(letzter)"; say "gewischt: $n1 → $n2 → $n3 · Ton $(sound)"
+  n1="$(letzter)"; adb shell input swipe 600 800 600 300 150; bis 25 '[ "$(letzter)" != "$n1" ]'; sleep 3; n2="$(letzter)"; shot 21-gewischt
+  adb shell input swipe 600 300 600 800 150; bis 25 '[ "$(letzter)" != "$n2" ]'; sleep 4; n3="$(letzter)"; say "gewischt: $n1 → $n2 → $n3 · Ton $(sound)"
   [ "$n1" != "$n2" ] && [ "$n1" = "$n3" ] && [ "$(sound)" -ge 1 ] && ok "Wischen schaltet um" || bad "Wischen schaltet nicht um"
 fi
 key KEYCODE_BACK; sleep 4
@@ -399,7 +405,9 @@ say "== 18. Film: später dort weiter"
 plakat() {                                             # erstes Plakat der Seite öffnen („AT - Titel“)
   local i f
   if [ $TV = 0 ]; then tippe "^[A-Z][A-Z] - "; return; fi
-  for i in $(seq 1 8); do f="$(focus)"; case "$f" in [A-Z][A-Z]" - "*) break ;; esac; key KEYCODE_DPAD_RIGHT; done
+  for i in $(seq 1 8); do
+    f="$(focus)"; case "$f" in [A-Z][A-Z]" - "*) break ;; *suchen*) key KEYCODE_DPAD_DOWN ;; *) key KEYCODE_DPAD_RIGHT ;; esac
+  done
   say "  Fokus: $f"; key KEYCODE_DPAD_CENTER
 }
 start --es sd_screen MOVIES; sleep 6; plakat; sleep 8
