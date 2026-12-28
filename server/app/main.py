@@ -1602,9 +1602,12 @@ def admin_set_source_users(sid: str, body: SourceUsersIn, _a=Depends(admin_user)
             if it.userId not in plain or it.userId in keep:
                 continue
             keep.add(it.userId)
+            # Anderer Zugang beim Anbieter: Das bisherige Abo-Ende gilt für den nicht mehr
+            same = "CASE WHEN assignments.username = excluded.username THEN assignments.%s END"
             c.execute("INSERT INTO assignments (user_id, source_id, username, password, m3u_url) VALUES (?,?,?,?,?) "
-                      "ON CONFLICT(user_id, source_id) DO UPDATE SET username = excluded.username, password = excluded.password, "
-                      "m3u_url = excluded.m3u_url", (it.userId, sid, it.username.strip(), it.password, it.m3uUrl.strip()))
+                      "ON CONFLICT(user_id, source_id) DO UPDATE SET expires_at = " + same % "expires_at" + ", expires_auto = " +
+                      same % "expires_auto" + ", expires_checked = " + same % "expires_checked" + ", username = excluded.username, "
+                      "password = excluded.password, m3u_url = excluded.m3u_url", (it.userId, sid, it.username.strip(), it.password, it.m3uUrl.strip()))
         for (uid,) in c.execute("SELECT user_id FROM assignments WHERE source_id = ?", (sid,)).fetchall():
             if uid not in keep:
                 c.execute("DELETE FROM assignments WHERE user_id = ? AND source_id = ?", (uid, sid))

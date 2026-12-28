@@ -87,7 +87,8 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                 Text("${acc.displayName} (${acc.username})", color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 Hint(acc.serverUrl + (s.syncStatus?.let { " · $it" } ?: ""))
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Nebeneinander hätten am iPhone nur die ersten beiden Platz, der Rest wäre nicht zu sehen
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryButton(if (s.syncing) "Gleiche ab …" else "Jetzt abgleichen", Icons.Rounded.CloudSync, enabled = !s.syncing) { vm.syncNow() }
                     SecondaryButton("Gerät hinzufügen", Icons.Rounded.QrCode2) { addDevice = true }
                     SecondaryButton("Passwort ändern", Icons.Rounded.Key) { changePass = true }
@@ -203,11 +204,11 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                 TwoLines(
                     "Erwachsenen-Inhalte",
                     "Erwachsenen-Kategorien und als „Erwachsene“ markierte Favoriten-Gruppen · " + when {
-                        !p.hideAdult -> "sichtbar (klicken = ausblenden)"
-                        !s.adultHidden && s.adultUntil == Long.MAX_VALUE -> "auf diesem Gerät freigeschaltet (klicken = sperren)"
+                        !p.hideAdult -> "sichtbar (tippen = ausblenden)"
+                        !s.adultHidden && s.adultUntil == Long.MAX_VALUE -> "auf diesem Gerät freigeschaltet (tippen = sperren)"
                         !s.adultHidden -> "freigeschaltet bis " +
                             at.streamdock.app.sys.hhmm(s.adultUntil) + " (tippen = sperren)"
-                        else -> "ausgeblendet (klicken = freischalten)"
+                        else -> "ausgeblendet (tippen = freischalten)"
                     },
                     Modifier.weight(1f),
                 )
@@ -223,7 +224,7 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
             Title("Favoriten")
             SwitchRow("Österreich & Deutschland automatisch ergänzen", p.autoPreset, "ORF, ServusTV, ARD/ZDF, Private, Sky, DAZN …") { vm.setAutoPreset(it) }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SecondaryButton("AT/DE-Paket jetzt einrichten", Icons.Rounded.AutoAwesome) { vm.setupDachPreset() }
                 SecondaryButton("Erinnerungen (${s.reminders.size})", Icons.Rounded.Notifications) { onReminders() }
             }

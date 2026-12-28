@@ -64,7 +64,7 @@ jobs:
           python3 -c 'import time; print(time.time())' > "$RUNNER_TEMP/rec-start.txt"
           sleep 3
           xcodebuild test-without-building -project iosApp/StreamDock.xcodeproj -scheme StreamDock -configuration Release \
-            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -only-testing:StreamDockUITests/ReviewTour \
             > "$RUNNER_TEMP/test.log" 2>&1 || echo "::warning::Rundgang mit Fehlern (siehe Protokoll)"
           sleep 2
           kill -INT "$REC"; wait "$REC" || true

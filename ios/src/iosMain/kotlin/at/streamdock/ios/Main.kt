@@ -48,6 +48,7 @@ internal object IosApp {
                 )
             }
             if (IosShots.refresh) vm.load(force = true)
+            IosShots.login?.let { (url, user, pass) -> if (vm.state.value.account == null) vm.login(url, user, pass) { e -> if (e != null) vm.showError(e) } }
         }
     }
 

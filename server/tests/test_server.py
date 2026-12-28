@@ -744,7 +744,34 @@ def run():
         st = epg.run_once()
         check(st.get("retry") and web.get("/api/admin/epg").json()["stored"] > 0 and web.get("/api/admin/epg").json()["channelCount"] > 0,
               "Anbieter weg: Programm bleibt %r" % st)
+        gone = next((x for x in st["sources"] if x["id"] == central["id"]), {})
+        check(gone.get("kept") and gone["channels"] == 7 and st["programmes"] > 0 and st["matched"] >= 2, "letzte Senderliste gilt weiter: %r" % st)
+        st = epg.run_once()
+        check(not st.get("retry") and st["programmes"] > 0, "Anbieter länger weg: wieder im normalen Takt %r" % st)
+        old_ok = epg._status["sources"]
+        for x in old_ok:
+            x["okAt"] = x["okAt"] - 4 * 86400
+        st = epg.run_once()
+        check(not any(x["id"] == central["id"] for x in st["sources"]), "nach drei Tagen gilt die alte Senderliste nicht mehr: %r" % st)
         web.put("/api/admin/sources/" + central["id"], headers=H, json={"name": "Zentral", "type": "xtream", "server": base})
+        epg.run_once()
+        # Datei nicht ladbar: die letzte reicht noch ein paar Tage
+        notes, dest = [], os.path.join(epg.cache_dir(), "epgshare-DE1.xml.gz")
+        check(os.path.exists(dest) and epg._fetch_or_old("http://127.0.0.1:9/x", dest, 0, notes, "DE1") == dest and "nehme die Datei von" in notes[0],
+              "alte Programmdatei statt gar keiner: %r" % notes)
+        # Anderer Zugang beim Anbieter: altes Abo-Ende gilt nicht mehr, sonst schon
+        with main.db.tx() as c:
+            c.execute("UPDATE assignments SET expires_at = 1900000000, expires_auto = 1900000001 WHERE user_id = ? AND source_id = ?", (u2["id"], central["id"]))
+        who = next(x for x in web.get("/api/admin/sources/%s/users" % central["id"]).json() if x["userId"] == u2["id"])
+        put = lambda name: web.put("/api/admin/sources/%s/users" % central["id"], headers=H, json={"items": [
+            {"userId": u2["id"], "username": name, "password": "neu", "m3uUrl": ""}]})
+        until = lambda: tuple(main.db.connect().execute("SELECT expires_at, expires_auto FROM assignments WHERE user_id = ? AND source_id = ?",
+                                                   (u2["id"], central["id"])).fetchone())
+        put(who["username"])
+        check(until() == (1900000000, 1900000001), "gleicher Zugang: Abo-Ende bleibt %r" % (until(),))
+        put("ganz-anders")
+        check(until() == (None, None), "anderer Zugang: Abo-Ende weg %r" % (until(),))
+        put(who["username"])
         # Konsole: Status mit TV-Programm
         import contextlib
         from app import cli

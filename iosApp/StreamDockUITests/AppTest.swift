@@ -1,0 +1,307 @@
+import XCTest
+
+/// Bedienungstest am iPhone und iPad (Workflow ios-test.yml) mit nachgemachtem Anbieter (scripts/fake-xtream.py) und
+/// Testserver (scripts/test-server.py): anmelden, Sender abspielen, klein weiterlaufen lassen, umschalten, Ton & Bild,
+/// Film verlassen und fortsetzen, Folgen einer Serie, alle Bereiche. Jeder Schritt wird fotografiert.
+/// Ergebnis im Ordner aus der Umgebung (OUT): log.txt und Bilder. „FEHLER“ im Protokoll = Test nicht bestanden.
+final class AppTest: XCTestCase {
+    private let app = XCUIApplication()
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private let out = ProcessInfo.processInfo.environment["OUT"] ?? "/tmp/ios-test"
+    private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    private var nr = 0
+    private var bad = 0
+
+    func testApp() throws {
+        continueAfterFailure = true
+        try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: out + "/log.txt", contents: nil)
+
+        say("== Startseite")
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_AT", "-sdUiTest", "YES"]
+        app.launch()
+        pause(6)
+        shot("willkommen")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(3)
+        shot("willkommen-quer")
+        XCUIDevice.shared.orientation = .portrait
+        pause(2)
+
+        say("== Anmelden, Favoriten")
+        start("favorites")
+        check(app.buttons.matching(channel).firstMatch.waitForExistence(timeout: 60), "angemeldet, Favoriten mit Sendern da")
+        pause(3)
+        shot("favoriten")
+        tree("favoriten")
+
+        live()
+        films()
+        series()
+
+        say("== Übrige Bereiche")
+        start("guide")
+        pause(6)
+        shot("programm")
+        start("search", ["-sdShotQuery", "de"])
+        pause(5)
+        shot("suche")
+        start("settings")
+        pause(3)
+        for i in 1...5 { shot("einstellungen-\(i)"); app.swipeUp(); pause(1.5) }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        start("live")
+        pause(3)
+        shot("live-quer")
+        XCUIDevice.shared.orientation = .portrait
+        say(bad == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(bad))")
+        XCTAssertEqual(bad, 0)
+    }
+
+    // MARK: - Ablauf
+
+    private func live() {
+        say("== Live-TV: abspielen")
+        start("live")
+        let row = app.buttons.matching(channel).firstMatch
+        check(row.waitForExistence(timeout: 30), "Senderliste da")
+        shot("live")
+        row.tap()
+        check(app.buttons["Schließen"].waitForExistence(timeout: 6), "Player offen")
+        check(until(25) { self.picture(self.middle) }, "Bild ist zu sehen")
+        check(until(8) { self.moving(self.middle) }, "Bild läuft")
+        controls()
+        shot("player")
+        tree("player")
+
+        say("== klein weiter")
+        controls()
+        tap("Kleines Bild")
+        let end = app.buttons["Kleines Bild beenden"]
+        if !end.waitForExistence(timeout: 5) { bad("läuft nicht klein weiter"); shot("nicht-klein"); return }
+        ok("läuft klein weiter")
+        pause(1.5)
+        let small = CGRect(x: app.frame.minX + (pad ? 90 : 0) + 14, y: end.frame.midY - 22, width: 80, height: 44)
+        shot("klein")
+        check(until(6) { self.picture(small) }, "kleines Bild ist zu sehen")
+        check(until(8) { self.moving(small) }, "kleines Bild läuft")
+        tap("Suche")
+        pause(2)
+        check(end.exists, "läuft beim Wechsel des Bereichs weiter")
+        shot("klein-suche")
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * 0.6, dy: end.frame.midY)).tap()
+        check(app.buttons["Schließen"].waitForExistence(timeout: 5) && !end.exists, "Tippen macht es wieder groß")
+        check(until(6) { self.picture(self.middle) }, "wieder groß: Bild ist zu sehen")
+
+        say("== Ton & Bild, Senderliste, Wischen")
+        controls()
+        tap("Ton & Bild")
+        pause(1)
+        shot("ton-und-bild")
+        tap("Bildschirm füllen", starts: true)
+        pause(1.5)
+        shot("bild-gefuellt")
+        tap("Ganz zeigen", starts: true)
+        tap("Leiste schließen")
+        controls()
+        tap("Senderliste")
+        pause(1)
+        shot("senderliste")
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '3  '")).firstMatch.tap()
+        check(until(6) { self.title(3) }, "anderer Sender aus der Liste")
+        check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
+        app.swipeUp()
+        check(until(6) { self.title(4) }, "nach oben wischen: nächster Sender")
+        app.swipeDown()
+        check(until(6) { self.title(3) }, "nach unten wischen: voriger Sender")
+        pause(6)
+        controls()
+        tap("Zu Favoriten")
+        pause(1.5)
+        shot("zu-favoriten")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
+        pause(1)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(3)
+        controls()
+        shot("player-quer")
+        XCUIDevice.shared.orientation = .portrait
+        pause(2)
+        controls()
+        tap("Schließen")
+        check(until(5) { !self.app.buttons["Ton & Bild"].exists }, "Player zu")
+    }
+
+    private func films() {
+        say("== Film: spulen, später dort weiter")
+        start("movies")
+        let poster = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[A-Z]{2} - .*")).firstMatch
+        check(poster.waitForExistence(timeout: 30), "Filme da")
+        shot("filme")
+        poster.tap()
+        check(until(25) { self.picture(self.middle) }, "Film: Bild ist zu sehen")
+        controls()
+        shot("film")
+        tree("film")
+        controls()
+        let bar = CGVector(dx: 0, dy: app.frame.height - (pad ? 42 : 44))
+        let left = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * 0.24, dy: bar.dy))
+        left.press(forDuration: 0.15, thenDragTo: app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * 0.6, dy: bar.dy)))
+        pause(4)
+        controls()
+        shot("film-gespult")
+        let at = clock()
+        check(at > 90, "ziehen am Balken springt weiter (\(at) s)")
+        check(until(8) { self.moving(self.middle) }, "Film läuft nach dem Spulen")
+        controls()
+        tap("Schließen")
+        pause(3)
+        start("movies")
+        pause(4)
+        shot("filme-angefangen")
+        if !pad { tap("Alle", starts: true); pause(1.5) }
+        check(element("Weiterschauen").waitForExistence(timeout: 4), "„Weiterschauen“ ist da")
+        shot("weiterschauen")
+        element("Weiterschauen").tap()
+        pause(1.5)
+        let again = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[A-Z]{2} - .*")).firstMatch
+        again.press(forDuration: 1.2)
+        pause(1.5)
+        shot("film-menue")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
+        pause(1)
+        again.tap()
+        check(element("Weiter ab").waitForExistence(timeout: 12), "Hinweis „Weiter ab …“")
+        check(until(20) { self.picture(self.middle) }, "Bild ist zu sehen")
+        controls()
+        let now = clock()
+        check(now > 60 && now < at + 60, "Film geht dort weiter (\(now) s)")
+        shot("film-weiter")
+        controls()
+        tap("Schließen")
+        pause(2)
+    }
+
+    private func series() {
+        say("== Serie: Folgen nacheinander")
+        start("series")
+        let poster = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[A-Z]{2} - .*")).firstMatch
+        check(poster.waitForExistence(timeout: 30), "Serien da")
+        shot("serien")
+        poster.tap()
+        pause(4)
+        shot("folgen")
+        // Dialoge von Compose meldet XCTest nicht immer: sonst über die Position (Bildschirmmitte)
+        let first = element("S1 E1")
+        if first.exists { first.tap() } else {
+            for y in [0.44, 0.47, 0.50, 0.53] where !app.buttons["Schließen"].exists {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).tap()
+                pause(2)
+            }
+        }
+        check(until(20) { self.picture(self.middle) }, "Folge läuft")
+        controls()
+        shot("folge")
+        check(until(40) { self.element("Folge 2", contains: true).exists || self.controlsShow("Folge 2") }, "danach von selbst Folge 2")
+        check(until(60) { !self.app.buttons["Schließen"].exists && !self.picture(self.middle) }, "nach der letzten zurück in der App")
+        pause(2)
+        shot("nach-der-letzten")
+        start("series")
+        pause(3)
+        poster.tap()
+        pause(3)
+        shot("folgen-gesehen")
+    }
+
+    // MARK: - Hilfen
+
+    private var channel: NSPredicate { NSPredicate(format: "label MATCHES %@", "[A-Z]{2}: .*") }
+    private var middle: CGRect { CGRect(x: app.frame.midX - 90, y: app.frame.midY - 40, width: 180, height: 80) }
+
+    private func start(_ screen: String, _ more: [String] = []) {
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_AT", "-sdUiTest", "YES", "-sdShotScreen", screen,
+                               "-sdLogin", "http://127.0.0.1:8787|test|testtest"] + more
+        app.launch()
+        pause(3)
+        for l in ["Erlauben", "Allow", "OK"] where springboard.buttons[l].exists { springboard.buttons[l].tap(); pause(1) }
+    }
+
+    private func say(_ s: String) {
+        print("APPTEST: \(s)")
+        if let h = FileHandle(forWritingAtPath: out + "/log.txt") { h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); h.closeFile() }
+    }
+    private func ok(_ s: String) { say("OK     " + s) }
+    private func bad(_ s: String) { bad += 1; say("FEHLER " + s) }
+    private func check(_ good: Bool, _ s: String) { good ? ok(s) : bad(s) }
+    private func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+    private func until(_ seconds: Double, _ f: () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        repeat { if f() { return true }; pause(0.4) } while Date() < end
+        return false
+    }
+
+    private func shot(_ name: String) {
+        nr += 1
+        let file = String(format: "%@/%02d-%@.png", out, nr, name)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
+    }
+    /// Elemente, wie XCTest sie sieht (zum Nachsehen, wenn etwas nicht gefunden wird)
+    private func tree(_ name: String) { try? app.debugDescription.write(toFile: out + "/baum-\(name).txt", atomically: true, encoding: .utf8) }
+
+    private func element(_ text: String, contains: Bool = false) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: contains ? "label CONTAINS %@" : "label BEGINSWITH %@", text)).firstMatch
+    }
+    private func tap(_ label: String, starts: Bool = false) {
+        let e = starts ? element(label) : app.buttons[label]
+        if e.waitForExistence(timeout: 3) { e.tap() } else { bad("nicht gefunden: \(label)") }
+        pause(0.6)
+    }
+    /// Steuerung des Players einblenden (verschwindet nach 4,5 s von selbst).
+    private func controls() {
+        if app.buttons["Schließen"].exists { return }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        _ = app.buttons["Schließen"].waitForExistence(timeout: 2)
+    }
+    private func controlsShow(_ text: String) -> Bool { controls(); return element(text, contains: true).exists }
+    private func title(_ n: Int) -> Bool { controls(); return element("\(n)  ").exists }
+    /// Erste Zeitangabe („2:31“) in Sekunden – die Stelle im Film.
+    private func clock() -> Int {
+        let t = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "([0-9]+:)?[0-9]+:[0-9]{2}")).firstMatch
+        guard t.waitForExistence(timeout: 2) else { return -1 }
+        return t.label.split(separator: ":").reduce(0) { $0 * 60 + (Int($1) ?? 0) }
+    }
+
+    // MARK: - Bilder vergleichen
+
+    private func pixels(_ r: CGRect) -> [UInt8] {
+        guard let whole = XCUIScreen.main.screenshot().image.cgImage else { return [] }
+        let f = CGFloat(whole.width) / app.frame.width
+        guard let part = whole.cropping(to: CGRect(x: r.minX * f, y: r.minY * f, width: r.width * f, height: r.height * f)) else { return [] }
+        var buf = [UInt8](repeating: 0, count: 60 * 34 * 4)
+        buf.withUnsafeMutableBytes { p in
+            let c = CGContext(data: p.baseAddress, width: 60, height: 34, bitsPerComponent: 8, bytesPerRow: 240,
+                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            c?.draw(part, in: CGRect(x: 0, y: 0, width: 60, height: 34))
+        }
+        return buf
+    }
+    /// Testbild (bunt und hell) in diesem Ausschnitt?
+    private func picture(_ r: CGRect) -> Bool {
+        let p = pixels(r)
+        guard !p.isEmpty else { return false }
+        var colors = Set<Int>(), bright = 0
+        for i in stride(from: 0, to: p.count, by: 4) {
+            colors.insert(Int(p[i] >> 6) << 4 | Int(p[i + 1] >> 6) << 2 | Int(p[i + 2] >> 6))
+            if max(p[i], p[i + 1], p[i + 2]) > 80 { bright += 1 }
+        }
+        return bright * 4 > p.count / 4 * 1 && colors.count >= 6
+    }
+    private func moving(_ r: CGRect) -> Bool {
+        let a = pixels(r)
+        pause(1)
+        let b = pixels(r)
+        guard a.count == b.count, !a.isEmpty else { return false }
+        return zip(a, b).filter { abs(Int($0) - Int($1)) > 40 }.count > 20
+    }
+}

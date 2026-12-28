@@ -11,8 +11,10 @@ Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?a
 /control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen), /control?cut=1 (alle offenen Streams abbrechen),
 /control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1).
 STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
+HLS_DIR=<Ordner mit seg*.ts zu je 4 s>: Live-Sender auch als HLS (…/123.m3u8), wie ihn das iPhone bevorzugt.
 Jede Serie hat drei kurze Folgen (EPISODE_SECONDS, sonst 15 s – nur wenn STREAM_SECONDS bekannt ist, sonst volle Länge).
 """
+import glob
 import json
 import os
 import random
@@ -28,6 +30,8 @@ STREAM = os.environ.get("STREAM_FILE")
 SECONDS = float(os.environ.get("STREAM_SECONDS") or 0)
 REALTIME = os.environ.get("REALTIME") == "1"
 EPISODE = float(os.environ.get("EPISODE_SECONDS") or 15)
+SEGMENTS = sorted(glob.glob(os.path.join(os.environ["HLS_DIR"], "seg*.ts"))) if os.environ.get("HLS_DIR") else []
+T0 = time.time() - 40
 rnd = random.Random(7)
 WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
          "light last first secret story world life death city road girl boy home time dead lost black white red blue star "
@@ -184,6 +188,8 @@ class H(BaseHTTPRequestHandler):
         if BAD and u.path.startswith("/live/"):
             print("STREAM-GESTOERT", self.path.rsplit("/", 1)[-1], flush=True)
             self.send_response(404); self.end_headers(); return
+        if SEGMENTS and u.path.startswith("/live/") and (u.path.endswith(".m3u8") or "/seg" in u.path):
+            self.hls(u.path); return
         if STREAM and u.path.startswith(("/live/", "/movie/", "/series/")):
             self.stream(); return
         if not u.path.endswith("player_api.php"):
@@ -197,6 +203,26 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
         print("GET", action, len(body), flush=True)
+
+    def hls(self, path):
+        """Laufender HLS-Stream: Liste mit den letzten fünf Abschnitten, das Testbild beginnt am Ende wieder von vorn."""
+        if path.endswith(".m3u8"):
+            n, name = int((time.time() - T0) / 4), path.rsplit("/", 1)[-1][:-5]
+            out = ["#EXTM3U", "#EXT-X-VERSION:3", "#EXT-X-TARGETDURATION:4", "#EXT-X-MEDIA-SEQUENCE:%d" % (n - 5),
+                   "#EXT-X-DISCONTINUITY-SEQUENCE:%d" % ((n - 6) // len(SEGMENTS))]
+            for k in range(n - 5, n):
+                out += (["#EXT-X-DISCONTINUITY"] if k % len(SEGMENTS) == 0 else []) + ["#EXTINF:4.0,", "%s/seg%d.ts" % (name, k)]
+            body, kind = ("\n".join(out) + "\n").encode(), "application/vnd.apple.mpegurl"
+        else:
+            k = int(path.rsplit("/seg", 1)[-1][:-3])
+            with open(SEGMENTS[k % len(SEGMENTS)], "rb") as f:
+                body, kind = f.read(), "video/mp2t"
+            print("HLS", "/".join(path.split("/")[-2:]), flush=True)
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def stream(self):
         global NEXT, TOTAL, MOST

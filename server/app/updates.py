@@ -130,7 +130,8 @@ def check_once() -> Dict:
         build = build_of(tag)
         files = dict(st.get("files") or {})
         for platform, name in ASSETS.items():
-            asset = next((a for a in rel.get("assets") or [] if a.get("name") == name), None)
+            # Wird die Datei bei GitHub gerade noch hochgeladen, gibt es sie erst beim nächsten Nachsehen
+            asset = next((a for a in rel.get("assets") or [] if a.get("name") == name and a.get("state", "uploaded") == "uploaded"), None)
             if asset is None:
                 continue
             have = files.get(platform) or {}
