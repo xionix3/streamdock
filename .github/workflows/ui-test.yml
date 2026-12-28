@@ -4,6 +4,7 @@ name: Bedienungstest
 # Filme mit fremden Ziffern, Listen rundherum, kleines Bild mit Ton beim Zurückgehen.
 # Starten: Actions → Bedienungstest → Run workflow, oder Push auf einen Branch test/ui…
 # Branch test/ui-rundgang…: stattdessen Bilder von jedem Bereich, Menü und Dialog (scripts/rundgang.sh).
+# Branch test/ui-affe…: zufällige Bedienung, findet Abstürze und Hänger (scripts/affentest.sh).
 # Ergebnis (Protokolle + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 on:
   workflow_dispatch:
@@ -64,7 +65,7 @@ jobs:
           ram-size: 2048M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
+          script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || startsWith(github.ref_name, 'test/ui-affe') && 'affentest.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
       - name: Anbieter-Protokoll
         if: always()
         run: cp fake-xtream.log out/${{ matrix.name }}-anbieter.txt 2>/dev/null || true

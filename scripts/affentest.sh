@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Zufällige Bedienung der Android-App am Emulator („Monkey“) mit nachgemachtem Anbieter (wie scripts/tv-uitest.sh):
+# findet Abstürze, Hänger und Fenster, die nach dem Schließen im Speicher bleiben.
+#   scripts/affentest.sh out/handy     → out/handy-log.txt, out/handy-affe-<n>.txt, bei Fehlern Bild und Systemprotokoll
+set -u
+OUT="$1"
+P=at.streamdock.app
+mkdir -p "$(dirname "$OUT")"; LOG="$OUT-log.txt"; : > "$LOG"
+fehler=0
+say() { echo "$*" | tee -a "$LOG"; }
+bad() { say "FEHLER $*"; fehler=1; }
+start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null 2>&1; }
+TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
+adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk >/dev/null && say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · TV $TV"
+# Nichts, was den Emulator selbst lahmlegt: keine Systemtasten; am Fernseher keine Berührungen, dafür Pfeiltasten, OK und Zurück
+if [ $TV = 1 ]; then ART="--pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-nav 62 --pct-majornav 33 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"
+else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-majornav 17 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"; fi
+adb logcat -c
+start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
+for n in 1 2 3 4 5 6; do
+  # Der Affe löscht auch einmal den Anbieter oder setzt alles zurück: jedes Mal neu eintragen, in einem anderen Bereich beginnen
+  bereich="$(echo LIVE FAVORITES MOVIES SERIES GUIDE SETTINGS | cut -d' ' -f$n)"
+  start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 12
+  start --es sd_screen "$bereich"; sleep 4
+  timeout 420 adb shell monkey -p $P -s $((n * 7919)) --throttle 110 $ART -v 2200 > "$OUT-affe-$n.txt" 2>&1
+  c="$(grep -c "^// CRASH" "$OUT-affe-$n.txt")"; a="$(grep -c "NOT RESPONDING" "$OUT-affe-$n.txt")"
+  e="$(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$")"
+  if [ "$c" != 0 ]; then bad "$n ($bereich): Absturz nach ${e:-?} Eingaben"; grep -A14 "^// CRASH" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-absturz-$n.png"
+  elif [ "$a" != 0 ]; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-haengt-$n.png"
+  else say "OK     $n ($bereich): ${e:-?} Eingaben ohne Absturz"; fi
+  # Danach: Player zu, zurück zur Startseite – dann darf nur noch ein Fenster im Speicher sein
+  adb shell input keyevent KEYCODE_BACK; sleep 1; start; sleep 3; adb shell am send-trim-memory $P COMPLETE >/dev/null 2>&1; sleep 2
+  m="$(adb shell dumpsys meminfo $P | tr -d '\r')"
+  say "       Fenster: $(echo "$m" | grep -oE "Activities: +[0-9]+" | grep -oE "[0-9]+$") · Ansichten: $(echo "$m" | grep -oE "Views: +[0-9]+" | head -1 | grep -oE "[0-9]+$") · Speicher: $(echo "$m" | grep -m1 -oE "TOTAL PSS: +[0-9]+|TOTAL +[0-9]+" | grep -oE "[0-9]+$") kB"
+  rm -f "$OUT-affe-$n.txt.tmp"; tail -n 40 "$OUT-affe-$n.txt" > "$OUT-affe-$n.txt.tmp"; [ "$c$a" = 00 ] && mv "$OUT-affe-$n.txt.tmp" "$OUT-affe-$n.txt" || rm -f "$OUT-affe-$n.txt.tmp"
+done
+adb logcat -d -b crash > "$OUT-abstuerze.txt" 2>/dev/null; [ -s "$OUT-abstuerze.txt" ] || rm -f "$OUT-abstuerze.txt"
+adb shell "run-as $P sh -c 'cat files/crash-last.txt'" > "$OUT-fehlerbericht.txt" 2>/dev/null; grep -q "Zeit:" "$OUT-fehlerbericht.txt" 2>/dev/null && bad "Fehlerbericht der App liegt da (siehe Datei)" || rm -f "$OUT-fehlerbericht.txt"
+[ $fehler = 0 ] && say "== Ergebnis: OK" || say "== Ergebnis: FEHLER"
+exit $fehler
