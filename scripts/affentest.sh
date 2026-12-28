@@ -30,7 +30,12 @@ for n in 1 2 3 4 5 6; do
   # (gerade Runden: der Anbieter, der zufällig Unsinn schickt – fake-xtream.py mit UNSINN)
   port=$((8080 + (n + 1) % 2)); start --es sd_xtream "'http://10.0.2.2:$port|test|test'"; sleep 12
   start --es sd_screen "$bereich"; sleep 4
-  timeout 420 adb shell monkey -p $P -s $((n * 7919)) --throttle 110 $ART -v 2200 > "$OUT-affe-$n.txt" 2>&1
+  for versuch in 1 2 3; do
+    timeout 420 adb shell monkey -p $P -s $((n * 7919 + versuch - 1)) --throttle 110 $ART -v 2200 > "$OUT-affe-$n.txt" 2>&1
+    # Android 5.0 stürzt manchmal selbst ab, wenn ein Decoder mitten im kaputten Stream aufgibt (libmedia_jni; mit 5.1 behoben): weiter
+    grep -q "JMediaCodec::createByteBufferFromABuffer" "$OUT-affe-$n.txt" || break
+    say "HINWEIS $n: Systemfehler von Android 5.0 im Decoder nach $(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$") Eingaben, neuer Versuch"
+  done
   c="$(grep -c "^// CRASH" "$OUT-affe-$n.txt")"; a="$(grep -c "NOT RESPONDING" "$OUT-affe-$n.txt")"
   e="$(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$")"
   bereich="$bereich$([ $port = 8081 ] && echo ", Unsinn")"
