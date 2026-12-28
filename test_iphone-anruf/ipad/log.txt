@@ -19,6 +19,7 @@ OK     läuft beim Wechsel des Bereichs weiter
 OK     Tippen macht es wieder groß
 OK     wieder groß: Bild ist zu sehen
 == Ton & Bild, Senderliste, Wischen
+OK     Senderliste zeigt die laufenden Sendungen
 OK     anderer Sender aus der Liste
 OK     sein Bild ist zu sehen
 OK     nach oben wischen: nächster Sender
@@ -49,7 +50,7 @@ OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-OK     Film geht dort weiter (185 s)
+OK     Film geht dort weiter (186 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
