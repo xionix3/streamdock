@@ -1,0 +1,35 @@
+Gerät: sdk_gphone64_x86_64 · Android 15 · TV 0
+== 1. Prozess beendet, wieder geöffnet
+OK     LIVE wieder da (Live )
+OK     GUIDE wieder da (Alle Sender Programm )
+OK     MOVIES wieder da (Filme )
+OK     SERIES wieder da (Serien )
+OK     SEARCH wieder da (Alles Suche )
+OK     SETTINGS wieder da ( )
+OK     FAVORITES wieder da (Favoriten )
+== 2. Player: Prozess beendet
+OK     App wieder da (MainActivity)
+OK     Player aus „Letzte Apps“: App ist zu sehen
+== 3. Alte Absichten
+OK     Erinnerung: Sender startet nicht noch einmal
+OK     Erinnerung aus „Letzte Apps“: startet nicht noch einmal
+OK     QR-Link: Frage nur einmal
+== 4. Umbau des Fensters, während ein Sender läuft
+OK     größere Schrift: läuft weiter (verändert 9.5 %)
+OK     andere Auflösung: läuft weiter (verändert 9.3 %)
+OK     Nachtmodus: läuft weiter (verändert 10.9 %)
+FEHLER Nachtmodus aus: Fenster PlayerActivity, Verbindungen 5 → 5, Bild steht: verändert 0.0 %
+OK     kleines Bild übersteht den Umbau
+== 5. Gerät neu gestartet
+OK     Erinnerung wieder geplant
+== 6. Aktivitäten nicht aufbewahren (1)
+   Fenster der App: PlayerActivity MainActivity 
+OK     Favorit aus dem Vollbild gespeichert
+OK     Gruppe in der App zu sehen
+OK     LIVE kommt wieder
+OK     MOVIES kommt wieder
+OK     SERIES kommt wieder
+OK     GUIDE kommt wieder
+OK     SEARCH kommt wieder
+OK     SETTINGS kommt wieder
+== Ergebnis: FEHLER
