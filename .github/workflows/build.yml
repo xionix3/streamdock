@@ -128,6 +128,8 @@ jobs:
           bash -n dist/streamdock-sync-proxmox.sh
           cp app/build/outputs/apk/direct/release/app-direct-release.apk dist/StreamDock.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab dist/StreamDock-GooglePlay.aab
+          # Zuordnung der gekürzten Namen: damit lassen sich Fehlerberichte dieser Version entschlüsseln (scripts/fehlerbericht.py)
+          (cd app/build/outputs/mapping && zip -q -9 "$GITHUB_WORKSPACE/dist/StreamDock-Diagnose.zip" directRelease/mapping.txt playRelease/mapping.txt)
           ls -la dist
 
       - name: Veröffentlichen (Android, Enigma2, Sync-Server) und als neueste markieren
@@ -135,7 +137,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STREAMDOCK_NOTIFY_URL: ${{ vars.STREAMDOCK_NOTIFY_URL }}
-        run: bash .github/publish.sh --latest dist/StreamDock.apk dist/StreamDock-GooglePlay.aab dist/StreamDock-enigma2.ipk dist/streamdock-sync-proxmox.sh
+        run: bash .github/publish.sh --latest dist/StreamDock.apk dist/StreamDock-GooglePlay.aab dist/StreamDock-enigma2.ipk dist/streamdock-sync-proxmox.sh dist/StreamDock-Diagnose.zip
 
       - name: Aufräumen
         if: always()

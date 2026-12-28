@@ -12,6 +12,7 @@
 #      (Teststreams: $STEHT und $DOLBY, siehe ui-test.yml)
 #   9. Sendungen im TV-Programm vormerken (ab Android 13 mit Frage nach der Erlaubnis für Benachrichtigungen): Im Vollbild
 #      wird rechtzeitig gefragt bzw. von selbst umgeschaltet
+#  10. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -341,5 +342,20 @@ key KEYCODE_BACK; sleep 4
 
 crashed && bad "Absturz/abgefangener Fehler"
 adb logcat -d -t 400 2>/dev/null | grep -E "AndroidRuntime|ExoPlayer|StreamDock" | tail -40 > "$OUT-logcat.txt"
+
+say "== 15. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start"
+start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_BACK; sleep 6
+say "vorher: vorne $(top) · Ton $(sound)"
+adb shell run-as $P kill -6 "$(adb shell pidof $P | tr -d '\r')"; sleep 8
+start; sleep 10; shot 19-nach-absturz
+R="$OUT-absturzbericht.txt"; adb shell run-as $P cat files/crash-last.txt 2>/dev/null > "$R"
+say "Bericht: $(wc -c < "$R") Zeichen"; head -40 "$R" | cut -c1-160 | tee -a "$LOG"
+grep -q "^Absturz im System-Code" "$R" && ok "Bericht ist da" || bad "kein Bericht"
+grep -q "^Lief gerade: .* · kleines Bild · 1280×720" "$R" && ok "Bericht sagt, was lief" || bad "Bericht sagt nicht, was lief"
+if [ "$SDK" -ge 31 ]; then
+  grep -q "^Signal: SIGABRT" "$R" && grep -q "^Abgestürzt in: " "$R" && grep -q "^  #00 " "$R" && grep -q "^Offene Dateien: " "$R" \
+    && ok "Bericht nennt Signal, Stelle und offene Dateien" || bad "Bericht unvollständig"
+fi
+LC_ALL=C grep -qP '[\x00-\x08\x0b-\x1f]|\xef\xbf\xbd' "$R" && bad "Zeichensalat im Bericht" || ok "nur lesbare Zeichen"
 say "== Ergebnis: $([ $fail = 0 ] && echo bestanden || echo FEHLER)"
 exit $fail

@@ -657,16 +657,27 @@ def delete_source(sid: str, u=Depends(current_user)):
     return Response(status_code=204)
 
 
+def _readable(text: str) -> str:
+    """Nur lesbare Zeichen: Ältere Apps hängten bei Abstürzen im System-Code Rohdaten an den Bericht."""
+    out: List[str] = []
+    for ln in re.split(r"\r\n|\r|\n", text or ""):
+        ln = "".join(ch for ch in ln if ch == "\t" or (ch.isprintable() and ch != "\ufffd")).rstrip()
+        if ln or (out and out[-1]):
+            out.append(ln)
+    return "\n".join(out).strip()
+
+
 @app.post("/api/v1/crash", status_code=204)
 def upload_crash(body: CrashIn, u=Depends(current_user), x_device: Optional[str] = Header(default=None)):
+    text = _readable(body.text)
     with db.tx() as c:
         c.execute("INSERT INTO crash_reports (user_id, device, version, text, created_at) VALUES (?,?,?,?,?)",
-                  (u["id"], (x_device or "")[:80], (body.version or "")[:40], body.text, db.now()))
+                  (u["id"], (x_device or "")[:80], (body.version or "")[:40], text, db.now()))
         c.execute("DELETE FROM crash_reports WHERE id NOT IN (SELECT id FROM crash_reports ORDER BY id DESC LIMIT 200)")
         s = abo.settings(c)
     if s["crash_mail"] == "1" and s["smtp_host"].strip() and s["abo_mail_to"].strip():
         user = u["display_name"] if "display_name" in u.keys() and u["display_name"] else u["username"]
-        threading.Thread(target=_crash_mail, args=(s, user, (x_device or "")[:80], (body.version or "")[:40], body.text),
+        threading.Thread(target=_crash_mail, args=(s, user, (x_device or "")[:80], (body.version or "")[:40], text),
                          daemon=True).start()
     return Response(status_code=204)
 
@@ -680,6 +691,9 @@ def _crash_mail(s, user: str, device: str, version: str, text: str) -> None:
         return
     _crash_mailed[0] = time.time()
     first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "Absturz")
+    why = next((ln[9:].strip() for ln in text.splitlines() if ln.startswith("Meldung: ")), "")      # Absturz im System-Code
+    if why:
+        first = why
     body = ("Neuer Absturzbericht aus einer StreamDock-App.\n\nBenutzer: %s\nGerät: %s\nVersion: %s\n\n%s\n\n"
             "Alle Berichte: Verwaltung → Fehlerberichte. Weitere Berichte in den nächsten 10 Minuten kommen ohne Mail dazu.\n"
             % (user, device or "?", version or "?", text[:8000]))
@@ -1923,7 +1937,7 @@ def admin_crashes(_a=Depends(admin_user)):
     c = db.connect()
     try:
         return [{"id": r["id"], "user": r["username"], "device": r["device"], "version": r["version"],
-                 "createdAt": r["created_at"], "text": r["text"]}
+                 "createdAt": r["created_at"], "text": _readable(r["text"])}
                 for r in c.execute("SELECT cr.*, u.username FROM crash_reports cr LEFT JOIN users u ON u.id = cr.user_id "
                                    "ORDER BY cr.id DESC LIMIT 200")]
     finally:

@@ -795,6 +795,20 @@ def run():
         cr = web.get("/api/admin/crashes").json()
         check(len(cr) == 1 and cr[0]["user"] == "oma" and cr[0]["device"] == "Pixel", "Crash-Liste: %r" % cr)
         check(web.delete("/api/admin/crashes", headers=H).status_code == 204 and web.get("/api/admin/crashes").json() == [], "Crashes löschen")
+        # Rohdaten älterer Apps: Steuerzeichen und Zeichensalat bleiben draußen, der Rest bleibt lesbar; Mail nennt den Grund
+        roh = "Absturz im System-Code (nativ)\r\nZeit: 22:03 – Größe 3×4\n\x08\ufffd\x12FSTRONG\x00\n\ufffd\ufffd\n\n\n\tan Stelle 1\nMeldung: EGL_BAD_ALLOC\n"
+        main._crash_mailed[0] = 0.0
+        mailed.clear()
+        check(web.post("/api/v1/crash", headers=dict(tk2, **{"X-Device": "Stick"}), json={"text": roh, "version": "1.2.3"}).status_code == 204, "Bericht mit Rohdaten")
+        want = "Absturz im System-Code (nativ)\nZeit: 22:03 – Größe 3×4\nFSTRONG\n\n\tan Stelle 1\nMeldung: EGL_BAD_ALLOC"
+        cr = web.get("/api/admin/crashes").json()
+        check(cr[0]["text"] == want, "Bericht lesbar: %r" % cr[0]["text"])
+        for _ in range(50):
+            if mailed:
+                break
+            time.sleep(0.05)
+        check(mailed and "EGL_BAD_ALLOC" in mailed[0][0], "Betreff nennt den Grund: %r" % mailed)
+        web.delete("/api/admin/crashes", headers=H)
 
         # Favoriten-Sync mit Versionen
         check(web.get("/api/v1/data/favorites", headers=tok).json()["version"] == 0, "leer")

@@ -13,7 +13,8 @@ NOTES="Automatisch gebaut aus $GITHUB_SHA.
 - **StreamDock-Windows-Setup.msi** – Windows (Installer) · **StreamDock-Windows-portable.zip** – ohne Installation
 - **StreamDock-Linux-amd64.deb** – Debian/Ubuntu (braucht libmpv2) · **StreamDock-Linux.tar.gz** – andere Distributionen
 - **StreamDock-enigma2.ipk** – Enigma2-Plugin (OpenPLi)
-- **streamdock-sync-proxmox.sh** – Sync-Server für Proxmox (auf dem Host ausführen)"
+- **streamdock-sync-proxmox.sh** – Sync-Server für Proxmox (auf dem Host ausführen)
+- StreamDock-Diagnose.zip – nur zum Entschlüsseln von Fehlerberichten, nichts zum Installieren"
 for i in 1 2 3 4 5; do
   if gh release view "$TAG" -R "$R" >/dev/null 2>&1; then break; fi
   # Erst als Vorabversion anlegen: Scheitern Tests im Android-Job, bleibt sie sichtbar als unfertig markiert

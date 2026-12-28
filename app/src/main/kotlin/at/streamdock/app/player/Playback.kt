@@ -7,6 +7,7 @@ import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ColorInfo
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -21,6 +22,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import at.streamdock.app.StreamDockApp
+import at.streamdock.app.data.CrashLog
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlaylistConfig
@@ -191,8 +193,17 @@ object Playback {
             }
         })
         watchJob?.cancel()
-        watchJob = scope.launch { while (isActive) { delay(2_000); watch() } }
+        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState() } }
         return p
+    }
+
+    /** Für Fehlerberichte: wo das Bild gerade läuft und in welchem Format. */
+    private fun noteState() {
+        val p = player ?: return
+        val where = when { mini -> "kleines Bild"; p.surfaceSize.width > 0 -> "Vollbild"; else -> "ohne Bild" }
+        val v = p.videoFormat
+        val picture = v?.let { " · ${it.width}×${it.height} ${it.sampleMimeType?.substringAfter('/')}" + if (ColorInfo.isTransferHdr(it.colorInfo)) " HDR" else "" }
+        CrashLog.state(app, where + picture.orEmpty() + if (p.playWhenReady) "" else " · angehalten")
     }
 
     fun playCurrent() {
@@ -452,6 +463,7 @@ object Playback {
         player?.let { it.stop(); it.release() }
         player = null
         currentUrl = null
+        CrashLog.state(ctx, "kein Player")
         ctx.applicationContext.stopService(Intent(ctx.applicationContext, PlaybackService::class.java))
     }
 }

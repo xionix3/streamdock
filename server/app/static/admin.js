@@ -1520,7 +1520,8 @@
       el("thead", {}, el("tr", {}, el("th", {}, "Zeit"), el("th", {}, "Benutzer"), el("th", {}, "Gerät"), el("th", {}, "Fehler"), el("th", {}))),
       el("tbody", {}, state.crashes.map((c) => {
         const lines = (c.text || "").split("\n");
-        const first = (lines.find((l) => /Exception|Error/.test(l)) || lines[0] || "").trim().slice(0, 120);
+        const why = lines.find((l) => l.startsWith("Meldung: "));                        // Absturz im System-Code
+        const first = (why ? lines[0] + ": " + why.slice(9) : lines.find((l) => /Exception|Error/.test(l)) || lines[0] || "").trim().slice(0, 160);
         return el("tr", {},
           el("td", {}, fmtTime(c.createdAt)),
           el("td", {}, c.user || "–"),
@@ -1545,6 +1546,11 @@
     loadCrashes();
   });
   $("dcr-close").addEventListener("click", () => $("d-crash").close());
+  $("dcr-copy").addEventListener("click", async () => {
+    const b = $("dcr-copy");
+    try { await navigator.clipboard.writeText($("dcr-text").textContent); b.textContent = "Kopiert"; } catch (e) { b.textContent = "Geht hier nicht"; }
+    setTimeout(() => { b.textContent = "Kopieren"; }, 1500);
+  });
 
   // ------------------------------------------------------------ Passwort
   $("b-pass").addEventListener("click", () => { $("f-pass").reset(); msg("dp-msg", ""); $("d-pass").showModal(); });
