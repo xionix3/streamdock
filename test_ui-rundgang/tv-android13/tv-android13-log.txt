@@ -1,0 +1,50 @@
+installiert · 1920x1080 · TV 1
+01 willkommen
+02 anbieter-eintragen
+03 konto-anmelden
+04 handy-anmelden
+05 favoriten-leer
+06 live
+07 sender-menue
+08 auswahl
+09 auswahl-alle
+10 gruppe-waehlen
+11 neue-gruppe
+12 live-mit-sternen
+13 favoriten
+14 favorit-menue
+15 andere-quelle
+16 verschieben
+17 gruppen-menue
+18 gruppe-loeschen
+19 sender-programm
+20 erinnern-waehlen
+21 programm
+   nicht gefunden: Universum
+22 filme
+23 serien
+24 suche
+25 suche-ohne-tastatur
+26 einstellungen-1
+27 anbieter-menue
+   nicht gefunden: Bearbeiten
+   nicht gefunden: Abo g
+   nicht gefunden: schen …
+28 einstellungen-2
+29 sprachen
+30 einstellungen-3
+   nicht gefunden: Jugendschutz-PIN
+31 einstellungen-4
+32 alles-loeschen
+33 player-info
+34 player-steuerung
+35 player-favoriten
+36 kleines-bild
+37 favoriten-kleines-bild
+38 gross-LIVE
+39 gross-FAVORITES
+40 gross-GUIDE
+41 gross-SETTINGS
+42 gross-MOVIES
+43 gross-menue
+fertig: 43 Bilder

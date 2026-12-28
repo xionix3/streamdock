@@ -1,0 +1,56 @@
+installiert · 1080x2400 · TV 0
+01 willkommen
+02 anbieter-eintragen
+03 konto-anmelden
+04 handy-anmelden
+05 favoriten-leer
+06 live
+07 kategorie-waehlen
+08 sender-menue
+09 auswahl
+10 auswahl-alle
+   nicht gefunden: ^Zu Favoriten$
+   nicht gefunden: ^\+|Neue Gruppe
+11 favoriten
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: Andere Quelle
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: verschieben
+   nicht gefunden: ^Testgruppe
+   nicht gefunden: samt Favoriten
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: Programm & Er
+12 programm
+13 sendung
+14 filme
+15 serien
+16 suche
+17 suche-ohne-tastatur
+18 einstellungen-1
+19 anbieter-menue
+   nicht gefunden: Bearbeiten
+   nicht gefunden: ^Testanbieter
+   nicht gefunden: ^Testanbieter
+20 einstellungen-2
+   nicht gefunden: Sprachen bei Live
+21 einstellungen-3
+   nicht gefunden: Jugendschutz-PIN
+22 einstellungen-4
+   nicht gefunden: Alle Daten
+23 player-info
+24 player-steuerung
+25 player-favoriten
+26 kleines-bild
+27 favoriten-kleines-bild
+28 quer-LIVE
+29 quer-FAVORITES
+30 quer-GUIDE
+31 quer-SETTINGS
+32 quer-SEARCH
+33 gross-LIVE
+34 gross-FAVORITES
+35 gross-GUIDE
+36 gross-SETTINGS
+37 gross-MOVIES
+38 gross-menue
+fertig: 38 Bilder
