@@ -28,25 +28,20 @@ QUALITY_ORDERS = {
 
 
 def load_state(state_dir=None):
-    path = os.path.join(state_dir or STATE_DIR, "state.json")
-    if not os.path.exists(path):
-        return {"favorites": [], "dismissed": []}
-    try:
-        with open(path, encoding="utf-8") as fh:
-            d = json.load(fh)
-        return {"favorites": d.get("favorites", []), "dismissed": d.get("dismissed", [])}
-    except Exception:
-        return {"favorites": [], "dismissed": []}
+    d = sdbouquets.read_json(os.path.join(state_dir or STATE_DIR, "state.json"))
+    d = d if isinstance(d, dict) else {}
+    return {"favorites": d.get("favorites") or [], "dismissed": d.get("dismissed") or []}
 
 
-def save_state(state, state_dir=None):
+def _write_json(name, data, state_dir=None, **kw):
     state_dir = state_dir or STATE_DIR
     if not os.path.isdir(state_dir):
         os.makedirs(state_dir)
-    path = os.path.join(state_dir, "state.json")
-    with open(path + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump(state, fh, ensure_ascii=False, indent=1)
-    os.rename(path + ".tmp", path)
+    sdbouquets.replace_file(os.path.join(state_dir, name), json.dumps(data, ensure_ascii=False, **kw), keep=name != "catalog.json")
+
+
+def save_state(state, state_dir=None):
+    _write_json("state.json", state, state_dir, indent=1)
 
 
 def parse_custom(text):
@@ -154,22 +149,13 @@ def fetch(settings):
 
 def load_selection(state_dir=None):
     """Welche Kategorien als eigene Senderlisten angelegt werden: {"LIVE": [ids], "MOVIE": [...], "SERIES": [...]}"""
-    try:
-        with open(os.path.join(state_dir or STATE_DIR, "selection.json"), encoding="utf-8") as fh:
-            d = json.load(fh)
-        return dict((k, [str(x) for x in d.get(k, [])]) for k in ("LIVE", "MOVIE", "SERIES"))
-    except Exception:
-        return {"LIVE": [], "MOVIE": [], "SERIES": []}
+    d = sdbouquets.read_json(os.path.join(state_dir or STATE_DIR, "selection.json"))
+    d = d if isinstance(d, dict) else {}
+    return dict((k, [str(x) for x in d.get(k) or []]) for k in ("LIVE", "MOVIE", "SERIES"))
 
 
 def save_selection(sel, state_dir=None):
-    state_dir = state_dir or STATE_DIR
-    if not os.path.isdir(state_dir):
-        os.makedirs(state_dir)
-    path = os.path.join(state_dir, "selection.json")
-    with open(path + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump(sel, fh, ensure_ascii=False)
-    os.rename(path + ".tmp", path)
+    _write_json("selection.json", sel, state_dir)
 
 
 DEFAULT_SERIES_LIMIT = 200      # je Kategorie, in den Einstellungen änderbar (0 = alle)
@@ -251,8 +237,6 @@ def save_catalog(prov, channels, state_dir, stype):
     """
     if not state_dir:
         return
-    if not os.path.isdir(state_dir):
-        os.makedirs(state_dir)
     rows = []
     for c in channels:
         n = c.norm
@@ -261,10 +245,7 @@ def save_catalog(prov, channels, state_dir, stype):
                      prov.category_of(c)])
     data = {"v": 2, "time": int(time.time()), "stype": stype, "source": prov.source_id, "account": prov.account is not None,
             "rows": rows}
-    path = os.path.join(state_dir, "catalog.json")
-    with open(path + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
-    os.rename(path + ".tmp", path)
+    _write_json("catalog.json", data, state_dir, separators=(",", ":"))
 
 
 def load_catalog(state_dir=None):
@@ -333,10 +314,7 @@ def save_epgmap(prov, groups, state_dir, stype):
             if c.stream_id not in seen:
                 seen.add(c.stream_id)
                 items.append([c.stream_id, sdbouquets.service_ref(stype, c.stream_id)])
-    path = os.path.join(state_dir, "epgmap.json")
-    with open(path + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump({"source": prov.source_id, "account": prov.account is not None, "items": items}, fh)
-    os.rename(path + ".tmp", path)
+    _write_json("epgmap.json", {"source": prov.source_id, "account": prov.account is not None, "items": items}, state_dir)
 
 
 def load_epgmap(state_dir=None):

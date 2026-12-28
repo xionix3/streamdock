@@ -34,6 +34,11 @@ def _get(url, timeout=90):
         raise IOError("Anbieter %s nicht erreichbar: %s" % (_safe(url), getattr(e, "reason", e)))
 
 
+def _text(v):
+    """Angabe des Anbieters als Text – steht in einem Eintrag Unsinn (Liste, true …), bleibt nur der leer."""
+    return str(v).replace("\x00", "").strip()[:2000] if isinstance(v, (str, int, float)) and not isinstance(v, bool) else ""
+
+
 def normalize_base(raw):
     s = (raw or "").strip()
     if not s:
@@ -74,7 +79,8 @@ class Xtream(object):
     def authenticate(self):
         d = self.api()
         info = d.get("user_info") if isinstance(d, dict) else None
-        if not info or str(info.get("auth")) != "1":
+        # Üblich ist 1; manche Panels schreiben true oder nennen nur den Zustand des Zugangs
+        if not isinstance(info, dict) or not (str(info.get("auth")).lower() in ("1", "true") or info.get("auth") is None and info.get("status")):
             raise IOError("Anmeldung fehlgeschlagen – Server/Benutzer/Passwort prüfen")
         return info
 
@@ -87,18 +93,18 @@ class Xtream(object):
         return []
 
     def live_channels(self):
-        cats = dict((str(c.get("category_id")), c.get("category_name") or "")
+        cats = dict((_text(c.get("category_id")), _text(c.get("category_name")))
                     for c in self._items(self.api("get_live_categories")) if isinstance(c, dict))
         out = []
         for s in self._items(self.api("get_live_streams")):
-            if not isinstance(s, dict) or s.get("stream_id") is None:
+            stream = _text(s.get("stream_id")) if isinstance(s, dict) else ""
+            if not stream:
                 continue
-            cid = str(s.get("category_id")) if s.get("category_id") is not None else None
-            num = s.get("num")
+            cid, num = _text(s.get("category_id")) or None, _text(s.get("num"))
             out.append(Channel(
-                str(s.get("stream_id")), (s.get("name") or "").strip(), LIVE, cid, cats.get(cid),
-                (s.get("epg_channel_id") or None), s.get("stream_icon") or None,
-                int(num) if str(num).isdigit() else None,
+                stream, _text(s.get("name"))[:300], LIVE, cid, cats.get(cid),
+                _text(s.get("epg_channel_id")) or None, _text(s.get("stream_icon")) or None,
+                int(num) if num.isdigit() else None,
             ))
         return out
 
@@ -109,26 +115,25 @@ class Xtream(object):
         """-> [(id, name)] in Anbieter-Reihenfolge"""
         out = []
         for c in self._items(self.api(self._CAT_ACTIONS[kind])):
-            if isinstance(c, dict) and c.get("category_id") is not None:
-                out.append((str(c.get("category_id")), (c.get("category_name") or "").strip() or "Ohne Namen"))
+            if isinstance(c, dict) and _text(c.get("category_id")):
+                out.append((_text(c.get("category_id")), _text(c.get("category_name")) or "Ohne Namen"))
         return out
 
     def movies(self, category_id):
         """Filme einer Kategorie -> [Channel(kind=MOVIE, extension=…)]"""
         out = []
         for s in self._items(self.api("get_vod_streams", category_id=category_id)):
-            if not isinstance(s, dict) or s.get("stream_id") is None:
-                continue
-            out.append(Channel(str(s.get("stream_id")), (s.get("name") or "").strip(), MOVIE, str(category_id), None,
-                               None, s.get("stream_icon") or None, None, None, s.get("container_extension") or "mp4"))
+            if isinstance(s, dict) and _text(s.get("stream_id")):
+                out.append(Channel(_text(s.get("stream_id")), _text(s.get("name"))[:300], MOVIE, str(category_id), None,
+                                   None, _text(s.get("stream_icon")) or None, None, None, _text(s.get("container_extension")) or "mp4"))
         return out
 
     def series(self, category_id):
         """Serien einer Kategorie -> [(series_id, name)]"""
         out = []
         for s in self._items(self.api("get_series", category_id=category_id)):
-            if isinstance(s, dict) and s.get("series_id") is not None:
-                out.append((str(s.get("series_id")), (s.get("name") or "").strip()))
+            if isinstance(s, dict) and _text(s.get("series_id")):
+                out.append((_text(s.get("series_id")), _text(s.get("name"))[:300]))
         return out
 
     def episodes(self, series_id):
@@ -136,10 +141,10 @@ class Xtream(object):
         info = self.api("get_series_info", series_id=series_id)
         eps = info.get("episodes") if isinstance(info, dict) else None
         out = []
-        groups = eps.items() if isinstance(eps, dict) else enumerate(eps or [])
+        groups = eps.items() if isinstance(eps, dict) else enumerate(eps) if isinstance(eps, list) else []
         for season, lst in groups:
-            for e in lst or []:
-                if not isinstance(e, dict) or e.get("id") is None:
+            for e in [lst] if isinstance(lst, dict) else lst if isinstance(lst, list) else []:
+                if not isinstance(e, dict) or not _text(e.get("id")):
                     continue
                 try:
                     num = int(e.get("episode_num") or 0)
@@ -149,7 +154,7 @@ class Xtream(object):
                     sea = int(e.get("season") or season or 0)
                 except (TypeError, ValueError):
                     sea = 0
-                out.append((sea, num, (e.get("title") or "").strip(), str(e.get("id")), e.get("container_extension") or "mp4"))
+                out.append((sea, num, _text(e.get("title"))[:300], _text(e.get("id")), _text(e.get("container_extension")) or "mp4"))
         return sorted(out, key=lambda x: (x[0], x[1]))
 
     def short_epg(self, stream_id, limit=30):
@@ -170,14 +175,16 @@ class Xtream(object):
             return str(v).strip()
 
         r = self.api("get_short_epg", stream_id=stream_id, limit=limit)
-        out, now = [], int(_time.time())
-        for e in (r.get("epg_listings") if isinstance(r, dict) else None) or []:
+        out, now, seen = [], int(_time.time()), set()
+        for e in self._items(r.get("epg_listings") if isinstance(r, dict) else None):
             try:
                 start, stop = int(e.get("start_timestamp") or 0), int(e.get("stop_timestamp") or 0)
-            except (TypeError, ValueError):
+            except (AttributeError, TypeError, ValueError, OverflowError):
                 continue
-            if stop > now:
-                out.append({"start": start, "stop": stop, "title": text(e.get("title")), "desc": text(e.get("description"))[:400]})
+            title = text(e.get("title"))
+            if now < stop < 4102444800 and (start, title) not in seen:           # manche Anbieter schicken alles doppelt
+                seen.add((start, title))
+                out.append({"start": start, "stop": stop, "title": title, "desc": text(e.get("description"))[:400]})
         return sorted(out, key=lambda x: x["start"])
 
     def movie_url(self, stream_id, ext):

@@ -188,7 +188,10 @@ class Box(object):
 
     def refresh_catalog(self):
         prov = self.provider()
-        sdupdate.save_catalog(prov, prov.live_channels(), self.state_dir, self.settings.get("stype", "4097"))
+        channels = prov.live_channels()
+        if not channels:
+            raise IOError("Der Anbieter liefert gerade keine Sender – die bisherigen bleiben")
+        sdupdate.save_catalog(prov, channels, self.state_dir, self.settings.get("stype", "4097"))
         self._load()
         return len(self.channels)
 
@@ -526,20 +529,12 @@ def _reminder_path(state_dir=None):
 
 
 def load_reminders(state_dir=None):
-    try:
-        with open(_reminder_path(state_dir), encoding="utf-8") as fh:
-            return [r for r in json.load(fh) if isinstance(r, dict) and r.get("start")]
-    except Exception:
-        return []
+    items = sdupdate.sdbouquets.read_json(_reminder_path(state_dir))
+    return [r for r in items if isinstance(r, dict) and r.get("start")] if isinstance(items, list) else []
 
 
 def save_reminders(items, state_dir=None):
-    path = _reminder_path(state_dir)
-    if not os.path.isdir(os.path.dirname(path)):
-        os.makedirs(os.path.dirname(path))
-    with open(path + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump(items, fh, ensure_ascii=False)
-    os.rename(path + ".tmp", path)
+    sdupdate._write_json("reminders.json", items, state_dir)
 
 
 def add_hint(ref, channel, title, start, stop=0, state_dir=None):

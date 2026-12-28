@@ -80,6 +80,7 @@ jobs:
           python3 -m venv /tmp/sv
           /tmp/sv/bin/pip install -q -r server/requirements.txt httpx
           /tmp/sv/bin/python server/tests/test_server.py
+          /tmp/sv/bin/python server/tests/test_unsinn.py 4 $(( ${{ github.run_number }} % 1000 ))
 
       - name: Tests Enigma2-Plugin (Python)
         run: |
@@ -88,6 +89,7 @@ jobs:
           python3 enigma2/tests/test_account.py
           python3 enigma2/tests/test_release.py
           python3 enigma2/tests/test_abo.py
+          python3 enigma2/tests/test_robust.py
           python3 -m venv /tmp/e2
           /tmp/e2/bin/pip install -q pillow pyflakes
           /tmp/e2/bin/python enigma2/tests/test_ui.py
