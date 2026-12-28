@@ -114,7 +114,15 @@ def catalog(src_row, src: dict) -> dict:
             from_db = bool(rows)
             if not rows:
                 user, pw, m3u = _creds(src)
-                chans, _ = epg.load_channels(src_row, user, pw, m3u)
+                try:
+                    chans, _ = epg.load_channels(src_row, user, pw, m3u)
+                    if not chans and hit:
+                        raise IOError("leere Senderliste")
+                except Exception:
+                    if not hit:
+                        raise
+                    hit["stamp"], hit["time"] = stamp, time.time() - CACHE_SECONDS + 600     # die bisherige gilt weiter, in 10 min neuer Versuch
+                    return hit
                 rows = [(ch.stream, ch.name, ch.category, ch.epg, ch.logo, ch.num) for ch in chans]
             chans = [sdcore.Channel(r[0], r[1] or "", sdcore.LIVE, None, r[2] or None, r[3], r[4] or None, r[5])
                      for r in rows]
@@ -351,6 +359,8 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             return catalog(row, src)
         except HTTPException:
             raise
+        except ValueError:                             # Hinweisseite, abgerissene Antwort …
+            raise HTTPException(502, "Der Anbieter schickt gerade keine gültige Senderliste – bitte später nochmal versuchen")
         except Exception as e:
             raise HTTPException(502, "Senderliste vom Anbieter nicht erreichbar: %s" % e)
 

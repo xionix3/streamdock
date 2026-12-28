@@ -225,6 +225,14 @@ def sdcore_fill(url: str, user: str, pw: str) -> str:
     return (url or "").replace("{username}", user).replace("{password}", pw)
 
 
+def _text(v) -> str:
+    """Angabe des Anbieters als Text. Steht in einem Eintrag Unsinn (eine Liste, true …), soll nur der leer bleiben –
+    nicht die ganze Senderliste unbrauchbar sein."""
+    if isinstance(v, bool) or not isinstance(v, (str, int, float)):
+        return ""
+    return str(v).replace("\x00", "").encode("utf-8", "replace").decode("utf-8").strip()
+
+
 def xtream_base(server: str) -> str:
     s = (server or "").strip()
     if not s:
@@ -248,17 +256,18 @@ def load_channels(src, user: str, pw: str, m3u: str) -> Tuple[List[Chan], List[s
         try:
             for c in _get_json("%s/player_api.php?%s&action=get_live_categories" % (base, q)) or []:
                 if isinstance(c, dict):
-                    cats[str(c.get("category_id"))] = c.get("category_name") or ""
+                    cats[_text(c.get("category_id"))] = _text(c.get("category_name"))
         except Exception as e:  # Kategorien sind nur Beiwerk
             log.info("Kategorien %s: %s", src["name"], e)
         data = _get_json("%s/player_api.php?%s&action=get_live_streams" % (base, q))
-        rows = data.values() if isinstance(data, dict) else (data or [])
+        rows = data.values() if isinstance(data, dict) else data if isinstance(data, list) else []
         out = []
         for r in rows:
-            if not isinstance(r, dict) or r.get("stream_id") is None:
+            stream = _text(r.get("stream_id")) if isinstance(r, dict) else ""
+            if not stream:
                 continue
-            out.append(Chan(sid, str(r.get("stream_id")), (r.get("name") or "").strip(), (r.get("epg_channel_id") or "").strip() or None,
-                            cats.get(str(r.get("category_id"))), r.get("stream_icon") or None, r.get("num")))
+            out.append(Chan(sid, stream, _text(r.get("name"))[:300], _text(r.get("epg_channel_id")) or None,
+                            cats.get(_text(r.get("category_id"))), _text(r.get("stream_icon")) or None, _text(r.get("num"))))
         return out, _provider_guide(src, user, pw)
     # M3U
     if not m3u:
@@ -398,6 +407,8 @@ def run_once() -> Dict:
                 continue
             try:
                 ch, urls = load_channels(s, user, pw, m3u)
+                if not ch:
+                    raise IOError("leer")                # fast immer eine Störung beim Anbieter: unten gilt die letzte Liste weiter
                 channels += ch
                 provider_urls += [(s["name"], u) for u in urls]
                 st["sources"].append({"id": s["id"], "name": s["name"], "channels": len(ch), "okAt": int(started)})
@@ -603,6 +614,9 @@ def _swap_programmes() -> None:
     with db.tx() as c:
         c.execute("DROP TABLE IF EXISTS epg")            # nimmt den alten Index mit
         c.execute("CREATE INDEX epg_by_channel ON epg_new (source_id, stream_id, start)")
+        # Manche Anbieter schicken Sendungen doppelt – daran stürzten die Apps beim Öffnen des Programms ab
+        c.execute("DELETE FROM epg_new WHERE rowid IN (SELECT b.rowid FROM epg_new a JOIN epg_new b ON a.source_id = b.source_id "
+                  "AND a.stream_id = b.stream_id AND a.start = b.start AND a.title = b.title AND a.rowid < b.rowid)")
         c.execute("ALTER TABLE epg_new RENAME TO epg")
         c.execute("INSERT INTO settings (key, value) VALUES ('epg_generated', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                   (str(int(time.time())),))

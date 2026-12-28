@@ -92,7 +92,7 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
             PlaylistConfig.Type.M3U -> if (Demo.isDemo(p)) Demo.channels() else {
                 progress("${p.name}: Playlist …")
                 http.execute("GET", p.m3uUrl).use { resp ->
-                    if (!resp.isSuccessful) throw IOException("Playlist nicht erreichbar (HTTP ${resp.code})")
+                    if (!resp.isSuccessful) throw IOException(XtreamClient.refusal(resp.code))
                     M3uParser.parse(generateSequence { resp.body.readTextLine() }).map(reuse)
                 }
             }

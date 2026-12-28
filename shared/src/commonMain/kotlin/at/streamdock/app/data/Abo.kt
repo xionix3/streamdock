@@ -31,6 +31,19 @@ object Abo {
         return if (left <= 0) 0 else ((left + 86_399) / 86_400).toInt()
     }
 
+    /**
+     * `exp_date` des Anbieters -> Unix-Sekunden, null = unbegrenzt oder nicht genannt. Üblich sind Sekunden; es gibt aber auch
+     * Panels mit Millisekunden, einem Datum als Text oder dem Jahr 9999 für „unbegrenzt“.
+     */
+    fun fromProvider(raw: String?): Long? {
+        val t = raw?.trim().orEmpty()
+        val day = Regex("""^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?""").find(t)?.groupValues?.drop(1)?.map { it.toIntOrNull() }
+        var s = if (day != null) localMillis(day[0]!!, day[1]!!, day[2]!!, day[3] ?: 23, day[4] ?: 59) / 1000
+            else t.toLongOrNull() ?: t.toDoubleOrNull()?.takeIf { it < 1e15 }?.toLong() ?: return null
+        if (s > 100_000_000_000L) s /= 1000
+        return s.takeIf { it in 1_000_000_000L..4_102_444_800L }              // 2001 bis 2100
+    }
+
     /** Grobe Prüfung einer E-Mail-Adresse (name@domain.tld, ohne Leerzeichen). */
     fun isEmail(s: String): Boolean {
         val t = s.trim()

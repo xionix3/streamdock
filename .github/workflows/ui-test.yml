@@ -52,6 +52,8 @@ jobs:
           ls -l "$RUNNER_TEMP"/*.ts
           # 10 Live-Sender (Kategorie „Alle“ = 10 Einträge), 6000 Filme mit arabischen/breiten Ziffern
           STREAM_FILE="$RUNNER_TEMP/stream.ts" STREAM_SECONDS=300 nohup python3 scripts/fake-xtream.py 8080 10 6000 50 > fake-xtream.log 2>&1 &
+          # … und einer, der zufällig Unsinn schickt (für affentest.sh)
+          UNSINN=3 STREAM_FILE="$RUNNER_TEMP/stream.ts" STREAM_SECONDS=300 nohup python3 scripts/fake-xtream.py 8081 60 600 50 > fake-unsinn.log 2>&1 &
           for i in $(seq 1 60); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
           curl -s -o /dev/null -w "Stream: %{http_code} %{size_download}\n" --max-time 3 "http://127.0.0.1:8080/live/t/t/100000.ts" || true
       - name: Emulator und Test

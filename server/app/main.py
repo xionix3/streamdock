@@ -23,6 +23,7 @@ from contextlib import asynccontextmanager
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -2009,6 +2010,20 @@ def _ui_hash() -> str:
 
 
 UI_HASH = _ui_hash()
+
+
+@app.exception_handler(RequestValidationError)
+async def _bad_input(_request: Request, exc: RequestValidationError):
+    """Unbrauchbare Angaben: sagen, welches Feld. Die Eingabe selbst (auch Passwörter) geht nicht zurück."""
+    wo = sorted({str(e["loc"][-1]) for e in exc.errors() if len(e.get("loc") or ()) > 1})
+    text = "Ungültige Angabe" + (": " + ", ".join(wo)[:200] if wo else "")
+    return JSONResponse({"detail": text.encode("utf-8", "replace").decode("utf-8")}, status_code=422)
+
+
+@app.exception_handler(OverflowError)
+async def _too_big(_request: Request, _exc: OverflowError):
+    """Zahl, die nicht in die Datenbank passt (z. B. als Kennung) – kein Fehler im Programm."""
+    return JSONResponse({"detail": "Ungültige Zahl"}, status_code=400)
 
 
 @app.middleware("http")

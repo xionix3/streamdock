@@ -42,7 +42,7 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             if (r.nextName() == "user_info" && r.peek() == JsonToken.BEGIN_OBJECT) {
                 val m = r.readObject(setOf("auth", "status", "exp_date", "max_connections"))
                 auth = m["auth"]
-                acc = Account(m["status"], m["exp_date"]?.toLongOrNull(), m["max_connections"])
+                acc = Account(m["status"], Abo.fromProvider(m["exp_date"]), m["max_connections"])
             } else r.skipValue()
         }
         r.endObject()
@@ -199,7 +199,7 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     private fun <T> get(url: String, block: (JsonReader) -> T): T {
         return http.execute("GET", url).use { resp ->
-            if (!resp.isSuccessful) throw IOException("Server antwortet mit HTTP ${resp.code}")
+            if (!resp.isSuccessful) throw IOException(refusal(resp.code))
             try {
                 JsonReader(utf8Chars(resp.body)).use { r -> block(r) }
             } catch (e: JSONException) {
@@ -210,6 +210,15 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     companion object {
         private const val NONSENSE = "Unerwartete Antwort vom Anbieter – bitte später nochmal versuchen"
+
+        /** Was eine Fehlernummer des Anbieters für den Benutzer heißt. */
+        fun refusal(code: Int): String = when (code) {
+            401, 403 -> "Der Anbieter lehnt den Zugang ab (HTTP $code) – Zugangsdaten und Abo prüfen"
+            404 -> "Dort antwortet kein Anbieter (HTTP 404) – Server-Adresse prüfen"
+            429 -> "Zu viele Anfragen beim Anbieter (HTTP 429) – in ein paar Minuten nochmal versuchen"
+            in 500..599 -> "Der Anbieter ist gerade gestört (HTTP $code) – später nochmal versuchen"
+            else -> "Der Anbieter antwortet mit HTTP $code"
+        }
 
         /** "server.tv:8080/" -> "http://server.tv:8080" (ohne player_api.php / get.php). */
         fun normalizeBase(raw: String): String {

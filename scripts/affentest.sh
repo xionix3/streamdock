@@ -21,11 +21,13 @@ start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
 for n in 1 2 3 4 5 6; do
   # Der Affe löscht auch einmal den Anbieter oder setzt alles zurück: jedes Mal neu eintragen, in einem anderen Bereich beginnen
   bereich="$(echo LIVE FAVORITES MOVIES SERIES GUIDE SETTINGS | cut -d' ' -f$n)"
-  start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 12
+  # (gerade Runden: der Anbieter, der zufällig Unsinn schickt – fake-xtream.py mit UNSINN)
+  port=$((8080 + (n + 1) % 2)); start --es sd_xtream "'http://10.0.2.2:$port|test|test'"; sleep 12
   start --es sd_screen "$bereich"; sleep 4
   timeout 420 adb shell monkey -p $P -s $((n * 7919)) --throttle 110 $ART -v 2200 > "$OUT-affe-$n.txt" 2>&1
   c="$(grep -c "^// CRASH" "$OUT-affe-$n.txt")"; a="$(grep -c "NOT RESPONDING" "$OUT-affe-$n.txt")"
   e="$(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$")"
+  bereich="$bereich$([ $port = 8081 ] && echo ", Unsinn")"
   if [ "$c" != 0 ]; then bad "$n ($bereich): Absturz nach ${e:-?} Eingaben"; grep -A14 "^// CRASH" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-absturz-$n.png"
   elif [ "$a" != 0 ]; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-haengt-$n.png"
   else say "OK     $n ($bereich): ${e:-?} Eingaben ohne Absturz"; fi
