@@ -1,0 +1,11 @@
+Gerät: sdk_gphone_x86_64 · Android 11
+Anfang: Fenster 1 · Ansichten 6 · 121993 kB
+6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 153352 kB
+6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 59 · 156005 kB
+   nicht gefunden: ^[A-Z][A-Z] - 
+   nicht gefunden: ^[A-Z][A-Z] - 
+   nicht gefunden: ^[A-Z][A-Z] - 
+   nicht gefunden: ^[A-Z][A-Z] - 
+   nicht gefunden: ^[A-Z][A-Z] - 
+6x Film, mit Zurück beendet: Fenster 1 · Ansichten 6 · 136680 kB
+== Ergebnis: OK
