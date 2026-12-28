@@ -14,68 +14,91 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
-HLS 100010/seg369.ts
-HLS 100010/seg370.ts
-HLS 100010/seg371.ts
-HLS 100010/seg372.ts
-HLS 100010/seg373.ts
-HLS 100010/seg374.ts
-HLS 100010/seg375.ts
-HLS 100010/seg376.ts
-HLS 100010/seg377.ts
-HLS 100010/seg378.ts
-HLS 100010/seg379.ts
-HLS 100010/seg380.ts
-HLS 100010/seg381.ts
-HLS 100010/seg382.ts
-HLS 100010/seg383.ts
-HLS 100010/seg384.ts
-HLS 100010/seg385.ts
-HLS 100010/seg386.ts
-HLS 100010/seg387.ts
-HLS 100010/seg388.ts
-HLS 100010/seg389.ts
-HLS 100010/seg390.ts
-HLS 100010/seg391.ts
-HLS 100010/seg392.ts
-HLS 100010/seg393.ts
-HLS 100010/seg394.ts
-HLS 100010/seg395.ts
-HLS 100010/seg396.ts
-HLS 100010/seg397.ts
-HLS 100010/seg398.ts
-HLS 100010/seg399.ts
-HLS 100010/seg400.ts
-HLS 100010/seg401.ts
-HLS 100010/seg402.ts
-HLS 100010/seg403.ts
-HLS 100010/seg404.ts
-HLS 100010/seg405.ts
-HLS 100010/seg406.ts
-HLS 100010/seg407.ts
-HLS 100010/seg408.ts
-HLS 100010/seg409.ts
-HLS 100010/seg410.ts
-HLS 100010/seg411.ts
-HLS 100010/seg412.ts
-HLS 100010/seg413.ts
-HLS 100010/seg414.ts
-HLS 100010/seg415.ts
-HLS 100010/seg416.ts
-HLS 100010/seg417.ts
-HLS 100010/seg418.ts
-HLS 100010/seg419.ts
-HLS 100010/seg420.ts
-HLS 100010/seg421.ts
-HLS 100010/seg422.ts
-HLS 100010/seg423.ts
-HLS 100010/seg424.ts
-HLS 100010/seg425.ts
-HLS 100010/seg426.ts
-HLS 100010/seg427.ts
-HLS 100010/seg428.ts
-HLS 100010/seg429.ts
-HLS 100010/seg430.ts
+HLS 100010/seg237.ts
+HLS 100010/seg238.ts
+HLS 100010/seg239.ts
+HLS 100010/seg240.ts
+HLS 100010/seg241.ts
+GET get_short_epg 19
+HLS 100037/seg240.ts
+HLS 100037/seg241.ts
+HLS 100037/seg242.ts
+HLS 100037/seg243.ts
+HLS 100037/seg244.ts
+HLS 100037/seg245.ts
+HLS 100037/seg246.ts
+HLS 100037/seg247.ts
+HLS 100037/seg248.ts
+HLS 100037/seg249.ts
+HLS 100037/seg250.ts
+HLS 100037/seg251.ts
+HLS 100037/seg252.ts
+GET get_short_epg 19
+HLS 100034/seg250.ts
+HLS 100034/seg251.ts
+HLS 100034/seg252.ts
+GET get_short_epg 19
+HLS 100037/seg251.ts
+HLS 100037/seg252.ts
+HLS 100037/seg253.ts
+GET get_short_epg 19
+HLS 100034/seg251.ts
+HLS 100034/seg252.ts
+HLS 100034/seg253.ts
+HLS 100034/seg254.ts
+HLS 100034/seg255.ts
+HLS 100034/seg256.ts
+GET get_short_epg 19
+HLS 100037/seg255.ts
+HLS 100037/seg256.ts
+HLS 100037/seg257.ts
+HLS 100037/seg258.ts
+HLS 100037/seg259.ts
+HLS 100037/seg260.ts
+HLS 100037/seg261.ts
+GET get_short_epg 19
+HLS 100037/seg262.ts
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52407)
+HLS 100034/seg260.ts
+HLS 100034/seg261.ts
+HLS 100034/seg262.ts
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 474, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 462, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 232, in do_GET
+    self.hls(u.path); return
+    ~~~~~~~~^^^^^^^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 266, in hls
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 842, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+GET get_short_epg 19
+HLS 100037/seg261.ts
+HLS 100037/seg262.ts
+HLS 100037/seg263.ts
+HLS 100037/seg264.ts
+HLS 100037/seg265.ts
+HLS 100037/seg266.ts
+HLS 100037/seg267.ts
+HLS 100037/seg268.ts
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
@@ -84,17 +107,17 @@ GET get_short_epg 19
 STREAM 500250.mkv film.mkv
 STREAM-AB-99% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
-STREAM-ZU 500250.mkv
 STREAM-AB-0% 500250.mkv film.mkv
-STREAM-AB-61% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-60% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 STREAM 500250.mkv film.mkv
 STREAM-AB-99% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
-STREAM-AB-0% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
-STREAM-AB-61% 500250.mkv film.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-AB-60% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 GET get_series_info 374
@@ -129,6 +152,67 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
+HLS 100010/seg420.ts
+HLS 100010/seg421.ts
+HLS 100010/seg422.ts
+HLS 100010/seg423.ts
+HLS 100010/seg424.ts
+HLS 100010/seg425.ts
+GET get_short_epg 19
+HLS 100037/seg424.ts
+HLS 100037/seg425.ts
+HLS 100037/seg426.ts
+HLS 100037/seg427.ts
+HLS 100037/seg428.ts
+HLS 100037/seg429.ts
+HLS 100037/seg430.ts
+HLS 100037/seg431.ts
+HLS 100037/seg432.ts
+HLS 100037/seg433.ts
+HLS 100037/seg434.ts
+HLS 100037/seg435.ts
+HLS 100037/seg436.ts
+HLS 100037/seg437.ts
+HLS 100037/seg438.ts
+GET get_short_epg 19
+HLS 100034/seg437.ts
+HLS 100034/seg438.ts
+HLS 100034/seg439.ts
+GET get_short_epg 19
+HLS 100037/seg437.ts
+HLS 100037/seg438.ts
+HLS 100037/seg439.ts
+GET get_short_epg 19
+HLS 100034/seg437.ts
+HLS 100034/seg438.ts
+HLS 100034/seg439.ts
+HLS 100034/seg440.ts
+HLS 100034/seg441.ts
+HLS 100034/seg442.ts
+HLS 100034/seg443.ts
+GET get_short_epg 19
+HLS 100037/seg442.ts
+HLS 100037/seg443.ts
+HLS 100037/seg444.ts
+HLS 100037/seg445.ts
+HLS 100037/seg446.ts
+HLS 100037/seg447.ts
+HLS 100037/seg448.ts
+HLS 100037/seg449.ts
+GET get_short_epg 19
+HLS 100034/seg447.ts
+HLS 100034/seg448.ts
+HLS 100034/seg449.ts
+GET get_short_epg 19
+HLS 100037/seg447.ts
+HLS 100037/seg448.ts
+HLS 100037/seg449.ts
+HLS 100037/seg450.ts
+HLS 100037/seg451.ts
+HLS 100037/seg452.ts
+HLS 100037/seg453.ts
+HLS 100037/seg454.ts
+HLS 100037/seg455.ts
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
@@ -136,11 +220,46 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
-HLS 100010/seg603.ts
-HLS 100010/seg604.ts
-HLS 100010/seg605.ts
-HLS 100010/seg606.ts
-HLS 100010/seg607.ts
-HLS 100010/seg608.ts
-HLS 100010/seg609.ts
-HLS 100010/seg610.ts
+GET get_short_epg 19
+GET get_short_epg 19
+STREAM 500250.mkv film.mkv
+STREAM-AB-99% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-60% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-60% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+STREAM 500250.mkv film.mkv
+STREAM-AB-99% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-AB-60% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+GET get_series_info 374
+STREAM 9000221.ts stream.ts
+STREAM-ZU 9000221.ts
+STREAM 9000222.ts stream.ts
+STREAM-ZU 9000222.ts
+STREAM 9000223.ts stream.ts
+STREAM-ZU 9000223.ts
+GET get_series_info 374
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19

@@ -10,34 +10,29 @@ OK     Bild läuft
 OK     läuft klein weiter
 OK     kleines Bild ist zu sehen
 OK     kleines Bild läuft
+FEHLER anderer Sender aus der Liste, während es klein läuft
+OK     sein Bild ist zu sehen
+OK     wieder klein
+OK     Tipp daneben schließt die Tastatur
 OK     läuft beim Wechsel des Bereichs weiter
-FEHLER Tippen macht es wieder groß
-FEHLER wieder groß: Bild ist zu sehen
+OK     Tippen macht es wieder groß
+OK     wieder groß: Bild ist zu sehen
 == Ton & Bild, Senderliste, Wischen
-FEHLER nicht gefunden: Ton & Bild
-FEHLER nicht gefunden: Bildschirm füllen
-FEHLER nicht gefunden: Ganz zeigen
-FEHLER nicht gefunden: Leiste schließen
-FEHLER nicht gefunden: Senderliste
-FEHLER nicht gefunden: 3  
-FEHLER anderer Sender aus der Liste
-FEHLER sein Bild ist zu sehen
-FEHLER nach oben wischen: nächster Sender
-FEHLER nach unten wischen: voriger Sender
+OK     anderer Sender aus der Liste
+OK     sein Bild ist zu sehen
+OK     nach oben wischen: nächster Sender
+OK     nach unten wischen: voriger Sender
 == Letzter Sender
-FEHLER weiter zum nächsten Sender
-FEHLER nicht gefunden: Letzter Sender
-FEHLER Knopf springt zum letzten Sender
-FEHLER sein Bild ist zu sehen
-FEHLER nicht gefunden: Letzter Sender
-FEHLER nochmal: wieder zurück
-FEHLER nicht gefunden: Zu Favoriten
+OK     weiter zum nächsten Sender
+OK     Knopf springt zum letzten Sender
+OK     sein Bild ist zu sehen
+OK     nochmal: wieder zurück
 OK     Player zu
 OK     „Zuletzt gesehen“ ist da
 == Film: spulen, später dort weiter
 OK     Filme da
 OK     Film: Bild ist zu sehen
-OK     ziehen am Balken springt weiter (189 s)
+OK     ziehen am Balken springt weiter (186 s)
 OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
 OK     Hinweis „Weiter ab …“
@@ -49,4 +44,4 @@ OK     Folge läuft
 OK     danach von selbst Folge 2
 OK     nach der letzten zurück in der App
 == Übrige Bereiche
-== Ergebnis: FEHLER (19)
+== Ergebnis: FEHLER (1)
