@@ -20,7 +20,7 @@ else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-maj
 adb logcat -c
 sleep 60                                               # frisch gestartet ist der Emulator minutenlang selbst ausgelastet
 if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -le 24 ]; then       # Let’s Encrypt kennt die App dort nur durch OldAndroidTls:
-  start --es sd_xtream "'https://valid-isrgrootx1.letsencrypt.org|a|b'"; sleep 25  # auf dem Bild darf nicht „Sichere Verbindung … nicht möglich“ stehen
+  start --es sd_xtream "'https://valid.x1.test-certs.letsencrypt.org|a|b'"; sleep 25  # auf dem Bild darf nicht „Sichere Verbindung … nicht möglich“ stehen
   adb exec-out screencap -p > "$OUT-letsencrypt.png"; adb shell pm clear $P >/dev/null; sleep 3
 fi
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
