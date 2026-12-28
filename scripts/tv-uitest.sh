@@ -17,6 +17,7 @@
 #      (Fernseher ▶, Handy Knopf) hin und her, „Zuletzt gesehen“ bei Live-TV
 #      Zifferntasten schalten zur Nummer in der Liste; Einschlaf-Timer einstellen, abwarten (Vollbild und kleines Bild)
 #  12. Film verlassen und wieder geöffnet: läuft dort weiter, steht unter „Weiterschauen“; Serie: Folgen laufen nacheinander
+#      Infos zum Film (Menü) und von dort weiterschauen
 #  13. Fernseher: Die Tastatur geht erst mit OK auf, nicht schon, wenn man über das Suchfeld fährt
 #  14. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #  15. „Jetzt: …“ in einer offenen Liste geht mit der Zeit weiter, am Handy auch der Name der Sendung am Sperrbildschirm
@@ -511,14 +512,14 @@ if [ $TV = 0 ]; then                                   # Handy gesperrt: Der Ton
 fi
 
 say "== 18. Film: später dort weiter"
-plakat() {                                             # erstes Plakat der Seite öffnen („AT - Titel“)
+zum_plakat() {                                         # Fernseher: Fokus auf das erste Plakat der Seite („AT - Titel“)
   local i f
-  if [ $TV = 0 ]; then tippe "^[A-Z][A-Z] - "; return; fi
   for i in $(seq 1 8); do
     f="$(focus)"; case "$f" in [A-Z][A-Z]" - "*|[A-Z][A-Z0-9]|[A-Z][A-Z0-9]"|"*) break ;; *suchen*) key KEYCODE_DPAD_DOWN ;; *) key KEYCODE_DPAD_RIGHT ;; esac
   done
-  say "  Fokus: $f"; key KEYCODE_DPAD_CENTER
+  say "  Fokus: $f"
 }
+plakat() { if [ $TV = 0 ]; then tippe "^[A-Z][A-Z] - "; else zum_plakat; key KEYCODE_DPAD_CENTER; fi; }
 hoch; start --es sd_screen MOVIES; sleep 6; plakat; sleep 8
 say "vorne $(top) · Ton $(sound)"
 adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 0.5; done'; sleep 6; shot 22-film
@@ -548,6 +549,21 @@ if [ $TV = 1 ]; then                                    # Standby mitten im Film
   [ "$s" -eq 0 ] && [ "$(sound)" -ge 1 ] && ok "angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort" || bad "angehaltener Film nach dem Standby (Ton $s, dann $(sound))"
 fi
 sleep 5; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
+
+say "== 18b. Infos zum Film"                             # langes OK bzw. lange drücken → Menü
+hoch; start --es sd_screen MOVIES; sleep 6
+if [ $TV = 1 ]; then
+  zum_plakat; adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 2; shot 22-film-menue
+  for i in 1 2 3 4 5 6 7; do case "$(focus)" in "Infos zum Film"*) key KEYCODE_DPAD_CENTER; break ;; esac; key KEYCODE_DPAD_DOWN; done
+else
+  read -r l t r b <<< "$(tree bounds '^[A-Z][A-Z] - ')"; x=$(((l + r) / 2)); y=$(((t + b) / 2)); adb shell input swipe $x $y $x $y 900; sleep 2; shot 22-film-menue
+  tippe "^Infos zum Film"
+fi
+sleep 4; shot 22-film-infos
+tree has "Handlung von Film|liefert zu diesem Film keine Infos" && tree has "^Von vorn" && ok "Infos zum Film" || bad "Infos zum Film fehlen"
+if [ $TV = 1 ]; then key KEYCODE_DPAD_CENTER; else tippe "^Weiterschauen"; fi; sleep 10
+[ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "von dort gleich weiterschauen" || bad "Film startet nicht aus den Infos (vorne $(top))"
+key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
 
 say "== 19. Serie: Folgen nacheinander"
 hoch; start --es sd_screen SERIES; sleep 6; plakat; sleep 5; shot 23-folgen
