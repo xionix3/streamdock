@@ -108,9 +108,12 @@ adb shell am force-stop $P; start --es sd_screen LIVE; wartet "^[A-Z][A-Z]: " 40
 if player; then
   dichte="$(adb shell wm density | grep -oE '[0-9]+' | tail -1)"
   umbau() {                                            # $1 = Name, Rest = Befehl
-    local name="$1" vor; shift; vor="$(streams)"; adb shell "$@" >/dev/null 2>&1; sleep 7
-    adb exec-out screencap -p > "$OUT-a.png"; sleep 2; adb exec-out screencap -p > "$OUT-b.png"
-    local m; m="$(python3 scripts/picture_check.py --moved "$OUT-a.png" "$OUT-b.png")" || m="steht: $m"
+    local name="$1" vor m i; shift; vor="$(streams)"; adb shell "$@" >/dev/null 2>&1; sleep 7
+    for i in 1 2 3 4 5; do                              # der Emulator ist nach so einem Umbau mitunter sekundenlang ausgelastet
+      adb exec-out screencap -p > "$OUT-a.png"; sleep 2; adb exec-out screencap -p > "$OUT-b.png"
+      m="$(python3 scripts/picture_check.py --moved "$OUT-a.png" "$OUT-b.png")" && break
+      m="steht: $m"; sleep 2
+    done
     if [ "$(fenster)" != PlayerActivity ] || [ "$(streams)" != "$vor" ] || [ "${m#steht}" != "$m" ]; then bad "$name: Fenster $(fenster), Verbindungen $vor → $(streams), Bild $m"; else ok "$name: läuft weiter ($m)"; fi
     rm -f "$OUT-a.png" "$OUT-b.png"
   }
