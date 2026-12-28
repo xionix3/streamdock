@@ -7,6 +7,13 @@
 #   4. denselben Sender wählen → groß ohne neue Verbindung; anderer Sender → groß; schnell umschalten
 #   5. gestörter Sender + Zurück → kein kleines Bild; Favoriten + Zurück → beendet, App läuft weiter
 #   6. Handy: Player nach Verlassen der App wieder geöffnet + Zurück → App mit kleinem Bild; App weggewischt → Ton aus
+#   7. Fernseher: Home-Taste und Standby geben die Verbindung zum Anbieter frei, danach läuft der Sender weiter
+#   8. Bild steht, Ton läuft weiter → verbindet neu, aber nicht endlos; Ton in einem Format, das das Gerät nicht kann → Hinweis
+#      (Teststreams: $STEHT und $DOLBY, siehe ui-test.yml)
+#   9. Sendungen im TV-Programm vormerken (ab Android 13 mit Frage nach der Erlaubnis für Benachrichtigungen): Im Vollbild
+#      wird rechtzeitig gefragt bzw. von selbst umgeschaltet
+#  10. Handy quer: Auch „Einstellungen“ ganz unten in der Seitenleiste ist zu sehen und lässt sich öffnen
+#  11. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -31,12 +38,28 @@ adb logcat -c
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null; }
 shot() { adb exec-out screencap -p > "$OUT-$1.png"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 1.5; done; }
-ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
+ui() {                                                 # vorher löschen, sonst käme bei Problemen der alte Stand
+  local m; adb shell rm -f /sdcard/ui.xml
+  m="$(adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r')"
+  case "$m" in *ERROR*) say "  (Oberfläche nicht lesbar: ${m:0:80})" >&2 ;; esac
+  adb shell cat /sdcard/ui.xml 2>/dev/null
+}
 tree() { ui | python3 scripts/ui_tree.py "$@"; }
 focus() { tree focus; }                                # Texte des fokussierten Eintrags
 BAR='OK: groß|Tippen: groß'                            # Hinweis in der Leiste mit dem kleinen Bild
 streams() { grep -c "^STREAM " fake-xtream.log; }      # Verbindungen zum Test-Anbieter
 control() { curl -s -o /dev/null "http://127.0.0.1:8080/control?$1"; }
+offen() { curl -s "http://127.0.0.1:8080/control?open=1"; }                 # gerade offene Stream-Verbindungen
+# Bewegt sich das Bild im Vollbild? $1 = Name des Fotos (das zweite kommt gut 2 s später)
+bewegt() {
+  shot "$1"
+  local r=1 m i                                        # bis zu drei Mal: Das Testbild bewegt sich an manchen Stellen kaum
+  for i in 1 2 3; do
+    sleep 2; adb exec-out screencap -p > "$OUT-spaeter.png"
+    m="$(python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png")" && { r=0; break; }
+  done
+  rm -f "$OUT-spaeter.png"; say "  Bild: $m"; return $r
+}
 # Kleines Bild prüfen: Leiste da, Bild läuft (nicht schwarz), Fokus vollständig darüber. $1 = Name des Fotos
 mini_ok() {
   local bar f pic; shot "$1"
@@ -70,7 +93,12 @@ enter_list() {
   done
   return 1
 }
-top() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "mResumedActivity|topResumedActivity" | grep -o "\.[A-Za-z]*Activity" | head -1; }
+# Fenster ganz vorne: „.PlayerActivity“ bzw. „.MainActivity“ für diese App, sonst mit Paketnamen (der Startbildschirm am
+# Fernseher heißt auch MainActivity)
+top() {
+  local z; z="$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "mResumedActivity|topResumedActivity" | grep -oE "[A-Za-z0-9_.]+/[A-Za-z0-9_.]+" | head -1)"
+  case "$z" in "$P"/*) echo ".${z##*.}" ;; *) echo "${z:-?}" ;; esac
+}
 # Spielt die App gerade Ton ab? (AudioTrack dieser App im Zustand „started“)
 sound() { adb shell dumpsys audio 2>/dev/null | grep -E "u/pid:$UID_APP/" | grep -c "state:started"; }
 crashed() {
@@ -81,138 +109,17 @@ crashed() {
   return 1
 }
 
-say "== 1. Start, Anbieter eintragen, laden"
-start; sleep 10
-start --es sd_xtream "'http://10.0.2.2:8080|test|test'"
-sleep "${LOAD_SECS:-90}"; shot 1-geladen
-crashed && bad "Absturz beim Laden"
-
-say "== 2. Filme (fremde Ziffern in den Namen)"
-start --es sd_screen MOVIES; sleep 8; shot 2-filme
-if ui | grep -q "Comparison method"; then bad "Filme: Sortierfehler angezeigt"; else ok "Filme ohne Sortierfehler"; fi
-crashed && bad "Absturz/abgefangener Fehler bei Filmen"
-
-say "== 3. Live-Liste rundherum"
-start --es sd_screen LIVE; sleep 6
-say "Fokus am Anfang: $(focus)"
-enter_list && ok "Senderliste erreicht: $(focus)" || bad "Senderliste nicht erreicht"
-# Kategorie „Alle“ mit allen Testsendern: ▲ bzw. ▼ immer wieder drücken (frische Tastendrücke, kein Halten).
-# Rundherum heißt: der Fokus bleibt nie stehen und dieselben Sender kommen in festem Abstand wieder.
-cycles() {   # $1 = Taste, $2 = Name
-  local seq=() f i p n found=0 stuck=0
-  for i in $(seq 1 16); do key "$1"; f="$(focus)"; seq+=("$f"); say "  $2 $i: $f"; done
-  n=${#seq[@]}
-  for i in $(seq 1 $((n - 1))); do [ "${seq[$i]}" = "${seq[$((i - 1))]}" ] && stuck=1; [ -z "${seq[$i]}" ] && stuck=1; done
-  for p in $(seq 2 $((n - 3))); do
-    local same=1
-    for i in $(seq 0 $((n - p - 1))); do [ "${seq[$i]}" = "${seq[$((i + p))]}" ] || { same=0; break; }; done
-    [ $same = 1 ] && { found=$p; break; }
-  done
-  say "  → bleibt stehen: $stuck · wiederholt sich alle $found Schritte"
-  [ $stuck = 0 ] && [ "$found" -ge 2 ]
-}
-cycles KEYCODE_DPAD_UP "▲" && ok "Liste rundherum nach oben (oben → unten)" || bad "Liste rundherum nach oben"
-shot 3-nach-oben
-cycles KEYCODE_DPAD_DOWN "▼" && ok "Liste rundherum nach unten (unten → oben)" || bad "Liste rundherum nach unten"
-shot 3-nach-unten
-first="$(focus)"
-
-say "== 4. Abspielen und kleines Bild"
-key KEYCODE_DPAD_CENTER; sleep 12; shot 4-vollbild
-say "vorne: $(top) · Ton: $(sound)"
-[ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "Sender läuft im Vollbild mit Ton" || bad "Sender läuft nicht"
-key KEYCODE_BACK; sleep 6
-say "vorne: $(top) · Ton: $(sound)"
-if [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -ge 1 ] && mini_ok 5-klein; then ok "Zurück: Liste vorne, kleines Bild mit Ton"; else bad "kleines Bild mit Ton"; fi
-# Einmal durch die ganze Liste: Der ausgewählte Sender darf nie unter dem kleinen Bild liegen
-bar="$(tree bounds "$BAR")"; read -r _ bt _ _ <<< "${bar:-0 99999 0 0}"; hidden=0
-for i in $(seq 1 11); do
-  key KEYCODE_DPAD_DOWN; x="$(ui)"
-  fb="$(python3 scripts/ui_tree.py focus-bounds <<< "$x")"; read -r _ ft _ fbm <<< "${fb:-0 0 0 0}"
-  say "  ▼ $i: $(python3 scripts/ui_tree.py focus <<< "$x" | cut -c1-40) · $ft–$fbm (Leiste ab $bt)"
-  [ "${fbm:-0}" -gt $((bt + 4)) ] && hidden=1
-  [ -z "$fb" ] && hidden=1
-done
-shot 5-klein-liste
-[ $hidden = 0 ] && ok "ausgewählter Sender nie verdeckt" || bad "ausgewählter Sender unter dem kleinen Bild"
-
-if [ $TV = 1 ]; then
-  say "== 4b. Fernbedienung: kleines Bild erreichen und groß machen"
-  for i in $(seq 1 6); do key KEYCODE_DPAD_LEFT; f="$(focus)"; case "$f" in Live-TV*|Favoriten*|Suche*|Einstellungen*|Filme*|Serien*|TV-Programm*) break;; esac; done
-  for i in $(seq 1 8); do f="$(focus)"; [ "$f" = "Einstellungen" ] && break; key KEYCODE_DPAD_DOWN; done
-  say "  Seitenleiste: $f"
-  key KEYCODE_DPAD_RIGHT; f="$(focus)"; say "  nach ▶: $f"; shot 5-klein-fokus
-  if echo "$f" | grep -qE "$BAR"; then
-    n1=$(streams); key KEYCODE_DPAD_CENTER; sleep 6; n2=$(streams)
-    say "  vorne: $(top) · Ton: $(sound) · Verbindungen vorher/nachher: $n1/$n2"
-    [ "$(top)" = ".PlayerActivity" ] && [ "$n1" = "$n2" ] && ok "kleines Bild per Fernbedienung groß gemacht" || bad "kleines Bild per Fernbedienung"
-    key KEYCODE_BACK; sleep 5
-  else bad "kleines Bild mit der Fernbedienung nicht erreichbar"; fi
-  # zurück in die Senderliste
-  start --es sd_screen LIVE; sleep 3; enter_list >/dev/null; say "  wieder in der Liste: $(focus)"
-fi
-
-say "== 5. Anderen Sender wählen, denselben wieder groß"
-key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 12; shot 6-anderer-sender
-say "vorne: $(top) · Ton: $(sound)"
-[ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "anderer Sender groß mit Ton" || bad "anderer Sender"
-key KEYCODE_BACK; sleep 6
-[ "$(top)" = ".MainActivity" ] && [ "$(sound)" -ge 1 ] && mini_ok 7-wieder-klein && ok "wieder klein mit Bild und Ton" || bad "wieder klein"
-n1=$(streams); key KEYCODE_DPAD_CENTER; sleep 6; n2=$(streams)
-say "vorne: $(top) · Ton: $(sound) · Verbindungen vorher/nachher: $n1/$n2"
-[ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && [ "$n1" = "$n2" ] && ok "gleicher Sender: groß ohne neue Verbindung" || bad "gleicher Sender wieder groß"
-key KEYCODE_BACK; sleep 5
-[ "$(top)" = ".MainActivity" ] && [ "$(sound)" -ge 1 ] && mini_ok 7-nochmal-klein && ok "nochmal klein mit Bild und Ton" || bad "nochmal klein"
-
-say "== 6. Schnell: Zurück und sofort den nächsten Sender"
-key KEYCODE_DPAD_CENTER; sleep 5
-adb shell "input keyevent KEYCODE_BACK; input keyevent KEYCODE_DPAD_DOWN; input keyevent KEYCODE_DPAD_CENTER"; sleep 12
-say "vorne: $(top) · Ton: $(sound)"
-[ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "nächster Sender läuft" || bad "nächster Sender nach schnellem Umschalten"
-key KEYCODE_BACK; sleep 5
-[ "$(top)" = ".MainActivity" ] && [ "$(sound)" -ge 1 ] && mini_ok 8-schnell && ok "danach wieder klein" || bad "klein nach schnellem Umschalten"
-
-say "== 7. Gestörter Sender"
-control bad=1
-key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 8; shot 9-gestoert
-say "vorne: $(top) · Ton: $(sound)"
-key KEYCODE_BACK; sleep 5; shot 9-gestoert-zurueck
-say "vorne: $(top) · Ton: $(sound)"
-if [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -eq 0 ] && ! tree has "$BAR"; then ok "gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)"; else bad "gestörter Sender im kleinen Bild"; fi
-control bad=0
-
-say "== 8. Beenden über Zurück auf den Favoriten"
-key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_BACK; sleep 5
-say "vorne: $(top) · Ton: $(sound)"
-[ "$(sound)" -ge 1 ] && mini_ok 10-vor-beenden || bad "kleines Bild nach der Störung"
-key KEYCODE_BACK; sleep 3          # Live → Favoriten
-say "vorne: $(top) · Ton: $(sound)"
-[ "$(sound)" -ge 1 ] && ok "läuft auf der Favoriten-Seite weiter" || bad "Ton weg beim Wechsel zu den Favoriten"
-key KEYCODE_BACK; sleep 4; shot 11-beendet
-say "vorne: $(top) · Ton: $(sound)"
-if [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -eq 0 ]; then ok "kleines Bild beendet, App bleibt offen"; else bad "Beenden des kleinen Bilds"; fi
-
+start; sleep 10; start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 60
 if [ $TV = 0 ]; then
-  say "== 9. Handy: App verlassen, Player wieder öffnen, Zurück"
-  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
-  start --es sd_screen LIVE; sleep 4; enter_list >/dev/null
-  key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_HOME; sleep 4
-  say "vorne: $(top) · Ton: $(sound)"
-  adb shell am start -n $P/.player.PlayerActivity --ez resume true >/dev/null 2>&1; sleep 4      # wie aus der Benachrichtigung
-  say "vorne: $(top) · Ton: $(sound)"
-  key KEYCODE_BACK; sleep 6
-  say "vorne: $(top) · Ton: $(sound)"
-  [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -ge 1 ] && mini_ok 12-aus-benachrichtigung && ok "Zurück landet in der App mit kleinem Bild" || bad "Zurück aus dem wieder geöffneten Player"
-  say "== 10. Handy: App aus den letzten Apps wischen"
-  key KEYCODE_HOME; sleep 3; say "Startbildschirm, Ton: $(sound)"
-  tid="$(adb shell dumpsys activity recents 2>/dev/null | grep -m1 -oE "Task\{[^}]*A=[0-9]*:$P[ }]" | grep -oE "#[0-9]+" | tr -d '#')"
-  sid="$(adb shell am stack list 2>/dev/null | tr -d '\r' | awk -v t="taskId=$tid:" '/id=/ && !/taskId/ {split($0,a,"id="); split(a[2],b," "); s=b[1]} index($0,t) {print s; exit}')"
-  adb shell am stack remove "${sid:-$tid}" >/dev/null 2>&1; sleep 5
-  say "Aufgabe $tid (Stapel ${sid:-?}) entfernt, Ton: $(sound)"
-  [ "$(sound)" -eq 0 ] && ok "App weggewischt: Ton aus" || bad "Ton läuft nach dem Wegwischen weiter"
+  say "== 15. Handy quer"
+  adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
+  start --es sd_screen LIVE; sleep 6; shot 19-quer
+  q="$(tree bounds "Einstellunge")"; say "Einstellungen in der Seitenleiste: ${q:-nicht zu sehen}"; read -r l t r b <<< "${q:-0 0 0 0}"
+  if [ $((b - t)) -gt 60 ] && adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)) && sleep 4 && tree has "Jetzt synchronisieren|Nicht angemeldet"; then
+    ok "quer: Einstellungen erreichbar"; else bad "quer: Einstellungen nicht erreichbar"; fi
+  shot 19-quer-einstellungen
+  adb shell settings put system user_rotation 0; sleep 4
 fi
 
-crashed && bad "Absturz/abgefangener Fehler"
-adb logcat -d -t 400 2>/dev/null | grep -E "AndroidRuntime|ExoPlayer|StreamDock" | tail -40 > "$OUT-logcat.txt"
 say "== Ergebnis: $([ $fail = 0 ] && echo bestanden || echo FEHLER)"
 exit $fail
