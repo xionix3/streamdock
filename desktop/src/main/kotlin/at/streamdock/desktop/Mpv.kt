@@ -28,6 +28,7 @@ interface LibMpv : Library {
     fun mpv_free(data: Pointer)
     fun mpv_command_async(ctx: Pointer, userdata: Long, args: Array<String>): Int
     fun mpv_observe_property(ctx: Pointer, userdata: Long, name: String, format: Int): Int
+    fun mpv_request_log_messages(ctx: Pointer, level: String): Int
     fun mpv_wait_event(ctx: Pointer, timeout: Double): Pointer
     fun mpv_wakeup(ctx: Pointer)
     fun mpv_error_string(error: Int): String
@@ -176,6 +177,12 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             val data: Pointer? = ev.getPointer(16)
             when (id) {
                 EV_FILE_LOADED -> post { listener.onFileLoaded() }
+                EV_LOG_MESSAGE -> if (!drawSimply && data?.getPointer(16)?.getString(0, "UTF-8")?.contains("software renderer") == true) {
+                    drawSimply = true
+                    set("vo", "x11")
+                    // Beim Wechsel der Bildausgabe vergisst mpv kurz die Fehlerbehandlung von Java
+                    Thread { X11Errors.guard { Thread.sleep(1_500) } }.apply { isDaemon = true }.start()
+                }
                 EV_END_FILE -> {
                     val reason = data?.getInt(0) ?: 0
                     val error = data?.getInt(4) ?: err
@@ -227,6 +234,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
 
     companion object {
         private const val EV_SHUTDOWN = 1
+        private const val EV_LOG_MESSAGE = 2
         private const val EV_END_FILE = 7
         private const val EV_FILE_LOADED = 8
         private const val EV_CLIENT_MESSAGE = 16
@@ -238,6 +246,22 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
         /** Eigenschaften, die mpv von selbst meldet – abfragen müsste auf mpv warten. */
         private val WATCHED = listOf("time-pos", "duration", "paused-for-cache", "idle-active", "track-list")
         private const val FIRST_WATCHED = 10
+
+        /**
+         * Linux ohne brauchbare Grafikkarte (virtueller Rechner, Fernzugriff, fehlender Treiber): einfach zeichnen. OpenGL würde
+         * dort vom Prozessor nachgebildet – zehnfache Last und die meisten Bilder fallen aus. Ob es so ist, meldet mpv selbst.
+         */
+        @Volatile private var drawSimply = false
+
+        /**
+         * Läuft PipeWire? Wenn nicht, gar nicht erst danach fragen: Das geschähe bei jedem Sender neu, und beim Aufgeben bleibt
+         * libpipewire manchmal hängen – und mit ihr die Wiedergabe.
+         */
+        private fun pipewire(): Boolean {
+            val name = System.getenv("PIPEWIRE_REMOTE")?.ifBlank { null } ?: "pipewire-0"
+            val dirs = listOf(System.getenv("PIPEWIRE_RUNTIME_DIR"), System.getenv("XDG_RUNTIME_DIR"), "/run/pipewire")
+            return name.startsWith("[") || dirs.any { !it.isNullOrBlank() && File(it, name).exists() } || File(name).isAbsolute && File(name).exists()
+        }
 
         /** Tastenbelegung im Video: Senderwechsel, Liste, Vollbild … (sendet "script-message sd …") */
         private val INPUT_CONF = """
@@ -285,9 +309,17 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             fun opt(k: String, v: String) = lib.mpv_set_option_string(h, k, v)
             if (wid != 0L) {
                 opt("wid", wid.toString())
-                // Ohne brauchbare Grafikkarte (alter PC, virtueller Rechner, Fernzugriff) wenigstens einfach zeichnen
-                opt("vo", if (JnaPlatform.isWindows()) "gpu,direct3d" else "gpu,x11")
                 opt("hwdec", if (hwdec) "auto-safe" else "no")
+                // Ohne brauchbare Grafikkarte (alter PC, virtueller Rechner, Fernzugriff) wenigstens einfach zeichnen
+                if (JnaPlatform.isWindows()) opt("vo", "gpu,direct3d")
+                else {
+                    opt("vo", if (drawSimply) "x11" else "gpu,x11")
+                    // Nicht mpv suchen lassen: Unter Wayland (Ubuntu, Fedora …) nähme es ein eigenes Fenster statt unseres. Und ohne
+                    // Grafikkarte schließt es bei der Suche eine fremde Verbindung (Nr. 0) – Bild steht, App stürzt ab.
+                    opt("gpu-context", "x11egl")
+                    if (!drawSimply) lib.mpv_request_log_messages(h, "warn")
+                    if (!pipewire()) opt("ao", "pulse,alsa")
+                }
             } else {
                 opt("vo", "libmpv")
                 opt("hwdec", if (hwdec) "auto-copy-safe" else "no")     // Bild muss in den Speicher

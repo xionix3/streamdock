@@ -255,7 +255,7 @@ fun main() {
     val previous = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { t, e ->
         writeCrashFile(crashFile, "Absturz in Thread ${t.name}", e)
-        previous?.uncaughtException(t, e)
+        if (previous != null) previous.uncaughtException(t, e) else e.printStackTrace()
     }
 
     val kv = FileKv(File(dir, "settings.json"))
@@ -345,10 +345,15 @@ fun main() {
                 if (states && place == WindowPlacement.Maximized) {
                     w.setSize(minOf(1360, usable.width - 60), minOf(860, usable.height - 60))
                     w.setLocationRelativeTo(null)
-                    w.minimumSize = least
                     kotlinx.coroutines.delay(400)
+                    w.minimumSize = least
                     ws.placement = WindowPlacement.Maximized
-                } else { w.bounds = bounds; w.minimumSize = least }
+                } else {
+                    w.bounds = bounds
+                    // Erst wenn das Fenster wieder groß ist – unter Linux bliebe es sonst bei der Mindestgröße
+                    kotlinx.coroutines.delay(400)
+                    w.minimumSize = least
+                }
             }
         }
 
