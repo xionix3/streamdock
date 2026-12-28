@@ -1,0 +1,2 @@
+OK     live: 122 Schritte ohne Absturz
+OK     favorites: 150 Schritte ohne Absturz
