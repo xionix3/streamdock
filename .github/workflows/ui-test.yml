@@ -7,6 +7,8 @@ name: Bedienungstest
 # Branch test/ui-affe…: zufällige Bedienung, findet Abstürze und Hänger (scripts/affentest.sh).
 # Branch test/ui-leck…: bleiben geschlossene Fenster im Speicher? (scripts/lecktest.sh)
 # Branch test/ui-fertig…: die verkleinerte Fassung, wie sie in die Stores geht (scripts/fertigtest.sh)
+# Branch test/ui-neustart…: Android beendet die App im Hintergrund, baut Fenster ab, startet neu (scripts/neustarttest.sh)
+# Branch test/ui-update…: Update über die vorige öffentliche Fassung, alle Daten noch da? (scripts/updatetest.sh)
 # Ergebnis (Protokolle + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 on:
   workflow_dispatch:
@@ -40,6 +42,15 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Debug-APK bauen
         run: ./gradlew :app:assembleDirect${{ startsWith(github.ref_name, 'test/ui-fertig') && 'Release' || 'Debug' }} --stacktrace
+      - name: Vorige öffentliche Fassung bauen (gleich unterschrieben)
+        if: startsWith(github.ref_name, 'test/ui-update')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ALT="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"; echo "vorige Fassung: $ALT"
+          git fetch -q --depth 1 origin "refs/tags/$ALT:refs/tags/$ALT"
+          git worktree add -q "$RUNNER_TEMP/alt" "$ALT"
+          (cd "$RUNNER_TEMP/alt" && ./gradlew :app:assembleDirectDebug --stacktrace)
+          cp "$RUNNER_TEMP/alt/app/build/outputs/apk/direct/debug/app-direct-debug.apk" alt.apk
       - name: Testbild und nachgemachter Anbieter
         run: |
           which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
@@ -69,7 +80,7 @@ jobs:
           ram-size: 2048M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || startsWith(github.ref_name, 'test/ui-affe') && 'affentest.sh' || startsWith(github.ref_name, 'test/ui-leck') && 'lecktest.sh' || startsWith(github.ref_name, 'test/ui-fertig') && 'fertigtest.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
+          script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || startsWith(github.ref_name, 'test/ui-affe') && 'affentest.sh' || startsWith(github.ref_name, 'test/ui-leck') && 'lecktest.sh' || startsWith(github.ref_name, 'test/ui-fertig') && 'fertigtest.sh' || startsWith(github.ref_name, 'test/ui-neustart') && 'neustarttest.sh' || startsWith(github.ref_name, 'test/ui-update') && 'updatetest.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
       - name: Anbieter-Protokoll
         if: always()
         run: cp fake-xtream.log out/${{ matrix.name }}-anbieter.txt 2>/dev/null || true

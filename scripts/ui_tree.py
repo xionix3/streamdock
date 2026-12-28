@@ -4,6 +4,8 @@
   focus-bounds     l t r b des fokussierten Eintrags
   bounds <Regex>   l t r b des bedienbaren Elements, in dem der Text vorkommt (last = beim letzten statt beim ersten Treffer)
   has <Regex>      Exit-Code 0, wenn der Text irgendwo steht
+  selected         Texte der gerade gewählten Einträge (Bereich, Kategorie), einer je Zeile
+  stumm            bedienbare Elemente ohne Text und ohne Beschreibung – dafür hat TalkBack nichts vorzulesen
 """
 import re
 import sys
@@ -31,6 +33,13 @@ if cmd.startswith("focus"):
     if not hit:
         sys.exit(1)
     show(hit[-1]) if cmd == "focus-bounds" else print("|".join(texts(hit[-1]))[:140])
+elif cmd == "selected":
+    print("\n".join("|".join(texts(n))[:80] for n in root.iter("node") if n.get("selected") == "true"))
+elif cmd == "stumm":
+    for n in root.iter("node"):
+        if (n.get("clickable") == "true" or n.get("focusable") == "true" and n.get("class") != "android.view.View") and n.get("enabled") == "true" \
+                and not texts(n) and "EditText" not in n.get("class", "") and n.get("scrollable") != "true":
+            show(n)
 else:
     hit = [n for n in root.iter("node") if re.search(arg, (n.get("text") or "") + "\n" + (n.get("content-desc") or ""), re.M)]
     if not hit:
