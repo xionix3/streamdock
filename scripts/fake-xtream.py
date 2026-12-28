@@ -8,19 +8,23 @@ Bild-Adressen wie bei echten großen Anbietern; Bilder gibt es nicht (404), Stre
 
 Steuerung im Test: /control?bad=1 (alle Streams gestört, bad=0 wieder gut), /control?next=<Datei> (die nächste
 Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?all=<Datei> (alle; all= wieder normal),
-/control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen).
+/control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen), /control?cut=1 (alle offenen Streams abbrechen),
+/control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1).
+Mit STREAM_SECONDS=<Länge des Testbilds> kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
 """
 import json
 import os
 import random
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 PORT, LIVE, MOVIES, SERIES = (int(a) for a in (sys.argv[1:5] + ["8080", "20000", "140000", "40000"][len(sys.argv[1:5]):])[:4])
 EPG_FILE = sys.argv[5] if len(sys.argv) > 5 else None
 STREAM = os.environ.get("STREAM_FILE")
+SECONDS = float(os.environ.get("STREAM_SECONDS") or 0)
 rnd = random.Random(7)
 WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
          "light last first secret story world life death city road girl boy home time dead lost black white red blue star "
@@ -146,12 +150,13 @@ BAD = False
 NEXT = None                                  # Datei für die nächste Live-Verbindung
 ALL = None                                   # Datei für alle Live-Verbindungen
 OPEN = set()                                 # gerade offene Stream-Verbindungen
+TOTAL = MOST = CUT = 0                       # Verbindungen insgesamt und höchstens gleichzeitig; Nummer des letzten Abbruchs
 LOCK = threading.Lock()
 
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        global BAD, NEXT, ALL
+        global BAD, NEXT, ALL, TOTAL, MOST, CUT
         u = urlparse(self.path)
         if u.path == "/control":
             q = parse_qs(u.query, keep_blank_values=True)
@@ -161,8 +166,12 @@ class H(BaseHTTPRequestHandler):
                 NEXT = q["next"][0] or None
             if "all" in q:
                 ALL = q["all"][0] or None
+            if "cut" in q:
+                CUT += 1
+            if "reset" in q:
+                TOTAL, MOST = 0, len(OPEN)
             self.send_response(200); self.end_headers()
-            self.wfile.write(str(len(OPEN)).encode())
+            self.wfile.write(("%d %d %d" % (len(OPEN), TOTAL, MOST) if "stats" in q else str(len(OPEN))).encode())
             print("CONTROL %s · offen: %d" % (u.query, len(OPEN)), flush=True); return
         if BAD and u.path.startswith("/live/"):
             print("STREAM-GESTOERT", self.path.rsplit("/", 1)[-1], flush=True)
@@ -181,7 +190,7 @@ class H(BaseHTTPRequestHandler):
         print("GET", action, len(body), flush=True)
 
     def stream(self):
-        global NEXT
+        global NEXT, TOTAL, MOST
         # Testbild mit Ton (STREAM_FILE, MPEG-TS) für jeden Sender und Film
         file = STREAM
         if self.path.startswith("/live/"):
@@ -193,17 +202,23 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(size))
         self.end_headers()
         print("STREAM", self.path.rsplit("/", 1)[-1], os.path.basename(file), flush=True)
-        me = object()
+        me, cut, t0, sent = object(), CUT, time.time(), 0
+        rate = size / SECONDS if SECONDS and self.path.startswith("/live/") else 0
         with LOCK:
             OPEN.add(me)
+            TOTAL += 1
+            MOST = max(MOST, len(OPEN))
         try:
             with open(file, "rb") as f:
                 while True:
-                    b = f.read(188 * 700)
-                    if not b:
+                    b = f.read(188 * (70 if rate else 700))
+                    if not b or cut != CUT:
                         break
                     self.wfile.write(b)              # wartet, solange der Player nichts abnimmt; bricht ab, wenn er zumacht
-        except (BrokenPipeError, ConnectionResetError):
+                    sent += len(b)
+                    if rate:                         # Echtzeit, mit 4 s Vorsprung
+                        time.sleep(max(0, sent / rate - (time.time() - t0) - 4))
+        except ConnectionError:
             pass
         finally:
             with LOCK:

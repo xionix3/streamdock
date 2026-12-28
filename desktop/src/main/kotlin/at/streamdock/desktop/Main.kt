@@ -219,6 +219,11 @@ fun writeCrashFile(file: File, title: String, e: Throwable) {
     runCatching { file.writeText(text) }
 }
 
+/** Nur für den Bedienungstest (src/test/…/PcTest.kt): bekommt App-Logik, Player und Fenster, sobald alles steht. */
+object PcHook {
+    var ready: ((AppViewModel, PlayerController, java.awt.Window) -> Unit)? = null
+}
+
 fun main() {
     System.setProperty("jna.encoding", "UTF-8")
     val dir = appDir()
@@ -268,6 +273,7 @@ fun main() {
                     override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = vm.onForeground()
                     override fun windowLostFocus(e: java.awt.event.WindowEvent?) {}
                 })
+                PcHook.ready?.invoke(vm, player, window)
             }
             StreamDockTheme {
                 DesktopRoot(vm, player, dir, onAttention = { window.toFront(); window.requestFocus() })

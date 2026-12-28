@@ -89,6 +89,15 @@ compose.desktop {
     }
 }
 
+// Bedienungstest der echten App (src/test/…/PcTest.kt): ./gradlew :desktop:pcTest -Pout=<Ordner> -PmpvDir=windows|macos|common
+tasks.register<JavaExec>("pcTest") {
+    mainClass.set("at.streamdock.desktop.PcTest")
+    classpath = sourceSets["test"].runtimeClasspath
+    args((findProperty("out") as String?) ?: "pc-test")
+    jvmArgs("-Xss2m", "-Dfile.encoding=UTF-8")
+    systemProperty("compose.application.resources.dir", file("resources/" + (findProperty("mpvDir") as String? ?: "common")).absolutePath)
+}
+
 // Selbsttest der Bildausgabe in den Speicher (macOS-Weg), ohne Bildschirm: ./gradlew :desktop:mpvSmoke [-Purl=…]
 tasks.register<JavaExec>("mpvSmoke") {
     mainClass.set("at.streamdock.desktop.MpvSmokeKt")
