@@ -1,0 +1,35 @@
+Attributes: Application, 0x12244bc00, pid: 68534, label: 'StreamDock'
+Element subtree:
+ →Application, 0x12244bc00, pid: 68534, label: 'StreamDock'
+    Window (Main), 0x122448280, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x122449a40, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x122449b80, {{0.0, 0.0}, {744.0, 1133.0}}
+          Other, 0x1224497c0, {{0.0, 0.0}, {744.0, 1133.0}}
+            Other, 0x122449400, {{0.0, 0.0}, {744.0, 1133.0}}
+              Other, 0x122449680, {{0.0, 0.0}, {744.0, 1133.0}}
+                Other, 0x122449540, {{0.0, 32.0}, {744.0, 1081.0}}
+                  Other, 0x122449040, {{0.0, 32.0}, {744.0, 1081.0}}
+                    Other, 0x1224492c0, {{0.0, 32.0}, {744.0, 1081.0}}
+                      Other, 0x122449180, {{0.0, 32.0}, {744.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=1)'
+                      Other, 0x122448c80, {{0.0, 32.0}, {744.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=6)'
+                      Button, 0x12244b480, {{6.0, 36.0}, {44.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=318)', label: 'Schließen'
+                      Button, 0x122448dc0, {{694.0, 36.0}, {44.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=322)', label: 'Ton & Bild'
+                      Other, 0x1224488c0, {{58.0, 46.0}, {336.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=321)', label: 'AR - 43 Waldwaldkaach Friend (2000)'
+                      Button, 0x122448b40, {{257.0, 543.5}, {58.0, 58.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=325)', label: '10 s zurück'
+                      Button, 0x122448a00, {{343.0, 543.5}, {58.0, 58.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=327)', label: 'Pause'
+                      Button, 0x122448500, {{429.0, 543.5}, {58.0, 58.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=329)', label: '10 s vor'
+                      Other, 0x122448780, {{14.0, 1031.0}, {102.5, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=332)', label: 'Weiter ab 3:01'
+                      Other, 0x122448640, {{44.5, 1057.0}, {653.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=335)'
+                      Other, 0x122448140, {{14.0, 1067.0}, {28.5, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=334)', label: '3:01'
+                      Other, 0x1224483c0, {{699.5, 1067.0}, {30.5, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=340)', label: '5:00'
+                  Other, 0x122448000, {{0.0, 32.0}, {744.0, 1081.0}}
+    Window, 0x12244b980, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x12244bac0, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x12244b5c0, {{0.0, 0.0}, {744.0, 1133.0}}
+Path to element:
+ →Application, 0x12244bc00, pid: 68534, label: 'StreamDock'
+Query chain:
+ →Find: Target Application 'at.streamdock.app'
+  Output: {
+    Application, 0x122449900, pid: 68534, label: 'StreamDock'
+  }
