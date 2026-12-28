@@ -1,0 +1,40 @@
+:Sending Touch (ACTION_DOWN): 0:(1051.0,357.0)
+:Sending Touch (ACTION_UP): 0:(1057.3583,369.93414)
+:Sending Touch (ACTION_DOWN): 0:(798.0,445.0)
+:Sending Touch (ACTION_UP): 0:(798.5111,447.27588)
+:Sending Touch (ACTION_DOWN): 0:(1177.0,829.0)
+:Sending Touch (ACTION_UP): 0:(1177.2537,839.2198)
+:Sending Touch (ACTION_DOWN): 0:(1663.0,576.0)
+:Sending Touch (ACTION_UP): 0:(1666.661,587.59784)
+:Sending Touch (ACTION_DOWN): 0:(1188.0,626.0)
+:Sending Touch (ACTION_UP): 0:(1179.9235,628.6904)
+:Sending Touch (ACTION_DOWN): 0:(1407.0,120.0)
+:Sending Touch (ACTION_UP): 0:(1408.6543,132.76512)
+:Sending Touch (ACTION_DOWN): 0:(853.0,347.0)
+:Sending Touch (ACTION_UP): 0:(858.09924,347.9664)
+:Sending Touch (ACTION_DOWN): 0:(1358.0,288.0)
+:Sending Touch (ACTION_UP): 0:(1368.4338,288.3399)
+:Sending Touch (ACTION_DOWN): 0:(73.0,353.0)
+:Sending Touch (ACTION_UP): 0:(29.908876,364.92914)
+:Sending Touch (ACTION_DOWN): 0:(769.0,911.0)
+:Sending Touch (ACTION_UP): 0:(762.61536,917.664)
+:Sending Touch (ACTION_DOWN): 0:(1387.0,681.0)
+:Sending Touch (ACTION_UP): 0:(1371.7827,698.30756)
+:Sending Touch (ACTION_DOWN): 0:(1186.0,295.0)
+:Sending Touch (ACTION_UP): 0:(1190.8137,295.0093)
+:Sending Touch (ACTION_DOWN): 0:(195.0,763.0)
+:Sending Touch (ACTION_UP): 0:(204.66222,774.2191)
+:Sending Touch (ACTION_DOWN): 0:(1734.0,718.0)
+:Sending Touch (ACTION_UP): 0:(1728.2076,717.0461)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.gm/.ConversationListActivityGmail } in package com.google.android.gm
+:Sending Touch (ACTION_DOWN): 0:(7.0,754.0)
+:Sending Touch (ACTION_UP): 0:(3.039147,756.62524)
+:Sending Touch (ACTION_DOWN): 0:(1598.0,336.0)
+:Sending Touch (ACTION_UP): 0:(1587.5128,333.25418)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=9 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=94163ms (0ms mobile, 0ms wifi, 94163ms not connected)
+// Monkey finished

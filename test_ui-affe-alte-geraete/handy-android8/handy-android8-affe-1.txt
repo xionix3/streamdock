@@ -1,0 +1,40 @@
+:Sending Touch (ACTION_DOWN): 0:(1302.0,660.0)
+:Sending Touch (ACTION_UP): 0:(1307.9819,664.6528)
+:Sending Touch (ACTION_DOWN): 0:(1000.0,75.0)
+:Sending Touch (ACTION_UP): 0:(1001.90607,74.667305)
+:Sending Touch (ACTION_DOWN): 0:(775.0,411.0)
+:Sending Touch (ACTION_UP): 0:(774.37537,411.44083)
+:Sending Touch (ACTION_DOWN): 0:(1152.0,70.0)
+:Sending Touch (ACTION_UP): 0:(1159.11,0.0)
+:Sending Touch (ACTION_DOWN): 0:(729.0,132.0)
+:Sending Touch (ACTION_UP): 0:(727.40216,114.89891)
+:Sending Touch (ACTION_DOWN): 0:(649.0,893.0)
+:Sending Touch (ACTION_UP): 0:(654.74554,901.84503)
+:Sending Touch (ACTION_DOWN): 0:(445.0,678.0)
+:Sending Touch (ACTION_UP): 0:(422.7239,755.2961)
+:Sending Touch (ACTION_DOWN): 0:(1788.0,1036.0)
+:Sending Touch (ACTION_UP): 0:(1739.369,1021.3352)
+:Sending Touch (ACTION_DOWN): 0:(1732.0,744.0)
+:Sending Touch (ACTION_UP): 0:(1739.8502,743.65753)
+:Sending Touch (ACTION_DOWN): 0:(979.0,887.0)
+:Sending Touch (ACTION_UP): 0:(981.20215,865.8681)
+:Sending Touch (ACTION_DOWN): 0:(30.0,909.0)
+:Sending Touch (ACTION_UP): 0:(41.24578,915.479)
+:Sending Touch (ACTION_DOWN): 0:(1456.0,745.0)
+:Sending Touch (ACTION_UP): 0:(1440.1422,735.5432)
+:Sending Touch (ACTION_DOWN): 0:(589.0,299.0)
+:Sending Touch (ACTION_UP): 0:(542.70197,267.45605)
+:Sending Touch (ACTION_DOWN): 0:(756.0,800.0)
+:Sending Touch (ACTION_UP): 0:(845.11395,825.31616)
+:Sending Touch (ACTION_DOWN): 0:(1721.0,126.0)
+:Sending Touch (ACTION_UP): 0:(1727.3839,126.51102)
+:Sending Touch (ACTION_DOWN): 0:(677.0,1027.0)
+:Sending Touch (ACTION_UP): 0:(665.85864,1024.4855)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=11 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=105377ms (0ms mobile, 0ms wifi, 105377ms not connected)
+// Monkey finished
