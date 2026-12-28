@@ -1,4 +1,4 @@
-System: Linux 7.0.0-1024-azure · Java 17.0.21.1 · Schirm 1920×1080 · Fenster 1352×855 bei 280,110 · libmpv (Client-API 2.5)
+System: Linux 7.0.0-1024-azure · Java 17.0.21.1 · Schirm 1920×1080 · Fenster 1360×860 bei 280,110 · libmpv (Client-API 2.5)
 == Anbieter eintragen, Listen laden
 OK     Senderlisten geladen (510 Einträge)
 == Bereiche
@@ -22,6 +22,10 @@ OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
+== Anbieter länger gestört
+OK     sagt, dass er es wieder versucht (Stream nicht erreichbar – neuer Versuch in 5 s)
+OK     Fenster wieder vorne: versucht es sofort
+OK     nach der Störung: Bild ist zu sehen und läuft
 == Letzter Sender
 OK     → springt zum letzten Sender
 OK     letzter Sender: Bild ist zu sehen und läuft
@@ -46,6 +50,7 @@ OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (1352×855 bei 280,110, vorher 1352×855 bei 280,110)
 OK     ohne neue Verbindung (0)
 == Vollbild aus einem maximierten Fenster
+FEHLER Taste F: kein Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
 OK     über den ganzen Bildschirm (1920×1080 bei 0,0)
 OK     Esc beendet das Vollbild
@@ -84,6 +89,8 @@ OK     Film nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet einen Film (kein kleines Bild)
 OK     Stelle gemerkt (188 von 600 s)
 OK     steht unter „Weiterschauen“
+OK     Infos zum Film gehen auf
+OK     Esc schließt sie
 OK     geht dort weiter (184 s)
 OK     Pos1: von vorn (2 s)
 OK     Film zu: Verbindung ist frei
@@ -103,5 +110,5 @@ OK     Fenster kommt von selbst wieder
 == Noch einmal starten
 OK     zweiter Start beendet sich von selbst
 OK     stattdessen kommt das offene Fenster wieder
-Maus: java.awt.Point[x=790,y=576] · Schirme: java.awt.Dimension[width=1920,height=1080]
-== Ergebnis: OK
+Maus: java.awt.Point[x=791,y=446] · Schirme: java.awt.Dimension[width=1920,height=1080]
+== Ergebnis: FEHLER
