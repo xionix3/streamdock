@@ -95,7 +95,13 @@ class PlayerActivity : ComponentActivity() {
         overApp = Playback.opening
         Playback.opening = false
         Playback.hideMini()
-        if (Playback.items.isEmpty()) { finish(); return }
+        if (Playback.items.isEmpty()) {
+            // Android hat die App im Hintergrund beendet, und man holt den Player aus „Letzte Apps“: Was lief, ist vergessen –
+            // dann wenigstens die App zeigen statt kurz schwarz und zurück zum Startbildschirm
+            startActivity(Intent(this, at.streamdock.app.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
+            return
+        }
         Playback.window = this
         isTv = isTvDevice(this)
 
@@ -486,7 +492,8 @@ class PlayerActivity : ComponentActivity() {
                 // Fenster wirklich zu (Zurück, kleines Fenster weggewischt) bzw. ohne Hintergrund-Wiedergabe: Schluss.
                 // Hat Android nur das Fenster im Hintergrund abgebaut, läuft der Ton über den Dienst weiter.
                 // Mit Zurück ins kleine Bild: läuft in der App weiter (die beendet es selbst, wenn man sie verlässt).
-                if (!toMini && (isFinishing || !PlayerPrefs.backgroundAllowed(this))) Playback.stop(this)
+                // Wird es nur neu aufgebaut (andere Schriftgröße, Bildschirmauflösung …), läuft das Bild gleich weiter.
+                if (!toMini && !isChangingConfigurations && (isFinishing || !PlayerPrefs.backgroundAllowed(this))) Playback.stop(this)
             }
         }
         super.onDestroy()

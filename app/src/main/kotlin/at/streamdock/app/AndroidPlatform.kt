@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import at.streamdock.app.data.CrashLog
 import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
@@ -17,7 +15,6 @@ import at.streamdock.app.data.Settings
 import at.streamdock.app.player.PlayerActivity
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.reminders.Reminders
-import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.Platform
 
 /** SharedPreferences als Speicher für die gemeinsamen Einstellungen. */
@@ -80,9 +77,4 @@ class AndroidPlatform(private val app: Application) : Platform {
                 .putExtra(PlayerActivity.EXTRA_RESUME, same),
         )
     }
-}
-
-/** Hält die gemeinsame App-Logik über Bildschirmdrehungen hinweg. */
-class MainViewModel(app: Application) : AndroidViewModel(app) {
-    val vm = AppViewModel(viewModelScope, (app as StreamDockApp).repo, AndroidPlatform(app))
 }

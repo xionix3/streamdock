@@ -9,12 +9,36 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.memory.MemoryCache
 import at.streamdock.app.data.CrashLog
+import at.streamdock.app.data.PlayItem
+import at.streamdock.app.data.PlaybackQueue
+import at.streamdock.app.data.PlayerActions
 import at.streamdock.app.data.Repository
 import at.streamdock.app.reminders.Reminders
+import at.streamdock.app.ui.AppViewModel
+import at.streamdock.app.ui.editableGroups
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 class StreamDockApp : Application(), ImageLoaderFactory {
     lateinit var repo: Repository
         private set
+
+    /**
+     * Die App-Logik gehört zum Prozess, nicht zum Hauptfenster: Wird der Speicher knapp, baut Android das Hauptfenster ab,
+     * während der Player läuft. Mit ihm war bisher auch die Logik weg – „zu Favoriten“ im Vollbild meldete dann Erfolg,
+     * gespeichert wurde nichts, und beim Zurückgehen lud die ganze Senderliste neu.
+     */
+    val vm: AppViewModel by lazy(LazyThreadSafetyMode.NONE) {
+        AppViewModel(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), repo, AndroidPlatform(this)).also { vm ->
+            // Der Player (eigenes Fenster) kann so Sender zu Favoriten hinzufügen
+            PlaybackQueue.actions = object : PlayerActions {
+                override fun nowOn(item: PlayItem): String? = vm.nowOn(item)
+                override fun favoriteGroups(): List<String> = vm.state.value.editableGroups()
+                override fun addToFavorites(item: PlayItem, group: String): String = vm.addPlayingToFavorites(item, group)
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()

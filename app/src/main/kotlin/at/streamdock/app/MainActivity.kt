@@ -7,22 +7,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import at.streamdock.app.data.PlayItem
-import at.streamdock.app.data.PlaybackQueue
-import at.streamdock.app.data.PlayerActions
 import at.streamdock.app.player.Playback
 import at.streamdock.app.player.PlayerPrefs
 import at.streamdock.app.reminders.Reminders
 import at.streamdock.app.ui.AppRoot
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.StreamDockTheme
-import at.streamdock.app.ui.editableGroups
 
 class MainActivity : ComponentActivity() {
 
-    private val holder: MainViewModel by viewModels()
-    private val vm: AppViewModel get() = holder.vm
+    private val vm: AppViewModel get() = (application as StreamDockApp).vm
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Die App ist immer dunkel: helle Uhr/Akku-Symbole, auch wenn das Handy auf „hell“ steht (sonst schwarz auf schwarz)
@@ -31,14 +25,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Fürs kleine Bild (SurfaceView): Sonst stellt Android das Fenster erst beim ersten Einblenden um, und es wird kurz schwarz
         window.setFormat(PixelFormat.TRANSLUCENT)
-        handleShotIntent(intent)
-        handlePlayIntent(intent)
-        handlePairIntent(intent)
-        // Der Player (eigenes Fenster) kann so Sender zu Favoriten hinzufügen
-        PlaybackQueue.actions = object : PlayerActions {
-            override fun nowOn(item: PlayItem): String? = vm.nowOn(item)
-            override fun favoriteGroups(): List<String> = vm.state.value.editableGroups()
-            override fun addToFavorites(item: PlayItem, group: String): String = vm.addPlayingToFavorites(item, group)
+        // Von Android wieder aufgebaut oder aus „Letzte Apps“ geholt: Dann steckt hier noch die Absicht von damals. Der Sender
+        // einer längst erledigten Erinnerung startete sonst noch einmal, ebenso die Frage nach einem übernommenen Gerät.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            handleShotIntent(intent)
+            handlePlayIntent(intent)
+            handlePairIntent(intent)
         }
         setContent {
             StreamDockTheme {
