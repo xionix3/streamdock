@@ -67,7 +67,7 @@ bereich FAVORITES 2; lang ": .*(HD|4K|SD)"; tippe "Programm & Er" && { sleep 2; 
 bereich GUIDE 6; foto programm; tippe "Universum" && { foto sendung; zurueck; }
 bereich GUIDE 4; tippe "^20:15$|^Morgen$" && { sleep 2; foto programm-abend; }; tippe "^Jetzt$"
 bereich MOVIES 6; foto filme; plakat; sleep 10; adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 0.5; done'; sleep 5; foto film-steuerung
-zurueck; [ "$(vorne)" = 1 ] || zurueck; sleep 2; foto filme-angefangen; bereich MOVIES 2; lang "^[A-Z][A-Z] - " && { foto film-menue; zurueck; }
+zurueck; [ "$(vorne)" = 1 ] || zurueck; sleep 2; foto filme-angefangen; bereich MOVIES 2; lang "^[A-Z][A-Z] - " && { foto film-menue; tippe "^Infos zum Film"; sleep 4; foto film-infos; zurueck; }
 bereich SERIES 6; foto serien; plakat; sleep 5; foto folgen; tippe "Folge 2"; sleep 32; bereich SERIES 3; plakat; sleep 4; foto folgen-gesehen; zurueck
 start --es sd_screen SEARCH --es sd_query Moon; sleep 6; foto suche; adb shell input keyevent KEYCODE_BACK; sleep 1; foto suche-ohne-tastatur
 bereich SETTINGS; foto einstellungen-1; tippe "^Testanbieter" && { foto anbieter-menue; tippe "Bearbeiten" && { foto anbieter-bearbeiten; zurueck; zurueck; }; }
