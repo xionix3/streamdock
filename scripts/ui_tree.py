@@ -34,7 +34,8 @@ if cmd.startswith("focus"):
         sys.exit(1)
     show(hit[-1]) if cmd == "focus-bounds" else print("|".join(texts(hit[-1]))[:140])
 elif cmd == "selected":
-    print("\n".join("|".join(texts(n))[:80] for n in root.iter("node") if n.get("selected") == "true"))
+    # Compose meldet „gewählt“ außer bei Reitern als angehakt
+    print("\n".join("|".join(texts(n))[:80] for n in root.iter("node") if "true" in (n.get("selected"), n.get("checked"))))
 elif cmd == "stumm":
     for n in root.iter("node"):
         if (n.get("clickable") == "true" or n.get("focusable") == "true" and n.get("class") != "android.view.View") and n.get("enabled") == "true" \

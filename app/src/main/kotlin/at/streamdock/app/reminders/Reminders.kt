@@ -84,7 +84,9 @@ object Reminders {
         val pi = firePending(ctx, r)
         val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
         try {
-            if (exactAllowed) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            // Android 5 kennt weder den Schlafmodus noch den Aufruf dafür
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) am.setExact(AlarmManager.RTC_WAKEUP, at, pi)
+            else if (exactAllowed) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
             else am.setWindow(AlarmManager.RTC_WAKEUP, at - 90_000, 90_000, pi)   // höchstens 1,5 Min. früher, nie zu spät
         } catch (e: SecurityException) {
             am.setWindow(AlarmManager.RTC_WAKEUP, at - 90_000, 90_000, pi)
