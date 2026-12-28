@@ -222,6 +222,12 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     // EPG (Jetzt/Danach) – nur für sichtbare Sender, zwischengespeichert
     private val _epg = MutableStateFlow<Map<String, List<XtreamClient.EpgEntry>>>(emptyMap())
     val epg: StateFlow<Map<String, List<XtreamClient.EpgEntry>>> = _epg
+    private val _clock = MutableStateFlow(currentTimeMillis() / 1000)
+    /**
+     * Uhrzeit in Sekunden, jede halbe Minute neu, solange die App vorne ist. Danach richten sich „Jetzt“ und der Fortschritt in den
+     * Listen – in einer lange offenen Liste (Fernseher, PC) stünde sonst noch die Sendung von vorhin.
+     */
+    val clock: StateFlow<Long> = _clock
     private val epgFetched = HashMap<String, Long>()
     private val epgLock = SyncLock()
     private val epgSem = Semaphore(4)
@@ -276,6 +282,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 if (++n % 90 == 0) syncNow(quiet = true) else quickSync()
             }
         }
+        viewModelScope.launch(safe) { while (true) { delay(30_000); if (foreground) _clock.value = currentTimeMillis() / 1000 } }
         // Hinweise verschwinden von selbst (Fehler bleiben) – am Fernseher müsste man sonst zu jedem hin und ihn wegdrücken
         viewModelScope.launch(safe) {
             state.map { it.notice }.distinctUntilChanged().collectLatest { n ->
@@ -964,6 +971,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     /** App wieder vorne (Handy entsperrt, Fenster aktiv): abgleichen, wenn es länger her ist oder etwas offen ist. */
     fun onForeground() {
         foreground = true
+        _clock.value = currentTimeMillis() / 1000
         refreshIfStale()
         if (settings.account == null || syncLock.isLocked) return
         if (currentTimeMillis() - settings.lastSyncAt > 60_000L || settings.favoritesDirty || repo.positions.changed) syncNow(quiet = true)

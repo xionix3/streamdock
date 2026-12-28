@@ -66,8 +66,8 @@ fun hm(epochSeconds: Long): String = HM.format(Date(epochSeconds * 1000))
 @Composable
 fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, fallback: String?, favorite: Boolean, trailing: @Composable () -> Unit = {}) {
     val epgMap by vm.epg.collectAsStateWithLifecycle()
-    LaunchedEffect(c.channel.uid) { vm.requestEpg(c) }
-    val nowS = System.currentTimeMillis() / 1000
+    val nowS by vm.clock.collectAsStateWithLifecycle()
+    LaunchedEffect(c.channel.uid, nowS) { vm.requestEpg(c) }          // Sendung zu Ende: die nächsten holen
     val list = epgMap[c.channel.uid].orEmpty()
     val now = list.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }
     val next = list.firstOrNull { it.start > nowS }

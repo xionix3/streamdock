@@ -9,7 +9,8 @@ Bild-Adressen wie bei echten großen Anbietern; Bilder gibt es nicht (404), Stre
 Steuerung im Test: /control?bad=1 (alle Streams gestört, bad=0 wieder gut), /control?next=<Datei> (die nächste
 Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?all=<Datei> (alle; all= wieder normal),
 /control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen), /control?cut=1 (alle offenen Streams abbrechen),
-/control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1).
+/control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1), /control?epg=60 (jeder Sender hat ein
+Programm mit so langen Sendungen in Sekunden, epg=0 wieder keines).
 STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
 HLS_DIR=<Ordner mit seg*.ts zu je 4 s>: Live-Sender auch als HLS (…/123.m3u8), wie ihn das iPhone bevorzugt.
 FILM_DIR=<Ordner mit film.mkv und film.mp4>: Filme als richtige Filmdateien statt als MPEG-TS (VLC kennt sonst die Länge nicht).
@@ -198,6 +199,15 @@ def unsinn(action, body):
     return 200, body
 
 
+EPG_LEN = 0                                  # Länge der Sendungen in Sekunden, 0 = kein Programm
+
+
+def programm():
+    k = int(time.time()) // EPG_LEN
+    return json.dumps({"epg_listings": [{"title": base64.b64encode(("Sendung %d" % n).encode()).decode(), "start_timestamp": str(n * EPG_LEN),
+                                         "stop_timestamp": str((n + 1) * EPG_LEN)} for n in range(k, k + 4)]}).encode()
+
+
 BAD = False
 NEXT = None                                  # Datei für die nächste Live-Verbindung
 ALL = None                                   # Datei für alle Live-Verbindungen
@@ -208,7 +218,7 @@ LOCK = threading.Lock()
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        global BAD, NEXT, ALL, TOTAL, MOST, CUT
+        global BAD, NEXT, ALL, TOTAL, MOST, CUT, EPG_LEN
         u = urlparse(self.path)
         if u.path == "/control":
             q = parse_qs(u.query, keep_blank_values=True)
@@ -220,6 +230,8 @@ class H(BaseHTTPRequestHandler):
                 ALL = q["all"][0] or None
             if "cut" in q:
                 CUT += 1
+            if "epg" in q:
+                EPG_LEN = int(q["epg"][0] or 0)
             if "reset" in q:
                 TOTAL, MOST = 0, len(OPEN)
             self.send_response(200); self.end_headers()
@@ -237,6 +249,8 @@ class H(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         action = q.get("action", [None])[0]
         body = json.dumps(episodes(q.get("series_id", ["0"])[0])).encode() if action == "get_series_info" else BODY.get(action, b"[]")
+        if EPG_LEN and action == "get_short_epg":
+            body = programm()
         code, body = unsinn(action, body) if UNSINN else (200, body)
         self.send_response(code)
         self.send_header("Content-Type", "application/json")

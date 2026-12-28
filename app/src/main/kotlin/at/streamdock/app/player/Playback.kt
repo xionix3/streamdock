@@ -75,6 +75,8 @@ object Playback {
     private var pausedAt = 0L
     private val scope = MainScope()
     private var epgJob: Job? = null
+    /** Ende der Sendung, deren Name gerade am Sperrbildschirm steht (Sekunden, 0 = keine). */
+    private var epgEnds = 0L
     private val time = SimpleDateFormat("HH:mm", Locale.GERMANY)
 
     // Überwachung (Live): hängt der Stream, lädt er zu lange, steht das Bild oder endet er, wird neu verbunden –
@@ -230,7 +232,7 @@ object Playback {
             }
         })
         watchJob?.cancel()
-        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState(); if (++ticks % 5 == 0 && player?.isPlaying == true) notePosition(); checkSleep() } }
+        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState(); if (++ticks % 5 == 0 && player?.isPlaying == true) notePosition(); checkSleep(); renewEpg() } }
         return p
     }
 
@@ -267,6 +269,7 @@ object Playback {
         nowPlaying = item.title
         trouble = null
         limit = null
+        epgEnds = 0
         val from = positions().startAt(item)
         start(item, item.url, from)
         onChannelChanged?.invoke()
@@ -522,8 +525,16 @@ object Playback {
         notice(item, "Stream nicht verfügbar (${e.errorCodeName})", 8000)
     }
 
-    /** Jetzt/Danach holen – fürs Fenster und für Sperrbildschirm/Benachrichtigung. */
-    fun loadEpg() {
+    /** Sendung zu Ende: am Sperrbildschirm und in der Benachrichtigung die nächste zeigen (im Bild nicht von selbst). */
+    private fun renewEpg() {
+        val now = System.currentTimeMillis() / 1000
+        if (epgEnds !in 1..now) return
+        epgEnds = now + 300                       // klappt es nicht, in fünf Minuten wieder
+        loadEpg(show = false)
+    }
+
+    /** Jetzt/Danach holen – fürs Fenster ([show]) und für Sperrbildschirm/Benachrichtigung. */
+    fun loadEpg(show: Boolean = true) {
         val item = current() ?: return
         val pl: PlaylistConfig = PlaybackQueue.playlists[item.sourceId] ?: return
         val id = item.streamId ?: return
@@ -534,12 +545,14 @@ object Playback {
             val epg = withContext(Dispatchers.IO) { runCatching { repo.xtream(pl).shortEpg(id) }.getOrNull() }
             if (epg.isNullOrEmpty() || current() !== item) return@launch
             val now = System.currentTimeMillis() / 1000
-            val lines = epg.filter { it.end == 0L || it.end > now }.take(2).mapIndexed { i, e ->
+            val coming = epg.filter { it.end == 0L || it.end > now }.take(2)
+            val lines = coming.mapIndexed { i, e ->
                 val span = if (e.start > 0) "${time.format(Date(e.start * 1000))}–${time.format(Date(e.end * 1000))}  " else ""
                 (if (i == 0) "Jetzt: " else "Danach: ") + span + e.title
             }
             if (lines.isEmpty()) return@launch
-            onEpg?.invoke(item, lines)
+            epgEnds = coming.first().end
+            if (show) onEpg?.invoke(item, lines)
             // Sendung auch am Sperrbildschirm zeigen (gleiche Adresse → läuft ohne Unterbrechung weiter)
             val p = player ?: return@launch
             val mi = p.currentMediaItem ?: return@launch

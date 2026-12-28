@@ -19,6 +19,7 @@
 #  12. Film verlassen und wieder geöffnet: läuft dort weiter, steht unter „Weiterschauen“; Serie: Folgen laufen nacheinander
 #  13. Fernseher: Die Tastatur geht erst mit OK auf, nicht schon, wenn man über das Suchfeld fährt
 #  14. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
+#  15. „Jetzt: …“ in einer offenen Liste geht mit der Zeit weiter, am Handy auch der Name der Sendung am Sperrbildschirm
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -576,5 +577,18 @@ if [ "$SDK" -ge 31 ]; then
     && ok "Bericht nennt Signal, Stelle und offene Dateien" || bad "Bericht unvollständig"
 fi
 LC_ALL=C grep -qP '[\x00-\x08\x0b-\x1f]|\xef\xbf\xbd' "$R" && bad "Zeichensalat im Bericht" || ok "nur lesbare Zeichen"
+
+say "== 20. Laufende Sendung bleibt aktuell"             # Sendungen von je einer Minute
+jetzt() { local i t; for i in 1 2 3 4; do t="$(ui | grep -oE 'Jetzt: Sendung [0-9]+' | head -1)"; [ -n "$t" ] && break; sleep 3; done; echo "$t"; }
+schirm() { adb shell dumpsys media_session 2>/dev/null | grep -A40 "$P" | grep -m1 -oE 'description=.*' | tr -d '\r'; }
+control epg=60; adb shell am force-stop $P; hoch; start; sleep 8; start --es sd_screen LIVE; sleep 12
+a="$(jetzt)"; shot 25-jetzt; sleep 95; b="$(jetzt)"; shot 25-jetzt-spaeter; say "Liste: „$a“ → „$b“"
+[ -n "$a" ] && [ -n "$b" ] && [ "$a" != "$b" ] && ok "„Jetzt“ in der offenen Liste geht weiter" || bad "„Jetzt“ in der offenen Liste bleibt stehen"
+if [ $TV = 0 ]; then
+  enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 12; a="$(schirm)"; sleep 75; b="$(schirm)"; say "Sperrbildschirm: „$a“ → „$b“"
+  case "$a|$b" in *Sendung*"|"*Sendung*) [ "$a" != "$b" ] && ok "auch am Sperrbildschirm" || bad "Sendung am Sperrbildschirm bleibt stehen" ;; *) bad "keine Sendung am Sperrbildschirm" ;; esac
+  key KEYCODE_BACK
+fi
+control epg=0
 say "== Ergebnis: $([ $fail = 0 ] && echo bestanden || echo FEHLER)"
 exit $fail

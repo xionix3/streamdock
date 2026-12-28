@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.XtreamClient
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
@@ -105,8 +106,8 @@ import kotlin.math.ceil
 @Composable
 fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, fallback: String?, favorite: Boolean = false) {
     val epgMap by vm.epg.collectAsState()
-    LaunchedEffect(c.channel.uid) { vm.requestEpg(c) }
-    val nowS = System.currentTimeMillis() / 1000
+    val nowS by vm.clock.collectAsState()
+    LaunchedEffect(c.channel.uid, nowS) { vm.requestEpg(c) }          // Sendung zu Ende: die nächsten holen
     val list = epgMap[c.channel.uid].orEmpty()
     val now = list.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }
     val next = list.firstOrNull { it.start > nowS }
@@ -129,6 +130,18 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
         }
     }
     if (favorite) Icon(Icons.Rounded.Star, null, Modifier.size(18.dp), tint = Palette.Warn)
+}
+
+/** Laufende Sendung eines Senders aus der Wiedergabeliste (null = unbekannt). */
+@Composable
+fun runningNow(vm: AppViewModel, item: PlayItem): String? {
+    if (!item.live) return null
+    val st by vm.state.collectAsState()
+    val c = remember(item, st.catalog) { vm.channelFor(item.sourceId, item.streamId) } ?: return null
+    val epgMap by vm.epg.collectAsState()
+    val nowS by vm.clock.collectAsState()
+    LaunchedEffect(c.channel.uid, nowS) { vm.requestEpg(c) }
+    return epgMap[c.channel.uid]?.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }?.title
 }
 
 @Composable

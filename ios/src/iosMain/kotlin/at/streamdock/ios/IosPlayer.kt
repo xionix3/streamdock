@@ -107,6 +107,7 @@ internal object IosPlayer {
     private var hideJob: Job? = null
     private var messageJob: Job? = null
     private var epgJob: Job? = null
+    private var epgAt = 0L
     private var vodFallback = false
     private var vodFailed = false
     private var startedAt = 0L
@@ -462,6 +463,9 @@ internal object IosPlayer {
         tellSystem(item)
         if (panel == "av") refreshTracks()
         if (++ticks % 10 == 0 && !paused) notePosition()
+        // Sendung zu Ende: Jetzt/Danach neu holen (gibt es kein Programm, alle zehn Minuten nachsehen)
+        val until = epg.firstOrNull()?.end ?: (epgAt / 1000 + 600)
+        if (item.live && until in 1..now() / 1000 && now() - epgAt > 60_000) loadEpg(item)
         if (filmTries > 0 && position > tornAt + 60) filmTries = 0
         if (IosShots.uiTest && now() - startedAt < 16_000) log("t=${(now() - startedAt) / 1000}s engine=$engineKind pos=$pos buffering=$buffering error=${e.errorText()}")
         if (held || retryJob?.isActive == true || zapJob?.isActive == true) { stall.reset(now()); return }
@@ -551,6 +555,7 @@ internal object IosPlayer {
     private fun loadEpg(item: PlayItem) {
         val f = epgFetcher ?: return
         if (!item.live) return
+        epgAt = now()
         epgJob?.cancel()
         epgJob = scope.launch {
             val list = runCatching { f(item) }.getOrDefault(emptyList())

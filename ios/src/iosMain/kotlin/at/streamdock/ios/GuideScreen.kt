@@ -319,7 +319,7 @@ private fun GuideSearch(vm: AppViewModel, guide: Guide, query: String, onChannel
         hits = vm.searchGuide(query)
     }
     val list = hits
-    val now = currentTimeMillis() / 1000
+    val now by vm.clock.collectAsState()
     LazyColumn(Modifier.fillMaxSize()) {
         if (chans.isNotEmpty()) {
             item { Text("Sender", color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp)) }

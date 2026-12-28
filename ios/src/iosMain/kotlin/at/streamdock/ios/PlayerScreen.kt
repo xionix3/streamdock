@@ -214,7 +214,7 @@ private fun PlayerControls(s: UiState, vm: AppViewModel, session: IosPlayer.Sess
         }
 
         when (IosPlayer.panel) {
-            "channels" -> ChannelPanel(session, item.live)
+            "channels" -> ChannelPanel(session, item.live, vm)
             "av" -> SoundAndPicturePanel()
         }
     }
@@ -272,18 +272,19 @@ private fun BoxScope.SidePanel(title: String, content: @Composable ColumnScope.(
 }
 
 @Composable
-private fun BoxScope.ChannelPanel(session: IosPlayer.Session, live: Boolean) = SidePanel(if (live) "Sender" else "Folgen") {
+private fun BoxScope.ChannelPanel(session: IosPlayer.Session, live: Boolean, vm: AppViewModel) = SidePanel(if (live) "Sender" else "Folgen") {
     val list = rememberLazyListState(initialFirstVisibleItemIndex = (IosPlayer.index - 3).coerceAtLeast(0))
     LazyColumn(state = list, modifier = Modifier.weight(1f)) {
         itemsIndexed(session.items) { i, ch ->
             val sel = i == IosPlayer.index
-            Text(
-                "${i + 1}  ${ch.title}",
-                color = if (sel) Palette.Accent else Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
-                modifier = Modifier.fillMaxWidth().clickable { IosPlayer.openPanel(null); IosPlayer.select(i) }
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
-            )
+            Column(Modifier.fillMaxWidth().clickable { IosPlayer.openPanel(null); IosPlayer.select(i) }.padding(horizontal = 14.dp, vertical = 9.dp)) {
+                Text(
+                    "${i + 1}  ${ch.title}",
+                    color = if (sel) Palette.Accent else Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                )
+                runningNow(vm, ch)?.let { Text(it, color = Palette.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
         }
     }
     Spacer(Modifier.height(6.dp))

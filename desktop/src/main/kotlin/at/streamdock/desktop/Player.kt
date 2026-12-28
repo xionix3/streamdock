@@ -730,7 +730,7 @@ fun PlayerScreen(p: PlayerController, vm: AppViewModel) {
             Box { if (mini) Box(Modifier.fillMaxSize().background(Palette.Panel)) }
             Column { if (!mini) { if (!p.fullscreen && !p.popup) PlayerHeader(p, vm, item); p.question?.let { QuestionBar(p, it) } } }
             Box(Modifier.background(Color.Black), contentAlignment = Alignment.Center) { VideoSurface(p) }
-            Box { if (mini) MiniInfo(p, item) else if (!p.fullscreen && !p.popup && p.showList) SidePanel(p, s, vm) }
+            Box { if (mini) MiniInfo(p, vm, item) else if (!p.fullscreen && !p.popup && p.showList) SidePanel(p, s, vm) }
             Box { if (p.popup) PopupBar(p, item) else if (!mini && p.showGuide && item?.live == true) GuideStrip(p, vm, item) }
         },
     ) { parts, c ->
@@ -794,14 +794,14 @@ private fun VideoSurface(p: PlayerController) {
 
 /** Neben dem kleinen Bild: Sender, Sendung, wieder groß, beenden. */
 @Composable
-private fun MiniInfo(p: PlayerController, item: PlayItem?) {
+private fun MiniInfo(p: PlayerController, vm: AppViewModel, item: PlayItem?) {
+    val nowS by vm.clock.collectAsState()
     Row(
         Modifier.fillMaxSize().clickable { p.enlarge() }.padding(start = 16.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(item?.title.orEmpty(), color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val nowS = System.currentTimeMillis() / 1000
             val now = p.epg.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }
             (p.message ?: now?.let { "Jetzt: ${it.title}" })?.let {
                 Text(it, color = if (p.message != null) Palette.Warn else Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -908,7 +908,7 @@ private fun SoftwareVideo(p: PlayerController) {
 private fun GuideStrip(p: PlayerController, vm: AppViewModel, item: PlayItem) {
     val st by vm.state.collectAsState()
     val c = remember(item, st.catalog) { vm.channelFor(item.sourceId, item.streamId) }
-    val nowS = System.currentTimeMillis() / 1000
+    val nowS by vm.clock.collectAsState()
     val list = p.epg.filter { it.end == 0L || it.end > nowS }
     Column(Modifier.fillMaxWidth().background(Palette.Panel).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -990,6 +990,7 @@ private fun FavoritePanel(p: PlayerController, vm: AppViewModel) {
 @Composable
 private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?) = BoxWithConstraints {
     val tight = maxWidth < 1_100.dp                                       // sonst bliebe für den Titel kaum Platz
+    val nowS by vm.clock.collectAsState()
     Row(
         Modifier.fillMaxWidth().background(Palette.Panel).padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -998,7 +999,6 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f)) {
             Text(item?.title.orEmpty(), color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val nowS = System.currentTimeMillis() / 1000
             val now = p.epg.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }
             val next = p.epg.firstOrNull { it.start > nowS }
             val line = p.message ?: listOfNotNull(
@@ -1068,14 +1068,14 @@ private fun SidePanel(p: PlayerController, s: PlayerController.Session, vm: AppV
         }
         when {
             p.panel == "fav" && p.current?.live == true -> FavoritePanel(p, vm)
-            p.panel == "channels" && s.items.size > 1 -> ChannelList(p, s)
+            p.panel == "channels" && s.items.size > 1 -> ChannelList(p, s, vm)
             else -> AvSettings(p)
         }
     }
 }
 
 @Composable
-private fun ChannelList(p: PlayerController, s: PlayerController.Session) {
+private fun ChannelList(p: PlayerController, s: PlayerController.Session, vm: AppViewModel) {
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (p.index - 3).coerceAtLeast(0))
     LaunchedEffect(p.index) {
         val visible = state.layoutInfo.visibleItemsInfo.map { it.index }
@@ -1089,15 +1089,18 @@ private fun ChannelList(p: PlayerController, s: PlayerController.Session) {
                     .clip(RoundedCornerShape(8.dp))
                     .background(if (sel) Palette.Accent.copy(alpha = 0.18f) else Color.Transparent)
                     .clickable { p.select(i) }
-                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val now = runningNow(vm, it)
                 Text("${i + 1}", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.width(30.dp))
-                Text(
-                    it.title, color = if (sel) Palette.Accent else Palette.Text, fontSize = 14.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                    fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
-                )
+                Column(Modifier.weight(1f).padding(vertical = if (now == null) 2.dp else 0.dp)) {
+                    Text(
+                        it.title, color = if (sel) Palette.Accent else Palette.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                    )
+                    if (now != null) Text(now, color = Palette.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 if (sel) Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(if (p.paused) Palette.Warn else Palette.Ok))
             }
         }

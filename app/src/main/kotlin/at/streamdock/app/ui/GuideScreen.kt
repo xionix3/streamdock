@@ -289,7 +289,7 @@ private fun GuideSearch(vm: AppViewModel, guide: Guide, query: String, onChannel
         hits = vm.searchGuide(query)
     }
     val list = hits
-    val now = System.currentTimeMillis() / 1000
+    val now by vm.clock.collectAsStateWithLifecycle()
     LazyColumn(contentPadding = ContentPadding) {
         if (chans.isNotEmpty()) {
             item { Hint("Sender") }
