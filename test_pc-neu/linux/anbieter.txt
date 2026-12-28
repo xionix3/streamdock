@@ -41,7 +41,6 @@ CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
-CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 CONTROL bad=1 · offen: 1
@@ -91,6 +90,7 @@ STREAM 100046.ts stream.ts
 STREAM-ZU 100026.ts
 STREAM 100058.ts stream.ts
 STREAM-ZU 100046.ts
+CONTROL stats=1 · offen: 1
 STREAM-ZU 100058.ts
 CONTROL stats=1 · offen: 0
 STREAM 500190.mkv stream.ts

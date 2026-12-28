@@ -50,7 +50,6 @@ OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (1352×855 bei 280,110, vorher 1352×855 bei 280,110)
 OK     ohne neue Verbindung (0)
 == Vollbild aus einem maximierten Fenster
-FEHLER Taste F: kein Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
 OK     über den ganzen Bildschirm (1920×1080 bei 0,0)
 OK     Esc beendet das Vollbild
@@ -111,4 +110,4 @@ OK     Fenster kommt von selbst wieder
 OK     zweiter Start beendet sich von selbst
 OK     stattdessen kommt das offene Fenster wieder
 Maus: java.awt.Point[x=791,y=446] · Schirme: java.awt.Dimension[width=1920,height=1080]
-== Ergebnis: FEHLER
+== Ergebnis: OK
