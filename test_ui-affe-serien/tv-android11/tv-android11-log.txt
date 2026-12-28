@@ -1,0 +1,21 @@
+Gerät: AOSP TV on x86 · Android 11 · TV 1
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 58 · Speicher: 86027 kB
+OK     10 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 58 · Speicher: 86594 kB
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 70 · Speicher: 90271 kB
+OK     16 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 64 · Speicher: 94394 kB
+FEHLER 4 (SERIES, Unsinn): reagiert nicht mehr nach 1945 Eingaben
+// NOT RESPONDING: at.streamdock.app (pid 4294)
+ANR in at.streamdock.app (at.streamdock.app/.player.PlayerActivity)
+PID: 4294
+Reason: Input dispatching timed out (1324656 at.streamdock.app/at.streamdock.app.player.PlayerActivity (server) is not responding. Waited 5001ms for KeyEvent)
+Parent: at.streamdock.app/.player.PlayerActivity
+Load: 3.07 / 2.87 / 2.0
+----- Output from /proc/pressure/memory -----
+       Fenster: 2 · Ansichten: 400 · Speicher: 101567 kB
+OK     22 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 368 · Speicher: 102643 kB
+== Ergebnis: FEHLER

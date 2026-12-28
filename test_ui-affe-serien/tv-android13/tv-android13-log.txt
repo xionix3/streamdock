@@ -1,0 +1,14 @@
+Gerät: AOSP TV on x86 · Android 13 · TV 1
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 7 · Speicher: 117449 kB
+OK     10 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 7 · Speicher: 126549 kB
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 7 · Speicher: 127107 kB
+OK     16 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 7 · Speicher: 141320 kB
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 7 · Speicher: 140533 kB
+OK     22 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 7 · Speicher: 140676 kB
+== Ergebnis: OK

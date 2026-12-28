@@ -1,0 +1,40 @@
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+    // Rejecting start of Intent { act=com.android.tv.action.OPEN_NOTIFICATIONS_PANEL pkg=com.google.android.tvrecommendations cmp=com.google.android.tvrecommendations/.NotificationsSidePanelActivity } in package com.google.android.tvrecommendations
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+    //[calendar_time:2026-12-28 19:49:33.886  system_uptime:457300]
+    // Sending event #1800
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+    // Rejecting start of Intent { act=android.settings.SETTINGS cmp=com.android.tv.settings/.MainSettings } in package com.android.tv.settings
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+    // Rejecting start of Intent { act=android.intent.action.ALL_APPS cmp=com.google.android.tvlauncher/.appsview.AppsViewActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.ALL_APPS cmp=com.google.android.tvlauncher/.appsview.AppsViewActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+    //[calendar_time:2026-12-28 19:49:40.370  system_uptime:463784]
+    // Sending event #1900
+    // Rejecting start of Intent { act=android.intent.action.MAIN pkg=com.google.android.youtube.tv cmp=com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.ShellActivity } in package com.google.android.youtube.tv
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.youtube.com/... pkg=com.google.android.youtube.tv cmp=com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.ShellActivity } in package com.google.android.youtube.tv
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 19:49:46.132  system_uptime:469546]
+    // Sending event #2000
+    //[calendar_time:2026-12-28 19:49:46.266  system_uptime:469679]
+    // Sending event #2000
+    //[calendar_time:2026-12-28 19:49:52.012  system_uptime:475426]
+    // Sending event #2100
+    //[calendar_time:2026-12-28 19:49:52.124  system_uptime:475538]
+    // Sending event #2100
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=128745ms (0ms mobile, 0ms wifi, 128745ms not connected)
+// Monkey finished

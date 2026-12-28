@@ -1,0 +1,40 @@
+    // Sending event #1200
+    //[calendar_time:2026-12-28 20:00:56.069  system_uptime:1139483]
+    // Sending event #1200
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 20:01:01.650  system_uptime:1145064]
+    // Sending event #1300
+    //[calendar_time:2026-12-28 20:01:07.236  system_uptime:1150650]
+    // Sending event #1400
+    //[calendar_time:2026-12-28 20:01:12.815  system_uptime:1156229]
+    // Sending event #1500
+    //[calendar_time:2026-12-28 20:01:18.391  system_uptime:1161804]
+    // Sending event #1600
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 20:01:23.971  system_uptime:1167385]
+    // Sending event #1700
+    //[calendar_time:2026-12-28 20:01:24.081  system_uptime:1167495]
+    // Sending event #1700
+    //[calendar_time:2026-12-28 20:01:29.545  system_uptime:1172959]
+    // Sending event #1800
+    //[calendar_time:2026-12-28 20:01:29.656  system_uptime:1173070]
+    // Sending event #1800
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 20:01:35.248  system_uptime:1178662]
+    // Sending event #1900
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 20:02:01.820  system_uptime:1205234]
+    // Sending event #2000
+    //[calendar_time:2026-12-28 20:02:15.137  system_uptime:1218551]
+    // Sending event #2100
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=1 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=166203ms (0ms mobile, 0ms wifi, 166203ms not connected)
+// Monkey finished
