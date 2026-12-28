@@ -60,7 +60,7 @@ OK     Esc beendet einen Film (kein kleines Bild)
 OK     Stelle gemerkt (188 von 600 s)
 OK     steht unter „Weiterschauen“
 OK     geht dort weiter (184 s)
-OK     Pos1: von vorn (2 s)
+OK     Pos1: von vorn (0 s)
 OK     Film zu: Verbindung ist frei
 == Serie: Folgen hintereinander
 OK     Serie zeigt ihre Folgen
@@ -73,5 +73,8 @@ OK     dann Folge 3
 OK     nach der letzten zurück in die App
 OK     alles gesehen: nicht mehr unter „Weiterschauen“
 OK     keine Verbindung mehr offen
+== Noch einmal starten
+OK     zweiter Start beendet sich von selbst
+OK     stattdessen kommt das offene Fenster wieder
 Maus: java.awt.Point[x=1628,y=957] · Schirme: java.awt.Dimension[width=1920,height=1080]
 == Ergebnis: OK
