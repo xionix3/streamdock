@@ -1,40 +1,1047 @@
-:Sending Touch (ACTION_DOWN): 0:(414.0,1539.0)
-:Sending Touch (ACTION_UP): 0:(414.48926,1531.6543)
-:Sending Touch (ACTION_DOWN): 0:(667.0,1004.0)
-:Sending Touch (ACTION_UP): 0:(686.00195,988.6836)
+  bash arg: -p
+  bash arg: at.streamdock.app
+  bash arg: -s
+  bash arg: 31676
+  bash arg: --throttle
+  bash arg: 110
+  bash arg: --pct-touch
+  bash arg: 50
+  bash arg: --pct-motion
+  bash arg: 20
+  bash arg: --pct-trackball
+  bash arg: 0
+  bash arg: --pct-nav
+  bash arg: 8
+  bash arg: --pct-majornav
+  bash arg: 17
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 1
+  bash arg: --pct-anyevent
+  bash arg: 4
+  bash arg: -v
+  bash arg: 2200
+args: [-p, at.streamdock.app, -s, 31676, --throttle, 110, --pct-touch, 50, --pct-motion, 20, --pct-trackball, 0, --pct-nav, 8, --pct-majornav, 17, --pct-syskeys, 0, --pct-appswitch, 1, --pct-anyevent, 4, -v, 2200]
+ arg: "-p"
+ arg: "at.streamdock.app"
+ arg: "-s"
+ arg: "31676"
+ arg: "--throttle"
+ arg: "110"
+ arg: "--pct-touch"
+ arg: "50"
+ arg: "--pct-motion"
+ arg: "20"
+ arg: "--pct-trackball"
+ arg: "0"
+ arg: "--pct-nav"
+ arg: "8"
+ arg: "--pct-majornav"
+ arg: "17"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "1"
+ arg: "--pct-anyevent"
+ arg: "4"
+ arg: "-v"
+ arg: "2200"
+data="at.streamdock.app"
+data="31676"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="110"
+data="110"
+arg="--pct-touch" mCurArgData="null" mNextArg=7 argwas="--pct-touch" nextarg="50"
+data="50"
+arg="--pct-motion" mCurArgData="null" mNextArg=9 argwas="--pct-motion" nextarg="20"
+data="20"
+arg="--pct-trackball" mCurArgData="null" mNextArg=11 argwas="--pct-trackball" nextarg="0"
+data="0"
+arg="--pct-nav" mCurArgData="null" mNextArg=13 argwas="--pct-nav" nextarg="8"
+data="8"
+arg="--pct-majornav" mCurArgData="null" mNextArg=15 argwas="--pct-majornav" nextarg="17"
+data="17"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=17 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=19 argwas="--pct-appswitch" nextarg="1"
+data="1"
+arg="--pct-anyevent" mCurArgData="null" mNextArg=21 argwas="--pct-anyevent" nextarg="4"
+data="4"
+:Monkey: seed=31676 count=2200
+:AllowPackage: at.streamdock.app
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 50.0%
+//   1: 20.0%
+//   2: 0.0%
+//   3: -0.0%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 8.0%
+//   7: 17.0%
+//   8: -0.0%
+//   9: 1.0%
+//   10: 0.0%
+//   11: 4.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(171.0,1996.0)
+:Sending Touch (ACTION_UP): 0:(126.18848,1936.9033)
+:Sending Touch (ACTION_DOWN): 0:(963.0,893.0)
+:Sending Touch (ACTION_UP): 0:(963.32324,911.06836)
+:Sending Touch (ACTION_DOWN): 0:(200.0,253.0)
+:Sending Touch (ACTION_UP): 0:(223.84961,223.58789)
+:Sending Touch (ACTION_DOWN): 0:(758.0,496.0)
+:Sending Touch (ACTION_UP): 0:(755.7744,497.26855)
+:Sending Touch (ACTION_DOWN): 0:(1036.0,866.0)
+:Sending Touch (ACTION_UP): 0:(1002.2324,860.3672)
+:Sending Touch (ACTION_DOWN): 0:(157.0,277.0)
+:Sending Touch (ACTION_UP): 0:(165.45703,277.1836)
+:Sending Touch (ACTION_DOWN): 0:(925.0,338.0)
+:Sending Touch (ACTION_UP): 0:(929.9961,355.0166)
+:Sending Touch (ACTION_DOWN): 0:(152.0,2144.0)
+:Sending Touch (ACTION_UP): 0:(143.38672,2074.3877)
+:Sending Touch (ACTION_DOWN): 0:(578.0,1969.0)
+:Sending Touch (ACTION_UP): 0:(560.98047,1979.0361)
+:Sending Touch (ACTION_DOWN): 0:(306.0,285.0)
+:Sending Touch (ACTION_UP): 0:(289.1963,299.0703)
+:Sending Touch (ACTION_DOWN): 0:(883.0,191.0)
+:Sending Touch (ACTION_UP): 0:(869.7871,191.34863)
+:Sending Touch (ACTION_DOWN): 0:(192.0,2118.0)
+:Sending Touch (ACTION_UP): 0:(176.20605,2085.3936)
+:Sending Touch (ACTION_DOWN): 0:(173.0,707.0)
+:Sending Touch (ACTION_UP): 0:(180.04199,730.4199)
+:Sending Touch (ACTION_DOWN): 0:(225.0,1641.0)
+:Sending Touch (ACTION_UP): 0:(222.87305,1643.7119)
+:Sending Touch (ACTION_DOWN): 0:(368.0,571.0)
+:Sending Touch (ACTION_UP): 0:(459.73828,544.5674)
+:Sending Touch (ACTION_DOWN): 0:(420.0,1378.0)
+:Sending Touch (ACTION_UP): 0:(435.42188,1443.7324)
+:Sending Touch (ACTION_DOWN): 0:(206.0,1286.0)
+:Sending Touch (ACTION_UP): 0:(194.14453,1283.2363)
+:Sending Touch (ACTION_DOWN): 0:(1023.0,1772.0)
+:Sending Touch (ACTION_UP): 0:(1023.38086,1774.3643)
+:Sending Touch (ACTION_DOWN): 0:(232.0,849.0)
+:Sending Touch (ACTION_UP): 0:(229.56836,854.6455)
+    //[calendar_time:2026-12-28 19:05:43.825  system_uptime:837491]
+    // Sending event #100
+    //[calendar_time:2026-12-28 19:05:43.980  system_uptime:837615]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(303.0,756.0)
+:Sending Touch (ACTION_UP): 0:(313.66992,767.2119)
+:Sending Touch (ACTION_DOWN): 0:(21.0,1484.0)
+:Sending Touch (ACTION_UP): 0:(0.0,1610.7432)
+:Sending Touch (ACTION_DOWN): 0:(998.0,462.0)
+:Sending Touch (ACTION_UP): 0:(1033.1006,485.39355)
+:Sending Touch (ACTION_DOWN): 0:(839.0,338.0)
+:Sending Touch (ACTION_UP): 0:(838.2119,339.17188)
+:Sending Touch (ACTION_DOWN): 0:(495.0,1891.0)
+:Sending Touch (ACTION_UP): 0:(500.93262,1875.0244)
+:Sending Touch (ACTION_DOWN): 0:(362.0,410.0)
+:Sending Touch (ACTION_UP): 0:(357.29395,410.06445)
+:Sending Touch (ACTION_DOWN): 0:(59.0,607.0)
+:Sending Touch (ACTION_UP): 0:(58.158203,597.64355)
+:Sending Touch (ACTION_DOWN): 0:(808.0,1371.0)
+:Sending Touch (ACTION_UP): 0:(819.54785,1362.4844)
+:Sending Touch (ACTION_DOWN): 0:(672.0,1097.0)
+:Sending Touch (ACTION_UP): 0:(670.2002,1099.791)
+:Sending Touch (ACTION_DOWN): 0:(689.0,206.0)
+:Sending Touch (ACTION_UP): 0:(692.39453,209.00684)
+:Sending Touch (ACTION_DOWN): 0:(1009.0,956.0)
+:Sending Touch (ACTION_UP): 0:(1040.3877,1015.1035)
+:Sending Touch (ACTION_DOWN): 0:(307.0,245.0)
+:Sending Touch (ACTION_UP): 0:(310.88184,250.77051)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(1010.0,56.0)
+:Sending Touch (ACTION_UP): 0:(1003.78125,62.69629)
+:Sending Touch (ACTION_DOWN): 0:(780.0,148.0)
+:Sending Touch (ACTION_UP): 0:(781.5996,152.79785)
+:Sending Touch (ACTION_DOWN): 0:(463.0,1692.0)
+:Sending Touch (ACTION_UP): 0:(468.04395,1699.8779)
+:Sending Touch (ACTION_DOWN): 0:(965.0,922.0)
+:Sending Touch (ACTION_UP): 0:(866.5586,1012.1172)
+:Sending Touch (ACTION_DOWN): 0:(878.0,1810.0)
+:Sending Touch (ACTION_UP): 0:(864.26074,1823.9111)
+:Sending Touch (ACTION_DOWN): 0:(179.0,485.0)
+:Sending Touch (ACTION_UP): 0:(159.64941,477.29102)
+:Sending Touch (ACTION_DOWN): 0:(964.0,299.0)
+:Sending Touch (ACTION_UP): 0:(922.4463,263.66113)
+:Sending Touch (ACTION_DOWN): 0:(710.0,1738.0)
+:Sending Touch (ACTION_UP): 0:(709.9092,1737.6797)
+:Sending Touch (ACTION_DOWN): 0:(462.0,2021.0)
+:Sending Touch (ACTION_UP): 0:(458.3838,2021.7607)
+:Sending Touch (ACTION_DOWN): 0:(1064.0,985.0)
+:Sending Touch (ACTION_UP): 0:(1071.6895,984.9033)
+:Sending Touch (ACTION_DOWN): 0:(940.0,870.0)
+:Sending Touch (ACTION_UP): 0:(939.084,862.56445)
+:Sending Touch (ACTION_DOWN): 0:(304.0,399.0)
+:Sending Touch (ACTION_UP): 0:(302.12012,383.06152)
+:Sending Touch (ACTION_DOWN): 0:(244.0,2094.0)
+    //[calendar_time:2026-12-28 19:05:52.297  system_uptime:845935]
+    // Sending event #200
+:Sending Touch (ACTION_UP): 0:(210.43848,2066.7285)
+:Sending Touch (ACTION_DOWN): 0:(1016.0,1002.0)
+:Sending Touch (ACTION_UP): 0:(1012.3418,1005.0576)
+:Sending Touch (ACTION_DOWN): 0:(441.0,2059.0)
+:Sending Touch (ACTION_UP): 0:(423.98145,2067.0127)
+:Sending Touch (ACTION_DOWN): 0:(911.0,1694.0)
+:Sending Touch (ACTION_UP): 0:(921.7383,1694.5977)
+:Sending Touch (ACTION_DOWN): 0:(190.0,1096.0)
+:Sending Touch (ACTION_UP): 0:(204.91797,1080.8662)
+:Sending Touch (ACTION_DOWN): 0:(1027.0,1094.0)
+:Sending Touch (ACTION_UP): 0:(1024.9717,1098.2197)
+:Sending Touch (ACTION_DOWN): 0:(460.0,269.0)
+:Sending Touch (ACTION_UP): 0:(464.99707,269.0586)
+:Sending Touch (ACTION_DOWN): 0:(372.0,1203.0)
+:Sending Touch (ACTION_UP): 0:(368.51367,1184.5469)
+:Sending Touch (ACTION_DOWN): 0:(500.0,1273.0)
+:Sending Touch (ACTION_UP): 0:(497.32617,1271.3623)
+:Sending Touch (ACTION_DOWN): 0:(588.0,60.0)
+:Sending Touch (ACTION_UP): 0:(578.2158,46.509766)
+:Sending Touch (ACTION_DOWN): 0:(65.0,1777.0)
+:Sending Touch (ACTION_UP): 0:(69.20508,1768.3477)
+:Sending Touch (ACTION_DOWN): 0:(373.0,1651.0)
+:Sending Touch (ACTION_UP): 0:(373.91797,1651.9678)
+:Sending Touch (ACTION_DOWN): 0:(692.0,572.0)
+:Sending Touch (ACTION_UP): 0:(668.666,593.4092)
+:Sending Touch (ACTION_DOWN): 0:(684.0,1936.0)
+:Sending Touch (ACTION_UP): 0:(688.4385,1949.8857)
+:Sending Touch (ACTION_DOWN): 0:(85.0,1458.0)
+:Sending Touch (ACTION_UP): 0:(82.17676,1451.8848)
+:Sending Touch (ACTION_DOWN): 0:(216.0,1387.0)
+:Sending Touch (ACTION_UP): 0:(217.76074,1381.7314)
+:Sending Touch (ACTION_DOWN): 0:(864.0,70.0)
+:Sending Touch (ACTION_UP): 0:(741.1797,121.0)
+:Sending Touch (ACTION_DOWN): 0:(24.0,442.0)
+:Sending Touch (ACTION_UP): 0:(24.936523,453.62305)
+:Sending Touch (ACTION_DOWN): 0:(1018.0,476.0)
+:Sending Touch (ACTION_UP): 0:(1001.67285,473.43848)
+:Sending Touch (ACTION_DOWN): 0:(529.0,882.0)
+:Sending Touch (ACTION_UP): 0:(501.24023,871.8584)
+:Sending Touch (ACTION_DOWN): 0:(299.0,909.0)
+:Sending Touch (ACTION_UP): 0:(278.87793,916.8457)
+:Sending Touch (ACTION_DOWN): 0:(902.0,1898.0)
+:Sending Touch (ACTION_UP): 0:(937.98145,1883.1602)
+:Sending Touch (ACTION_DOWN): 0:(248.0,1734.0)
+:Sending Touch (ACTION_UP): 0:(252.56055,1741.4209)
+:Sending Touch (ACTION_DOWN): 0:(267.0,160.0)
+    //[calendar_time:2026-12-28 19:05:58.973  system_uptime:852608]
+    // Sending event #300
+:Sending Touch (ACTION_UP): 0:(240.77539,197.19434)
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-:Sending Touch (ACTION_DOWN): 0:(407.0,1794.0)
-:Sending Touch (ACTION_UP): 0:(467.9336,1824.4414)
-:Sending Touch (ACTION_DOWN): 0:(499.0,402.0)
-:Sending Touch (ACTION_UP): 0:(484.20117,400.15332)
-:Sending Touch (ACTION_DOWN): 0:(1104.0,325.0)
-:Sending Touch (ACTION_UP): 0:(1061.4121,320.69824)
-:Sending Touch (ACTION_DOWN): 0:(1354.0,770.0)
-:Sending Touch (ACTION_UP): 0:(1299.9355,794.2246)
-:Sending Touch (ACTION_DOWN): 0:(2093.0,392.0)
-:Sending Touch (ACTION_UP): 0:(2089.17,392.8711)
-:Sending Touch (ACTION_DOWN): 0:(2024.0,699.0)
-:Sending Touch (ACTION_UP): 0:(2025.0273,696.40625)
-:Sending Touch (ACTION_DOWN): 0:(99.0,39.0)
-:Sending Touch (ACTION_UP): 0:(81.609375,32.765625)
-:Sending Touch (ACTION_DOWN): 0:(254.0,360.0)
-:Sending Touch (ACTION_UP): 0:(247.66895,372.25195)
-:Sending Touch (ACTION_DOWN): 0:(1996.0,582.0)
-:Sending Touch (ACTION_UP): 0:(1977.4023,581.042)
-:Sending Touch (ACTION_DOWN): 0:(1676.0,452.0)
-:Sending Touch (ACTION_UP): 0:(1671.6475,455.12207)
-:Sending Touch (ACTION_DOWN): 0:(1383.0,671.0)
-:Sending Touch (ACTION_UP): 0:(1379.0049,671.3916)
-:Sending Touch (ACTION_DOWN): 0:(845.0,658.0)
-:Sending Touch (ACTION_UP): 0:(856.99414,701.29297)
-:Sending Touch (ACTION_DOWN): 0:(1272.0,372.0)
-:Sending Touch (ACTION_UP): 0:(1268.2314,371.48242)
-:Sending Touch (ACTION_DOWN): 0:(489.0,176.0)
-:Sending Touch (ACTION_UP): 0:(534.3096,262.86523)
-:Sending Touch (ACTION_DOWN): 0:(567.0,153.0)
-:Sending Touch (ACTION_UP): 0:(567.4844,151.76172)
-Events injected: 2200
+:Sending Touch (ACTION_DOWN): 0:(179.0,366.0)
+:Sending Touch (ACTION_UP): 0:(179.70117,352.29688)
+:Sending Touch (ACTION_DOWN): 0:(508.0,310.0)
+:Sending Touch (ACTION_UP): 0:(508.8877,310.09863)
+:Sending Touch (ACTION_DOWN): 0:(1532.0,961.0)
+:Sending Touch (ACTION_UP): 0:(1450.8145,1017.0)
+:Sending Touch (ACTION_DOWN): 0:(1670.0,367.0)
+:Sending Touch (ACTION_UP): 0:(1652.375,374.89844)
+:Sending Touch (ACTION_DOWN): 0:(961.0,0.0)
+:Sending Touch (ACTION_UP): 0:(964.4912,0.0)
+:Sending Touch (ACTION_DOWN): 0:(864.0,298.0)
+:Sending Touch (ACTION_UP): 0:(863.3428,308.9619)
+:Sending Touch (ACTION_DOWN): 0:(1048.0,196.0)
+:Sending Touch (ACTION_UP): 0:(1050.4941,186.19043)
+:Sending Touch (ACTION_DOWN): 0:(1237.0,914.0)
+:Sending Touch (ACTION_UP): 0:(1238.9072,920.1904)
+:Sending Touch (ACTION_DOWN): 0:(91.0,166.0)
+:Sending Touch (ACTION_UP): 0:(27.463867,162.6836)
+:Sending Touch (ACTION_DOWN): 0:(1325.0,68.0)
+:Sending Touch (ACTION_UP): 0:(1325.3018,65.956055)
+:Sending Touch (ACTION_DOWN): 0:(864.0,231.0)
+:Sending Touch (ACTION_UP): 0:(873.84766,235.98145)
+:Sending Touch (ACTION_DOWN): 0:(1705.0,929.0)
+:Sending Touch (ACTION_UP): 0:(1710.0674,932.0469)
+:Sending Touch (ACTION_DOWN): 0:(299.0,179.0)
+:Sending Touch (ACTION_UP): 0:(297.0371,177.72656)
+:Sending Touch (ACTION_DOWN): 0:(537.0,209.0)
+:Sending Touch (ACTION_UP): 0:(540.0137,208.28418)
+:Sending Touch (ACTION_DOWN): 0:(1574.0,437.0)
+:Sending Touch (ACTION_UP): 0:(1572.8799,438.2578)
+:Sending Touch (ACTION_DOWN): 0:(6.0,906.0)
+:Sending Touch (ACTION_UP): 0:(4.805664,908.84375)
+:Sending Touch (ACTION_DOWN): 0:(1829.0,41.0)
+:Sending Touch (ACTION_UP): 0:(1830.0098,38.895508)
+:Sending Touch (ACTION_DOWN): 0:(87.0,264.0)
+:Sending Touch (ACTION_UP): 0:(97.137695,252.93945)
+:Sending Touch (ACTION_DOWN): 0:(1466.0,365.0)
+:Sending Touch (ACTION_UP): 0:(1485.9531,363.12402)
+:Sending Touch (ACTION_DOWN): 0:(1208.0,5.0)
+:Sending Touch (ACTION_UP): 0:(1207.8271,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1244.0,598.0)
+:Sending Touch (ACTION_UP): 0:(1230.2764,613.81055)
+:Sending Touch (ACTION_DOWN): 0:(762.0,408.0)
+:Sending Touch (ACTION_UP): 0:(773.2373,411.23535)
+:Sending Touch (ACTION_DOWN): 0:(1931.0,335.0)
+:Sending Touch (ACTION_UP): 0:(1924.9316,339.083)
+:Sending Touch (ACTION_DOWN): 0:(1726.0,718.0)
+:Sending Touch (ACTION_UP): 0:(1713.4707,705.56836)
+:Sending Touch (ACTION_DOWN): 0:(21.0,649.0)
+:Sending Touch (ACTION_UP): 0:(24.200195,653.7197)
+:Sending Touch (ACTION_DOWN): 0:(988.0,965.0)
+:Sending Touch (ACTION_UP): 0:(989.2842,978.1455)
+    //[calendar_time:2026-12-28 19:06:11.343  system_uptime:864978]
+    // Sending event #400
+    //[calendar_time:2026-12-28 19:06:11.456  system_uptime:865092]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(1321.0,505.0)
+:Sending Touch (ACTION_UP): 0:(1321.4873,501.61133)
+:Sending Touch (ACTION_DOWN): 0:(1293.0,8.0)
+:Sending Touch (ACTION_UP): 0:(1278.6729,21.692383)
+:Sending Touch (ACTION_DOWN): 0:(32.0,139.0)
+:Sending Touch (ACTION_UP): 0:(13.651367,140.84473)
+:Sending Touch (ACTION_DOWN): 0:(395.0,783.0)
+:Sending Touch (ACTION_UP): 0:(414.2705,789.72754)
+:Sending Touch (ACTION_DOWN): 0:(1187.0,699.0)
+:Sending Touch (ACTION_UP): 0:(1182.1113,697.1865)
+:Sending Touch (ACTION_DOWN): 0:(1543.0,82.0)
+:Sending Touch (ACTION_UP): 0:(1548.3076,81.94629)
+:Sending Touch (ACTION_DOWN): 0:(2007.0,750.0)
+:Sending Touch (ACTION_UP): 0:(2017.8086,730.874)
+:Sending Touch (ACTION_DOWN): 0:(1570.0,597.0)
+:Sending Touch (ACTION_UP): 0:(1569.6943,596.2041)
+:Sending Touch (ACTION_DOWN): 0:(1836.0,474.0)
+:Sending Touch (ACTION_UP): 0:(1865.2949,551.1719)
+:Sending Touch (ACTION_DOWN): 0:(352.0,840.0)
+:Sending Touch (ACTION_UP): 0:(354.86523,847.7012)
+:Sending Touch (ACTION_DOWN): 0:(1797.0,495.0)
+:Sending Touch (ACTION_UP): 0:(1791.4229,500.04102)
+:Sending Touch (ACTION_DOWN): 0:(566.0,595.0)
+:Sending Touch (ACTION_UP): 0:(532.52734,566.6533)
+:Sending Touch (ACTION_DOWN): 0:(1543.0,48.0)
+:Sending Touch (ACTION_UP): 0:(1558.8652,36.49121)
+:Sending Touch (ACTION_DOWN): 0:(996.0,787.0)
+:Sending Touch (ACTION_UP): 0:(999.5596,787.791)
+:Sending Touch (ACTION_DOWN): 0:(381.0,126.0)
+:Sending Touch (ACTION_UP): 0:(376.30176,135.0)
+:Sending Touch (ACTION_DOWN): 0:(52.0,576.0)
+:Sending Touch (ACTION_UP): 0:(54.33789,583.7617)
+:Sending Touch (ACTION_DOWN): 0:(445.0,734.0)
+:Sending Touch (ACTION_UP): 0:(441.83008,740.1631)
+:Sending Touch (ACTION_DOWN): 0:(467.0,732.0)
+:Sending Touch (ACTION_UP): 0:(472.15625,715.9668)
+:Sending Touch (ACTION_DOWN): 0:(105.0,543.0)
+:Sending Touch (ACTION_UP): 0:(117.36621,543.08594)
+:Sending Touch (ACTION_DOWN): 0:(542.0,403.0)
+:Sending Touch (ACTION_UP): 0:(545.46387,394.05762)
+:Sending Touch (ACTION_DOWN): 0:(1460.0,284.0)
+:Sending Touch (ACTION_UP): 0:(1457.2627,283.61816)
+:Sending Touch (ACTION_DOWN): 0:(1860.0,546.0)
+:Sending Touch (ACTION_UP): 0:(1866.4443,551.4004)
+:Sending Touch (ACTION_DOWN): 0:(950.0,507.0)
+:Sending Touch (ACTION_UP): 0:(997.2002,463.93652)
+:Sending Touch (ACTION_DOWN): 0:(1830.0,538.0)
+:Sending Touch (ACTION_UP): 0:(1794.9736,565.4531)
+:Sending Touch (ACTION_DOWN): 0:(230.0,403.0)
+    //[calendar_time:2026-12-28 19:06:19.435  system_uptime:873070]
+    // Sending event #500
+:Sending Touch (ACTION_UP): 0:(329.8164,329.9746)
+:Sending Touch (ACTION_DOWN): 0:(1100.0,680.0)
+:Sending Touch (ACTION_UP): 0:(1100.169,673.4004)
+:Sending Touch (ACTION_DOWN): 0:(1659.0,182.0)
+:Sending Touch (ACTION_UP): 0:(1666.2578,195.19043)
+:Sending Touch (ACTION_DOWN): 0:(2023.0,652.0)
+:Sending Touch (ACTION_UP): 0:(2027.2578,661.41504)
+:Sending Touch (ACTION_DOWN): 0:(7.0,593.0)
+:Sending Touch (ACTION_UP): 0:(1.9404297,597.29297)
+:Sending Touch (ACTION_DOWN): 0:(6.0,227.0)
+:Sending Touch (ACTION_UP): 0:(0.0,205.6875)
+:Sending Touch (ACTION_DOWN): 0:(1760.0,170.0)
+:Sending Touch (ACTION_UP): 0:(1760.9404,150.59668)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(158.0,516.0)
+:Sending Touch (ACTION_UP): 0:(160.29004,528.00977)
+:Sending Touch (ACTION_DOWN): 0:(2099.0,852.0)
+:Sending Touch (ACTION_UP): 0:(2098.3809,834.8252)
+:Sending Touch (ACTION_DOWN): 0:(634.0,1509.0)
+:Sending Touch (ACTION_UP): 0:(640.2842,1523.168)
+:Sending Touch (ACTION_DOWN): 0:(121.0,1546.0)
+:Sending Touch (ACTION_UP): 0:(121.44922,1554.5459)
+:Sending Touch (ACTION_DOWN): 0:(780.0,720.0)
+:Sending Touch (ACTION_UP): 0:(795.52246,713.8496)
+:Sending Touch (ACTION_DOWN): 0:(316.0,1105.0)
+:Sending Touch (ACTION_UP): 0:(298.35645,1100.7725)
+:Sending Touch (ACTION_DOWN): 0:(29.0,1177.0)
+:Sending Touch (ACTION_UP): 0:(33.478516,1179.71)
+:Sending Touch (ACTION_DOWN): 0:(975.0,1641.0)
+:Sending Touch (ACTION_UP): 0:(976.49023,1635.5713)
+:Sending Touch (ACTION_DOWN): 0:(446.0,887.0)
+:Sending Touch (ACTION_UP): 0:(441.5498,895.6465)
+:Sending Touch (ACTION_DOWN): 0:(796.0,2175.0)
+:Sending Touch (ACTION_UP): 0:(789.751,2175.001)
+:Sending Touch (ACTION_DOWN): 0:(1069.0,1210.0)
+:Sending Touch (ACTION_UP): 0:(1058.9326,1212.0957)
+:Sending Touch (ACTION_DOWN): 0:(832.0,1364.0)
+:Sending Touch (ACTION_UP): 0:(722.85645,1453.2832)
+:Sending Touch (ACTION_DOWN): 0:(105.0,2117.0)
+:Sending Touch (ACTION_UP): 0:(100.65527,2109.9395)
+:Sending Touch (ACTION_DOWN): 0:(107.0,1366.0)
+:Sending Touch (ACTION_UP): 0:(57.17285,1286.6104)
+:Sending Touch (ACTION_DOWN): 0:(360.0,1035.0)
+:Sending Touch (ACTION_UP): 0:(359.3086,1018.20996)
+:Sending Touch (ACTION_DOWN): 0:(742.0,952.0)
+    //[calendar_time:2026-12-28 19:06:29.839  system_uptime:883474]
+    // Sending event #600
+:Sending Touch (ACTION_UP): 0:(741.17773,957.2539)
+:Sending Touch (ACTION_DOWN): 0:(702.0,1078.0)
+:Sending Touch (ACTION_UP): 0:(693.32227,1078.4199)
+:Sending Touch (ACTION_DOWN): 0:(929.0,1397.0)
+:Sending Touch (ACTION_UP): 0:(932.80273,1401.5078)
+:Sending Touch (ACTION_DOWN): 0:(87.0,1171.0)
+:Sending Touch (ACTION_UP): 0:(94.7168,1200.1328)
+:Sending Touch (ACTION_DOWN): 0:(466.0,900.0)
+:Sending Touch (ACTION_UP): 0:(455.26465,905.32715)
+:Sending Touch (ACTION_DOWN): 0:(607.0,189.0)
+:Sending Touch (ACTION_UP): 0:(611.0049,199.80078)
+:Sending Touch (ACTION_DOWN): 0:(909.0,371.0)
+:Sending Touch (ACTION_UP): 0:(899.6084,370.5039)
+:Sending Touch (ACTION_DOWN): 0:(295.0,839.0)
+:Sending Touch (ACTION_UP): 0:(299.39844,838.86035)
+:Sending Touch (ACTION_DOWN): 0:(1035.0,1467.0)
+:Sending Touch (ACTION_UP): 0:(1029.2188,1448.7158)
+:Sending Touch (ACTION_DOWN): 0:(278.0,49.0)
+:Sending Touch (ACTION_UP): 0:(283.4414,36.689453)
+:Sending Touch (ACTION_DOWN): 0:(228.0,1792.0)
+:Sending Touch (ACTION_UP): 0:(278.57227,1814.0039)
+:Sending Touch (ACTION_DOWN): 0:(955.0,1246.0)
+:Sending Touch (ACTION_UP): 0:(958.76953,1233.7832)
+:Sending Touch (ACTION_DOWN): 0:(662.0,668.0)
+:Sending Touch (ACTION_UP): 0:(672.0381,660.71094)
+:Sending Touch (ACTION_DOWN): 0:(98.0,1579.0)
+:Sending Touch (ACTION_UP): 0:(93.125,1565.9414)
+:Sending Touch (ACTION_DOWN): 0:(632.0,1132.0)
+:Sending Touch (ACTION_UP): 0:(630.1426,1116.1055)
+:Sending Touch (ACTION_DOWN): 0:(473.0,1057.0)
+:Sending Touch (ACTION_UP): 0:(482.17383,1053.3906)
+:Sending Touch (ACTION_DOWN): 0:(522.0,1278.0)
+:Sending Touch (ACTION_UP): 0:(522.14746,1268.3877)
+:Sending Touch (ACTION_DOWN): 0:(274.0,2119.0)
+:Sending Touch (ACTION_UP): 0:(271.90332,2114.1982)
+:Sending Touch (ACTION_DOWN): 0:(637.0,1590.0)
+:Sending Touch (ACTION_UP): 0:(684.6787,1606.8594)
+:Sending Touch (ACTION_DOWN): 0:(31.0,1863.0)
+:Sending Touch (ACTION_UP): 0:(44.94336,1876.2773)
+:Sending Touch (ACTION_DOWN): 0:(729.0,464.0)
+:Sending Touch (ACTION_UP): 0:(717.5547,479.2002)
+:Sending Touch (ACTION_DOWN): 0:(496.0,1760.0)
+:Sending Touch (ACTION_UP): 0:(552.208,1763.9697)
+:Sending Touch (ACTION_DOWN): 0:(112.0,555.0)
+:Sending Touch (ACTION_UP): 0:(80.484375,555.1406)
+:Sending Touch (ACTION_DOWN): 0:(553.0,868.0)
+:Sending Touch (ACTION_UP): 0:(559.4053,849.5088)
+:Sending Touch (ACTION_DOWN): 0:(1019.0,1744.0)
+:Sending Touch (ACTION_UP): 0:(1019.83203,1742.3438)
+:Sending Touch (ACTION_DOWN): 0:(639.0,1695.0)
+:Sending Touch (ACTION_UP): 0:(661.0615,1721.9082)
+:Sending Touch (ACTION_DOWN): 0:(669.0,70.0)
+:Sending Touch (ACTION_UP): 0:(684.6582,68.99805)
+:Sending Touch (ACTION_DOWN): 0:(979.0,733.0)
+:Sending Touch (ACTION_UP): 0:(979.3789,726.6045)
+    //[calendar_time:2026-12-28 19:06:35.040  system_uptime:888675]
+    // Sending event #700
+    //[calendar_time:2026-12-28 19:06:35.151  system_uptime:888786]
+    // Sending event #700
+:Sending Touch (ACTION_DOWN): 0:(965.0,767.0)
+:Sending Touch (ACTION_UP): 0:(883.2666,864.3174)
+:Sending Touch (ACTION_DOWN): 0:(472.0,1808.0)
+:Sending Touch (ACTION_UP): 0:(486.7744,1812.2695)
+:Sending Touch (ACTION_DOWN): 0:(52.0,1703.0)
+:Sending Touch (ACTION_UP): 0:(48.54785,1701.79)
+:Sending Touch (ACTION_DOWN): 0:(814.0,1129.0)
+:Sending Touch (ACTION_UP): 0:(819.1084,1123.373)
+:Sending Touch (ACTION_DOWN): 0:(526.0,1672.0)
+:Sending Touch (ACTION_UP): 0:(529.0625,1660.791)
+    // Injection Failed
+// NOT RESPONDING: at.streamdock.app (pid 5209)
+ANR in at.streamdock.app (at.streamdock.app/.MainActivity)
+PID: 5209
+Reason: Input dispatching timed out (Application does not have a focused window)
+Parent: at.streamdock.app/.MainActivity
+ErrorId: b6e2f73e-e218-4b95-8d8b-a4d798f06a8b
+Frozen: false
+Load: 12.11 / 13.82 / 9.77
+----- Output from /proc/pressure/memory -----
+some avg10=0.06 avg60=0.16 avg300=0.77 total=22413801
+full avg10=0.00 avg60=0.00 avg300=0.00 total=2413530
+----- End output from /proc/pressure/memory -----
+----- Output from /proc/pressure/cpu -----
+some avg10=73.09 avg60=77.60 avg300=73.21 total=673362835
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+----- End output from /proc/pressure/cpu -----
+----- Output from /proc/pressure/io -----
+some avg10=2.02 avg60=3.63 avg300=4.80 total=60653844
+full avg10=0.05 avg60=0.02 avg300=0.01 total=2441694
+----- End output from /proc/pressure/io -----
+
+CPU usage from 257147ms to -22ms ago (2026-12-28 19:02:24.638 to 2026-12-28 19:06:41.807):
+  28% 5209/at.streamdock.app: 18% user + 10% kernel / faults: 109285 minor 81 major
+  23% 385/android.hardware.graphics.composer3-service.ranchu: 0.7% user + 23% kernel / faults: 19 minor
+  20% 398/surfaceflinger: 4.3% user + 16% kernel / faults: 2549 minor 4 major
+  16% 349/android.hardware.media.c2@1.0-service-goldfish: 2.6% user + 13% kernel / faults: 297 minor
+  6.4% 838/com.android.systemui: 3.2% user + 3.1% kernel / faults: 167613 minor 338 major
+  6% 520/system_server: 4.2% user + 1.7% kernel / faults: 125280 minor 75 major
+  1.6% 452/logcat: 0.1% user + 1.5% kernel
+  1.5% 1544/com.google.android.inputmethod.latin: 0.9% user + 0.5% kernel / faults: 42823 minor 22 major
+  1.4% 479/media.swcodec: 1% user + 0.4% kernel / faults: 623 minor 1 major
+  1.2% 345/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 1.2% kernel / faults: 2 minor 1 major
+85% TOTAL: 27% user + 50% kernel + 0.2% iowait + 5.1% irq + 1.2% softirq
+CPU usage from 144ms to 420ms later (2026-12-28 19:06:41.929 to 2026-12-28 19:06:42.205):
+  84% 5209/at.streamdock.app: 23% user + 61% kernel / faults: 34280 minor 5218 major
+    84% 5213/Signal Catcher: 28% user + 56% kernel
+  16% 520/system_server: 4% user + 12% kernel / faults: 352 minor
+    12% 7551/AnrAuxiliaryTas: 0% user + 12% kernel
+  11% 72/kworker/1:2H-kverityd: 0% user + 11% kernel
+  3.6% 57/kworker/0:1H-kverityd: 0% user + 3.6% kernel
+  3.8% 349/android.hardware.media.c2@1.0-service-goldfish: 0% user + 3.8% kernel
+64% TOTAL: 24% user + 35% kernel + 5.5% iowait
+
+    // Injection Failed
+procrank:
+  PID       Vss      Rss      Pss      Uss     Swap    PSwap    USwap  cmdline
+  142  2097488K       0K       0K       0K      36K       1K       0K  /system/bin/sh
+ 1806  2101296K       0K       0K       0K      72K       2K       0K  abb
+                           ------   ------   ------   ------   ------  ------
+                               0K       0K     108K       3K       0K  TOTAL
+
+ZRAM: 0K physical used for 404224K in swap (1900908K total swap)
+ RAM: 2534552K total, 295288K free, 19156K buffers, 917756K cached, 24484K shmem, 181996K slab
+// procrank status was 0
+anr traces:
+// anr traces status was 1
+meminfo:
+Applications Memory Usage (in Kilobytes):
+Uptime: 905657 Realtime: 905657
+
+
+Total RSS by process:
+    298,856K: com.google.android.googlequicksearchbox:search (pid 1847)
+    292,448K: at.streamdock.app (pid 5209 / activities)
+    278,668K: system (pid 520)
+    249,260K: com.android.systemui (pid 838)
+    245,564K: com.google.android.inputmethod.latin (pid 1544)
+    214,108K: com.google.android.gms.persistent (pid 5116)
+    186,996K: com.google.android.gms (pid 5234)
+    148,844K: com.google.android.googlequicksearchbox:interactor (pid 1662)
+    148,032K: com.google.android.gms.unstable (pid 2927)
+    140,968K: com.google.android.apps.nexuslauncher (pid 1097 / activities)
+    138,472K: com.google.android.apps.youtube.music (pid 1762)
+    138,008K: com.android.settings (pid 1053)
+    136,344K: com.google.android.gms.ui (pid 5832)
+    134,336K: com.google.android.as (pid 1649)
+    124,028K: com.android.commands.monkey (pid 7469)
+    119,872K: com.google.android.apps.messaging:rcs (pid 4734)
+    117,316K: com.google.android.settings.intelligence (pid 4852)
+    115,860K: com.android.phone (pid 1052)
+    103,832K: zygote64 (pid 335)
+    101,764K: com.google.android.bluetooth (pid 1028)
+     98,688K: com.android.networkstack.process (pid 987)
+     95,020K: com.google.android.providers.media.module (pid 1620)
+     94,252K: com.android.chrome (pid 2837)
+     92,952K: com.google.android.permissioncontroller (pid 840)
+     90,456K: com.google.android.marvin.talkback (pid 4297)
+     89,028K: android.process.acore (pid 1509)
+     85,688K: com.google.android.cellbroadcastreceiver (pid 5834)
+     83,880K: com.google.android.documentsui (pid 3288)
+     80,264K: com.google.android.projection.gearhead:shared (pid 3853)
+     78,068K: com.google.process.gservices (pid 1684)
+     77,708K: com.android.emulator.multidisplay (pid 1733)
+     75,800K: com.google.android.ext.services (pid 1566)
+     74,424K: com.android.se (pid 1029)
+     74,032K: com.google.android.healthconnect.controller (pid 5837)
+     55,752K: webview_zygote (pid 1000)
+     22,700K: surfaceflinger (pid 398)
+     17,812K: android.hardware.media.c2@1.0-service-goldfish (pid 349)
+     14,616K: mediaserver (pid 467)
+     14,472K: media.swcodec (pid 479)
+     13,632K: audioserver (pid 395)
+      8,800K: keystore2 (pid 159)
+      8,464K: media.extractor (pid 465)
+      8,080K: logd (pid 132)
+      8,068K: adbd (pid 416)
+      7,476K: media.metrics (pid 466)
+      7,020K: android.hardware.graphics.composer3-service.ranchu (pid 385)
+      6,940K: netd (pid 334)
+      6,688K: cameraserver (pid 456)
+      6,340K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 345)
+      5,908K: android.hardware.audio.service (pid 340)
+      4,916K: libgoldfish-rild (pid 478)
+      4,784K: android.hardware.security.keymint-service (pid 161)
+      4,768K: android.hardware.camera.provider.ranchu (pid 342)
+      4,608K: android.hardware.wifi-service (pid 377)
+      4,584K: wpa_supplicant (pid 820)
+      4,488K: android.hardware.neuralnetworks-service-sample-all (pid 350)
+      4,468K: vold (pid 149)
+      4,448K: statsd (pid 333)
+      4,396K: android.hardware.health-service.example (pid 346)
+      4,368K: dumpsys (pid 7568)
+      4,352K: android.system.suspend-service (pid 158)
+      4,328K: android.hardware.neuralnetworks-shim-service-sample (pid 360)
+      4,284K: android.hardware.sensors-service.multihal (pid 373)
+      4,200K: android.hardware.neuralnetworks-service-sample-limited (pid 354)
+      4,196K: lmkd (pid 133)
+      4,144K: android.hardware.bluetooth-service.default (pid 378)
+      4,144K: installd (pid 464)
+      4,136K: init (pid 1)
+      4,120K: android.hardware.vibrator-service.example (pid 392)
+      4,100K: storaged (pid 471)
+      4,096K: wificond (pid 477)
+      4,064K: gpuservice (pid 397)
+      4,036K: android.hardware.power-service.example (pid 389)
+      4,000K: android.hardware.camera.provider@2.7-service-google (pid 343)
+      3,968K: drmserver (pid 432)
+      3,940K: android.hardware.gnss-service.ranchu (pid 979)
+      3,848K: android.hardware.power.stats-service.example (pid 390)
+      3,780K: android.hardware.usb-service.example (pid 376)
+      3,776K: android.hardware.biometrics.fingerprint-service.ranchu (pid 801)
+      3,732K: credstore (pid 396)
+      3,728K: android.hardware.lights-service.example (pid 388)
+      3,708K: android.hardware.biometrics.face-service.example (pid 384)
+      3,652K: android.hardware.cas-service.example (pid 379)
+      3,648K: android.hardware.authsecret-service.example (pid 341)
+      3,632K: gatekeeperd (pid 481)
+      3,596K: prng_seeder (pid 126)
+      3,536K: android.hardware.rebootescrow-service.default (pid 391)
+      3,516K: android.hardware.identity-service.example (pid 386)
+      3,508K: android.hardware.contexthub-service.example (pid 383)
+      3,436K: android.hardware.thermal@2.0-service.mock (pid 374)
+      3,400K: incidentd (pid 463)
+      3,308K: abb (pid 1806)
+      3,196K: android.hardware.drm-service.widevine (pid 394)
+      3,124K: android.hardware.gatekeeper@1.0-service.software (pid 344)
+      3,060K: servicemanager (pid 134)
+      3,048K: logcat (pid 452)
+      3,044K: android.hidl.allocator@1.0-service (pid 339)
+      3,000K: bt_vhci_forwarder (pid 455)
+      2,780K: iptables-restore (pid 351)
+      2,768K: dhcpclient (pid 320)
+      2,752K: hwservicemanager (pid 136)
+      2,748K: mdnsd (pid 428)
+      2,740K: ip6tables-restore (pid 352)
+      2,608K: tombstoned (pid 195)
+      2,572K: qemu-props (pid 146)
+      2,560K: android.hardware.atrace@1.0-service (pid 160)
+      2,532K: traced (pid 448)
+      2,464K: traced_probes (pid 447)
+      2,360K: sh (pid 142)
+      2,244K: ueventd (pid 75)
+      2,180K: init (pid 74)
+
+Total RSS by OOM adjustment:
+    662,148K: Native
+        124,028K: com.android.commands.monkey (pid 7469)
+        103,832K: zygote64 (pid 335)
+         55,752K: webview_zygote (pid 1000)
+         22,700K: surfaceflinger (pid 398)
+         17,812K: android.hardware.media.c2@1.0-service-goldfish (pid 349)
+         14,616K: mediaserver (pid 467)
+         14,472K: media.swcodec (pid 479)
+         13,632K: audioserver (pid 395)
+          8,800K: keystore2 (pid 159)
+          8,464K: media.extractor (pid 465)
+          8,080K: logd (pid 132)
+          8,068K: adbd (pid 416)
+          7,476K: media.metrics (pid 466)
+          7,020K: android.hardware.graphics.composer3-service.ranchu (pid 385)
+          6,940K: netd (pid 334)
+          6,688K: cameraserver (pid 456)
+          6,340K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 345)
+          5,908K: android.hardware.audio.service (pid 340)
+          4,916K: libgoldfish-rild (pid 478)
+          4,784K: android.hardware.security.keymint-service (pid 161)
+          4,768K: android.hardware.camera.provider.ranchu (pid 342)
+          4,608K: android.hardware.wifi-service (pid 377)
+          4,584K: wpa_supplicant (pid 820)
+          4,488K: android.hardware.neuralnetworks-service-sample-all (pid 350)
+          4,468K: vold (pid 149)
+          4,448K: statsd (pid 333)
+          4,396K: android.hardware.health-service.example (pid 346)
+          4,368K: dumpsys (pid 7568)
+          4,352K: android.system.suspend-service (pid 158)
+          4,328K: android.hardware.neuralnetworks-shim-service-sample (pid 360)
+          4,284K: android.hardware.sensors-service.multihal (pid 373)
+          4,200K: android.hardware.neuralnetworks-service-sample-limited (pid 354)
+          4,196K: lmkd (pid 133)
+          4,144K: android.hardware.bluetooth-service.default (pid 378)
+          4,144K: installd (pid 464)
+          4,136K: init (pid 1)
+          4,120K: android.hardware.vibrator-service.example (pid 392)
+          4,100K: storaged (pid 471)
+          4,096K: wificond (pid 477)
+          4,064K: gpuservice (pid 397)
+          4,036K: android.hardware.power-service.example (pid 389)
+          4,000K: android.hardware.camera.provider@2.7-service-google (pid 343)
+          3,968K: drmserver (pid 432)
+          3,940K: android.hardware.gnss-service.ranchu (pid 979)
+          3,848K: android.hardware.power.stats-service.example (pid 390)
+          3,780K: android.hardware.usb-service.example (pid 376)
+          3,776K: android.hardware.biometrics.fingerprint-service.ranchu (pid 801)
+          3,732K: credstore (pid 396)
+          3,728K: android.hardware.lights-service.example (pid 388)
+          3,708K: android.hardware.biometrics.face-service.example (pid 384)
+          3,652K: android.hardware.cas-service.example (pid 379)
+          3,648K: android.hardware.authsecret-service.example (pid 341)
+          3,632K: gatekeeperd (pid 481)
+          3,596K: prng_seeder (pid 126)
+          3,536K: android.hardware.rebootescrow-service.default (pid 391)
+          3,516K: android.hardware.identity-service.example (pid 386)
+          3,508K: android.hardware.contexthub-service.example (pid 383)
+          3,436K: android.hardware.thermal@2.0-service.mock (pid 374)
+          3,400K: incidentd (pid 463)
+          3,308K: abb (pid 1806)
+          3,196K: android.hardware.drm-service.widevine (pid 394)
+          3,124K: android.hardware.gatekeeper@1.0-service.software (pid 344)
+          3,060K: servicemanager (pid 134)
+          3,048K: logcat (pid 452)
+          3,044K: android.hidl.allocator@1.0-service (pid 339)
+          3,000K: bt_vhci_forwarder (pid 455)
+          2,780K: iptables-restore (pid 351)
+          2,768K: dhcpclient (pid 320)
+          2,752K: hwservicemanager (pid 136)
+          2,748K: mdnsd (pid 428)
+          2,740K: ip6tables-restore (pid 352)
+          2,608K: tombstoned (pid 195)
+          2,572K: qemu-props (pid 146)
+          2,560K: android.hardware.atrace@1.0-service (pid 160)
+          2,532K: traced (pid 448)
+          2,464K: traced_probes (pid 447)
+          2,360K: sh (pid 142)
+          2,244K: ueventd (pid 75)
+          2,180K: init (pid 74)
+    278,668K: System
+        278,668K: system (pid 520)
+    615,940K: Persistent
+        249,260K: com.android.systemui (pid 838)
+        115,860K: com.android.phone (pid 1052)
+         98,688K: com.android.networkstack.process (pid 987)
+         77,708K: com.android.emulator.multidisplay (pid 1733)
+         74,424K: com.android.se (pid 1029)
+    196,784K: Persistent Service
+        101,764K: com.google.android.bluetooth (pid 1028)
+         95,020K: com.google.android.providers.media.module (pid 1620)
+    292,448K: Foreground
+        292,448K: at.streamdock.app (pid 5209 / activities)
+  1,199,908K: Visible
+        298,856K: com.google.android.googlequicksearchbox:search (pid 1847)
+        214,108K: com.google.android.gms.persistent (pid 5116)
+        186,996K: com.google.android.gms (pid 5234)
+        148,844K: com.google.android.googlequicksearchbox:interactor (pid 1662)
+        140,968K: com.google.android.apps.nexuslauncher (pid 1097 / activities)
+        134,336K: com.google.android.as (pid 1649)
+         75,800K: com.google.android.ext.services (pid 1566)
+    365,436K: Perceptible
+        245,564K: com.google.android.inputmethod.latin (pid 1544)
+        119,872K: com.google.android.apps.messaging:rcs (pid 4734)
+  1,446,792K: Cached
+        148,032K: com.google.android.gms.unstable (pid 2927)
+        138,472K: com.google.android.apps.youtube.music (pid 1762)
+        138,008K: com.android.settings (pid 1053)
+        136,344K: com.google.android.gms.ui (pid 5832)
+        117,316K: com.google.android.settings.intelligence (pid 4852)
+         94,252K: com.android.chrome (pid 2837)
+         92,952K: com.google.android.permissioncontroller (pid 840)
+         90,456K: com.google.android.marvin.talkback (pid 4297)
+         89,028K: android.process.acore (pid 1509)
+         85,688K: com.google.android.cellbroadcastreceiver (pid 5834)
+         83,880K: com.google.android.documentsui (pid 3288)
+         80,264K: com.google.android.projection.gearhead:shared (pid 3853)
+         78,068K: com.google.process.gservices (pid 1684)
+         74,032K: com.google.android.healthconnect.controller (pid 5837)
+
+Total RSS by category:
+  1,175,708K: .so mmap
+  1,015,452K: .jar mmap
+    690,676K: .art mmap
+    686,280K: .apk mmap
+    387,440K: .oat mmap
+    336,504K: Native
+    261,408K: Dalvik
+    125,036K: Other mmap
+    121,612K: Dalvik Other
+    103,912K: Unknown
+     69,700K: .dex mmap
+     28,108K: Other dev
+     26,648K: Ashmem
+     25,092K: Stack
+      4,548K: .ttf mmap
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total PSS by process:
+    193,657K: at.streamdock.app (pid 5209 / activities)
+    172,702K: system (pid 520)
+    150,512K: com.google.android.googlequicksearchbox:search (pid 1847)
+    135,725K: com.google.android.inputmethod.latin (pid 1544)
+    131,247K: com.android.systemui (pid 838)
+     71,226K: com.google.android.gms.persistent (pid 5116)
+     60,363K: com.google.android.gms.unstable (pid 2927)
+     57,509K: com.google.android.gms (pid 5234)
+     55,147K: com.android.commands.monkey (pid 7469)
+     53,924K: com.google.android.as (pid 1649)
+     48,428K: com.google.android.apps.nexuslauncher (pid 1097 / activities)
+     43,631K: com.google.android.googlequicksearchbox:interactor (pid 1662)
+     43,576K: com.google.android.apps.youtube.music (pid 1762)
+     42,235K: com.android.settings (pid 1053)
+     41,042K: com.google.android.apps.messaging:rcs (pid 4734)
+     36,994K: com.google.android.settings.intelligence (pid 4852)
+     25,570K: com.google.android.gms.ui (pid 5832)
+     23,874K: com.android.phone (pid 1052)
+     23,573K: surfaceflinger (pid 398)
+     20,576K: com.google.android.bluetooth (pid 1028)
+     18,257K: com.google.android.marvin.talkback (pid 4297)
+     17,403K: com.google.android.cellbroadcastreceiver (pid 5834)
+     17,206K: com.google.android.providers.media.module (pid 1620)
+     16,890K: com.google.android.permissioncontroller (pid 840)
+     16,878K: com.android.chrome (pid 2837)
+     15,344K: com.android.networkstack.process (pid 987)
+     15,103K: android.hardware.graphics.composer3-service.ranchu (pid 385)
+     13,579K: media.swcodec (pid 479)
+     13,287K: android.hardware.media.c2@1.0-service-goldfish (pid 349)
+     11,973K: android.process.acore (pid 1509)
+     11,008K: com.google.android.documentsui (pid 3288)
+      9,760K: com.android.emulator.multidisplay (pid 1733)
+      9,684K: com.google.android.healthconnect.controller (pid 5837)
+      9,678K: audioserver (pid 395)
+      9,559K: com.google.process.gservices (pid 1684)
+      8,640K: com.google.android.projection.gearhead:shared (pid 3853)
+      8,308K: com.google.android.ext.services (pid 1566)
+      7,613K: com.android.se (pid 1029)
+      7,562K: zygote64 (pid 335)
+      7,292K: mediaserver (pid 467)
+      5,790K: logd (pid 132)
+      5,749K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 345)
+      5,321K: adbd (pid 416)
+      5,300K: media.extractor (pid 465)
+      4,935K: webview_zygote (pid 1000)
+      4,764K: cameraserver (pid 456)
+      4,586K: keystore2 (pid 159)
+      4,544K: media.metrics (pid 466)
+      4,327K: init (pid 1)
+      4,054K: netd (pid 334)
+      3,559K: android.hardware.audio.service (pid 340)
+      2,874K: libgoldfish-rild (pid 478)
+      2,353K: android.hardware.security.keymint-service (pid 161)
+      2,314K: statsd (pid 333)
+      2,287K: vold (pid 149)
+      2,128K: android.hardware.camera.provider@2.7-service-google (pid 343)
+      1,938K: installd (pid 464)
+      1,840K: prng_seeder (pid 126)
+      1,814K: ueventd (pid 75)
+      1,797K: android.hardware.camera.provider.ranchu (pid 342)
+      1,756K: wpa_supplicant (pid 820)
+      1,669K: gpuservice (pid 397)
+      1,612K: wificond (pid 477)
+      1,574K: init (pid 74)
+      1,482K: android.hardware.neuralnetworks-service-sample-all (pid 350)
+      1,467K: android.hardware.wifi-service (pid 377)
+      1,452K: drmserver (pid 432)
+      1,448K: android.system.suspend-service (pid 158)
+      1,418K: android.hardware.neuralnetworks-shim-service-sample (pid 360)
+      1,411K: servicemanager (pid 134)
+      1,368K: credstore (pid 396)
+      1,349K: android.hardware.sensors-service.multihal (pid 373)
+      1,328K: android.hardware.drm-service.widevine (pid 394)
+      1,292K: android.hardware.neuralnetworks-service-sample-limited (pid 354)
+      1,288K: hwservicemanager (pid 136)
+      1,226K: storaged (pid 471)
+      1,107K: ip6tables-restore (pid 352)
+      1,102K: android.hardware.health-service.example (pid 346)
+      1,092K: lmkd (pid 133)
+      1,069K: android.hardware.bluetooth-service.default (pid 378)
+      1,063K: dumpsys (pid 7568)
+      1,056K: android.hardware.gnss-service.ranchu (pid 979)
+      1,054K: incidentd (pid 463)
+      1,053K: gatekeeperd (pid 481)
+      1,044K: iptables-restore (pid 351)
+        965K: android.hardware.power-service.example (pid 389)
+        961K: android.hardware.biometrics.fingerprint-service.ranchu (pid 801)
+        959K: mdnsd (pid 428)
+        945K: android.hardware.vibrator-service.example (pid 392)
+        929K: android.hardware.biometrics.face-service.example (pid 384)
+        924K: android.hardware.power.stats-service.example (pid 390)
+        918K: android.hardware.atrace@1.0-service (pid 160)
+        914K: android.hardware.usb-service.example (pid 376)
+        908K: android.hardware.identity-service.example (pid 386)
+        907K: logcat (pid 452)
+        904K: android.hardware.thermal@2.0-service.mock (pid 374)
+        889K: android.hardware.gatekeeper@1.0-service.software (pid 344)
+        884K: traced_probes (pid 447)
+        871K: traced (pid 448)
+        864K: android.hardware.cas-service.example (pid 379)
+        863K: abb (pid 1806)
+        838K: sh (pid 142)
+        822K: android.hardware.contexthub-service.example (pid 383)
+        821K: android.hardware.authsecret-service.example (pid 341)
+        818K: android.hardware.lights-service.example (pid 388)
+        816K: android.hardware.rebootescrow-service.default (pid 391)
+        781K: qemu-props (pid 146)
+        764K: android.hidl.allocator@1.0-service (pid 339)
+        764K: tombstoned (pid 195)
+        662K: bt_vhci_forwarder (pid 455)
+        619K: dhcpclient (pid 320)
+
+Total PSS by OOM adjustment:
+    272,585K: Native
+         55,147K: com.android.commands.monkey (pid 7469)
+         23,573K: surfaceflinger (pid 398)
+         15,103K: android.hardware.graphics.composer3-service.ranchu (pid 385)
+         13,579K: media.swcodec (pid 479)
+         13,287K: android.hardware.media.c2@1.0-service-goldfish (pid 349)
+          9,678K: audioserver (pid 395)
+          7,562K: zygote64 (pid 335)
+          7,292K: mediaserver (pid 467)
+          5,790K: logd (pid 132)
+          5,749K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 345)
+          5,321K: adbd (pid 416)
+          5,300K: media.extractor (pid 465)
+          4,935K: webview_zygote (pid 1000)
+          4,764K: cameraserver (pid 456)
+          4,586K: keystore2 (pid 159)
+          4,544K: media.metrics (pid 466)
+          4,327K: init (pid 1)
+          4,054K: netd (pid 334)
+          3,559K: android.hardware.audio.service (pid 340)
+          2,874K: libgoldfish-rild (pid 478)
+          2,353K: android.hardware.security.keymint-service (pid 161)
+          2,314K: statsd (pid 333)
+          2,287K: vold (pid 149)
+          2,128K: android.hardware.camera.provider@2.7-service-google (pid 343)
+          1,938K: installd (pid 464)
+          1,840K: prng_seeder (pid 126)
+          1,814K: ueventd (pid 75)
+          1,797K: android.hardware.camera.provider.ranchu (pid 342)
+          1,756K: wpa_supplicant (pid 820)
+          1,669K: gpuservice (pid 397)
+          1,612K: wificond (pid 477)
+          1,574K: init (pid 74)
+          1,482K: android.hardware.neuralnetworks-service-sample-all (pid 350)
+          1,467K: android.hardware.wifi-service (pid 377)
+          1,452K: drmserver (pid 432)
+          1,448K: android.system.suspend-service (pid 158)
+          1,418K: android.hardware.neuralnetworks-shim-service-sample (pid 360)
+          1,411K: servicemanager (pid 134)
+          1,368K: credstore (pid 396)
+          1,349K: android.hardware.sensors-service.multihal (pid 373)
+          1,328K: android.hardware.drm-service.widevine (pid 394)
+          1,292K: android.hardware.neuralnetworks-service-sample-limited (pid 354)
+          1,288K: hwservicemanager (pid 136)
+          1,226K: storaged (pid 471)
+          1,107K: ip6tables-restore (pid 352)
+          1,102K: android.hardware.health-service.example (pid 346)
+          1,092K: lmkd (pid 133)
+          1,069K: android.hardware.bluetooth-service.default (pid 378)
+          1,063K: dumpsys (pid 7568)
+          1,056K: android.hardware.gnss-service.ranchu (pid 979)
+          1,054K: incidentd (pid 463)
+          1,053K: gatekeeperd (pid 481)
+          1,044K: iptables-restore (pid 351)
+            965K: android.hardware.power-service.example (pid 389)
+            961K: android.hardware.biometrics.fingerprint-service.ranchu (pid 801)
+            959K: mdnsd (pid 428)
+            945K: android.hardware.vibrator-service.example (pid 392)
+            929K: android.hardware.biometrics.face-service.example (pid 384)
+            924K: android.hardware.power.stats-service.example (pid 390)
+            918K: android.hardware.atrace@1.0-service (pid 160)
+            914K: android.hardware.usb-service.example (pid 376)
+            908K: android.hardware.identity-service.example (pid 386)
+            907K: logcat (pid 452)
+            904K: android.hardware.thermal@2.0-service.mock (pid 374)
+            889K: android.hardware.gatekeeper@1.0-service.software (pid 344)
+            884K: traced_probes (pid 447)
+            871K: traced (pid 448)
+            864K: android.hardware.cas-service.example (pid 379)
+            863K: abb (pid 1806)
+            838K: sh (pid 142)
+            822K: android.hardware.contexthub-service.example (pid 383)
+            821K: android.hardware.authsecret-service.example (pid 341)
+            818K: android.hardware.lights-service.example (pid 388)
+            816K: android.hardware.rebootescrow-service.default (pid 391)
+            781K: qemu-props (pid 146)
+            764K: android.hidl.allocator@1.0-service (pid 339)
+            764K: tombstoned (pid 195)
+            662K: bt_vhci_forwarder (pid 455)
+            619K: dhcpclient (pid 320)
+    172,702K: System
+        172,702K: system (pid 520)
+    187,838K: Persistent
+        131,247K: com.android.systemui (pid 838)
+         23,874K: com.android.phone (pid 1052)
+         15,344K: com.android.networkstack.process (pid 987)
+          9,760K: com.android.emulator.multidisplay (pid 1733)
+          7,613K: com.android.se (pid 1029)
+     37,782K: Persistent Service
+         20,576K: com.google.android.bluetooth (pid 1028)
+         17,206K: com.google.android.providers.media.module (pid 1620)
+    193,657K: Foreground
+        193,657K: at.streamdock.app (pid 5209 / activities)
+    433,538K: Visible
+        150,512K: com.google.android.googlequicksearchbox:search (pid 1847)
+         71,226K: com.google.android.gms.persistent (pid 5116)
+         57,509K: com.google.android.gms (pid 5234)
+         53,924K: com.google.android.as (pid 1649)
+         48,428K: com.google.android.apps.nexuslauncher (pid 1097 / activities)
+         43,631K: com.google.android.googlequicksearchbox:interactor (pid 1662)
+          8,308K: com.google.android.ext.services (pid 1566)
+    176,767K: Perceptible
+        135,725K: com.google.android.inputmethod.latin (pid 1544)
+         41,042K: com.google.android.apps.messaging:rcs (pid 4734)
+    329,030K: Cached
+         60,363K: com.google.android.gms.unstable (pid 2927)
+         43,576K: com.google.android.apps.youtube.music (pid 1762)
+         42,235K: com.android.settings (pid 1053)
+         36,994K: com.google.android.settings.intelligence (pid 4852)
+         25,570K: com.google.android.gms.ui (pid 5832)
+         18,257K: com.google.android.marvin.talkback (pid 4297)
+         17,403K: com.google.android.cellbroadcastreceiver (pid 5834)
+         16,890K: com.google.android.permissioncontroller (pid 840)
+         16,878K: com.android.chrome (pid 2837)
+         11,973K: android.process.acore (pid 1509)
+         11,008K: com.google.android.documentsui (pid 3288)
+          9,684K: com.google.android.healthconnect.controller (pid 5837)
+          9,559K: com.google.process.gservices (pid 1684)
+          8,640K: com.google.android.projection.gearhead:shared (pid 3853)
+
+Total PSS by category:
+    343,142K: .apk mmap
+    292,993K: Native
+    231,556K: Dalvik
+    102,848K: .so mmap
+     92,938K: Dalvik Other
+     91,568K: Unknown
+     69,994K: .jar mmap
+     69,850K: .art mmap
+     37,320K: Other mmap
+     32,671K: .dex mmap
+     24,820K: Stack
+     15,121K: .oat mmap
+      4,129K: Ashmem
+      1,740K: .ttf mmap
+      1,364K: Other dev
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total RAM: 2,534,552K (status normal)
+ Free RAM:   979,794K (  329,030K cached pss +   391,488K cached kernel +   259,276K free)
+DMA-BUF:    36,928K (    6,176K mapped +    30,752K unmapped)
+DMA-BUF Heaps:    36,928K
+      GPU:         0K
+ Used RAM: 1,767,189K (1,481,045K used pss +   286,144K kernel)
+ Lost RAM:    51,762K
+     ZRAM:   127,652K physical used for   404,224K in swap (1,900,908K total swap)
+   Tuning: 192 (large 576), oom   322,560K, restore limit   107,520K (high-end-gfx)
+** Monkey aborted due to error.
+Events injected: 726
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=133310ms (0ms mobile, 0ms wifi, 133310ms not connected)
-// Monkey finished
+// meminfo status was 0
+:Dropped: keys=2 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=78647ms (0ms mobile, 0ms wifi, 78647ms not connected)
+** System appears to have crashed at event 726 of 2200 using seed 31676

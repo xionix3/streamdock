@@ -1,40 +1,40 @@
-    //[calendar_time:2026-12-28 16:19:42.179  system_uptime:426632]
+    //[calendar_time:2026-12-28 18:57:27.101  system_uptime:415443]
     // Sending event #1400
-    //[calendar_time:2026-12-28 16:19:42.290  system_uptime:426742]
+    //[calendar_time:2026-12-28 18:57:27.211  system_uptime:415553]
     // Sending event #1400
-    //[calendar_time:2026-12-28 16:19:48.849  system_uptime:433301]
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 18:57:33.356  system_uptime:421698]
     // Sending event #1500
-    //[calendar_time:2026-12-28 16:19:48.961  system_uptime:433413]
+    //[calendar_time:2026-12-28 18:57:33.467  system_uptime:421809]
     // Sending event #1500
-    //[calendar_time:2026-12-28 16:19:54.828  system_uptime:439280]
+    //[calendar_time:2026-12-28 18:57:39.617  system_uptime:427959]
     // Sending event #1600
-    //[calendar_time:2026-12-28 16:19:54.972  system_uptime:439424]
+    //[calendar_time:2026-12-28 18:57:39.728  system_uptime:428069]
     // Sending event #1600
-    //[calendar_time:2026-12-28 16:20:02.356  system_uptime:446808]
+    //[calendar_time:2026-12-28 18:57:45.901  system_uptime:434243]
     // Sending event #1700
-    //[calendar_time:2026-12-28 16:20:02.470  system_uptime:446923]
+    //[calendar_time:2026-12-28 18:57:46.012  system_uptime:434354]
     // Sending event #1700
-    //[calendar_time:2026-12-28 16:20:09.432  system_uptime:453885]
+    //[calendar_time:2026-12-28 18:57:52.484  system_uptime:440826]
     // Sending event #1800
-    //[calendar_time:2026-12-28 16:20:09.544  system_uptime:453996]
+    //[calendar_time:2026-12-28 18:57:52.596  system_uptime:440938]
     // Sending event #1800
-    //[calendar_time:2026-12-28 16:20:16.156  system_uptime:460608]
+    //[calendar_time:2026-12-28 18:57:58.989  system_uptime:447331]
     // Sending event #1900
-    //[calendar_time:2026-12-28 16:20:16.267  system_uptime:460719]
+    //[calendar_time:2026-12-28 18:57:59.100  system_uptime:447441]
     // Sending event #1900
-    //[calendar_time:2026-12-28 16:20:22.871  system_uptime:467323]
+    //[calendar_time:2026-12-28 18:58:05.248  system_uptime:453590]
     // Sending event #2000
-    //[calendar_time:2026-12-28 16:20:22.981  system_uptime:467434]
+    //[calendar_time:2026-12-28 18:58:05.361  system_uptime:453702]
     // Sending event #2000
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 16:20:31.596  system_uptime:476048]
+    //[calendar_time:2026-12-28 18:58:12.216  system_uptime:460558]
     // Sending event #2100
     // Rejecting start of Intent { cmp=com.google.android.tv/com.android.tv.dvr.ui.browse.DvrBrowseActivity } in package com.google.android.tv
     // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.results.activity.keyboard.KeyboardSearchActivity } in package com.google.android.katniss
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=149996ms (0ms mobile, 0ms wifi, 149996ms not connected)
+## Network stats: elapsed time=132415ms (0ms mobile, 0ms wifi, 132415ms not connected)
 // Monkey finished

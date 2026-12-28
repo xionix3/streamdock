@@ -1,14 +1,21 @@
 Gerät: sdk_gphone_x86_64 · Android 11 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 72 · Speicher: 123953 kB
+       Fenster: 2 · Ansichten: 71 · Speicher: 121593 kB
 OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 71 · Speicher: 127852 kB
+       Fenster: 2 · Ansichten: 76 · Speicher: 130782 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 82 · Speicher: 132264 kB
-OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 82 · Speicher: 139812 kB
+       Fenster: 1 · Ansichten: 50 · Speicher: 130374 kB
+FEHLER 4 (SERIES, Unsinn): reagiert nicht mehr nach 1881 Eingaben
+// NOT RESPONDING: at.streamdock.app (pid 5664)
+ANR in at.streamdock.app (at.streamdock.app/.MainActivity)
+PID: 5664
+Reason: Input dispatching timed out (e706685 at.streamdock.app/at.streamdock.app.MainActivity (server) is not responding. Waited 5002ms for KeyEvent(deviceId=-1, source=0x00000101, displayId=-1, action=UP, flags=0x00000008, keyCode=22, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000)
+Parent: at.streamdock.app/.MainActivity
+Load: 8.99 / 9.46 / 6.37
+----- Output from /proc/pressure/memory -----
+       Fenster: 2 · Ansichten: 92 · Speicher: 136817 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 9 · Speicher: 120831 kB
+       Fenster: 2 · Ansichten: 71 · Speicher: 138574 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 9 · Speicher: 122246 kB
-== Ergebnis: OK
+       Fenster: 2 · Ansichten: 71 · Speicher: 135424 kB
+== Ergebnis: FEHLER

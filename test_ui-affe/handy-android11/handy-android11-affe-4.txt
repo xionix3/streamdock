@@ -1,40 +1,1860 @@
-:Sending Touch (ACTION_DOWN): 0:(89.0,445.0)
-:Sending Touch (ACTION_UP): 0:(149.9339,475.44162)
-:Sending Touch (ACTION_DOWN): 0:(1725.0,1014.0)
-:Sending Touch (ACTION_UP): 0:(1710.2007,1012.15326)
-:Sending Touch (ACTION_DOWN): 0:(1282.0,199.0)
-:Sending Touch (ACTION_UP): 0:(1239.4124,194.69865)
-:Sending Touch (ACTION_DOWN): 0:(122.0,1076.0)
-:Sending Touch (ACTION_UP): 0:(67.93514,1080.0)
-:Sending Touch (ACTION_DOWN): 0:(1941.0,653.0)
+  bash arg: -p
+  bash arg: at.streamdock.app
+  bash arg: -s
+  bash arg: 31676
+  bash arg: --throttle
+  bash arg: 110
+  bash arg: --pct-touch
+  bash arg: 50
+  bash arg: --pct-motion
+  bash arg: 20
+  bash arg: --pct-trackball
+  bash arg: 0
+  bash arg: --pct-nav
+  bash arg: 8
+  bash arg: --pct-majornav
+  bash arg: 17
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 1
+  bash arg: --pct-anyevent
+  bash arg: 4
+  bash arg: -v
+  bash arg: 2200
+args: [-p, at.streamdock.app, -s, 31676, --throttle, 110, --pct-touch, 50, --pct-motion, 20, --pct-trackball, 0, --pct-nav, 8, --pct-majornav, 17, --pct-syskeys, 0, --pct-appswitch, 1, --pct-anyevent, 4, -v, 2200]
+ arg: "-p"
+ arg: "at.streamdock.app"
+ arg: "-s"
+ arg: "31676"
+ arg: "--throttle"
+ arg: "110"
+ arg: "--pct-touch"
+ arg: "50"
+ arg: "--pct-motion"
+ arg: "20"
+ arg: "--pct-trackball"
+ arg: "0"
+ arg: "--pct-nav"
+ arg: "8"
+ arg: "--pct-majornav"
+ arg: "17"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "1"
+ arg: "--pct-anyevent"
+ arg: "4"
+ arg: "-v"
+ arg: "2200"
+data="at.streamdock.app"
+data="31676"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="110"
+data="110"
+arg="--pct-touch" mCurArgData="null" mNextArg=7 argwas="--pct-touch" nextarg="50"
+data="50"
+arg="--pct-motion" mCurArgData="null" mNextArg=9 argwas="--pct-motion" nextarg="20"
+data="20"
+arg="--pct-trackball" mCurArgData="null" mNextArg=11 argwas="--pct-trackball" nextarg="0"
+data="0"
+arg="--pct-nav" mCurArgData="null" mNextArg=13 argwas="--pct-nav" nextarg="8"
+data="8"
+arg="--pct-majornav" mCurArgData="null" mNextArg=15 argwas="--pct-majornav" nextarg="17"
+data="17"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=17 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=19 argwas="--pct-appswitch" nextarg="1"
+data="1"
+arg="--pct-anyevent" mCurArgData="null" mNextArg=21 argwas="--pct-anyevent" nextarg="4"
+data="4"
+:Monkey: seed=31676 count=2200
+:AllowPackage: at.streamdock.app
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 50.0%
+//   1: 20.0%
+//   2: 0.0%
+//   3: -0.0%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 8.0%
+//   7: 17.0%
+//   8: -0.0%
+//   9: 1.0%
+//   10: 0.0%
+//   11: 4.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(171.0,1823.0)
+:Sending Touch (ACTION_UP): 0:(126.18846,1763.9031)
+:Sending Touch (ACTION_DOWN): 0:(963.0,2114.0)
+:Sending Touch (ACTION_UP): 0:(963.3232,2132.0686)
+:Sending Touch (ACTION_DOWN): 0:(200.0,629.0)
     // Injection Failed
-:Sending Touch (ACTION_UP): 0:(1937.1699,653.8712)
     // Injection Failed
-:Sending Touch (ACTION_DOWN): 0:(814.0,195.0)
-:Sending Touch (ACTION_UP): 0:(815.0269,192.40643)
-:Sending Touch (ACTION_DOWN): 0:(547.0,120.0)
-:Sending Touch (ACTION_UP): 0:(529.6095,113.765366)
-:Sending Touch (ACTION_DOWN): 0:(200.0,1053.0)
-:Sending Touch (ACTION_UP): 0:(193.66853,1065.2521)
-:Sending Touch (ACTION_DOWN): 0:(334.0,1059.0)
-:Sending Touch (ACTION_UP): 0:(315.4019,1058.042)
-:Sending Touch (ACTION_DOWN): 0:(1760.0,614.0)
-:Sending Touch (ACTION_UP): 0:(1755.6473,617.12244)
-:Sending Touch (ACTION_DOWN): 0:(227.0,671.0)
-:Sending Touch (ACTION_UP): 0:(223.00455,671.3918)
-:Sending Touch (ACTION_DOWN): 0:(1921.0,424.0)
-:Sending Touch (ACTION_UP): 0:(1932.9941,467.29303)
-:Sending Touch (ACTION_DOWN): 0:(714.0,228.0)
-:Sending Touch (ACTION_UP): 0:(710.2314,227.48267)
-:Sending Touch (ACTION_DOWN): 0:(411.0,869.0)
-:Sending Touch (ACTION_UP): 0:(456.30917,955.86487)
-:Sending Touch (ACTION_DOWN): 0:(387.0,0.0)
-:Sending Touch (ACTION_UP): 0:(387.48468,0.0)
-:Sending Touch (ACTION_DOWN): 0:(1951.0,373.0)
-:Sending Touch (ACTION_UP): 0:(1954.7216,393.20596)
-:Sending Touch (ACTION_DOWN): 0:(1896.0,892.0)
-Events injected: 2200
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(223.84976,599.5878)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(758.0,756.0)
+:Sending Touch (ACTION_UP): 0:(755.77423,757.2688)
+:Sending Touch (ACTION_DOWN): 0:(1036.0,1023.0)
+:Sending Touch (ACTION_UP): 0:(1002.23193,1017.3668)
+:Sending Touch (ACTION_DOWN): 0:(157.0,985.0)
+:Sending Touch (ACTION_UP): 0:(165.45723,985.1831)
+:Sending Touch (ACTION_DOWN): 0:(925.0,1977.0)
+:Sending Touch (ACTION_UP): 0:(929.9963,1994.0164)
+:Sending Touch (ACTION_DOWN): 0:(152.0,917.0)
+:Sending Touch (ACTION_UP): 0:(143.3867,847.38776)
+:Sending Touch (ACTION_DOWN): 0:(578.0,1029.0)
+:Sending Touch (ACTION_UP): 0:(560.98065,1039.036)
+:Sending Touch (ACTION_DOWN): 0:(306.0,79.0)
+:Sending Touch (ACTION_UP): 0:(289.19666,93.069885)
+:Sending Touch (ACTION_DOWN): 0:(883.0,1450.0)
+:Sending Touch (ACTION_UP): 0:(869.7871,1450.3485)
+:Sending Touch (ACTION_DOWN): 0:(192.0,916.0)
+:Sending Touch (ACTION_UP): 0:(176.20612,883.39325)
+:Sending Touch (ACTION_DOWN): 0:(173.0,1994.0)
+:Sending Touch (ACTION_UP): 0:(180.04204,2017.4202)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(225.0,841.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(222.873,843.71173)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1706.0,134.0)
+:Sending Touch (ACTION_UP): 0:(1797.7377,107.56699)
+:Sending Touch (ACTION_DOWN): 0:(1158.0,45.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1173.4214,110.732315)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(896.0,517.0)
+:Sending Touch (ACTION_UP): 0:(884.14404,514.23596)
+:Sending Touch (ACTION_DOWN): 0:(9.0,655.0)
+:Sending Touch (ACTION_UP): 0:(9.381177,657.36414)
+:Sending Touch (ACTION_DOWN): 0:(2032.0,835.0)
+:Sending Touch (ACTION_UP): 0:(2029.5685,840.64557)
+    //[calendar_time:2026-12-28 19:04:53.554  system_uptime:779115]
+    // Sending event #100
+    //[calendar_time:2026-12-28 19:04:53.678  system_uptime:779231]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(1095.0,870.0)
+:Sending Touch (ACTION_UP): 0:(1105.6704,881.21216)
+:Sending Touch (ACTION_DOWN): 0:(1179.0,494.0)
+:Sending Touch (ACTION_UP): 0:(1104.0789,620.7426)
+:Sending Touch (ACTION_DOWN): 0:(650.0,346.0)
+:Sending Touch (ACTION_UP): 0:(685.1009,369.3939)
+:Sending Touch (ACTION_DOWN): 0:(965.0,538.0)
+:Sending Touch (ACTION_UP): 0:(964.2121,539.17145)
+:Sending Touch (ACTION_DOWN): 0:(561.0,778.0)
+:Sending Touch (ACTION_UP): 0:(566.9328,762.02454)
+:Sending Touch (ACTION_DOWN): 0:(1622.0,337.0)
+:Sending Touch (ACTION_UP): 0:(1617.2935,337.06436)
+:Sending Touch (ACTION_DOWN): 0:(689.0,853.0)
+:Sending Touch (ACTION_UP): 0:(688.15784,843.644)
+:Sending Touch (ACTION_DOWN): 0:(2008.0,499.0)
+:Sending Touch (ACTION_UP): 0:(2019.5482,490.48444)
+:Sending Touch (ACTION_DOWN): 0:(1050.0,582.0)
+:Sending Touch (ACTION_UP): 0:(1048.2004,584.79126)
+:Sending Touch (ACTION_DOWN): 0:(1433.0,207.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1436.3945,210.00648)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(943.0,389.0)
+:Sending Touch (ACTION_UP): 0:(974.38715,448.10303)
+:Sending Touch (ACTION_DOWN): 0:(235.0,121.0)
+:Sending Touch (ACTION_UP): 0:(238.8822,126.77036)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(1268.0,119.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1261.7812,125.6958)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(780.0,52.0)
+:Sending Touch (ACTION_UP): 0:(781.5999,56.79783)
+:Sending Touch (ACTION_DOWN): 0:(463.0,1842.0)
+:Sending Touch (ACTION_UP): 0:(468.0441,1849.878)
+:Sending Touch (ACTION_DOWN): 0:(965.0,1141.0)
+:Sending Touch (ACTION_UP): 0:(866.55835,1231.1167)
+:Sending Touch (ACTION_DOWN): 0:(878.0,1972.0)
+:Sending Touch (ACTION_UP): 0:(864.2604,1985.911)
+:Sending Touch (ACTION_DOWN): 0:(179.0,464.0)
+:Sending Touch (ACTION_UP): 0:(159.64922,456.2907)
+:Sending Touch (ACTION_DOWN): 0:(964.0,4.0)
+:Sending Touch (ACTION_UP): 0:(922.4465,0.0)
+:Sending Touch (ACTION_DOWN): 0:(710.0,146.0)
+:Sending Touch (ACTION_UP): 0:(709.9091,145.67958)
+:Sending Touch (ACTION_DOWN): 0:(462.0,1952.0)
+:Sending Touch (ACTION_UP): 0:(458.38336,1952.7605)
+:Sending Touch (ACTION_DOWN): 0:(1064.0,1517.0)
+:Sending Touch (ACTION_UP): 0:(1071.6898,1516.9033)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(940.0,1685.0)
+:Sending Touch (ACTION_UP): 0:(939.08374,1677.5641)
+:Sending Touch (ACTION_DOWN): 0:(304.0,1295.0)
+:Sending Touch (ACTION_UP): 0:(302.11984,1279.0612)
+:Sending Touch (ACTION_DOWN): 0:(244.0,1039.0)
+    //[calendar_time:2026-12-28 19:05:02.262  system_uptime:787815]
+    // Sending event #200
+:Sending Touch (ACTION_UP): 0:(210.43845,1011.72815)
+:Sending Touch (ACTION_DOWN): 0:(1016.0,1821.0)
+:Sending Touch (ACTION_UP): 0:(1012.34204,1824.0577)
+:Sending Touch (ACTION_DOWN): 0:(441.0,67.0)
+:Sending Touch (ACTION_UP): 0:(423.98117,75.01268)
+:Sending Touch (ACTION_DOWN): 0:(911.0,1969.0)
+:Sending Touch (ACTION_UP): 0:(921.7382,1969.5973)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(190.0,2243.0)
+:Sending Touch (ACTION_UP): 0:(204.91772,2227.8657)
+:Sending Touch (ACTION_DOWN): 0:(1027.0,1613.0)
+:Sending Touch (ACTION_UP): 0:(1024.9718,1617.2201)
+:Sending Touch (ACTION_DOWN): 0:(460.0,411.0)
+:Sending Touch (ACTION_UP): 0:(464.99728,411.05893)
+:Sending Touch (ACTION_DOWN): 0:(372.0,1775.0)
+:Sending Touch (ACTION_UP): 0:(368.5135,1756.547)
+:Sending Touch (ACTION_DOWN): 0:(500.0,1053.0)
+:Sending Touch (ACTION_UP): 0:(497.32578,1051.3625)
+:Sending Touch (ACTION_DOWN): 0:(588.0,1128.0)
+:Sending Touch (ACTION_UP): 0:(578.2155,1114.5099)
+:Sending Touch (ACTION_DOWN): 0:(65.0,694.0)
+:Sending Touch (ACTION_UP): 0:(69.20556,685.34753)
+:Sending Touch (ACTION_DOWN): 0:(373.0,2026.0)
+:Sending Touch (ACTION_UP): 0:(373.91812,2026.968)
+:Sending Touch (ACTION_DOWN): 0:(692.0,25.0)
+:Sending Touch (ACTION_UP): 0:(668.66614,46.409435)
+:Sending Touch (ACTION_DOWN): 0:(684.0,1580.0)
+:Sending Touch (ACTION_UP): 0:(688.43823,1593.8859)
+:Sending Touch (ACTION_DOWN): 0:(85.0,1400.0)
+:Sending Touch (ACTION_UP): 0:(82.17715,1393.8849)
+:Sending Touch (ACTION_DOWN): 0:(216.0,3.0)
+:Sending Touch (ACTION_UP): 0:(217.7605,0.0)
+:Sending Touch (ACTION_DOWN): 0:(864.0,132.0)
+:Sending Touch (ACTION_UP): 0:(741.1796,183.00038)
+:Sending Touch (ACTION_DOWN): 0:(24.0,1664.0)
+:Sending Touch (ACTION_UP): 0:(24.936829,1675.6226)
+:Sending Touch (ACTION_DOWN): 0:(1018.0,242.0)
+:Sending Touch (ACTION_UP): 0:(1001.67255,239.43867)
+    // Rejecting start of Intent { act=android.settings.WIRELESS_SETTINGS cmp=com.android.settings/.Settings$NetworkDashboardActivity } in package com.android.settings
+:Sending Touch (ACTION_DOWN): 0:(529.0,154.0)
+:Sending Touch (ACTION_UP): 0:(501.24042,143.85843)
+:Sending Touch (ACTION_DOWN): 0:(299.0,1862.0)
+:Sending Touch (ACTION_UP): 0:(278.87753,1869.8456)
+:Sending Touch (ACTION_DOWN): 0:(902.0,458.0)
+:Sending Touch (ACTION_UP): 0:(937.98157,443.16025)
+:Sending Touch (ACTION_DOWN): 0:(248.0,1176.0)
+:Sending Touch (ACTION_UP): 0:(252.56084,1183.4208)
+:Sending Touch (ACTION_DOWN): 0:(267.0,1415.0)
+    //[calendar_time:2026-12-28 19:05:09.177  system_uptime:794731]
+    // Sending event #300
+:Sending Touch (ACTION_UP): 0:(240.77519,1452.1941)
+:Sending Touch (ACTION_DOWN): 0:(179.0,1194.0)
+:Sending Touch (ACTION_UP): 0:(179.70163,1180.2966)
+:Sending Touch (ACTION_DOWN): 0:(508.0,111.0)
+:Sending Touch (ACTION_UP): 0:(508.88733,111.09879)
+    // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.BrightnessDialog } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(348.0,943.0)
+:Sending Touch (ACTION_UP): 0:(266.81415,1000.883)
+:Sending Touch (ACTION_DOWN): 0:(886.0,622.0)
+:Sending Touch (ACTION_UP): 0:(868.3751,629.89844)
+:Sending Touch (ACTION_DOWN): 0:(489.0,1452.0)
+:Sending Touch (ACTION_UP): 0:(492.49072,1450.7932)
+:Sending Touch (ACTION_DOWN): 0:(584.0,1996.0)
+:Sending Touch (ACTION_UP): 0:(583.3427,2006.962)
+:Sending Touch (ACTION_DOWN): 0:(624.0,1999.0)
+:Sending Touch (ACTION_UP): 0:(626.4945,1989.1901)
+:Sending Touch (ACTION_DOWN): 0:(157.0,2267.0)
+:Sending Touch (ACTION_UP): 0:(158.90697,2273.19)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(931.0,1909.0)
+:Sending Touch (ACTION_UP): 0:(867.4637,1905.6832)
+:Sending Touch (ACTION_DOWN): 0:(1005.0,518.0)
+:Sending Touch (ACTION_UP): 0:(1005.3012,515.95636)
+:Sending Touch (ACTION_DOWN): 0:(432.0,1911.0)
+:Sending Touch (ACTION_UP): 0:(441.84738,1915.9816)
+:Sending Touch (ACTION_DOWN): 0:(641.0,911.0)
+:Sending Touch (ACTION_UP): 0:(646.06757,914.0473)
+:Sending Touch (ACTION_DOWN): 0:(443.0,824.0)
+:Sending Touch (ACTION_UP): 0:(441.0367,822.7269)
+:Sending Touch (ACTION_DOWN): 0:(593.0,2096.0)
+:Sending Touch (ACTION_UP): 0:(596.0136,2095.2842)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(726.0,1055.0)
+:Sending Touch (ACTION_UP): 0:(724.8796,1056.2573)
+:Sending Touch (ACTION_DOWN): 0:(190.0,693.0)
+:Sending Touch (ACTION_UP): 0:(188.80542,695.8436)
+:Sending Touch (ACTION_DOWN): 0:(877.0,368.0)
+:Sending Touch (ACTION_UP): 0:(878.0094,365.8956)
+:Sending Touch (ACTION_DOWN): 0:(591.0,681.0)
+:Sending Touch (ACTION_UP): 0:(601.1373,669.9391)
+:Sending Touch (ACTION_DOWN): 0:(186.0,962.0)
+:Sending Touch (ACTION_UP): 0:(205.9532,960.12445)
+:Sending Touch (ACTION_DOWN): 0:(480.0,1886.0)
+:Sending Touch (ACTION_UP): 0:(479.82684,1876.1542)
+:Sending Touch (ACTION_DOWN): 0:(268.0,472.0)
+:Sending Touch (ACTION_UP): 0:(254.27583,487.811)
+:Sending Touch (ACTION_DOWN): 0:(946.0,1401.0)
+:Sending Touch (ACTION_UP): 0:(957.2375,1404.2357)
+:Sending Touch (ACTION_DOWN): 0:(203.0,464.0)
+:Sending Touch (ACTION_UP): 0:(196.93184,468.08276)
+:Sending Touch (ACTION_DOWN): 0:(670.0,439.0)
+:Sending Touch (ACTION_UP): 0:(657.4704,426.56854)
+:Sending Touch (ACTION_DOWN): 0:(53.0,1447.0)
+:Sending Touch (ACTION_UP): 0:(56.20023,1451.7197)
+:Sending Touch (ACTION_DOWN): 0:(452.0,1973.0)
+:Sending Touch (ACTION_UP): 0:(453.28397,1986.1451)
+    //[calendar_time:2026-12-28 19:05:18.383  system_uptime:803936]
+    // Sending event #400
+    //[calendar_time:2026-12-28 19:05:18.500  system_uptime:804052]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(137.0,1036.0)
+:Sending Touch (ACTION_UP): 0:(137.4877,1032.6111)
+:Sending Touch (ACTION_DOWN): 0:(365.0,980.0)
+:Sending Touch (ACTION_UP): 0:(350.67258,993.6922)
+:Sending Touch (ACTION_DOWN): 0:(328.0,1297.0)
+:Sending Touch (ACTION_UP): 0:(309.65103,1298.8444)
+:Sending Touch (ACTION_DOWN): 0:(51.0,822.0)
+:Sending Touch (ACTION_UP): 0:(70.270035,828.72754)
+:Sending Touch (ACTION_DOWN): 0:(755.0,2070.0)
+:Sending Touch (ACTION_UP): 0:(750.1116,2068.1865)
+:Sending Touch (ACTION_DOWN): 0:(655.0,193.0)
+:Sending Touch (ACTION_UP): 0:(660.3075,192.94655)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(287.0,72.0)
+:Sending Touch (ACTION_UP): 0:(297.8085,52.873978)
+:Sending Touch (ACTION_DOWN): 0:(706.0,543.0)
+:Sending Touch (ACTION_UP): 0:(705.694,542.204)
+:Sending Touch (ACTION_DOWN): 0:(60.0,2151.0)
+:Sending Touch (ACTION_UP): 0:(89.294945,2228.1719)
+:Sending Touch (ACTION_DOWN): 0:(952.0,1755.0)
+:Sending Touch (ACTION_UP): 0:(954.86554,1762.7012)
+:Sending Touch (ACTION_DOWN): 0:(77.0,78.0)
+:Sending Touch (ACTION_UP): 0:(71.42258,83.04147)
+:Sending Touch (ACTION_DOWN): 0:(262.0,493.0)
+:Sending Touch (ACTION_UP): 0:(228.5275,464.65308)
+:Sending Touch (ACTION_DOWN): 0:(695.0,1383.0)
+:Sending Touch (ACTION_UP): 0:(710.86554,1371.4916)
+:Sending Touch (ACTION_DOWN): 0:(4.0,1795.0)
+:Sending Touch (ACTION_UP): 0:(7.5598736,1795.7905)
+:Sending Touch (ACTION_DOWN): 0:(669.0,1026.0)
+:Sending Touch (ACTION_UP): 0:(664.3016,1035.0004)
+:Sending Touch (ACTION_DOWN): 0:(500.0,879.0)
+:Sending Touch (ACTION_UP): 0:(502.3376,886.7621)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(141.0,1853.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(137.82979,1859.1627)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1769.0,138.0)
+:Sending Touch (ACTION_UP): 0:(1774.1566,121.96717)
+:Sending Touch (ACTION_DOWN): 0:(537.0,93.0)
+:Sending Touch (ACTION_UP): 0:(549.366,93.08623)
+:Sending Touch (ACTION_DOWN): 0:(2114.0,466.0)
+:Sending Touch (ACTION_UP): 0:(2117.4636,457.05765)
+:Sending Touch (ACTION_DOWN): 0:(968.0,293.0)
+:Sending Touch (ACTION_UP): 0:(965.2629,292.6182)
+:Sending Touch (ACTION_DOWN): 0:(142.0,339.0)
+:Sending Touch (ACTION_UP): 0:(148.44414,344.39993)
+:Sending Touch (ACTION_DOWN): 0:(396.0,381.0)
+:Sending Touch (ACTION_UP): 0:(443.2002,337.93634)
+:Sending Touch (ACTION_DOWN): 0:(1422.0,232.0)
+:Sending Touch (ACTION_UP): 0:(1386.9739,259.45334)
+:Sending Touch (ACTION_DOWN): 0:(942.0,520.0)
+    //[calendar_time:2026-12-28 19:05:27.131  system_uptime:812684]
+    // Sending event #500
+:Sending Touch (ACTION_UP): 0:(1041.8169,446.9748)
+:Sending Touch (ACTION_DOWN): 0:(1352.0,518.0)
+:Sending Touch (ACTION_UP): 0:(1352.1693,511.3999)
+:Sending Touch (ACTION_DOWN): 0:(585.0,632.0)
+:Sending Touch (ACTION_UP): 0:(592.2577,645.1906)
+:Sending Touch (ACTION_DOWN): 0:(2055.0,634.0)
+:Sending Touch (ACTION_UP): 0:(2059.2578,643.41516)
+:Sending Touch (ACTION_DOWN): 0:(65.0,35.0)
+:Sending Touch (ACTION_UP): 0:(59.94046,39.293297)
+:Sending Touch (ACTION_DOWN): 0:(1706.0,461.0)
+:Sending Touch (ACTION_UP): 0:(1695.3118,439.68747)
+:Sending Touch (ACTION_DOWN): 0:(1912.0,152.0)
+:Sending Touch (ACTION_UP): 0:(1912.9404,132.5962)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(1610.0,327.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1612.2905,339.01004)
+    // Injection Failed
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(1231.0,357.0)
+:Sending Touch (ACTION_UP): 0:(1230.3812,339.8256)
+:Sending Touch (ACTION_DOWN): 0:(634.0,1769.0)
+:Sending Touch (ACTION_UP): 0:(640.28375,1783.1682)
+:Sending Touch (ACTION_DOWN): 0:(121.0,1856.0)
+:Sending Touch (ACTION_UP): 0:(121.44966,1864.5458)
+:Sending Touch (ACTION_DOWN): 0:(780.0,235.0)
+:Sending Touch (ACTION_UP): 0:(795.52203,228.84944)
+:Sending Touch (ACTION_DOWN): 0:(316.0,1103.0)
+:Sending Touch (ACTION_UP): 0:(298.35608,1098.7721)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(29.0,460.0)
+:Sending Touch (ACTION_UP): 0:(33.478333,462.70966)
+:Sending Touch (ACTION_DOWN): 0:(909.0,684.0)
+:Sending Touch (ACTION_UP): 0:(910.49023,678.5716)
+:Sending Touch (ACTION_DOWN): 0:(1190.0,853.0)
+:Sending Touch (ACTION_UP): 0:(1185.5502,861.6468)
+:Sending Touch (ACTION_DOWN): 0:(1312.0,414.0)
+:Sending Touch (ACTION_UP): 0:(1305.7512,414.00046)
+:Sending Touch (ACTION_DOWN): 0:(1561.0,837.0)
+:Sending Touch (ACTION_UP): 0:(1550.933,839.09564)
+:Sending Touch (ACTION_DOWN): 0:(40.0,899.0)
+:Sending Touch (ACTION_UP): 0:(0.0,988.2829)
+:Sending Touch (ACTION_DOWN): 0:(375.0,340.0)
+:Sending Touch (ACTION_UP): 0:(370.6557,332.93967)
+:Sending Touch (ACTION_DOWN): 0:(839.0,640.0)
+:Sending Touch (ACTION_UP): 0:(789.1733,560.6099)
+:Sending Touch (ACTION_DOWN): 0:(912.0,694.0)
+:Sending Touch (ACTION_UP): 0:(911.3084,677.20996)
+:Sending Touch (ACTION_DOWN): 0:(910.0,759.0)
+    //[calendar_time:2026-12-28 19:05:36.104  system_uptime:821656]
+    // Sending event #600
+:Sending Touch (ACTION_UP): 0:(909.17737,764.25366)
+:Sending Touch (ACTION_DOWN): 0:(2166.0,761.0)
+:Sending Touch (ACTION_UP): 0:(2157.322,761.4201)
+:Sending Touch (ACTION_DOWN): 0:(293.0,822.0)
+:Sending Touch (ACTION_UP): 0:(296.80286,826.5077)
+:Sending Touch (ACTION_DOWN): 0:(1743.0,529.0)
+:Sending Touch (ACTION_UP): 0:(1750.7167,558.133)
+:Sending Touch (ACTION_DOWN): 0:(112.0,87.0)
+:Sending Touch (ACTION_UP): 0:(101.26489,92.32707)
+:Sending Touch (ACTION_DOWN): 0:(373.0,986.0)
+:Sending Touch (ACTION_UP): 0:(377.0045,996.801)
+:Sending Touch (ACTION_DOWN): 0:(321.0,976.0)
+:Sending Touch (ACTION_UP): 0:(311.60858,975.50366)
+:Sending Touch (ACTION_DOWN): 0:(835.0,439.0)
+:Sending Touch (ACTION_UP): 0:(839.39886,438.86044)
+:Sending Touch (ACTION_DOWN): 0:(1083.0,162.0)
+:Sending Touch (ACTION_UP): 0:(1077.219,143.71547)
+:Sending Touch (ACTION_DOWN): 0:(254.0,412.0)
+:Sending Touch (ACTION_UP): 0:(259.44147,399.6897)
+:Sending Touch (ACTION_DOWN): 0:(1842.0,266.0)
+:Sending Touch (ACTION_UP): 0:(1892.5723,288.00363)
+:Sending Touch (ACTION_DOWN): 0:(151.0,535.0)
+:Sending Touch (ACTION_UP): 0:(154.76904,522.78296)
+:Sending Touch (ACTION_DOWN): 0:(1028.0,606.0)
+:Sending Touch (ACTION_UP): 0:(1038.0381,598.71136)
+:Sending Touch (ACTION_DOWN): 0:(518.0,838.0)
+:Sending Touch (ACTION_UP): 0:(513.1245,824.941)
+:Sending Touch (ACTION_DOWN): 0:(1922.0,273.0)
+:Sending Touch (ACTION_UP): 0:(1920.1422,257.10562)
+:Sending Touch (ACTION_DOWN): 0:(251.0,61.0)
+:Sending Touch (ACTION_UP): 0:(260.17413,57.390167)
+:Sending Touch (ACTION_DOWN): 0:(516.0,225.0)
+:Sending Touch (ACTION_UP): 0:(516.1474,215.38718)
+:Sending Touch (ACTION_DOWN): 0:(1102.0,1054.0)
+:Sending Touch (ACTION_UP): 0:(1099.903,1049.1979)
+:Sending Touch (ACTION_DOWN): 0:(2263.0,401.0)
+:Sending Touch (ACTION_UP): 0:(2274.0,417.8591)
+:Sending Touch (ACTION_DOWN): 0:(823.0,1037.0)
+:Sending Touch (ACTION_UP): 0:(836.9437,1050.277)
+:Sending Touch (ACTION_DOWN): 0:(1587.0,677.0)
+:Sending Touch (ACTION_UP): 0:(1575.555,692.2003)
+:Sending Touch (ACTION_DOWN): 0:(1516.0,154.0)
+:Sending Touch (ACTION_UP): 0:(1572.2075,157.96959)
+:Sending Touch (ACTION_DOWN): 0:(1528.0,808.0)
+:Sending Touch (ACTION_UP): 0:(1496.4844,808.14026)
+:Sending Touch (ACTION_DOWN): 0:(1981.0,135.0)
+:Sending Touch (ACTION_UP): 0:(1987.4056,116.5085)
+:Sending Touch (ACTION_DOWN): 0:(1907.0,707.0)
+:Sending Touch (ACTION_UP): 0:(1907.8324,705.34344)
+:Sending Touch (ACTION_DOWN): 0:(1287.0,823.0)
+:Sending Touch (ACTION_UP): 0:(1309.0609,849.9078)
+:Sending Touch (ACTION_DOWN): 0:(2193.0,1016.0)
+:Sending Touch (ACTION_UP): 0:(2208.6584,1014.9983)
+:Sending Touch (ACTION_DOWN): 0:(19.0,674.0)
+:Sending Touch (ACTION_UP): 0:(19.37908,667.6045)
+    //[calendar_time:2026-12-28 19:05:40.953  system_uptime:826506]
+    // Sending event #700
+    //[calendar_time:2026-12-28 19:05:41.072  system_uptime:826624]
+    // Sending event #700
+:Sending Touch (ACTION_DOWN): 0:(1319.0,38.0)
+:Sending Touch (ACTION_UP): 0:(1237.267,135.31749)
+:Sending Touch (ACTION_DOWN): 0:(136.0,114.0)
+:Sending Touch (ACTION_UP): 0:(150.77423,118.269745)
+:Sending Touch (ACTION_DOWN): 0:(1426.0,466.0)
+:Sending Touch (ACTION_UP): 0:(1422.5475,464.7903)
+:Sending Touch (ACTION_DOWN): 0:(1072.0,315.0)
+:Sending Touch (ACTION_UP): 0:(1077.1086,309.37344)
+:Sending Touch (ACTION_DOWN): 0:(514.0,655.0)
+:Sending Touch (ACTION_UP): 0:(517.0626,643.79126)
+:Sending Touch (ACTION_DOWN): 0:(1046.0,1047.0)
+:Sending Touch (ACTION_UP): 0:(1041.2903,1052.2878)
+:Sending Touch (ACTION_DOWN): 0:(353.0,402.0)
+:Sending Touch (ACTION_UP): 0:(359.75046,420.41205)
+:Sending Touch (ACTION_DOWN): 0:(1620.0,818.0)
+:Sending Touch (ACTION_UP): 0:(1643.5188,817.2769)
+:Sending Touch (ACTION_DOWN): 0:(1155.0,595.0)
+:Sending Touch (ACTION_UP): 0:(1170.5068,585.0205)
+:Sending Touch (ACTION_DOWN): 0:(190.0,3.0)
+:Sending Touch (ACTION_UP): 0:(189.35234,4.57648)
+:Sending Touch (ACTION_DOWN): 0:(1756.0,545.0)
+:Sending Touch (ACTION_UP): 0:(1756.5471,531.4714)
+:Sending Touch (ACTION_DOWN): 0:(1376.0,1064.0)
+:Sending Touch (ACTION_UP): 0:(1375.9656,1066.86)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.youtube.music/.activities.MusicActivity } in package com.google.android.apps.youtube.music
+:Sending Touch (ACTION_DOWN): 0:(1861.0,1000.0)
+:Sending Touch (ACTION_UP): 0:(1847.0505,1003.11835)
+:Sending Touch (ACTION_DOWN): 0:(567.0,945.0)
+:Sending Touch (ACTION_UP): 0:(552.65625,947.3808)
+:Sending Touch (ACTION_DOWN): 0:(1956.0,404.0)
+:Sending Touch (ACTION_UP): 0:(1947.3003,401.2968)
+:Sending Touch (ACTION_DOWN): 0:(1632.0,1008.0)
+:Sending Touch (ACTION_UP): 0:(1669.3406,1058.768)
+:Sending Touch (ACTION_DOWN): 0:(1466.0,935.0)
+:Sending Touch (ACTION_UP): 0:(1469.1123,930.5105)
+:Sending Touch (ACTION_DOWN): 0:(1925.0,419.0)
+:Sending Touch (ACTION_UP): 0:(1929.6112,426.5088)
+:Sending Touch (ACTION_DOWN): 0:(1243.0,721.0)
+:Sending Touch (ACTION_UP): 0:(1245.1564,722.1538)
+:Sending Touch (ACTION_DOWN): 0:(1484.0,491.0)
+:Sending Touch (ACTION_UP): 0:(1483.7394,495.06024)
+:Sending Touch (ACTION_DOWN): 0:(49.0,312.0)
+:Sending Touch (ACTION_UP): 0:(52.81872,312.24377)
+:Sending Touch (ACTION_DOWN): 0:(392.0,100.0)
+:Sending Touch (ACTION_UP): 0:(394.67264,119.87386)
+:Sending Touch (ACTION_DOWN): 0:(1812.0,566.0)
+:Sending Touch (ACTION_UP): 0:(1812.1367,566.30585)
+:Sending Touch (ACTION_DOWN): 0:(1330.0,523.0)
+:Sending Touch (ACTION_UP): 0:(1316.0461,522.92145)
+:Sending Touch (ACTION_DOWN): 0:(614.0,929.0)
+:Sending Touch (ACTION_UP): 0:(614.307,928.3408)
+:Sending Touch (ACTION_DOWN): 0:(1429.0,629.0)
+:Sending Touch (ACTION_UP): 0:(1429.4911,608.5604)
+:Sending Touch (ACTION_DOWN): 0:(888.0,437.0)
+:Sending Touch (ACTION_UP): 0:(899.0233,421.98495)
+    //[calendar_time:2026-12-28 19:05:46.375  system_uptime:831928]
+    // Sending event #800
+    //[calendar_time:2026-12-28 19:05:46.486  system_uptime:832039]
+    // Sending event #800
+:Sending Touch (ACTION_DOWN): 0:(961.0,521.0)
+:Sending Touch (ACTION_UP): 0:(961.70746,520.33545)
+:Sending Touch (ACTION_DOWN): 0:(751.0,989.0)
+:Sending Touch (ACTION_UP): 0:(738.9197,969.5892)
+:Sending Touch (ACTION_DOWN): 0:(388.0,778.0)
+:Sending Touch (ACTION_UP): 0:(269.41794,768.07745)
+:Sending Touch (ACTION_DOWN): 0:(681.0,464.0)
+:Sending Touch (ACTION_UP): 0:(675.6575,453.47208)
+:Sending Touch (ACTION_DOWN): 0:(727.0,298.0)
+:Sending Touch (ACTION_UP): 0:(721.3406,310.24698)
+:Sending Touch (ACTION_DOWN): 0:(1215.0,266.0)
+:Sending Touch (ACTION_UP): 0:(1183.9214,321.78738)
+:Sending Touch (ACTION_DOWN): 0:(2245.0,162.0)
+:Sending Touch (ACTION_UP): 0:(2244.9856,178.11032)
+:Sending Touch (ACTION_DOWN): 0:(1575.0,89.0)
+:Sending Touch (ACTION_UP): 0:(1574.2917,96.58082)
+:Sending Touch (ACTION_DOWN): 0:(1466.0,163.0)
+:Sending Touch (ACTION_UP): 0:(1460.067,159.47426)
+:Sending Touch (ACTION_DOWN): 0:(884.0,850.0)
+:Sending Touch (ACTION_UP): 0:(884.7046,849.3788)
+:Sending Touch (ACTION_DOWN): 0:(857.0,772.0)
+:Sending Touch (ACTION_UP): 0:(820.9994,792.87427)
+:Sending Touch (ACTION_DOWN): 0:(1640.0,577.0)
+:Sending Touch (ACTION_UP): 0:(1683.7186,579.5151)
+:Sending Touch (ACTION_DOWN): 0:(466.0,701.0)
+:Sending Touch (ACTION_UP): 0:(475.38315,702.45856)
+:Sending Touch (ACTION_DOWN): 0:(573.0,157.0)
+:Sending Touch (ACTION_UP): 0:(573.1215,152.05759)
+:Sending Touch (ACTION_DOWN): 0:(27.0,673.0)
+:Sending Touch (ACTION_UP): 0:(16.99976,697.3524)
+:Sending Touch (ACTION_DOWN): 0:(1577.0,907.0)
+:Sending Touch (ACTION_UP): 0:(1578.2543,895.0837)
+:Sending Touch (ACTION_DOWN): 0:(1835.0,493.0)
+:Sending Touch (ACTION_UP): 0:(1820.0886,494.79782)
+:Sending Touch (ACTION_DOWN): 0:(1452.0,964.0)
+:Sending Touch (ACTION_UP): 0:(1473.7762,968.25714)
+:Sending Touch (ACTION_DOWN): 0:(2145.0,499.0)
+:Sending Touch (ACTION_UP): 0:(2161.1934,517.49274)
+:Sending Touch (ACTION_DOWN): 0:(1916.0,14.0)
+:Sending Touch (ACTION_UP): 0:(1924.6537,13.781426)
+    //[calendar_time:2026-12-28 19:05:52.452  system_uptime:838004]
+    // Sending event #900
+    //[calendar_time:2026-12-28 19:05:52.564  system_uptime:838117]
+    // Sending event #900
+:Sending Touch (ACTION_DOWN): 0:(655.0,130.0)
+:Sending Touch (ACTION_UP): 0:(538.2516,205.68123)
+:Sending Touch (ACTION_DOWN): 0:(1891.0,698.0)
+:Sending Touch (ACTION_UP): 0:(1885.9894,699.5613)
+:Sending Touch (ACTION_DOWN): 0:(960.0,150.0)
+:Sending Touch (ACTION_UP): 0:(965.39935,140.99171)
+:Sending Touch (ACTION_DOWN): 0:(248.0,780.0)
+:Sending Touch (ACTION_UP): 0:(240.05128,776.9551)
+:Sending Touch (ACTION_DOWN): 0:(833.0,734.0)
+:Sending Touch (ACTION_UP): 0:(823.89984,748.94666)
+:Sending Touch (ACTION_DOWN): 0:(2007.0,310.0)
+:Sending Touch (ACTION_UP): 0:(1943.0881,350.12625)
+:Sending Touch (ACTION_DOWN): 0:(477.0,546.0)
+:Sending Touch (ACTION_UP): 0:(468.6959,542.32324)
+:Sending Touch (ACTION_DOWN): 0:(2005.0,432.0)
+:Sending Touch (ACTION_UP): 0:(2015.0331,431.146)
+:Sending Touch (ACTION_DOWN): 0:(1324.0,485.0)
+:Sending Touch (ACTION_UP): 0:(1323.8882,490.55927)
+:Sending Touch (ACTION_DOWN): 0:(2015.0,1031.0)
+:Sending Touch (ACTION_UP): 0:(2021.8646,1026.7896)
+:Sending Touch (ACTION_DOWN): 0:(1563.0,727.0)
+:Sending Touch (ACTION_UP): 0:(1563.9534,712.68256)
+:Sending Touch (ACTION_DOWN): 0:(443.0,481.0)
+:Sending Touch (ACTION_UP): 0:(464.51138,496.89014)
+:Sending Touch (ACTION_DOWN): 0:(78.0,811.0)
+:Sending Touch (ACTION_UP): 0:(91.5848,857.96857)
+:Sending Touch (ACTION_DOWN): 0:(1996.0,86.0)
+:Sending Touch (ACTION_UP): 0:(1994.056,80.41742)
+:Sending Touch (ACTION_DOWN): 0:(1810.0,927.0)
+:Sending Touch (ACTION_UP): 0:(1826.3625,927.1522)
+:Sending Touch (ACTION_DOWN): 0:(289.0,202.0)
+:Sending Touch (ACTION_UP): 0:(285.0277,200.12108)
+:Sending Touch (ACTION_DOWN): 0:(1389.0,758.0)
+:Sending Touch (ACTION_UP): 0:(1384.286,760.84064)
+:Sending Touch (ACTION_DOWN): 0:(535.0,111.0)
+:Sending Touch (ACTION_UP): 0:(533.8189,117.031006)
+:Sending Touch (ACTION_DOWN): 0:(581.0,667.0)
+:Sending Touch (ACTION_UP): 0:(581.3529,657.3907)
+:Sending Touch (ACTION_DOWN): 0:(866.0,845.0)
+:Sending Touch (ACTION_UP): 0:(864.67255,848.40485)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(1787.0,370.0)
+:Sending Touch (ACTION_UP): 0:(1797.1516,379.55725)
+:Sending Touch (ACTION_DOWN): 0:(783.0,1637.0)
+:Sending Touch (ACTION_UP): 0:(785.81793,1630.2466)
+:Sending Touch (ACTION_DOWN): 0:(629.0,865.0)
+:Sending Touch (ACTION_UP): 0:(629.9247,882.52405)
+:Sending Touch (ACTION_DOWN): 0:(696.0,1357.0)
+:Sending Touch (ACTION_UP): 0:(692.222,1352.9185)
+:Sending Touch (ACTION_DOWN): 0:(267.0,2029.0)
+:Sending Touch (ACTION_UP): 0:(241.57573,2054.5518)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(698.0,2219.0)
+    //[calendar_time:2026-12-28 19:05:58.857  system_uptime:844409]
+    // Sending event #1000
+:Sending Touch (ACTION_UP): 0:(779.62195,2260.725)
+:Sending Touch (ACTION_DOWN): 0:(54.0,2062.0)
+:Sending Touch (ACTION_UP): 0:(61.285725,2058.7764)
+:Sending Touch (ACTION_DOWN): 0:(322.0,1931.0)
+:Sending Touch (ACTION_UP): 0:(302.71735,1952.1796)
+:Sending Touch (ACTION_DOWN): 0:(1035.0,884.0)
+:Sending Touch (ACTION_UP): 0:(1035.0071,883.4677)
+:Sending Touch (ACTION_DOWN): 0:(409.0,1013.0)
+:Sending Touch (ACTION_UP): 0:(403.96408,1009.4991)
+:Sending Touch (ACTION_DOWN): 0:(926.0,45.0)
+:Sending Touch (ACTION_UP): 0:(930.0824,40.508034)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(450.0,43.0)
+:Sending Touch (ACTION_UP): 0:(356.56268,147.05757)
+:Sending Touch (ACTION_DOWN): 0:(114.0,74.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(171.27728,59.20206)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(297.0,1192.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(293.14145,1190.9532)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(851.0,1917.0)
+:Sending Touch (ACTION_UP): 0:(844.8286,1921.0096)
+:Sending Touch (ACTION_DOWN): 0:(263.0,360.0)
+:Sending Touch (ACTION_UP): 0:(263.45255,362.15042)
+:Sending Touch (ACTION_DOWN): 0:(737.0,122.0)
+:Sending Touch (ACTION_UP): 0:(733.187,125.571594)
+:Sending Touch (ACTION_DOWN): 0:(799.0,1727.0)
+:Sending Touch (ACTION_UP): 0:(797.6743,1737.0519)
+:Sending Touch (ACTION_DOWN): 0:(387.0,814.0)
+:Sending Touch (ACTION_UP): 0:(383.3387,808.8055)
+:Sending Touch (ACTION_DOWN): 0:(292.0,1475.0)
+:Sending Touch (ACTION_UP): 0:(276.79462,1460.6404)
+:Sending Touch (ACTION_DOWN): 0:(748.0,644.0)
+:Sending Touch (ACTION_UP): 0:(745.0301,621.391)
+:Sending Touch (ACTION_DOWN): 0:(432.0,33.0)
+:Sending Touch (ACTION_UP): 0:(418.3433,17.137205)
+:Sending Touch (ACTION_DOWN): 0:(835.0,1264.0)
+:Sending Touch (ACTION_UP): 0:(839.09534,1264.3424)
+:Sending Touch (ACTION_DOWN): 0:(330.0,405.0)
+:Sending Touch (ACTION_UP): 0:(329.96158,413.25534)
+:Sending Touch (ACTION_DOWN): 0:(221.0,881.0)
+:Sending Touch (ACTION_UP): 0:(209.00172,876.9992)
+:Sending Touch (ACTION_DOWN): 0:(664.0,2136.0)
+:Sending Touch (ACTION_UP): 0:(666.99207,2146.2795)
+:Sending Touch (ACTION_DOWN): 0:(1062.0,555.0)
+:Sending Touch (ACTION_UP): 0:(1072.5437,565.8552)
+:Sending Touch (ACTION_DOWN): 0:(79.0,1309.0)
+:Sending Touch (ACTION_UP): 0:(73.41102,1316.3237)
+:Sending Touch (ACTION_DOWN): 0:(282.0,126.0)
+:Sending Touch (ACTION_UP): 0:(325.8797,139.23724)
+:Sending Touch (ACTION_DOWN): 0:(400.0,843.0)
+:Sending Touch (ACTION_UP): 0:(400.2443,818.56775)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(509.0,126.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(545.85504,101.97718)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(376.0,1611.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(377.98886,1608.4047)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1752.0,392.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1755.336,390.73193)
+    // Injection Failed
+    //[calendar_time:2026-12-28 19:06:03.840  system_uptime:849393]
+    // Sending event #1100
+    //[calendar_time:2026-12-28 19:06:03.951  system_uptime:849503]
+    // Sending event #1100
+:Sending Touch (ACTION_DOWN): 0:(1498.0,903.0)
+:Sending Touch (ACTION_UP): 0:(1506.0067,910.6971)
+:Sending Touch (ACTION_DOWN): 0:(455.0,979.0)
+:Sending Touch (ACTION_UP): 0:(465.52646,962.68384)
+:Sending Touch (ACTION_DOWN): 0:(1564.0,760.0)
+:Sending Touch (ACTION_UP): 0:(1563.9873,770.2867)
+:Sending Touch (ACTION_DOWN): 0:(1971.0,238.0)
+:Sending Touch (ACTION_UP): 0:(1963.2043,243.95119)
+:Sending Touch (ACTION_DOWN): 0:(154.0,182.0)
+:Sending Touch (ACTION_UP): 0:(144.0301,190.54872)
+:Sending Touch (ACTION_DOWN): 0:(731.0,711.0)
+:Sending Touch (ACTION_UP): 0:(749.2755,708.5456)
+:Sending Touch (ACTION_DOWN): 0:(1018.0,990.0)
+:Sending Touch (ACTION_UP): 0:(1012.93646,985.98926)
+:Sending Touch (ACTION_DOWN): 0:(1687.0,528.0)
+:Sending Touch (ACTION_UP): 0:(1703.3315,527.4756)
+:Sending Touch (ACTION_DOWN): 0:(1419.0,350.0)
+:Sending Touch (ACTION_UP): 0:(1423.8916,345.62686)
+:Sending Touch (ACTION_DOWN): 0:(2123.0,76.0)
+:Sending Touch (ACTION_UP): 0:(2110.1765,75.94103)
+:Sending Touch (ACTION_DOWN): 0:(1202.0,931.0)
+:Sending Touch (ACTION_UP): 0:(1193.8245,958.229)
+:Sending Touch (ACTION_DOWN): 0:(1459.0,94.0)
+:Sending Touch (ACTION_UP): 0:(1447.0398,91.00004)
+:Sending Touch (ACTION_DOWN): 0:(1728.0,361.0)
+:Sending Touch (ACTION_UP): 0:(1735.6718,356.0073)
+:Sending Touch (ACTION_DOWN): 0:(1343.0,611.0)
+:Sending Touch (ACTION_UP): 0:(1324.9227,628.73804)
+:Sending Touch (ACTION_DOWN): 0:(734.0,47.0)
+:Sending Touch (ACTION_UP): 0:(709.34357,42.223366)
+:Sending Touch (ACTION_DOWN): 0:(99.0,329.0)
+:Sending Touch (ACTION_UP): 0:(101.02813,329.22745)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(828.0,2092.0)
+:Sending Touch (ACTION_UP): 0:(773.89594,2098.16)
+:Sending Touch (ACTION_DOWN): 0:(475.0,2114.0)
+:Sending Touch (ACTION_UP): 0:(457.8168,2112.5833)
+:Sending Touch (ACTION_DOWN): 0:(601.0,1893.0)
+:Sending Touch (ACTION_UP): 0:(628.87463,1981.019)
+:Sending Touch (ACTION_DOWN): 0:(225.0,131.0)
+:Sending Touch (ACTION_UP): 0:(223.98582,128.17506)
+:Sending Touch (ACTION_DOWN): 0:(910.0,1048.0)
+:Sending Touch (ACTION_UP): 0:(922.3741,1051.8164)
+:Sending Touch (ACTION_DOWN): 0:(429.0,2022.0)
+    //[calendar_time:2026-12-28 19:06:12.804  system_uptime:858357]
+    // Sending event #1200
+:Sending Touch (ACTION_UP): 0:(434.63965,2065.4272)
+:Sending Touch (ACTION_DOWN): 0:(171.0,695.0)
+:Sending Touch (ACTION_UP): 0:(172.47694,710.9965)
+:Sending Touch (ACTION_DOWN): 0:(363.0,2144.0)
+:Sending Touch (ACTION_UP): 0:(363.03717,2140.7405)
+:Sending Touch (ACTION_DOWN): 0:(798.0,848.0)
+:Sending Touch (ACTION_UP): 0:(791.98413,847.8507)
+:Sending Touch (ACTION_DOWN): 0:(200.0,656.0)
+:Sending Touch (ACTION_UP): 0:(191.36835,647.05634)
+:Sending Touch (ACTION_DOWN): 0:(872.0,555.0)
+:Sending Touch (ACTION_UP): 0:(896.5839,514.427)
+:Sending Touch (ACTION_DOWN): 0:(1067.0,1512.0)
+:Sending Touch (ACTION_UP): 0:(1070.5138,1505.2535)
+:Sending Touch (ACTION_DOWN): 0:(717.0,1401.0)
+:Sending Touch (ACTION_UP): 0:(785.84753,1417.0577)
+:Sending Touch (ACTION_DOWN): 0:(325.0,1680.0)
+:Sending Touch (ACTION_UP): 0:(324.9419,1672.5631)
+:Sending Touch (ACTION_DOWN): 0:(99.0,670.0)
+:Sending Touch (ACTION_UP): 0:(145.28424,654.22076)
+:Sending Touch (ACTION_DOWN): 0:(14.0,692.0)
+:Sending Touch (ACTION_UP): 0:(3.4913406,693.69635)
+:Sending Touch (ACTION_DOWN): 0:(946.0,799.0)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_UP): 0:(1015.10583,778.61487)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(812.0,57.0)
+:Sending Touch (ACTION_UP): 0:(840.37305,76.567024)
+:Sending Touch (ACTION_DOWN): 0:(997.0,1198.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(998.7521,1191.3966)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(225.0,2198.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(219.18973,2184.1118)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1057.0,230.0)
+:Sending Touch (ACTION_UP): 0:(1071.9868,266.0464)
+:Sending Touch (ACTION_DOWN): 0:(1780.0,538.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1779.6809,539.9107)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1775.0,869.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1766.531,861.6779)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(716.0,779.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(719.98816,777.9243)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1388.0,707.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(1375.8259,719.1045)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(384.0,965.0)
+:Sending Touch (ACTION_UP): 0:(339.30075,941.83844)
+    //[calendar_time:2026-12-28 19:06:19.311  system_uptime:864868]
+    // Sending event #1300
+:Sending Touch (ACTION_DOWN): 0:(265.0,1024.0)
+:Sending Touch (ACTION_UP): 0:(271.06454,1025.2003)
+:Sending Touch (ACTION_DOWN): 0:(994.0,1308.0)
+:Sending Touch (ACTION_UP): 0:(995.5036,1310.4094)
+:Sending Touch (ACTION_DOWN): 0:(794.0,1022.0)
+:Sending Touch (ACTION_UP): 0:(793.9623,1032.8835)
+:Sending Touch (ACTION_DOWN): 0:(988.0,2256.0)
+:Sending Touch (ACTION_UP): 0:(992.253,2272.051)
+:Sending Touch (ACTION_DOWN): 0:(559.0,1873.0)
+:Sending Touch (ACTION_UP): 0:(550.00507,1886.1245)
+:Sending Touch (ACTION_DOWN): 0:(918.0,340.0)
+:Sending Touch (ACTION_UP): 0:(918.43677,347.75488)
+:Sending Touch (ACTION_DOWN): 0:(943.0,1645.0)
+:Sending Touch (ACTION_UP): 0:(932.85504,1648.9551)
+:Sending Touch (ACTION_DOWN): 0:(273.0,936.0)
+:Sending Touch (ACTION_UP): 0:(273.9893,939.3673)
+:Sending Touch (ACTION_DOWN): 0:(442.0,1909.0)
+:Sending Touch (ACTION_UP): 0:(500.0906,1899.086)
+:Sending Touch (ACTION_DOWN): 0:(493.0,1675.0)
+:Sending Touch (ACTION_UP): 0:(492.88373,1671.4235)
+:Sending Touch (ACTION_DOWN): 0:(55.0,1092.0)
+:Sending Touch (ACTION_UP): 0:(53.06235,1093.5469)
+:Sending Touch (ACTION_DOWN): 0:(602.0,812.0)
+:Sending Touch (ACTION_UP): 0:(602.8941,808.77094)
+:Sending Touch (ACTION_DOWN): 0:(898.0,1273.0)
+:Sending Touch (ACTION_UP): 0:(890.0951,1281.3219)
+:Sending Touch (ACTION_DOWN): 0:(167.0,704.0)
+:Sending Touch (ACTION_UP): 0:(173.27081,695.30884)
+:Sending Touch (ACTION_DOWN): 0:(60.0,252.0)
+:Sending Touch (ACTION_UP): 0:(43.84665,259.6378)
+:Sending Touch (ACTION_DOWN): 0:(653.0,1233.0)
+:Sending Touch (ACTION_UP): 0:(596.07477,1184.0967)
+:Sending Touch (ACTION_DOWN): 0:(756.0,268.0)
+:Sending Touch (ACTION_UP): 0:(757.51874,282.21228)
+:Sending Touch (ACTION_DOWN): 0:(295.0,1155.0)
+:Sending Touch (ACTION_UP): 0:(282.08832,1164.2041)
+:Sending Touch (ACTION_DOWN): 0:(985.0,1590.0)
+:Sending Touch (ACTION_UP): 0:(981.1343,1592.6543)
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+:Sending Touch (ACTION_DOWN): 0:(47.0,1861.0)
+:Sending Touch (ACTION_UP): 0:(49.295918,1849.9192)
+:Sending Touch (ACTION_DOWN): 0:(435.0,2178.0)
+:Sending Touch (ACTION_UP): 0:(432.6612,2174.5762)
+:Sending Touch (ACTION_DOWN): 0:(526.0,2051.0)
+:Sending Touch (ACTION_UP): 0:(531.5511,2050.8596)
+:Sending Touch (ACTION_DOWN): 0:(86.0,2149.0)
+:Sending Touch (ACTION_UP): 0:(87.43487,2181.6787)
+:Sending Touch (ACTION_DOWN): 0:(102.0,56.0)
+:Sending Touch (ACTION_UP): 0:(53.53591,51.929657)
+:Sending Touch (ACTION_DOWN): 0:(1045.0,2036.0)
+:Sending Touch (ACTION_UP): 0:(1042.9927,2037.3275)
+    //[calendar_time:2026-12-28 19:06:26.263  system_uptime:871815]
+    // Sending event #1400
+    //[calendar_time:2026-12-28 19:06:26.379  system_uptime:871931]
+    // Sending event #1400
+:Sending Touch (ACTION_DOWN): 0:(1054.0,171.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,190.65804)
+:Sending Touch (ACTION_DOWN): 0:(220.0,114.0)
+:Sending Touch (ACTION_UP): 0:(223.50272,95.8755)
+:Sending Touch (ACTION_DOWN): 0:(257.0,1148.0)
+:Sending Touch (ACTION_UP): 0:(240.99745,1145.3281)
+:Sending Touch (ACTION_DOWN): 0:(80.0,2094.0)
+:Sending Touch (ACTION_UP): 0:(0.0,2010.6989)
+:Sending Touch (ACTION_DOWN): 0:(246.0,51.0)
+:Sending Touch (ACTION_UP): 0:(219.80882,68.13945)
+:Sending Touch (ACTION_DOWN): 0:(212.0,975.0)
+:Sending Touch (ACTION_UP): 0:(215.86407,976.0332)
+:Sending Touch (ACTION_DOWN): 0:(825.0,246.0)
+:Sending Touch (ACTION_UP): 0:(821.6977,237.30922)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(821.0,704.0)
+:Sending Touch (ACTION_UP): 0:(914.62366,708.0421)
+:Sending Touch (ACTION_DOWN): 0:(42.0,377.0)
+:Sending Touch (ACTION_UP): 0:(56.694347,379.09503)
+:Sending Touch (ACTION_DOWN): 0:(1061.0,931.0)
+:Sending Touch (ACTION_UP): 0:(1068.8125,942.22)
+:Sending Touch (ACTION_DOWN): 0:(100.0,517.0)
+:Sending Touch (ACTION_UP): 0:(73.76655,539.36456)
+    // Rejecting start of Intent { act=android.settings.NOTIFICATION_SETTINGS cmp=com.android.settings/.Settings$ConfigureNotificationSettingsActivity } in package com.android.settings
+:Sending Touch (ACTION_DOWN): 0:(933.0,272.0)
+:Sending Touch (ACTION_UP): 0:(946.07794,259.45645)
+:Sending Touch (ACTION_DOWN): 0:(950.0,1683.0)
+:Sending Touch (ACTION_UP): 0:(943.37445,1687.9076)
+:Sending Touch (ACTION_DOWN): 0:(377.0,1646.0)
+:Sending Touch (ACTION_UP): 0:(376.7679,1663.9252)
+:Sending Touch (ACTION_DOWN): 0:(741.0,1533.0)
+:Sending Touch (ACTION_UP): 0:(741.7044,1588.0262)
+:Sending Touch (ACTION_DOWN): 0:(576.0,564.0)
+:Sending Touch (ACTION_UP): 0:(599.44073,526.2809)
+:Sending Touch (ACTION_DOWN): 0:(286.0,501.0)
+:Sending Touch (ACTION_UP): 0:(285.99704,483.19275)
+:Sending Touch (ACTION_DOWN): 0:(540.0,2181.0)
+:Sending Touch (ACTION_UP): 0:(562.4483,2174.7368)
+:Sending Touch (ACTION_DOWN): 0:(605.0,164.0)
+:Sending Touch (ACTION_UP): 0:(613.88196,148.19133)
+:Sending Touch (ACTION_DOWN): 0:(668.0,1857.0)
+:Sending Touch (ACTION_UP): 0:(659.0549,1847.1469)
+:Sending Touch (ACTION_DOWN): 0:(884.0,1447.0)
+:Sending Touch (ACTION_UP): 0:(872.8009,1427.9385)
+:Sending Touch (ACTION_DOWN): 0:(530.0,2251.0)
+    //[calendar_time:2026-12-28 19:06:30.485  system_uptime:876135]
+    // Sending event #1500
+:Sending Touch (ACTION_UP): 0:(520.17,2246.2214)
+:Sending Touch (ACTION_DOWN): 0:(516.0,1692.0)
+:Sending Touch (ACTION_UP): 0:(505.76938,1693.7062)
+:Sending Touch (ACTION_DOWN): 0:(79.0,2267.0)
+:Sending Touch (ACTION_UP): 0:(71.39526,2266.8262)
+:Sending Touch (ACTION_DOWN): 0:(146.0,221.0)
+:Sending Touch (ACTION_UP): 0:(143.12692,216.48648)
+:Sending Touch (ACTION_DOWN): 0:(415.0,52.0)
+:Sending Touch (ACTION_UP): 0:(396.64377,49.919186)
+:Sending Touch (ACTION_DOWN): 0:(360.0,668.0)
+:Sending Touch (ACTION_UP): 0:(345.4329,668.3421)
+:Sending Touch (ACTION_DOWN): 0:(152.0,552.0)
+:Sending Touch (ACTION_UP): 0:(154.0688,550.6573)
+:Sending Touch (ACTION_DOWN): 0:(1075.0,1231.0)
+:Sending Touch (ACTION_UP): 0:(1070.2892,1234.1455)
+:Sending Touch (ACTION_DOWN): 0:(1028.0,868.0)
+:Sending Touch (ACTION_UP): 0:(1023.6064,866.2443)
+:Sending Touch (ACTION_DOWN): 0:(959.0,1983.0)
+:Sending Touch (ACTION_UP): 0:(989.81226,1991.7902)
+:Sending Touch (ACTION_DOWN): 0:(99.0,1625.0)
+:Sending Touch (ACTION_UP): 0:(86.80845,1611.4938)
+:Sending Touch (ACTION_DOWN): 0:(172.0,1706.0)
+:Sending Touch (ACTION_UP): 0:(164.958,1704.4006)
+:Sending Touch (ACTION_DOWN): 0:(953.0,1857.0)
+:Sending Touch (ACTION_UP): 0:(1042.9222,1814.8081)
+:Sending Touch (ACTION_DOWN): 0:(516.0,2001.0)
+:Sending Touch (ACTION_UP): 0:(541.39,2015.634)
+:Sending Touch (ACTION_DOWN): 0:(857.0,687.0)
+:Sending Touch (ACTION_UP): 0:(868.8553,675.8318)
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(148.0,922.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(157.1937,923.4205)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(741.0,1499.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(724.7065,1459.517)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(929.0,2189.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(929.10486,2187.6084)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1390.0,1016.0)
+:Sending Touch (ACTION_UP): 0:(1371.4315,1000.5383)
+:Sending Touch (ACTION_DOWN): 0:(314.0,253.0)
+:Sending Touch (ACTION_UP): 0:(268.75168,283.7814)
+:Sending Touch (ACTION_DOWN): 0:(1479.0,1070.0)
+    //[calendar_time:2026-12-28 19:06:37.908  system_uptime:883460]
+    // Sending event #1600
+:Sending Touch (ACTION_UP): 0:(1599.308,1080.0)
+:Sending Touch (ACTION_DOWN): 0:(1461.0,980.0)
+:Sending Touch (ACTION_UP): 0:(1471.8185,985.001)
+:Sending Touch (ACTION_DOWN): 0:(1026.0,70.0)
+:Sending Touch (ACTION_UP): 0:(1023.9479,73.235)
+:Sending Touch (ACTION_DOWN): 0:(27.0,487.0)
+:Sending Touch (ACTION_UP): 0:(22.425728,474.36868)
+:Sending Touch (ACTION_DOWN): 0:(387.0,399.0)
+:Sending Touch (ACTION_UP): 0:(397.3679,501.55872)
+:Sending Touch (ACTION_DOWN): 0:(1489.0,263.0)
+:Sending Touch (ACTION_UP): 0:(1493.528,263.58795)
+:Sending Touch (ACTION_DOWN): 0:(41.0,11.0)
+:Sending Touch (ACTION_UP): 0:(39.598274,17.433104)
+:Sending Touch (ACTION_DOWN): 0:(169.0,57.0)
+:Sending Touch (ACTION_UP): 0:(147.18732,51.448524)
+:Sending Touch (ACTION_DOWN): 0:(134.0,214.0)
+:Sending Touch (ACTION_UP): 0:(132.67795,212.906)
+:Sending Touch (ACTION_DOWN): 0:(483.0,326.0)
+:Sending Touch (ACTION_UP): 0:(480.88742,335.18146)
+:Sending Touch (ACTION_DOWN): 0:(450.0,819.0)
+:Sending Touch (ACTION_UP): 0:(453.22766,821.586)
+:Sending Touch (ACTION_DOWN): 0:(7.0,831.0)
+:Sending Touch (ACTION_UP): 0:(10.691902,835.3026)
+:Sending Touch (ACTION_DOWN): 0:(1248.0,1022.0)
+:Sending Touch (ACTION_UP): 0:(1250.1417,1020.2979)
+:Sending Touch (ACTION_DOWN): 0:(2173.0,704.0)
+:Sending Touch (ACTION_UP): 0:(2229.792,675.47516)
+:Sending Touch (ACTION_DOWN): 0:(920.0,358.0)
+:Sending Touch (ACTION_UP): 0:(921.31744,365.2191)
+:Sending Touch (ACTION_DOWN): 0:(1056.0,1047.0)
+:Sending Touch (ACTION_UP): 0:(1047.3943,1027.004)
+:Sending Touch (ACTION_DOWN): 0:(2072.0,1030.0)
+:Sending Touch (ACTION_UP): 0:(2027.1248,1007.7425)
+:Sending Touch (ACTION_DOWN): 0:(897.0,935.0)
+:Sending Touch (ACTION_UP): 0:(892.3051,929.0883)
+:Sending Touch (ACTION_DOWN): 0:(679.0,71.0)
+:Sending Touch (ACTION_UP): 0:(696.0896,80.43898)
+:Sending Touch (ACTION_DOWN): 0:(1581.0,765.0)
+:Sending Touch (ACTION_UP): 0:(1589.1057,754.231)
+:Sending Touch (ACTION_DOWN): 0:(1116.0,317.0)
+:Sending Touch (ACTION_UP): 0:(1115.2194,323.45123)
+:Sending Touch (ACTION_DOWN): 0:(1841.0,885.0)
+:Sending Touch (ACTION_UP): 0:(1841.7694,883.36224)
+:Sending Touch (ACTION_DOWN): 0:(2221.0,357.0)
+:Sending Touch (ACTION_UP): 0:(2229.0103,357.58966)
+:Sending Touch (ACTION_DOWN): 0:(455.0,790.0)
+:Sending Touch (ACTION_UP): 0:(460.75433,784.30853)
+:Sending Touch (ACTION_DOWN): 0:(976.0,606.0)
+:Sending Touch (ACTION_UP): 0:(984.0876,616.04803)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(424.0,203.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(424.69766,221.1114)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(752.0,42.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(817.53754,108.160065)
+    // Injection Failed
+    //[calendar_time:2026-12-28 19:06:43.633  system_uptime:889186]
+    // Sending event #1700
+    //[calendar_time:2026-12-28 19:06:43.756  system_uptime:889309]
+    // Sending event #1700
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+:Sending Touch (ACTION_DOWN): 0:(744.0,597.0)
+    // Injection Failed
+:Sending Touch (ACTION_UP): 0:(737.8715,611.95844)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(224.0,1629.0)
+:Sending Touch (ACTION_UP): 0:(222.556,1617.562)
+:Sending Touch (ACTION_DOWN): 0:(959.0,649.0)
+:Sending Touch (ACTION_UP): 0:(950.93744,655.859)
+:Sending Touch (ACTION_DOWN): 0:(541.0,803.0)
+:Sending Touch (ACTION_UP): 0:(544.4994,789.37646)
+:Sending Touch (ACTION_DOWN): 0:(799.0,1767.0)
+:Sending Touch (ACTION_UP): 0:(806.66455,1762.4662)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(1003.0,1203.0)
+:Sending Touch (ACTION_UP): 0:(1008.3175,1211.2408)
+:Sending Touch (ACTION_DOWN): 0:(338.0,2167.0)
+:Sending Touch (ACTION_UP): 0:(354.23068,2181.7107)
+:Sending Touch (ACTION_DOWN): 0:(651.0,123.0)
+:Sending Touch (ACTION_UP): 0:(667.7134,139.39624)
+:Sending Touch (ACTION_DOWN): 0:(1074.0,228.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,231.13184)
+:Sending Touch (ACTION_DOWN): 0:(1033.0,1535.0)
+:Sending Touch (ACTION_UP): 0:(1038.7975,1529.2599)
+:Sending Touch (ACTION_DOWN): 0:(1046.0,178.0)
+:Sending Touch (ACTION_UP): 0:(1023.3614,182.98376)
+:Sending Touch (ACTION_DOWN): 0:(80.0,945.0)
+:Sending Touch (ACTION_UP): 0:(79.62772,945.35144)
+:Sending Touch (ACTION_DOWN): 0:(655.0,2054.0)
+:Sending Touch (ACTION_UP): 0:(663.3868,2059.4604)
+:Sending Touch (ACTION_DOWN): 0:(671.0,1601.0)
+:Sending Touch (ACTION_UP): 0:(651.58356,1579.798)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(739.0,544.0)
+:Sending Touch (ACTION_UP): 0:(728.63043,543.8773)
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(22.0,1867.0)
+:Sending Touch (ACTION_UP): 0:(6.511963,1904.793)
+:Sending Touch (ACTION_DOWN): 0:(644.0,963.0)
+:Sending Touch (ACTION_UP): 0:(596.35693,1052.5197)
+:Sending Touch (ACTION_DOWN): 0:(592.0,878.0)
+:Sending Touch (ACTION_UP): 0:(579.0737,896.98755)
+:Sending Touch (ACTION_DOWN): 0:(1053.0,1023.0)
+:Sending Touch (ACTION_UP): 0:(1058.8558,1043.5189)
+:Sending Touch (ACTION_DOWN): 0:(910.0,1397.0)
+:Sending Touch (ACTION_UP): 0:(931.08356,1390.7372)
+:Sending Touch (ACTION_DOWN): 0:(685.0,2.0)
+:Sending Touch (ACTION_UP): 0:(684.2202,8.1969)
+:Sending Touch (ACTION_DOWN): 0:(955.0,1187.0)
+:Sending Touch (ACTION_UP): 0:(951.79926,1183.5845)
+:Sending Touch (ACTION_DOWN): 0:(852.0,2110.0)
+:Sending Touch (ACTION_UP): 0:(862.97437,2101.0562)
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(746.0,2096.0)
+:Sending Touch (ACTION_UP): 0:(749.636,2113.9077)
+    // Injection Failed
+    // Injection Failed
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(566.0,308.0)
+:Sending Touch (ACTION_UP): 0:(569.57544,308.40125)
+:Sending Touch (ACTION_DOWN): 0:(531.0,924.0)
+:Sending Touch (ACTION_UP): 0:(526.0996,912.2503)
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(66.0,2072.0)
+:Sending Touch (ACTION_UP): 0:(60.319366,2064.8376)
+:Sending Touch (ACTION_DOWN): 0:(575.0,2202.0)
+    //[calendar_time:2026-12-28 19:06:59.869  system_uptime:905422]
+    // Sending event #1800
+:Sending Touch (ACTION_UP): 0:(577.6718,2186.8672)
+:Sending Touch (ACTION_DOWN): 0:(302.0,547.0)
+:Sending Touch (ACTION_UP): 0:(303.94098,533.37274)
+:Sending Touch (ACTION_DOWN): 0:(403.0,533.0)
+:Sending Touch (ACTION_UP): 0:(407.5204,533.13794)
+:Sending Touch (ACTION_DOWN): 0:(698.0,549.0)
+:Sending Touch (ACTION_UP): 0:(729.8522,549.8556)
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(910.0,1739.0)
+:Sending Touch (ACTION_UP): 0:(899.1033,1743.6191)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(851.0,1800.0)
+:Sending Touch (ACTION_UP): 0:(862.7673,1786.4685)
+:Sending Touch (ACTION_DOWN): 0:(440.0,2095.0)
+:Sending Touch (ACTION_UP): 0:(299.4852,2140.8474)
+:Sending Touch (ACTION_DOWN): 0:(256.0,1552.0)
+:Sending Touch (ACTION_UP): 0:(257.47488,1557.0789)
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(574.0,2011.0)
+:Sending Touch (ACTION_UP): 0:(564.01227,1996.026)
+    // Injection Failed
+    // Injection Failed
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(387.0,195.0)
+:Sending Touch (ACTION_UP): 0:(387.89017,187.48904)
+:Sending Touch (ACTION_DOWN): 0:(952.0,748.0)
+:Sending Touch (ACTION_UP): 0:(955.9384,748.7061)
+:Sending Touch (ACTION_DOWN): 0:(214.0,247.0)
+:Sending Touch (ACTION_UP): 0:(214.0029,247.13164)
+:Sending Touch (ACTION_DOWN): 0:(219.0,1052.0)
+:Sending Touch (ACTION_UP): 0:(222.9056,1038.0886)
+:Sending Touch (ACTION_DOWN): 0:(365.0,809.0)
+:Sending Touch (ACTION_UP): 0:(368.43866,809.00134)
+:Sending Touch (ACTION_DOWN): 0:(222.0,1225.0)
+:Sending Touch (ACTION_UP): 0:(220.11316,1239.5941)
+:Sending Touch (ACTION_DOWN): 0:(554.0,2193.0)
+:Sending Touch (ACTION_UP): 0:(553.8686,2185.968)
+:Sending Touch (ACTION_DOWN): 0:(497.0,925.0)
+:Sending Touch (ACTION_UP): 0:(504.12955,937.6156)
+:Sending Touch (ACTION_DOWN): 0:(1047.0,1611.0)
+:Sending Touch (ACTION_UP): 0:(1051.6254,1602.365)
+:Sending Touch (ACTION_DOWN): 0:(788.0,2153.0)
+:Sending Touch (ACTION_UP): 0:(789.16315,2168.3193)
+:Sending Touch (ACTION_DOWN): 0:(81.0,1455.0)
+:Sending Touch (ACTION_UP): 0:(92.280045,1466.7955)
+    // Rejecting start of Intent { cmp=com.android.systemui/.pip.phone.PipMenuActivity } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(325.0,630.0)
+:Sending Touch (ACTION_UP): 0:(309.65277,628.9312)
+:Sending Touch (ACTION_DOWN): 0:(404.0,759.0)
+:Sending Touch (ACTION_UP): 0:(416.38654,763.26904)
+:Sending Touch (ACTION_DOWN): 0:(967.0,408.0)
+:Sending Touch (ACTION_UP): 0:(967.9112,407.9262)
+:Sending Touch (ACTION_DOWN): 0:(50.0,1329.0)
+:Sending Touch (ACTION_UP): 0:(0.0,1302.514)
+:Sending Touch (ACTION_DOWN): 0:(295.0,947.0)
+:Sending Touch (ACTION_UP): 0:(295.90576,951.37616)
+:Sending Touch (ACTION_DOWN): 0:(437.0,208.0)
+:Sending Touch (ACTION_UP): 0:(435.67114,208.17516)
+// NOT RESPONDING: at.streamdock.app (pid 5664)
+ANR in at.streamdock.app (at.streamdock.app/.MainActivity)
+PID: 5664
+Reason: Input dispatching timed out (e706685 at.streamdock.app/at.streamdock.app.MainActivity (server) is not responding. Waited 5002ms for KeyEvent(deviceId=-1, source=0x00000101, displayId=-1, action=UP, flags=0x00000008, keyCode=22, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000)
+Parent: at.streamdock.app/.MainActivity
+Load: 8.99 / 9.46 / 6.37
+----- Output from /proc/pressure/memory -----
+some avg10=0.00 avg60=0.02 avg300=0.36 total=14436352
+full avg10=0.00 avg60=0.00 avg300=0.00 total=894608
+----- End output from /proc/pressure/memory -----
+
+CPU usage from 0ms to 8026ms later (2026-12-28 19:06:56.299 to 2026-12-28 19:07:04.324):
+  56% 364/surfaceflinger: 7.3% user + 49% kernel / faults: 777 minor 4 major
+  20% 435/media.codec: 2.3% user + 18% kernel / faults: 4183 minor 16 major
+  18% 5664/at.streamdock.app: 14% user + 3.8% kernel / faults: 5687 minor 55 major
+  11% 490/system_server: 7.4% user + 4.3% kernel / faults: 11004 minor 136 major
+  6.6% 707/com.android.systemui: 3.9% user + 2.6% kernel / faults: 7158 minor 41 major
+  4.7% 319/android.hardware.graphics.composer@2.3-service: 0.6% user + 4.1% kernel
+  3.7% 440/media.swcodec: 2.6% user + 1.1% kernel / faults: 5297 minor 12 major
+  3.3% 368/logcat: 0.1% user + 3.2% kernel
+  2.1% 3840/kworker/1:4+events: 0% user + 2.1% kernel
+  1.8% 395/adbd: 0.4% user + 1.3% kernel / faults: 1 minor
+  1.4% 1/init: 0.1% user + 1.3% kernel / faults: 1 minor 7 major
+  1.4% 1386/com.google.android.inputmethod.latin: 0.7% user + 0.7% kernel / faults: 3652 minor 10 major
+  1.3% 159/logd: 0.4% user + 0.8% kernel / faults: 3 minor 1 major
+  1.3% 374/audioserver: 1.1% user + 0.2% kernel / faults: 140 minor 9 major
+  1.2% 7200/com.android.commands.monkey: 1.2% user + 0% kernel / faults: 23 minor
+  0.9% 16/ksoftirqd/1: 0% user + 0.9% kernel
+  0.9% 294/android.hardware.audio.service.ranchu: 0.3% user + 0.6% kernel
+  0.9% 7070/com.google.android.googlequicksearchbox:search: 0.6% user + 0.3% kernel / faults: 2982 minor 57 major
+  0.8% 89/kworker/u4:1+kverityd: 0% user + 0.8% kernel
+  0.8% 1041/com.android.phone: 0.6% user + 0.2% kernel / faults: 1313 minor 16 major
+  0.7% 129/kworker/u4:2-phy0: 0% user + 0.7% kernel
+  0.4% 10/rcu_preempt: 0% user + 0.4% kernel
+  0.4% 296/android.hardware.bluetooth@1.1-service.sim: 0.1% user + 0.3% kernel
+  0.4% 408/dhcpclient: 0.1% user + 0.3% kernel
+  0.4% 979/com.android.networkstack.process: 0.2% user + 0.2% kernel / faults: 1182 minor 66 major
+  0.4% 1015/com.android.se: 0.3% user + 0.1% kernel / faults: 1213 minor 212 major
+  0.4% 1590/com.android.emulator.multidisplay: 0.3% user + 0.1% kernel / faults: 1166 minor 6 major
+  0.3% 318/android.hardware.graphics.allocator@3.0-service: 0% user + 0.3% kernel
+  0% 427/media.extractor: 0% user + 0% kernel / faults: 1578 minor 23 major
+  0.3% 1556/com.android.ims.rcsservice: 0.1% user + 0.2% kernel / faults: 1160 minor 3 major
+  0.2% 86/kswapd0: 0% user + 0.2% kernel
+  0.2% 282/statsd: 0.1% user + 0.1% kernel / faults: 93 minor 15 major
+  0.2% 332/android.hardware.sensors@2.1-service.multihal: 0.1% user + 0.1% kernel
+  0.2% 414/traced_probes: 0% user + 0.2% kernel / faults: 6 minor
+  0.2% 690/com.android.bluetooth: 0% user + 0.2% kernel / faults: 78 minor 45 major
+  0.1% 9/ksoftirqd/0: 0% user + 0.1% kernel
+  0% 225/loop9: 0% user + 0% kernel
+  0% 245/loop19: 0% user + 0% kernel
+  0% 261/loop27: 0% user + 0% kernel
+  0% 277/tombstoned: 0% user + 0% kernel / faults: 18 minor 48 major
+  0.1% 284/netd: 0% user + 0.1% kernel / faults: 158 minor 11 major
+  0% 417/cameraserver: 0% user + 0% kernel / faults: 64 minor 16 major
+  0.1% 423/iorapd: 0.1% user + 0% kernel / faults: 28 minor
+  0.1% 428/media.metrics: 0.1% user + 0% kernel / faults: 87 minor 5 major
+ +0% 7454/crash_dump64: 0% user + 0% kernel
+ +0% 7456/com.android.bluetooth: 0% user + 0% kernel
+82% TOTAL: 24% user + 46% kernel + 3.3% iowait + 5.5% irq + 1.3% softirq
+CPU usage from 43ms to 408ms later (2026-12-28 19:06:56.342 to 2026-12-28 19:06:56.707):
+  58% 364/surfaceflinger: 6.1% user + 52% kernel
+    52% 364/surfaceflinger: 6.1% user + 46% kernel
+    6.1% 388/sf: 3% user + 3% kernel
+    3% 390/surfaceflinger: 0% user + 3% kernel
+  48% 490/system_server: 25% user + 22% kernel / faults: 1621 minor
+    16% 7393/AnrConsumer: 6.4% user + 9.7% kernel
+    12% 500/HeapTaskDaemon: 9.7% user + 3.2% kernel
+    12% 585/InputDispatcher: 9.7% user + 3.2% kernel
+    3.2% 501/ReferenceQueueD: 3.2% user + 0% kernel
+   +0% 7394/Thread-144: 0% user + 0% kernel
+  16% 435/media.codec: 0% user + 16% kernel
+    16% 7368/sh.h264.decoder: 0% user + 16% kernel
+  20% 5664/at.streamdock.app: 20% user + 0% kernel / faults: 5 minor
+    12% 7362/ExoPlayer:Playb: 12% user + 0% kernel
+    4% 6009/HwBinder:5664_1: 4% user + 0% kernel
+    4% 7367/CodecLooper: 0% user + 4% kernel
+    4% 7370/MediaCodec_loop: 4% user + 0% kernel
+  6.1% 319/android.hardware.graphics.composer@2.3-service: 0% user + 6.1% kernel
+    6.1% 383/HwBinder:319_2: 0% user + 6.1% kernel
+  3% 296/android.hardware.bluetooth@1.1-service.sim: 0% user + 3% kernel
+    3% 1200/bluetooth@1.1-s: 3% user + 0% kernel
+  3% 368/logcat: 3% user + 0% kernel
+  3% 374/audioserver: 3% user + 0% kernel
+    3% 450/AudioOut_D: 3% user + 0% kernel
+76% TOTAL: 25% user + 46% kernel + 5.3% irq
+
+procrank:
+  PID       Vss      Rss      Pss      Uss     Swap    PSwap    USwap  cmdline
+  164  2097484K       0K       0K       0K      36K       0K       0K  /system/bin/sh
+ 2583       36K       0K       0K       0K       0K       0K       0K  abb
+                           ------   ------   ------   ------   ------  ------
+                               0K       0K      36K       0K       0K  TOTAL
+
+ZRAM: 0K physical used for 151808K in swap (1521468K total swap)
+ RAM: 2028632K total, 124108K free, 37360K buffers, 850760K cached, 15708K shmem, 124444K slab
+// procrank status was 0
+anr traces:
+// anr traces status was 1
+meminfo:
+Applications Memory Usage (in Kilobytes):
+Uptime: 915217 Realtime: 915217
+
+
+Total RSS by process:
+    260,640K: system (pid 490)
+    252,160K: at.streamdock.app (pid 5664 / activities)
+    224,208K: com.android.systemui (pid 707)
+    220,360K: com.google.android.inputmethod.latin (pid 1386)
+    176,344K: com.google.android.apps.messaging (pid 5899)
+    175,388K: com.google.android.googlequicksearchbox:search (pid 7070)
+    171,476K: com.google.android.gms (pid 1441)
+    170,104K: com.google.android.gms.persistent (pid 1148)
+    143,392K: com.google.android.apps.nexuslauncher (pid 923 / activities)
+    139,864K: com.google.android.gms.unstable (pid 6040)
+    139,304K: com.google.android.ext.services (pid 1360)
+    127,636K: com.google.android.gms.ui (pid 6307)
+    126,620K: com.android.bluetooth (pid 690)
+    126,164K: com.android.phone (pid 1041)
+    124,376K: com.google.android.apps.photos (pid 5144)
+    122,600K: com.android.networkstack.process (pid 979)
+    116,532K: com.google.android.projection.gearhead:shared (pid 6650)
+    116,188K: com.google.android.providers.media.module (pid 1468)
+    116,100K: com.google.android.googlequicksearchbox:interactor (pid 1492)
+    112,600K: com.google.android.gm (pid 4366)
+    106,256K: com.google.android.ims (pid 2356)
+    105,328K: com.android.commands.monkey (pid 7200)
+    105,160K: android.process.acore (pid 5709)
+    104,680K: android.process.media (pid 1688)
+     99,412K: com.google.process.gapps (pid 1759)
+     98,956K: com.android.dialer (pid 1917)
+     97,300K: com.google.process.gservices (pid 1598)
+     96,880K: com.google.android.permissioncontroller (pid 721)
+     95,960K: com.android.emulator.multidisplay (pid 1590)
+     91,920K: com.android.ims.rcsservice (pid 1556)
+     91,908K: com.android.se (pid 1015)
+     91,152K: com.android.providers.calendar (pid 2631)
+     87,784K: com.google.android.partnersetup (pid 5832)
+     83,632K: zygote64 (pid 287)
+     67,864K: zygote (pid 289)
+     43,672K: webview_zygote (pid 913)
+     17,652K: surfaceflinger (pid 364)
+     14,980K: media.codec (pid 435)
+     12,848K: logd (pid 159)
+     12,636K: media.swcodec (pid 440)
+     10,840K: audioserver (pid 374)
+      9,648K: media.extractor (pid 427)
+      9,344K: mediaserver (pid 429)
+      9,036K: android.hardware.graphics.composer@2.3-service (pid 319)
+      8,044K: netd (pid 284)
+      7,540K: media.log (pid 350)
+      7,348K: iorapd (pid 423)
+      7,276K: media.metrics (pid 428)
+      5,824K: traced_probes (pid 414)
+      5,632K: cameraserver (pid 417)
+      5,332K: android.hardware.graphics.allocator@3.0-service (pid 318)
+      5,192K: keystore (pid 424)
+      4,980K: android.hardware.audio.service.ranchu (pid 294)
+      4,768K: hwservicemanager (pid 162)
+      4,712K: installd (pid 422)
+      4,704K: libgoldfish-rild (pid 436)
+      4,628K: vold (pid 172)
+      4,624K: traced (pid 415)
+      4,592K: init (pid 1)
+      4,432K: wpa_supplicant (pid 687)
+      4,356K: wificond (pid 434)
+      4,336K: gpuservice (pid 352)
+      4,104K: android.hardware.neuralnetworks@1.3-service-sample-all (pid 323)
+      4,068K: abb (pid 2583)
+      4,052K: android.hardware.neuralnetworks@1.3-service-sample-float-slow (pid 327)
+      4,028K: android.hardware.neuralnetworks@1.3-service-sample-minimal (pid 328)
+      3,984K: statsd (pid 282)
+      3,980K: android.hardware.neuralnetworks@1.3-service-sample-quant (pid 330)
+      3,976K: storaged (pid 433)
+      3,964K: android.hardware.neuralnetworks@1.3-service-sample-float-fast (pid 326)
+      3,892K: android.system.suspend@1.0-service (pid 204)
+      3,880K: servicemanager (pid 161)
+      3,848K: android.hardware.vibrator-service.example (pid 345)
+      3,832K: llkd (pid 475)
+      3,772K: dumpsys (pid 7468)
+      3,760K: gatekeeperd (pid 443)
+      3,696K: adbd (pid 395)
+      3,680K: drmserver (pid 419)
+      3,592K: credstore (pid 351)
+      3,584K: android.hardware.bluetooth@1.1-service.sim (pid 296)
+      3,360K: ip6tables-restore (pid 291)
+      3,352K: android.hardware.camera.provider@2.6-service-google (pid 299)
+      3,284K: android.hardware.sensors@2.1-service.multihal (pid 332)
+      3,252K: android.hidl.allocator@1.0-service (pid 293)
+      3,224K: iptables-restore (pid 290)
+      3,224K: android.hardware.health@2.1-service (pid 320)
+      3,224K: android.hardware.identity-service.example (pid 339)
+      3,188K: lmkd (pid 160)
+      3,168K: android.hardware.lights-service.example (pid 341)
+      3,128K: incidentd (pid 421)
+      3,104K: android.hardware.wifi@1.0-service (pid 336)
+      3,088K: android.hardware.camera.provider@2.4-service (pid 298)
+      3,080K: iorap.prefetcherd (pid 604)
+      3,076K: android.hardware.rebootescrow-service.default (pid 343)
+      3,064K: android.hardware.power-service.example (pid 342)
+      2,944K: android.hardware.gnss@2.0-service.ranchu (pid 905)
+      2,888K: android.hardware.input.classifier@1.0-service.default (pid 591)
+      2,880K: android.hardware.thermal@2.0-service.mock (pid 333)
+      2,752K: android.hardware.biometrics.fingerprint@2.1-service (pid 446)
+      2,728K: android.hardware.drm@1.3-service.clearkey (pid 313)
+      2,720K: logcat (pid 368)
+      2,700K: android.hardware.drm@1.0-service (pid 309)
+      2,700K: android.hardware.drm@1.3-service.widevine (pid 314)
+      2,692K: android.hardware.biometrics.face@1.0-service.example (pid 445)
+      2,664K: android.hardware.contexthub@1.1-service.mock (pid 306)
+      2,664K: android.hardware.power.stats@1.0-service.mock (pid 331)
+      2,660K: android.hardware.gatekeeper@1.0-service.software (pid 315)
+      2,632K: android.hardware.usb@1.0-service (pid 334)
+      2,584K: android.hardware.authsecret@1.0-service (pid 295)
+      2,508K: tombstoned (pid 277)
+      2,464K: android.hardware.keymaster@4.1-service (pid 177)
+      2,436K: dhcpclient (pid 412)
+      2,336K: createns (pid 272)
+      2,332K: init (pid 134)
+      2,316K: dhcpclient (pid 408)
+      2,284K: ueventd (pid 136)
+      2,260K: qemu-props (pid 165)
+      2,260K: android.hardware.atrace@1.0-service (pid 205)
+      2,092K: sh (pid 164)
+      2,088K: android.hardware.cas@1.2-service (pid 300)
+        728K: mdnsd (pid 405)
+
+Total RSS by OOM adjustment:
+    677,620K: Native
+        105,328K: com.android.commands.monkey (pid 7200)
+         83,632K: zygote64 (pid 287)
+         67,864K: zygote (pid 289)
+         43,672K: webview_zygote (pid 913)
+         17,652K: surfaceflinger (pid 364)
+         14,980K: media.codec (pid 435)
+         12,848K: logd (pid 159)
+         12,636K: media.swcodec (pid 440)
+         10,840K: audioserver (pid 374)
+          9,648K: media.extractor (pid 427)
+          9,344K: mediaserver (pid 429)
+          9,036K: android.hardware.graphics.composer@2.3-service (pid 319)
+          8,044K: netd (pid 284)
+          7,540K: media.log (pid 350)
+          7,348K: iorapd (pid 423)
+          7,276K: media.metrics (pid 428)
+          5,824K: traced_probes (pid 414)
+          5,632K: cameraserver (pid 417)
+          5,332K: android.hardware.graphics.allocator@3.0-service (pid 318)
+          5,192K: keystore (pid 424)
+          4,980K: android.hardware.audio.service.ranchu (pid 294)
+          4,768K: hwservicemanager (pid 162)
+          4,712K: installd (pid 422)
+          4,704K: libgoldfish-rild (pid 436)
+          4,628K: vold (pid 172)
+          4,624K: traced (pid 415)
+          4,592K: init (pid 1)
+          4,432K: wpa_supplicant (pid 687)
+          4,356K: wificond (pid 434)
+          4,336K: gpuservice (pid 352)
+          4,104K: android.hardware.neuralnetworks@1.3-service-sample-all (pid 323)
+          4,068K: abb (pid 2583)
+          4,052K: android.hardware.neuralnetworks@1.3-service-sample-float-slow (pid 327)
+          4,028K: android.hardware.neuralnetworks@1.3-service-sample-minimal (pid 328)
+          3,984K: statsd (pid 282)
+          3,980K: android.hardware.neuralnetworks@1.3-service-sample-quant (pid 330)
+          3,976K: storaged (pid 433)
+          3,964K: android.hardware.neuralnetworks@1.3-service-sample-float-fast (pid 326)
+          3,892K: android.system.suspend@1.0-service (pid 204)
+          3,880K: servicemanager (pid 161)
+          3,848K: android.hardware.vibrator-service.example (pid 345)
+          3,832K: llkd (pid 475)
+          3,772K: dumpsys (pid 7468)
+          3,760K: gatekeeperd (pid 443)
+          3,696K: adbd (pid 395)
+          3,680K: drmserver (pid 419)
+          3,592K: credstore (pid 351)
+          3,584K: android.hardware.bluetooth@1.1-service.sim (pid 296)
+          3,360K: ip6tables-restore (pid 291)
+          3,352K: android.hardware.camera.provider@2.6-service-google (pid 299)
+          3,284K: android.hardware.sensors@2.1-service.multihal (pid 332)
+          3,252K: android.hidl.allocator@1.0-service (pid 293)
+          3,224K: iptables-restore (pid 290)
+          3,224K: android.hardware.health@2.1-service (pid 320)
+          3,224K: android.hardware.identity-service.example (pid 339)
+          3,188K: lmkd (pid 160)
+          3,168K: android.hardware.lights-service.example (pid 341)
+          3,128K: incidentd (pid 421)
+          3,104K: android.hardware.wifi@1.0-service (pid 336)
+          3,088K: android.hardware.camera.provider@2.4-service (pid 298)
+          3,080K: iorap.prefetcherd (pid 604)
+          3,076K: android.hardware.rebootescrow-service.default (pid 343)
+          3,064K: android.hardware.power-service.example (pid 342)
+          2,944K: android.hardware.gnss@2.0-service.ranchu (pid 905)
+          2,888K: android.hardware.input.classifier@1.0-service.default (pid 591)
+          2,880K: android.hardware.thermal@2.0-service.mock (pid 333)
+          2,752K: android.hardware.biometrics.fingerprint@2.1-service (pid 446)
+          2,728K: android.hardware.drm@1.3-service.clearkey (pid 313)
+          2,720K: logcat (pid 368)
+          2,700K: android.hardware.drm@1.0-service (pid 309)
+          2,700K: android.hardware.drm@1.3-service.widevine (pid 314)
+          2,692K: android.hardware.biometrics.face@1.0-service.example (pid 445)
+          2,664K: android.hardware.contexthub@1.1-service.mock (pid 306)
+          2,664K: android.hardware.power.stats@1.0-service.mock (pid 331)
+          2,660K: android.hardware.gatekeeper@1.0-service.software (pid 315)
+          2,632K: android.hardware.usb@1.0-service (pid 334)
+          2,584K: android.hardware.authsecret@1.0-service (pid 295)
+          2,508K: tombstoned (pid 277)
+          2,464K: android.hardware.keymaster@4.1-service (pid 177)
+          2,436K: dhcpclient (pid 412)
+          2,336K: createns (pid 272)
+          2,332K: init (pid 134)
+          2,316K: dhcpclient (pid 408)
+          2,284K: ueventd (pid 136)
+          2,260K: qemu-props (pid 165)
+          2,260K: android.hardware.atrace@1.0-service (pid 205)
+          2,092K: sh (pid 164)
+          2,088K: android.hardware.cas@1.2-service (pid 300)
+            728K: mdnsd (pid 405)
+    260,640K: System
+        260,640K: system (pid 490)
+    752,760K: Persistent
+        224,208K: com.android.systemui (pid 707)
+        126,164K: com.android.phone (pid 1041)
+        122,600K: com.android.networkstack.process (pid 979)
+         95,960K: com.android.emulator.multidisplay (pid 1590)
+         91,920K: com.android.ims.rcsservice (pid 1556)
+         91,908K: com.android.se (pid 1015)
+    242,808K: Persistent Service
+        126,620K: com.android.bluetooth (pid 690)
+        116,188K: com.google.android.providers.media.module (pid 1468)
+    252,160K: Foreground
+        252,160K: at.streamdock.app (pid 5664 / activities)
+    568,900K: Visible
+        170,104K: com.google.android.gms.persistent (pid 1148)
+        143,392K: com.google.android.apps.nexuslauncher (pid 923 / activities)
+        139,304K: com.google.android.ext.services (pid 1360)
+        116,100K: com.google.android.googlequicksearchbox:interactor (pid 1492)
+    220,360K: Perceptible
+        220,360K: com.google.android.inputmethod.latin (pid 1386)
+    346,864K: A Services
+        175,388K: com.google.android.googlequicksearchbox:search (pid 7070)
+        171,476K: com.google.android.gms (pid 1441)
+    106,256K: B Services
+        106,256K: com.google.android.ims (pid 2356)
+  1,578,676K: Cached
+        176,344K: com.google.android.apps.messaging (pid 5899)
+        139,864K: com.google.android.gms.unstable (pid 6040)
+        127,636K: com.google.android.gms.ui (pid 6307)
+        124,376K: com.google.android.apps.photos (pid 5144)
+        116,532K: com.google.android.projection.gearhead:shared (pid 6650)
+        112,600K: com.google.android.gm (pid 4366)
+        105,160K: android.process.acore (pid 5709)
+        104,680K: android.process.media (pid 1688)
+         99,412K: com.google.process.gapps (pid 1759)
+         98,956K: com.android.dialer (pid 1917)
+         97,300K: com.google.process.gservices (pid 1598)
+         96,880K: com.google.android.permissioncontroller (pid 721)
+         91,152K: com.android.providers.calendar (pid 2631)
+         87,784K: com.google.android.partnersetup (pid 5832)
+
+Total RSS by category:
+  1,215,672K: .apk mmap
+  1,162,768K: .so mmap
+    722,176K: .jar mmap
+    532,468K: .art mmap
+    419,468K: .oat mmap
+    373,560K: Native
+    205,812K: Dalvik
+    132,036K: Other mmap
+     90,476K: Dalvik Other
+     71,048K: .dex mmap
+     26,688K: Unknown
+     25,812K: Stack
+     23,112K: Other dev
+      3,016K: Ashmem
+      2,932K: .ttf mmap
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total PSS by process:
+    135,821K: at.streamdock.app (pid 5664 / activities)
+    123,744K: system (pid 490)
+     99,861K: com.google.android.inputmethod.latin (pid 1386)
+     87,785K: com.android.systemui (pid 707)
+     75,759K: com.google.android.googlequicksearchbox:search (pid 7070)
+     75,540K: com.google.android.apps.messaging (pid 5899)
+     47,307K: com.google.android.gms.persistent (pid 1148)
+     45,023K: com.google.android.gms (pid 1441)
+     44,556K: com.android.commands.monkey (pid 7200)
+     44,324K: com.google.android.apps.photos (pid 5144)
+     36,193K: com.google.android.apps.nexuslauncher (pid 923 / activities)
+     32,866K: com.android.bluetooth (pid 690)
+     29,696K: com.google.android.googlequicksearchbox:interactor (pid 1492)
+     26,352K: com.android.phone (pid 1041)
+     25,329K: com.android.networkstack.process (pid 979)
+     24,999K: com.google.android.ims (pid 2356)
+     24,124K: com.google.android.gm (pid 4366)
+     23,335K: com.google.android.ext.services (pid 1360)
+     23,143K: com.google.android.projection.gearhead:shared (pid 6650)
+     21,084K: surfaceflinger (pid 364)
+     20,710K: com.google.android.gms.unstable (pid 6040)
+     19,606K: com.google.android.providers.media.module (pid 1468)
+     16,839K: com.google.android.gms.ui (pid 6307)
+     15,341K: android.hardware.graphics.composer@2.3-service (pid 319)
+     14,161K: android.process.acore (pid 5709)
+     13,943K: media.codec (pid 435)
+     13,628K: com.google.android.permissioncontroller (pid 721)
+     12,318K: android.process.media (pid 1688)
+     11,883K: com.android.dialer (pid 1917)
+     11,191K: zygote (pid 289)
+     10,994K: logd (pid 159)
+     10,028K: com.android.ims.rcsservice (pid 1556)
+      9,731K: media.swcodec (pid 440)
+      9,522K: com.android.emulator.multidisplay (pid 1590)
+      9,509K: com.android.se (pid 1015)
+      9,496K: com.google.process.gapps (pid 1759)
+      9,276K: com.google.process.gservices (pid 1598)
+      9,073K: webview_zygote (pid 913)
+      8,116K: com.android.providers.calendar (pid 2631)
+      7,389K: com.google.android.partnersetup (pid 5832)
+      7,365K: zygote64 (pid 287)
+      6,125K: audioserver (pid 374)
+      5,774K: android.hardware.graphics.allocator@3.0-service (pid 318)
+      5,209K: mediaserver (pid 429)
+      4,949K: netd (pid 284)
+      4,880K: media.extractor (pid 427)
+      4,053K: media.metrics (pid 428)
+      3,883K: init (pid 1)
+      3,531K: cameraserver (pid 417)
+      3,529K: iorapd (pid 423)
+      3,113K: libgoldfish-rild (pid 436)
+      3,059K: android.hardware.audio.service.ranchu (pid 294)
+      2,990K: wpa_supplicant (pid 687)
+      2,567K: traced_probes (pid 414)
+      2,296K: vold (pid 172)
+      2,237K: media.log (pid 350)
+      2,208K: android.hardware.camera.provider@2.4-service (pid 298)
+      2,083K: iorap.prefetcherd (pid 604)
+      1,989K: installd (pid 422)
+      1,876K: keystore (pid 424)
+      1,818K: ueventd (pid 136)
+      1,799K: hwservicemanager (pid 162)
+      1,783K: adbd (pid 395)
+      1,765K: android.hardware.camera.provider@2.6-service-google (pid 299)
+      1,740K: statsd (pid 282)
+      1,720K: traced (pid 415)
+      1,695K: android.hardware.bluetooth@1.1-service.sim (pid 296)
+      1,631K: wificond (pid 434)
+      1,582K: init (pid 134)
+      1,560K: android.hardware.neuralnetworks@1.3-service-sample-quant (pid 330)
+      1,553K: android.hardware.neuralnetworks@1.3-service-sample-float-slow (pid 327)
+      1,553K: android.hardware.neuralnetworks@1.3-service-sample-float-fast (pid 326)
+      1,548K: android.hardware.neuralnetworks@1.3-service-sample-minimal (pid 328)
+      1,547K: android.hardware.neuralnetworks@1.3-service-sample-all (pid 323)
+      1,518K: ip6tables-restore (pid 291)
+      1,465K: drmserver (pid 419)
+      1,426K: iptables-restore (pid 290)
+      1,416K: llkd (pid 475)
+      1,403K: android.hardware.wifi@1.0-service (pid 336)
+      1,385K: servicemanager (pid 161)
+      1,385K: android.hardware.sensors@2.1-service.multihal (pid 332)
+      1,351K: gpuservice (pid 352)
+      1,343K: android.hardware.drm@1.3-service.widevine (pid 314)
+      1,319K: android.hardware.drm@1.0-service (pid 309)
+      1,273K: android.system.suspend@1.0-service (pid 204)
+      1,228K: credstore (pid 351)
+      1,201K: android.hardware.health@2.1-service (pid 320)
+      1,194K: storaged (pid 433)
+      1,187K: android.hardware.keymaster@4.1-service (pid 177)
+      1,179K: android.hardware.drm@1.3-service.clearkey (pid 313)
+      1,167K: android.hardware.identity-service.example (pid 339)
+      1,159K: gatekeeperd (pid 443)
+      1,116K: android.hardware.gnss@2.0-service.ranchu (pid 905)
+      1,097K: android.hardware.vibrator-service.example (pid 345)
+      1,024K: incidentd (pid 421)
+        951K: android.hardware.cas@1.2-service (pid 300)
+        948K: android.hardware.atrace@1.0-service (pid 205)
+        918K: android.hardware.input.classifier@1.0-service.default (pid 591)
+        908K: android.hardware.biometrics.fingerprint@2.1-service (pid 446)
+        903K: android.hardware.gatekeeper@1.0-service.software (pid 315)
+        886K: abb (pid 2583)
+        880K: mdnsd (pid 405)
+        863K: android.hardware.contexthub@1.1-service.mock (pid 306)
+        858K: dumpsys (pid 7468)
+        855K: android.hardware.usb@1.0-service (pid 334)
+        851K: android.hardware.thermal@2.0-service.mock (pid 333)
+        848K: android.hardware.biometrics.face@1.0-service.example (pid 445)
+        835K: lmkd (pid 160)
+        832K: android.hardware.lights-service.example (pid 341)
+        829K: android.hardware.rebootescrow-service.default (pid 343)
+        827K: android.hardware.power.stats@1.0-service.mock (pid 331)
+        826K: android.hardware.power-service.example (pid 342)
+        826K: android.hardware.authsecret@1.0-service (pid 295)
+        800K: android.hidl.allocator@1.0-service (pid 293)
+        747K: sh (pid 164)
+        719K: logcat (pid 368)
+        707K: qemu-props (pid 165)
+        661K: tombstoned (pid 277)
+        589K: dhcpclient (pid 412)
+        586K: dhcpclient (pid 408)
+        575K: createns (pid 272)
+
+Total PSS by OOM adjustment:
+    280,787K: Native
+         44,556K: com.android.commands.monkey (pid 7200)
+         21,084K: surfaceflinger (pid 364)
+         15,341K: android.hardware.graphics.composer@2.3-service (pid 319)
+         13,943K: media.codec (pid 435)
+         11,191K: zygote (pid 289)
+         10,994K: logd (pid 159)
+          9,731K: media.swcodec (pid 440)
+          9,073K: webview_zygote (pid 913)
+          7,365K: zygote64 (pid 287)
+          6,125K: audioserver (pid 374)
+          5,774K: android.hardware.graphics.allocator@3.0-service (pid 318)
+          5,209K: mediaserver (pid 429)
+          4,949K: netd (pid 284)
+          4,880K: media.extractor (pid 427)
+          4,053K: media.metrics (pid 428)
+          3,883K: init (pid 1)
+          3,531K: cameraserver (pid 417)
+          3,529K: iorapd (pid 423)
+          3,113K: libgoldfish-rild (pid 436)
+          3,059K: android.hardware.audio.service.ranchu (pid 294)
+          2,990K: wpa_supplicant (pid 687)
+          2,567K: traced_probes (pid 414)
+          2,296K: vold (pid 172)
+          2,237K: media.log (pid 350)
+          2,208K: android.hardware.camera.provider@2.4-service (pid 298)
+          2,083K: iorap.prefetcherd (pid 604)
+          1,989K: installd (pid 422)
+          1,876K: keystore (pid 424)
+          1,818K: ueventd (pid 136)
+          1,799K: hwservicemanager (pid 162)
+          1,783K: adbd (pid 395)
+          1,765K: android.hardware.camera.provider@2.6-service-google (pid 299)
+          1,740K: statsd (pid 282)
+          1,720K: traced (pid 415)
+          1,695K: android.hardware.bluetooth@1.1-service.sim (pid 296)
+          1,631K: wificond (pid 434)
+          1,582K: init (pid 134)
+          1,560K: android.hardware.neuralnetworks@1.3-service-sample-quant (pid 330)
+          1,553K: android.hardware.neuralnetworks@1.3-service-sample-float-slow (pid 327)
+          1,553K: android.hardware.neuralnetworks@1.3-service-sample-float-fast (pid 326)
+          1,548K: android.hardware.neuralnetworks@1.3-service-sample-minimal (pid 328)
+          1,547K: android.hardware.neuralnetworks@1.3-service-sample-all (pid 323)
+          1,518K: ip6tables-restore (pid 291)
+          1,465K: drmserver (pid 419)
+          1,426K: iptables-restore (pid 290)
+          1,416K: llkd (pid 475)
+          1,403K: android.hardware.wifi@1.0-service (pid 336)
+          1,385K: servicemanager (pid 161)
+          1,385K: android.hardware.sensors@2.1-service.multihal (pid 332)
+          1,351K: gpuservice (pid 352)
+          1,343K: android.hardware.drm@1.3-service.widevine (pid 314)
+          1,319K: android.hardware.drm@1.0-service (pid 309)
+          1,273K: android.system.suspend@1.0-service (pid 204)
+          1,228K: credstore (pid 351)
+          1,201K: android.hardware.health@2.1-service (pid 320)
+          1,194K: storaged (pid 433)
+          1,187K: android.hardware.keymaster@4.1-service (pid 177)
+          1,179K: android.hardware.drm@1.3-service.clearkey (pid 313)
+          1,167K: android.hardware.identity-service.example (pid 339)
+          1,159K: gatekeeperd (pid 443)
+          1,116K: android.hardware.gnss@2.0-service.ranchu (pid 905)
+          1,097K: android.hardware.vibrator-service.example (pid 345)
+          1,024K: incidentd (pid 421)
+            951K: android.hardware.cas@1.2-service (pid 300)
+            948K: android.hardware.atrace@1.0-service (pid 205)
+            918K: android.hardware.input.classifier@1.0-service.default (pid 591)
+            908K: android.hardware.biometrics.fingerprint@2.1-service (pid 446)
+            903K: android.hardware.gatekeeper@1.0-service.software (pid 315)
+            886K: abb (pid 2583)
+            880K: mdnsd (pid 405)
+            863K: android.hardware.contexthub@1.1-service.mock (pid 306)
+            858K: dumpsys (pid 7468)
+            855K: android.hardware.usb@1.0-service (pid 334)
+            851K: android.hardware.thermal@2.0-service.mock (pid 333)
+            848K: android.hardware.biometrics.face@1.0-service.example (pid 445)
+            835K: lmkd (pid 160)
+            832K: android.hardware.lights-service.example (pid 341)
+            829K: android.hardware.rebootescrow-service.default (pid 343)
+            827K: android.hardware.power.stats@1.0-service.mock (pid 331)
+            826K: android.hardware.power-service.example (pid 342)
+            826K: android.hardware.authsecret@1.0-service (pid 295)
+            800K: android.hidl.allocator@1.0-service (pid 293)
+            747K: sh (pid 164)
+            719K: logcat (pid 368)
+            707K: qemu-props (pid 165)
+            661K: tombstoned (pid 277)
+            589K: dhcpclient (pid 412)
+            586K: dhcpclient (pid 408)
+            575K: createns (pid 272)
+    123,744K: System
+        123,744K: system (pid 490)
+    168,525K: Persistent
+         87,785K: com.android.systemui (pid 707)
+         26,352K: com.android.phone (pid 1041)
+         25,329K: com.android.networkstack.process (pid 979)
+         10,028K: com.android.ims.rcsservice (pid 1556)
+          9,522K: com.android.emulator.multidisplay (pid 1590)
+          9,509K: com.android.se (pid 1015)
+     52,472K: Persistent Service
+         32,866K: com.android.bluetooth (pid 690)
+         19,606K: com.google.android.providers.media.module (pid 1468)
+    135,821K: Foreground
+        135,821K: at.streamdock.app (pid 5664 / activities)
+    136,531K: Visible
+         47,307K: com.google.android.gms.persistent (pid 1148)
+         36,193K: com.google.android.apps.nexuslauncher (pid 923 / activities)
+         29,696K: com.google.android.googlequicksearchbox:interactor (pid 1492)
+         23,335K: com.google.android.ext.services (pid 1360)
+     99,861K: Perceptible
+         99,861K: com.google.android.inputmethod.latin (pid 1386)
+    120,782K: A Services
+         75,759K: com.google.android.googlequicksearchbox:search (pid 7070)
+         45,023K: com.google.android.gms (pid 1441)
+     24,999K: B Services
+         24,999K: com.google.android.ims (pid 2356)
+    290,947K: Cached
+         75,540K: com.google.android.apps.messaging (pid 5899)
+         44,324K: com.google.android.apps.photos (pid 5144)
+         24,124K: com.google.android.gm (pid 4366)
+         23,143K: com.google.android.projection.gearhead:shared (pid 6650)
+         20,710K: com.google.android.gms.unstable (pid 6040)
+         16,839K: com.google.android.gms.ui (pid 6307)
+         14,161K: android.process.acore (pid 5709)
+         13,628K: com.google.android.permissioncontroller (pid 721)
+         12,318K: android.process.media (pid 1688)
+         11,883K: com.android.dialer (pid 1917)
+          9,496K: com.google.process.gapps (pid 1759)
+          9,276K: com.google.process.gservices (pid 1598)
+          8,116K: com.android.providers.calendar (pid 2631)
+          7,389K: com.google.android.partnersetup (pid 5832)
+
+Total PSS by category:
+    335,307K: Native
+    271,962K: .apk mmap
+    175,380K: Dalvik
+    136,591K: .so mmap
+     87,517K: .art mmap
+     63,839K: .dex mmap
+     59,028K: Dalvik Other
+     53,377K: .jar mmap
+     31,311K: .oat mmap
+     26,138K: Other mmap
+     25,531K: Stack
+     18,678K: Unknown
+      1,610K: Other dev
+      1,431K: .ttf mmap
+      1,218K: Ashmem
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total RAM: 2,028,632K (status normal)
+ Free RAM:   765,927K (  290,947K cached pss +   351,856K cached kernel +   123,124K free)
+      ION:        80K (       40K mapped +        32K unmapped +         8K pools)
+ Used RAM: 1,328,822K (1,143,522K used pss +   185,300K kernel)
+ Lost RAM:    36,518K
+     ZRAM:    42,916K physical used for   151,552K in swap (1,521,468K total swap)
+   Tuning: 192 (large 512), oom   322,560K, restore limit   107,520K (high-end-gfx)
+** Monkey aborted due to error.
+Events injected: 1881
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=78 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=121647ms (0ms mobile, 0ms wifi, 121647ms not connected)
-// Monkey finished
+// meminfo status was 0
+:Dropped: keys=20 pointers=78 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=147927ms (0ms mobile, 0ms wifi, 147927ms not connected)
+** System appears to have crashed at event 1881 of 2200 using seed 31676

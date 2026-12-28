@@ -1,14 +1,28 @@
 Gerät: sdk_gphone64_x86_64 · Android 14 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 67 · Speicher: 149955 kB
+       Fenster: 2 · Ansichten: 72 · Speicher: 155204 kB
 OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 136940 kB
+       Fenster: 2 · Ansichten: 72 · Speicher: 160992 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 70 · Speicher: 162717 kB
-OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 145011 kB
-OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 9 · Speicher: 142517 kB
+       Fenster: 2 · Ansichten: 70 · Speicher: 169175 kB
+FEHLER 4 (SERIES, Unsinn): reagiert nicht mehr nach 726 Eingaben
+// NOT RESPONDING: at.streamdock.app (pid 5209)
+ANR in at.streamdock.app (at.streamdock.app/.MainActivity)
+PID: 5209
+Reason: Input dispatching timed out (Application does not have a focused window)
+Parent: at.streamdock.app/.MainActivity
+ErrorId: b6e2f73e-e218-4b95-8d8b-a4d798f06a8b
+Frozen: false
+       Fenster: 2 · Ansichten: 71 · Speicher: 171251 kB
+FEHLER 5 (GUIDE): reagiert nicht mehr nach 563 Eingaben
+// NOT RESPONDING: com.android.systemui (pid 838)
+ANR in com.android.systemui
+PID: 838
+Reason: Input dispatching timed out (Application does not have a focused window)
+ErrorId: 8150cecd-9629-4fba-a8aa-483e784912ef
+Frozen: false
+Load: 13.01 / 13.07 / 9.89
+       Fenster: 2 · Ansichten: 71 · Speicher: 172922 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 9 · Speicher: 144950 kB
-== Ergebnis: OK
+       Fenster: 1 · Ansichten: 9 · Speicher: 151956 kB
+== Ergebnis: FEHLER
