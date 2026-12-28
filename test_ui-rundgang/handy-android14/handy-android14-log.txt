@@ -10,7 +10,7 @@ installiert · 1080x2400 · TV 0
 09 auswahl
 10 auswahl-alle
    nicht gefunden: ^Zu Favoriten$
-   nicht gefunden: ^\+|Neue Gruppe
+   nicht gefunden: Neue Gruppe
 11 favoriten
    nicht gefunden: : .*(HD|4K|SD)
    nicht gefunden: Andere Quelle
@@ -23,34 +23,40 @@ installiert · 1080x2400 · TV 0
 12 programm
 13 sendung
 14 filme
-15 serien
-16 suche
-17 suche-ohne-tastatur
-18 einstellungen-1
-19 anbieter-menue
+15 film-steuerung
+16 filme-angefangen
+17 film-menue
+18 serien
+19 folgen
+20 folgen-gesehen
+21 suche
+22 suche-ohne-tastatur
+23 einstellungen-1
+24 anbieter-menue
    nicht gefunden: Bearbeiten
    nicht gefunden: ^Testanbieter
    nicht gefunden: ^Testanbieter
-20 einstellungen-2
+25 einstellungen-2
    nicht gefunden: Sprachen bei Live
-21 einstellungen-3
+26 einstellungen-3
    nicht gefunden: Jugendschutz-PIN
-22 einstellungen-4
+27 einstellungen-4
    nicht gefunden: Alle Daten
-23 player-info
-24 player-steuerung
-25 player-favoriten
-26 kleines-bild
-27 favoriten-kleines-bild
-28 quer-LIVE
-29 quer-FAVORITES
-30 quer-GUIDE
-31 quer-SETTINGS
-32 quer-SEARCH
-33 gross-LIVE
-34 gross-FAVORITES
-35 gross-GUIDE
-36 gross-SETTINGS
-37 gross-MOVIES
-38 gross-menue
-fertig: 38 Bilder
+28 player-info
+29 player-steuerung
+30 player-favoriten
+31 player-senderliste
+32 kleines-bild
+33 favoriten-kleines-bild
+34 quer-LIVE
+35 quer-FAVORITES
+36 quer-GUIDE
+37 quer-SETTINGS
+38 quer-SEARCH
+39 gross-LIVE
+40 gross-FAVORITES
+41 gross-GUIDE
+42 gross-SETTINGS
+43 gross-MOVIES
+44 gross-menue
+fertig: 44 Bilder

@@ -22,29 +22,35 @@ installiert · 1920x1080 · TV 1
 21 programm
    nicht gefunden: Universum
 22 filme
-23 serien
-24 suche
-25 suche-ohne-tastatur
-26 einstellungen-1
-27 anbieter-menue
+23 film-steuerung
+24 filme-angefangen
+25 film-menue
+26 serien
+27 folgen
+28 folgen-gesehen
+29 suche
+30 suche-ohne-tastatur
+31 einstellungen-1
+32 anbieter-menue
    nicht gefunden: Bearbeiten
    nicht gefunden: Abo g
    nicht gefunden: schen …
-28 einstellungen-2
-29 sprachen
-30 einstellungen-3
+33 einstellungen-2
+34 sprachen
+35 einstellungen-3
    nicht gefunden: Jugendschutz-PIN
-31 einstellungen-4
-32 alles-loeschen
-33 player-info
-34 player-steuerung
-35 player-favoriten
-36 kleines-bild
-37 favoriten-kleines-bild
-38 gross-LIVE
-39 gross-FAVORITES
-40 gross-GUIDE
-41 gross-SETTINGS
-42 gross-MOVIES
-43 gross-menue
-fertig: 43 Bilder
+36 einstellungen-4
+37 alles-loeschen
+38 player-info
+39 player-steuerung
+40 player-favoriten
+41 player-senderliste
+42 kleines-bild
+43 favoriten-kleines-bild
+44 gross-LIVE
+45 gross-FAVORITES
+46 gross-GUIDE
+47 gross-SETTINGS
+48 gross-MOVIES
+49 gross-menue
+fertig: 49 Bilder
