@@ -72,7 +72,7 @@ OK     Film nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet einen Film (kein kleines Bild)
 OK     Stelle gemerkt (188 von 600 s)
 OK     steht unter „Weiterschauen“
-OK     geht dort weiter (184 s)
+OK     geht dort weiter (183 s)
 OK     Pos1: von vorn (2 s)
 OK     Film zu: Verbindung ist frei
 == Serie: Folgen hintereinander
