@@ -1,3 +1,0 @@
-12-28 07:57:33.789  1015  1015 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
-12-28 07:57:36.844  1015  1015 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
-12-28 07:57:36.851  1015  1015 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 image=null }
