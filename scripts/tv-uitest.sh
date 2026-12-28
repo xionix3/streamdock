@@ -37,6 +37,7 @@ adb install -r "$APK" >/dev/null && say "installiert"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 UID_APP="$(adb shell pm list packages -U $P | tr -d '\r' | grep -m1 -oE "package:$P uid:[0-9]+" | grep -oE '[0-9]+$')"
 say "Benutzer-Nummer der App: ${UID_APP:-?}"
+adb shell settings put global hide_error_dialogs 1         # „Pixel Launcher reagiert nicht“ läge sonst über allem
 adb logcat -c
 
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null; }

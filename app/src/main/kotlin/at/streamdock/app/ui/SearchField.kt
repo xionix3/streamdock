@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -44,7 +45,7 @@ fun SearchField(query: String, label: String, direct: Boolean = false, onChange:
     }
     OutlinedTextField(
         value = query, onValueChange = onChange, singleLine = true, readOnly = !typing, interactionSource = touch,
-        placeholder = { Text(label) },
+        placeholder = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { SdIcon(Icons.Rounded.Search, tint = Palette.Muted) },
         trailingIcon = if (query.isNotEmpty()) ({ IconAction(Icons.Rounded.Close, "Suche leeren", onClick = { onChange("") }) }) else null,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

@@ -19,6 +19,7 @@ zahl() {                                               # Fenster im Speicher, na
   say "$1: Fenster $n · Ansichten $(echo "$m" | grep -oE "Views: +[0-9]+" | head -1 | grep -oE "[0-9]+$") · $(echo "$m" | grep -m1 -oE "TOTAL PSS: +[0-9]+|TOTAL +[0-9]+" | grep -oE "[0-9]+$") kB"
 }
 adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk >/dev/null && say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
+adb shell settings put global hide_error_dialogs 1         # „Pixel Launcher reagiert nicht“ läge sonst über allem
 adb shell settings put global window_animation_scale 0; sleep 40
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
 start --es sd_screen LIVE; sleep 5

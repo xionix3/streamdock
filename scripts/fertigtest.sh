@@ -19,6 +19,7 @@ for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/release/a
 case "$inst" in *Success*) ;; *) bad "Installation: $inst"; exit 1 ;; esac
 say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · $(du -k app/build/outputs/apk/direct/release/app-direct-release.apk | cut -f1) kB"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+adb shell settings put global hide_error_dialogs 1         # „Pixel Launcher reagiert nicht“ läge sonst über allem
 adb logcat -b crash -c; sleep 40
 adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 15; foto start; pruefe "startet"
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1

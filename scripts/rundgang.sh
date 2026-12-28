@@ -30,6 +30,7 @@ vorne() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "mResu
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
 read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
 adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk >/dev/null && say "installiert · ${W}x${H} · TV $TV"
+adb shell settings put global hide_error_dialogs 1         # „Pixel Launcher reagiert nicht“ läge sonst über allem
 adb logcat -c
 
 start; sleep 12; foto willkommen

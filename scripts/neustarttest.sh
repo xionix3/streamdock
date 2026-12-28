@@ -45,6 +45,7 @@ prefs() { adb shell "run-as $P sh -c 'mkdir -p shared_prefs && cat > shared_pref
 
 adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk >/dev/null && say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · TV $TV"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+adb shell settings put global hide_error_dialogs 1         # „Pixel Launcher reagiert nicht“ läge sonst über allem
 adb logcat -b crash -c; sleep 30
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
 start --es sd_screen LIVE; wartet "^[A-Z][A-Z]: " 60 || bad "Senderliste nicht geladen"

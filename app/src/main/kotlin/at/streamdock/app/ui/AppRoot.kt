@@ -222,6 +222,7 @@ private fun TopBar(screen: Screen, s: UiState, vm: AppViewModel, showSettings: B
 
 @Composable
 private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen) -> Unit) {
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350          // sonst fehlt „Programm“ ein Stück
     Row(
         Modifier.fillMaxWidth().background(Palette.Panel).padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceAround,
@@ -240,7 +241,7 @@ private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen)
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                     ) { SdIcon(sc.icon, size = 22.dp) }
                     Spacer(Modifier.height(2.dp))
-                    Text(sc.short, fontSize = barText(11), maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                    Text(sc.short, fontSize = barText(if (narrow) 10 else 11), maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
         }
@@ -286,7 +287,7 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, on
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         SdIcon(sc.icon, size = 24.dp)
                         Spacer(Modifier.height(4.dp))
-                        Text(sc.short.take(12), fontSize = barText(11), maxLines = 1, softWrap = false)
+                        Text(sc.short, fontSize = barText(11), maxLines = 1, softWrap = false)
                     }
                 } else {
                     Row(Modifier.fillMaxWidth().padding(horizontal = gap, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
