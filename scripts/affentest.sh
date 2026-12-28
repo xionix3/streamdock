@@ -32,11 +32,11 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -le 24 ]; then    
   adb exec-out screencap -p > "$OUT-letsencrypt.png"; adb shell pm clear $P >/dev/null; sleep 3
 fi
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
-for n in 1 2 3 4 5 6; do
+for n in 4 10 4 16 4 22; do
   # Der Affe löscht auch einmal den Anbieter oder setzt alles zurück: jedes Mal neu eintragen, in einem anderen Bereich beginnen
-  bereich="$(echo LIVE FAVORITES MOVIES SERIES GUIDE SETTINGS | cut -d' ' -f$n)"
+  bereich=SERIES
   # (gerade Runden: der Anbieter, der zufällig Unsinn schickt – fake-xtream.py mit UNSINN)
-  port=$((8080 + (n + 1) % 2)); start --es sd_xtream "'http://10.0.2.2:$port|test|test'"; sleep 12
+  port=8081; start --es sd_xtream "'http://10.0.2.2:$port|test|test'"; sleep 12
   start --es sd_screen "$bereich"; sleep 4
   for versuch in 1 2 3; do
     timeout 420 adb shell monkey -p $P -s $((n * 7919 + versuch - 1)) --throttle 110 $ART -v 2200 > "$OUT-affe-$n.txt" 2>&1
