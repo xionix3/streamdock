@@ -5,7 +5,7 @@ OK     angemeldet, Favoriten mit Sendern da
 OK     Senderliste da
 OK     Player offen
 OK     Bild ist zu sehen
-FEHLER Bild läuft
+OK     Bild läuft
 == klein weiter
 OK     läuft klein weiter
 OK     kleines Bild ist zu sehen
@@ -35,7 +35,11 @@ OK     Bild läuft wieder
 OK     Kopfhörer abgezogen: hält an
 OK     ein Anruf danach startet es nicht von selbst
 OK     mit „Weiter“ läuft es wieder
-OK     Player zu
+== Einschlaf-Timer
+OK     Einschlaf-Timer eingestellt
+OK     Wischen auf der Leiste schaltet nicht um
+OK     läuft vorerst weiter
+OK     Zeit um: Player geht von selbst zu
 OK     „Zuletzt gesehen“ ist da
 == Film: spulen, später dort weiter
 OK     Filme da
@@ -45,11 +49,11 @@ OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-OK     Film geht dort weiter (187 s)
+OK     Film geht dort weiter (186 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
 OK     danach von selbst Folge 2
 OK     nach der letzten zurück in der App
 == Übrige Bereiche
-== Ergebnis: FEHLER (1)
+== Ergebnis: bestanden

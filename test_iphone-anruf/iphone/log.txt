@@ -34,7 +34,11 @@ OK     Bild läuft wieder
 OK     Kopfhörer abgezogen: hält an
 OK     ein Anruf danach startet es nicht von selbst
 OK     mit „Weiter“ läuft es wieder
-OK     Player zu
+== Einschlaf-Timer
+OK     Einschlaf-Timer eingestellt
+OK     Wischen auf der Leiste schaltet nicht um
+OK     läuft vorerst weiter
+FEHLER Zeit um: Player geht von selbst zu
 OK     „Zuletzt gesehen“ ist da
 == Film: spulen, später dort weiter
 OK     Filme da
@@ -44,11 +48,11 @@ OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-OK     Film geht dort weiter (185 s)
+OK     Film geht dort weiter (186 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
 OK     danach von selbst Folge 2
 OK     nach der letzten zurück in der App
 == Übrige Bereiche
-== Ergebnis: bestanden
+== Ergebnis: FEHLER (1)
