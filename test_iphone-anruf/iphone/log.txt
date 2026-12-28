@@ -35,9 +35,13 @@ OK     Kopfhörer abgezogen: hält an
 OK     ein Anruf danach startet es nicht von selbst
 OK     mit „Weiter“ läuft es wieder
 == Einschlaf-Timer
-OK     Einschlaf-Timer eingestellt
-OK     Wischen auf der Leiste schaltet nicht um
-OK     läuft vorerst weiter
+FEHLER nicht gefunden: Ton & Bild
+FEHLER nicht gefunden: Nach 30 Minuten
+FEHLER Einschlaf-Timer eingestellt
+FEHLER Wischen auf der Leiste schaltet nicht um
+FEHLER nicht gefunden: Nach 15 Minuten
+FEHLER nicht gefunden: Leiste schließen
+FEHLER läuft vorerst weiter
 FEHLER Zeit um: Player geht von selbst zu
 OK     „Zuletzt gesehen“ ist da
 == Film: spulen, später dort weiter
@@ -55,4 +59,4 @@ OK     Folge läuft
 OK     danach von selbst Folge 2
 OK     nach der letzten zurück in der App
 == Übrige Bereiche
-== Ergebnis: FEHLER (1)
+== Ergebnis: FEHLER (8)
