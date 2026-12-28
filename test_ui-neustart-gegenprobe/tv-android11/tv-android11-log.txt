@@ -1,0 +1,35 @@
+Gerät: AOSP TV on x86 · Android 11 · TV 1
+== 1. Prozess beendet, wieder geöffnet
+OK     LIVE wieder da ( )
+OK     GUIDE wieder da ( )
+OK     MOVIES wieder da ( )
+OK     SERIES wieder da ( )
+OK     SEARCH wieder da ( )
+OK     SETTINGS wieder da ( )
+OK     FAVORITES wieder da ( )
+== 2. Player: Prozess beendet
+OK     App wieder da (MainActivity)
+   (kein Root, Player aus „Letzte Apps“ nicht prüfbar)
+== 3. Alte Absichten
+FEHLER Erinnerung startet noch einmal (PlayerActivity, Verbindungen 3 → 5)
+FEHLER Erinnerung aus „Letzte Apps“ startet noch einmal (PlayerActivity)
+FEHLER QR-Link: Frage erscheint nach dem Wiederaufbau noch einmal
+== 4. Umbau des Fensters, während ein Sender läuft
+FEHLER größere Schrift: Fenster PlayerActivity, Verbindungen 7 → 8, Bild verändert 13.0 %
+FEHLER andere Auflösung: Fenster PlayerActivity, Verbindungen 8 → 9, Bild verändert 8.9 %
+FEHLER Nachtmodus: Fenster PlayerActivity, Verbindungen 9 → 10, Bild verändert 12.7 %
+FEHLER Nachtmodus aus: Fenster PlayerActivity, Verbindungen 10 → 11, Bild verändert 8.9 %
+OK     kleines Bild übersteht den Umbau
+== 5. Gerät neu gestartet
+OK     Erinnerung wieder geplant
+== 6. Aktivitäten nicht aufbewahren (1)
+   Fenster der App: PlayerActivity MainActivity 
+FEHLER Favorit aus dem Vollbild ist nicht gespeichert
+FEHLER Gruppe fehlt in der App
+OK     LIVE kommt wieder
+OK     MOVIES kommt wieder
+OK     SERIES kommt wieder
+OK     GUIDE kommt wieder
+OK     SEARCH kommt wieder
+OK     SETTINGS kommt wieder
+== Ergebnis: FEHLER
