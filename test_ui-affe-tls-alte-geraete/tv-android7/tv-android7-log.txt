@@ -1,54 +1,7 @@
-Rechner:  · 
-Rechner fragt 8.8.8.8: 
-options edns0 trust-ad
-search vpschnz34vtetp1dji3kswkmkd.bx.internal.cloudapp.net
-nameserver 127.0.0.100
-nameserver 127.0.0.53
-nameserver 168.63.129.16
 Installation: Success
---- wie gestartet
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.181 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.224 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
-500 0 Unknown argument
-  NetworkAgentInfo{ ni{[type: Ethernet[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: 52:54:00:12:34:56, failover: false, available: true, roaming: false, metered: false]}  network{100}  nethandle{429513165534}  lp{{InterfaceName: eth0 LinkAddresses: [fe80::5054:ff:fe12:3456/64,10.0.2.
-  12-28 18:49:39.652 - PROBE_DNS OK 65ms, connectivitycheck.gstatic.com=142.251.150.120
-  12-28 18:49:46.057 - PROBE_DNS OK 24ms, connectivitycheck.gstatic.com=142.251.150.120,2001:4860:4826:7800::
-ndc 100: 200 0 Resolver command succeeded
-ndc 101: 200 0 Resolver command succeeded
-ndc 102: 200 0 Resolver command succeeded
-ndc 103: 200 0 Resolver command succeeded
---- nach setnetdns 8.8.8.8
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.184 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.181 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
-ndc 100: 200 0 Resolver command succeeded
-ndc 101: 200 0 Resolver command succeeded
-ndc 102: 200 0 Resolver command succeeded
-ndc 103: 200 0 Resolver command succeeded
---- nach setnetdns 10.0.2.3
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.265 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.176 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
-hosts: remount succeeded 127.0.0.1       localhost ::1             ip6-localhost 
---- mit hosts
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.186 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.162 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
+valid.x1: Rechner 404 0 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (100.22.140.52) 56(84) bytes of data.  
+valid.x2: Rechner 404 0 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (100.22.140.52) 56(84) bytes of data.  
+valid.yr: Rechner 000 20 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (34.212.166.55) 56(84) bytes of data.  
+valid.ye: Rechner 000 20 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (100.22.140.52) 56(84) bytes of data.  
+expired.x1: Rechner 000 10 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (34.212.166.55) 56(84) bytes of data.  
 == Ergebnis: OK

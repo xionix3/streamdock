@@ -1,71 +1,7 @@
-Rechner:  · 
-Rechner fragt 8.8.8.8: 
-
-nameserver 127.0.0.53
-options edns0 trust-ad
-search aupjeaxp2v4ehpvqawww2uqcvb.bx.internal.cloudapp.net
 Installation: Success
---- wie gestartet
-[dhcp.eth0.dns1]: [10.0.2.3]
-[dhcp.eth0.dns2]: []
-[dhcp.eth0.dns3]: []
-[dhcp.eth0.dns4]: []
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[net.eth0.dns2]: [10.0.2.4]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=2.11 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=4.83 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
-500 0 Unknown argument
-  NetworkAgentInfo{ ni{[type: Ethernet[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: 52:54:00:12:34:56, roaming: false, failover: false, isAvailable: true, isConnectedToProvisioningNetwork: false]}  network{100}  lp{{InterfaceName: eth0 LinkAddresses: [10.0.2.15/24,]  Routes: [10.0.2.
-ndc 100: 200 0 Resolver command succeeded
-ndc 101: 200 0 Resolver command succeeded
-ndc 102: 200 0 Resolver command succeeded
-ndc 103: 200 0 Resolver command succeeded
---- nach setnetdns 8.8.8.8
-[dhcp.eth0.dns1]: [10.0.2.3]
-[dhcp.eth0.dns2]: []
-[dhcp.eth0.dns3]: []
-[dhcp.eth0.dns4]: []
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[net.eth0.dns2]: [10.0.2.4]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.209 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.225 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
-ndc 100: 200 0 Resolver command succeeded
-ndc 101: 200 0 Resolver command succeeded
-ndc 102: 200 0 Resolver command succeeded
-ndc 103: 200 0 Resolver command succeeded
---- nach setnetdns 10.0.2.3
-[dhcp.eth0.dns1]: [10.0.2.3]
-[dhcp.eth0.dns2]: []
-[dhcp.eth0.dns3]: []
-[dhcp.eth0.dns4]: []
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[net.eth0.dns2]: [10.0.2.4]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.238 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.212 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
-hosts: remount succeeded 127.0.0.1		    localhost 
---- mit hosts
-[dhcp.eth0.dns1]: [10.0.2.3]
-[dhcp.eth0.dns2]: []
-[dhcp.eth0.dns3]: []
-[dhcp.eth0.dns4]: []
-[net.dns1]: [10.0.2.3]
-[net.eth0.dns1]: [10.0.2.3]
-[net.eth0.dns2]: [10.0.2.4]
-[ro.kernel.ndns]: [2]
-ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.223 ms 
-ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.219 ms 
-ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
-ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
+valid.x1: Rechner 404 0 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (34.212.166.55) 56(84) bytes of data.  
+valid.x2: Rechner 404 0 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (44.255.251.168) 56(84) bytes of data.  
+valid.yr: Rechner 000 20 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (44.255.251.168) 56(84) bytes of data.  
+valid.ye: Rechner 000 20 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (100.22.140.52) 56(84) bytes of data.  
+expired.x1: Rechner 000 10 · Emulator PING ad63b4554f24b4657be5879213bdc771-76ee060c7e54de54.elb.us-west-2.amazonaws.com (100.22.140.52) 56(84) bytes of data.  
 == Ergebnis: OK
