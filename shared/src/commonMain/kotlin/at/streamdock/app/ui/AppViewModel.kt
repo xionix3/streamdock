@@ -2208,10 +2208,22 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             .filter { it.end == 0L || it.end > nowS }
     }
 
-    suspend fun loadEpisodes(series: Channel): List<XtreamClient.Episode> {
+    /** Kann der Anbieter etwas zu diesem Film sagen (Handlung, Jahr, Dauer …)? Eine M3U-Liste kennt nur Namen. */
+    fun hasInfo(c: IndexedChannel): Boolean = c.channel.kind == MediaKind.MOVIE && _state.value.playlist(c.channel.source)?.type == PlaylistConfig.Type.XTREAM
+
+    suspend fun filmInfo(c: IndexedChannel): at.streamdock.app.data.MediaInfo {
+        val p = _state.value.playlist(c.channel.source) ?: return at.streamdock.app.data.MediaInfo.NONE
+        return withContext(ioDispatcher) { repo.xtream(p).filmInfo(c.channel.streamId) }
+    }
+
+    /** [info]: Angaben zur Serie selbst (Handlung, Jahr …). */
+    suspend fun loadEpisodes(series: Channel, info: (at.streamdock.app.data.MediaInfo) -> Unit = {}): List<XtreamClient.Episode> {
         val p = _state.value.playlist(series.source) ?: return emptyList()
         if (p.type != PlaylistConfig.Type.XTREAM) return emptyList()
-        return withContext(ioDispatcher) { repo.xtream(p).seriesEpisodes(series.streamId) }
+        var about: at.streamdock.app.data.MediaInfo? = null
+        val list = withContext(ioDispatcher) { repo.xtream(p).seriesEpisodes(series.streamId) { about = it } }
+        about?.let(info)
+        return list
     }
 
     companion object {

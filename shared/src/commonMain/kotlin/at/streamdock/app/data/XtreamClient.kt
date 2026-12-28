@@ -116,7 +116,20 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         out
     }
 
-    fun seriesEpisodes(seriesId: String): List<Episode> = get(api("get_series_info", "series_id" to seriesId)) { r ->
+    /** Handlung, Jahr, Dauer … zu einem Film. */
+    fun filmInfo(id: String): MediaInfo = get(api("get_vod_info", "vod_id" to id)) { r ->
+        var info = MediaInfo.NONE
+        if (r.peek() != JsonToken.BEGIN_OBJECT) { r.skipValue(); return@get info }
+        r.beginObject()
+        while (r.hasNext()) {
+            if (r.nextName() == "info" && r.peek() == JsonToken.BEGIN_OBJECT) info = MediaInfo.from(r.readObject(MediaInfo.KEYS)) else r.skipValue()
+        }
+        r.endObject()
+        info
+    }
+
+    /** [info]: Handlung, Jahr … der Serie, falls der Anbieter sie mitschickt. */
+    fun seriesEpisodes(seriesId: String, info: (MediaInfo) -> Unit = {}): List<Episode> = get(api("get_series_info", "series_id" to seriesId)) { r ->
         val out = ArrayList<Episode>()
         val keys = setOf("id", "episode_num", "title", "container_extension", "season")
         fun add(m: Map<String, String?>, seasonHint: Int) {
@@ -140,7 +153,9 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         if (r.peek() != JsonToken.BEGIN_OBJECT) { r.skipValue(); return@get out }
         r.beginObject()
         while (r.hasNext()) {
-            if (r.nextName() != "episodes") { r.skipValue(); continue }
+            val name = r.nextName()
+            if (name == "info" && r.peek() == JsonToken.BEGIN_OBJECT) { info(MediaInfo.from(r.readObject(MediaInfo.KEYS))); continue }
+            if (name != "episodes") { r.skipValue(); continue }
             when (r.peek()) {
                 JsonToken.BEGIN_OBJECT -> {
                     r.beginObject()

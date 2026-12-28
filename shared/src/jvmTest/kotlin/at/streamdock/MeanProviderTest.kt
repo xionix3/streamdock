@@ -91,7 +91,9 @@ class MeanProviderTest {
         "get_live_streams" -> List(40) { obj("num" to it, "name" to "AT: Sender ${it + 1} HD", "stream_id" to 100 + it, "stream_icon" to "", "epg_channel_id" to "s$it.at", "category_id" to "${it % 4 + 1}") }
         "get_vod_streams" -> List(30) { obj("name" to "DE - Film $it", "stream_id" to 500 + it, "category_id" to "${it % 4 + 1}", "container_extension" to "mkv") }
         "get_series" -> List(12) { obj("name" to "Serie $it", "series_id" to 900 + it, "cover" to null, "category_id" to "${it % 4 + 1}") }
-        "get_series_info" -> obj("info" to obj("name" to "x"), "episodes" to (1..2).associate { s -> "$s" to List(3) { obj("id" to "${s * 10 + it}", "episode_num" to it + 1, "title" to "Folge $it", "container_extension" to "mp4", "season" to s) } })
+        "get_vod_info" -> obj("info" to obj("plot" to "Handlung &amp; <i>mehr</i>", "releasedate" to "2021-02-03", "duration_secs" to 5400, "rating" to 6.5, "cast" to "A, B", "genre" to "Drama"),
+            "movie_data" to obj("stream_id" to 500, "name" to "Film"))
+        "get_series_info" -> obj("info" to obj("name" to "x", "plot" to "Worum es geht", "releaseDate" to "2020-01-01"), "episodes" to (1..2).associate { s -> "$s" to List(3) { obj("id" to "${s * 10 + it}", "episode_num" to it + 1, "title" to "Folge $it", "container_extension" to "mp4", "season" to s) } })
         else -> {
             val now = System.currentTimeMillis() / 1000
             obj("epg_listings" to List(5) { obj("title" to "Sendung $it".encodeUtf8().base64(), "start_timestamp" to "${now + it * 1800 - 600}", "stop_timestamp" to "${now + it * 1800 + 1200}") })
@@ -184,7 +186,9 @@ class MeanProviderTest {
                 }
                 for (c in List(3) { s.catalog!!.items.random(r) }) { vm.play(listOf(c), 0); vm.closeSeries(); vm.alternatives(s.favorites.random(r)) }
                 val serie = s.catalog!!.items.filter { it.channel.kind == MediaKind.SERIES }.randomOrNull(r)
-                if (serie != null) tolerant { vm.loadEpisodes(serie.channel) }.let { eps -> if (eps.isNotEmpty()) vm.playEpisodes(serie.channel, eps, eps.indices.random(r)) }
+                val film = s.catalog!!.items.filter { it.channel.kind == MediaKind.MOVIE }.randomOrNull(r)
+                if (film != null) tolerant { listOf(vm.filmInfo(film)) }.forEach { assertTrue(it.minutes in 0..1_440 && it.facts.length < 400, it.facts) }
+                if (serie != null) tolerant { vm.loadEpisodes(serie.channel) { about -> assertTrue(about.plot.length <= 3_000) } }.let { eps -> if (eps.isNotEmpty()) vm.playEpisodes(serie.channel, eps, eps.indices.random(r)) }
                 vm.searchChannels(listOf("sender 1", "🏈", "\u0000", "", "at", "film").random(r))
             }
             assertEquals(emptyList(), faults.toList(), "Runde $round")
@@ -195,6 +199,11 @@ class MeanProviderTest {
         assertEquals(82, s.catalog!!.items.size, "danach ist alles wieder wie vorher (${s.error})")
         assertEquals(null, s.error)
         assertEquals(7, s.favorites.count { s.resolutions[it.id]?.channel != null }, "alle Favoriten wieder zugeordnet")
+        val info = runBlocking(main) { vm.filmInfo(s.catalog!!.items.first { it.channel.kind == MediaKind.MOVIE }) }
+        assertEquals("Handlung & mehr" to "2021 · 1 Std. 30 Min. · Drama · ★ 6,5", info.plot to info.facts)
+        var plot = ""
+        assertEquals(6, runBlocking(main) { vm.loadEpisodes(s.catalog!!.items.first { it.channel.kind == MediaKind.SERIES }.channel) { plot = it.plot } }.size)
+        assertEquals("Worum es geht", plot)
     }
 
     /** Antwort an jeder erdenklichen Stelle abgerissen oder verfälscht: ein sauberer Fehler, nie eine Endlosschleife. */

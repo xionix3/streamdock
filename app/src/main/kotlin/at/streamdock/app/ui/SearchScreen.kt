@@ -56,6 +56,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var saveSmart by remember { mutableStateOf(false) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var selecting by remember { mutableStateOf(false) }
     val chosen = remember { mutableStateMapOf<String, IndexedChannel>() }
     var addMany by remember { mutableStateOf(false) }
@@ -157,6 +158,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                     if (c.channel.kind == MediaKind.SERIES) seriesFor = c else vm.play(listOf(c), 0)
                 })
                 if (c.channel.kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = c })
+                if (vm.hasInfo(c)) add("Infos zum Film" to { infoFor = c })
                 add("Zu Favoriten …" to { addFor = c })
                 add("Mehrere auswählen …" to { selecting = true; chosen.clear(); chosen[c.channel.uid] = c })
             },
@@ -170,6 +172,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
         }
     }
     programmeFor?.let { c -> ProgrammeDialog(s, vm, c, c.channel.name) { programmeFor = null } }
+    infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
     addFor?.let { c -> AddToFavoritesDialog(s, vm, c) { addFor = null } }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
     if (saveSmart) {

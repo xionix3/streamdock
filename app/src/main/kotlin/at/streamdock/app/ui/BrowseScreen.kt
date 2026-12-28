@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,6 +88,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var picking by remember { mutableStateOf(false) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     // Mehrfachauswahl: mehrere Sender/Filme auf einmal zu Favoriten
     var selecting by remember(kind) { mutableStateOf(false) }
     val chosen = remember(kind) { mutableStateMapOf<String, IndexedChannel>() }
@@ -203,6 +205,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                     if (kind == MediaKind.SERIES) seriesFor = c else vm.play(selected.items, selected.items.indexOf(c))
                 })
                 if (kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = c })
+                if (vm.hasInfo(c)) add("Infos zum Film" to { infoFor = c })
                 if (kind == MediaKind.MOVIE && known[vm.resumeKey(c)]?.done == false) add("Von vorn abspielen" to { vm.forgetPosition(c); vm.play(listOf(c), 0) })
                 add("Zu Favoriten …" to { addFor = c })
                 if (kind != MediaKind.LIVE && vm.hasPosition(c, known)) add("Als nicht angesehen markieren" to { vm.forgetPosition(c) })
@@ -219,6 +222,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
         }
     }
     programmeFor?.let { c -> ProgrammeDialog(s, vm, c, c.channel.name) { programmeFor = null } }
+    infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
     addFor?.let { c -> AddToFavoritesDialog(s, vm, c) { addFor = null } }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
 }
@@ -328,11 +332,12 @@ fun AddToFavoritesDialog(s: UiState, vm: AppViewModel, c: IndexedChannel, onDism
 fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var episodes by remember { mutableStateOf<List<XtreamClient.Episode>?>(null) }
+    var info by remember { mutableStateOf<at.streamdock.app.data.MediaInfo?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val known by vm.positions.collectAsStateWithLifecycle()
     LaunchedEffect(series.channel.uid) {
         try {
-            episodes = vm.loadEpisodes(series.channel)
+            episodes = vm.loadEpisodes(series.channel) { info = it }
         } catch (e: Exception) {
             error = e.message ?: "Fehler beim Laden"
         }
@@ -347,7 +352,13 @@ fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Un
                 // Dort anfangen, wo man aufgehört hat: letzte Folge bzw. (ist die fertig) die nächste
                 val next = remember(list) { vm.nextEpisode(series.channel, list) }
                 val fr = remember { FocusRequester() }
-                LazyColumn(Modifier.heightIn(max = 480.dp), state = rememberLazyListState((next - 2).coerceAtLeast(0))) {
+                val about = info?.takeIf { !it.isEmpty }
+                if (about != null) {
+                    if (about.facts.isNotEmpty()) Text(about.facts, fontSize = 13.sp, color = Palette.Accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (about.plot.isNotEmpty()) Text(about.plot, fontSize = 13.sp, lineHeight = 18.sp, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(10.dp))
+                }
+                LazyColumn(Modifier.heightIn(max = if (about != null) 380.dp else 480.dp), state = rememberLazyListState((next - 2).coerceAtLeast(0))) {
                     itemsIndexed(list) { i, e ->
                         val seen = known[vm.episodeKey(series.channel, e)]
                         FocusItem(

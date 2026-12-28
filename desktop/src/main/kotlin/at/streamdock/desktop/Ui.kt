@@ -1,5 +1,8 @@
 package at.streamdock.desktop
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.LocalContextMenuRepresentation
+import androidx.compose.foundation.DefaultContextMenuRepresentation
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
@@ -98,8 +101,13 @@ fun StreamDockTheme(content: @Composable () -> Unit) {
             surfaceContainerHighest = Palette.PanelHigh, surfaceContainerLow = Palette.Panel,
             outline = Palette.Line, outlineVariant = Palette.Line, error = Palette.Error,
         ),
-        content = content,
-    )
+    ) {
+        // Rechtsklick-Menüs sind sonst weiß, mitten in der dunklen App
+        CompositionLocalProvider(
+            LocalContextMenuRepresentation provides DefaultContextMenuRepresentation(Palette.PanelHigh, Palette.Text, Palette.Accent.copy(alpha = 0.25f)),
+            content = content,
+        )
+    }
 }
 
 /** Menüeintrag: (Text, Aktion). */

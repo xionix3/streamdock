@@ -123,7 +123,17 @@ def series():
 
 def episodes(series_id):
     e = lambda season, n, i: {"id": "%s%d" % (series_id, i), "episode_num": n, "season": season, "title": "Folge %d" % i, "container_extension": "ts"}
-    return {"seasons": [], "info": {"name": "Serie " + series_id}, "episodes": {"1": [e(1, 1, 1), e(1, 2, 2)], "2": [e(2, 1, 3)]}}
+    return {"seasons": [], "info": {"name": "Serie " + series_id, "plot": "Worum es in dieser Serie geht: um alles Mögliche, und das in drei Folgen.",
+                                    "releaseDate": "2020-09-01", "genre": "Drama", "rating": "7"}, "episodes": {"1": [e(1, 1, 1), e(1, 2, 2)], "2": [e(2, 1, 3)]}}
+
+
+def film(vod_id):
+    """Angaben zu einem Film; jeder dritte ohne (dann schicken die Panels eine leere Liste)."""
+    if int(vod_id) % 3 == 2:
+        return {"info": [], "movie_data": {"stream_id": int(vod_id)}}
+    return {"info": {"plot": "Handlung von Film %s: Ein Dorf in den Bergen, ein altes Geheimnis &amp; ein Sommer, der alles ändert. " % vod_id * 3, "releasedate": "2021-06-01",
+                     "duration_secs": 7080, "duration": "01:58:00", "genre": "Drama, Krimi", "rating": "7.1", "country": "Österreich",
+                     "director": "Eva Muster", "cast": "Hans Beispiel, Ute Probe, Karl Test"}, "movie_data": {"stream_id": int(vod_id)}}
 
 
 def epg_file(path, streams):
@@ -248,7 +258,8 @@ class H(BaseHTTPRequestHandler):
             self.send_response(404); self.end_headers(); return
         q = parse_qs(u.query)
         action = q.get("action", [None])[0]
-        body = json.dumps(episodes(q.get("series_id", ["0"])[0])).encode() if action == "get_series_info" else BODY.get(action, b"[]")
+        body = json.dumps(episodes(q.get("series_id", ["0"])[0])).encode() if action == "get_series_info" else \
+            json.dumps(film(q.get("vod_id", ["0"])[0])).encode() if action == "get_vod_info" else BODY.get(action, b"[]")
         if EPG_LEN and action == "get_short_epg":
             body = programm()
         code, body = unsinn(action, body) if UNSINN else (200, body)
