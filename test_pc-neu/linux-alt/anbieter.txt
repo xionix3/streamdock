@@ -1,0 +1,127 @@
+erzeuge Listen …
+Größen: {'get_vod_streams': '0.1 MB'}
+GET None 153
+CONTROL stats=1 · offen: 0
+GET None 153
+GET get_live_categories 22778
+GET get_live_streams 19003
+GET get_vod_categories 46727
+GET get_vod_streams 128293
+GET get_series_categories 23393
+GET get_series 19598
+CONTROL reset=1 · offen: 0
+STREAM 100010.ts stream.ts
+CONTROL stats=1 · offen: 1
+CONTROL reset=1 · offen: 1
+STREAM 100034.ts stream.ts
+STREAM-ZU 100010.ts
+CONTROL stats=1 · offen: 1
+CONTROL reset=1 · offen: 1
+CONTROL cut=1 · offen: 1
+CONTROL stats=1 · offen: 1
+STREAM-ZU 100034.ts
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+STREAM 100034.ts stream.ts
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 1
+STREAM 100010.ts stream.ts
+STREAM-ZU 100034.ts
+CONTROL reset=1 · offen: 1
+STREAM 100034.ts stream.ts
+STREAM-ZU 100010.ts
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+STREAM 100010.ts stream.ts
+STREAM-ZU 100034.ts
+CONTROL reset=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL reset=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL reset=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL reset=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+STREAM-ZU 100010.ts
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+STREAM 500190.mkv stream.ts
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-ZU 500190.mkv
+STREAM 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+CONTROL reset=1 · offen: 0
+STREAM 500190.mkv stream.ts
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-ZU 500190.mkv
+STREAM 500190.mkv stream.ts
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+STREAM-AB-30% 500190.mkv stream.ts
+STREAM-AB-0% 500190.mkv stream.ts
+STREAM-ZU 500190.mkv
+CONTROL stats=1 · offen: 1
+STREAM-ZU 500190.mkv
+CONTROL stats=1 · offen: 0
+GET get_series_info 374
+GET get_series_info 374
+STREAM 9000221.ts stream.ts
+STREAM-AB-94% 9000221.ts stream.ts
+STREAM-ZU 9000221.ts
+STREAM-ZU 9000221.ts
+STREAM 9000221.ts stream.ts
+STREAM-ZU 9000221.ts
+STREAM 9000222.ts stream.ts
+STREAM-AB-94% 9000222.ts stream.ts
+STREAM-ZU 9000222.ts
+STREAM-ZU 9000222.ts
+STREAM 9000222.ts stream.ts
+STREAM-ZU 9000222.ts
+STREAM 9000223.ts stream.ts
+STREAM-AB-94% 9000223.ts stream.ts
+STREAM-ZU 9000223.ts
+STREAM-ZU 9000223.ts
+STREAM 9000223.ts stream.ts
+STREAM-ZU 9000223.ts
+GET get_series_info 374
+CONTROL stats=1 · offen: 0
