@@ -10,6 +10,7 @@ import android.view.KeyEvent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
@@ -394,7 +395,10 @@ fun Badge(text: String, colorIn: Color) {
 @Composable
 fun RowScope.TwoLines(title: String, subtitle: String?, titleLines: Int = 1, subtitleLines: Int = 1) {
     Column(Modifier.weight(1f)) {
-        Text(title, maxLines = titleLines, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(
+            title, maxLines = titleLines, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+            modifier = if (titleLines == 1) runningTitle() else Modifier,
+        )
         if (!subtitle.isNullOrBlank()) {
             Spacer(Modifier.height(2.dp))
             Text(subtitle, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis, fontSize = 13.sp, color = LocalMuted())
@@ -404,6 +408,11 @@ fun RowScope.TwoLines(title: String, subtitle: String?, titleLines: Int = 1, sub
 
 /** true im markierten (fokussierten) Element: Akzentfarben weichen dann der Schriftfarbe (sonst Blau auf Blau). */
 val LocalActive = staticCompositionLocalOf { false }
+
+/** Fernseher: Der zu lange Name der markierten Zeile läuft durch – bei Event-Sendern steht das Spiel erst ganz hinten. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun runningTitle(): Modifier = if (LocalActive.current && LocalUi.current.tv) Modifier.basicMarquee(iterations = 5, velocity = 45.dp) else Modifier
 
 @Composable
 fun LocalMuted(): Color = LocalContentColor.current.copy(alpha = if (LocalActive.current) 0.85f else 0.65f)

@@ -14,10 +14,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okio.Path
+import kotlin.concurrent.Volatile
 
 /**
- * Wie weit Filme und Folgen angesehen sind (nur auf diesem Gerät): „weiter ab 43:12“, Balken am Bild, Häkchen für gesehen und
- * die Kategorie „Weiterschauen“. Höchstens [MAX] Einträge – die am längsten nicht angesehenen fallen heraus.
+ * Wie weit Filme und Folgen angesehen sind: „weiter ab 43:12“, Balken am Bild, Häkchen für gesehen und die Kategorie
+ * „Weiterschauen“. Mit Konto auf allen Geräten gleich (siehe [merge]), sonst nur auf diesem.
+ * Höchstens [MAX] Einträge – die am längsten nicht angesehenen fallen heraus.
  */
 class Positions(private val file: Path, private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher)) {
 
@@ -32,6 +34,12 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
         /** „noch 23 min“ */
         val left: String? get() = if (dur > pos) "noch ${maxOf(1L, (dur - pos + 30) / 60)} min" else null
     }
+
+    /** Entferntes mit Zeitpunkt – sonst käme es beim Abgleich von einem anderen Gerät zurück. */
+    @Volatile private var gone: Map<String, Long> = emptyMap()
+    /** Hier wurde seit dem letzten Abgleich etwas angesehen oder entfernt. */
+    @Volatile var changed = false
+        private set
 
     private val _all = MutableStateFlow(load())
     val all: StateFlow<Map<String, Entry>> = _all
@@ -53,17 +61,55 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
         val old = get(key)
         if (pos < MIN && old == null && (dur <= 0 || pos < dur)) return        // nur hineingeschaut (kurze Folge ganz gesehen: merken)
         val e = Entry(key, if (dur > 0) minOf(pos, dur) else pos, maxOf(dur, 0), currentTimeMillis(), item.parent, last)
-        if (old == null || old.pos != e.pos || old.dur != e.dur) _all.update { trim(it + (key to e)) }
+        if (old == null || old.pos != e.pos || old.dur != e.dur) { _all.update { trim(it + (key to e)) }; changed = true }
         if (now || currentTimeMillis() - written > 30_000) save()
     }
 
     /** Stand eines Films bzw. aller Folgen einer Serie vergessen. */
     fun forget(key: String) {
+        val now = currentTimeMillis()
+        gone = gone + _all.value.values.filter { it.key == key || it.parent == key }.map { it.key to now }
         _all.update { m -> m.filterValues { it.key != key && it.parent != key } }
+        changed = true
         save()
     }
 
-    fun clear() { _all.value = emptyMap(); save() }
+    /** Nur auf diesem Gerät leeren (Abmelden, Werkszustand) – im Konto bleibt der Stand. */
+    fun clear() { gone = emptyMap(); changed = false; _all.value = emptyMap(); save() }
+
+    /**
+     * Stand des Kontos dazunehmen: Je Film bzw. Folge zählt, was zuletzt angesehen oder entfernt wurde.
+     * -> true: Hier steht etwas Neueres als dort, also [export] hochladen.
+     */
+    fun merge(remote: JSONObject?): Boolean {
+        changed = false
+        val theirs = entries(remote).associateBy { it.key }
+        val theirsGone = goneIn(remote)
+        val limit = currentTimeMillis() - KEEP_GONE
+        val all = (gone.keys + theirsGone.keys).associateWith { maxOf(gone[it] ?: 0L, theirsGone[it] ?: 0L) }.filterValues { it > limit }
+        val before = _all.value
+        _all.update { mine ->
+            val m = LinkedHashMap(mine)
+            for (e in theirs.values) if (e.at > (m[e.key]?.at ?: 0L)) m[e.key] = e
+            trim(m.filterValues { it.at > (all[it.key] ?: 0L) })
+        }
+        val now = _all.value
+        gone = all.filterKeys { it !in now }
+        if (now != before || theirsGone != gone) save()
+        return now.values.any { it.at > (theirs[it.key]?.at ?: 0L) } || gone.any { (k, t) -> t > (theirsGone[k] ?: 0L) }
+    }
+
+    /** Stand für das Konto (dieselbe Form wie in der Datei). */
+    fun export(): JSONObject {
+        val items = JSONArray()
+        _all.value.values.forEach { e ->
+            items.put(JSONObject().put("k", e.key).put("p", e.pos).put("d", e.dur).put("t", e.at)
+                .apply { e.parent?.let { put("s", it) }; if (e.last) put("l", true) })
+        }
+        val o = JSONObject().put("v", 1).put("items", items)
+        if (gone.isNotEmpty()) o.put("gone", JSONObject().apply { gone.forEach { (k, t) -> put(k, t) } })
+        return o
+    }
 
     private fun trim(m: Map<String, Entry>) =
         if (m.size <= MAX) m else m.values.sortedByDescending { it.at }.take(MAX - 50).associateBy { it.key }
@@ -72,14 +118,10 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
         written = currentTimeMillis()
         scope.launch {
             lock.withLock {
-                val items = JSONArray()
-                _all.value.values.forEach { e ->
-                    items.put(JSONObject().put("k", e.key).put("p", e.pos).put("d", e.dur).put("t", e.at)
-                        .apply { e.parent?.let { put("s", it) }; if (e.last) put("l", true) })
-                }
+                val text = export().toString()
                 val tmp = file.parent!! / (file.name + ".tmp")
                 runCatching {
-                    fileSystem.write(tmp) { writeUtf8(JSONObject().put("v", 1).put("items", items).toString()) }
+                    fileSystem.write(tmp) { writeUtf8(text) }
                     fileSystem.atomicMove(tmp, file)
                 }
             }
@@ -87,16 +129,29 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
     }
 
     private fun load(): Map<String, Entry> = runCatching {
-        val a = JSONObject(fileSystem.read(file) { readUtf8() }).optJSONArray("items") ?: return@runCatching emptyMap()
-        (0 until a.length()).mapNotNull { a.optJSONObject(it) }
-            .map { Entry(it.optString("k"), it.optLong("p"), it.optLong("d"), it.optLong("t"), if (it.has("s")) it.optString("s") else null, it.optBoolean("l", false)) }
-            .filter { it.key.isNotEmpty() }.associateBy { it.key }
+        val o = JSONObject(fileSystem.read(file) { readUtf8() })
+        gone = goneIn(o)
+        entries(o).associateBy { it.key }
     }.getOrDefault(emptyMap())
+
+    private fun entries(o: JSONObject?): List<Entry> {
+        val a = o?.optJSONArray("items") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }
+            .map { Entry(it.optString("k"), it.optLong("p"), it.optLong("d"), it.optLong("t"), if (it.has("s")) it.optString("s") else null, it.optBoolean("l", false)) }
+            .filter { it.key.isNotEmpty() }
+    }
+
+    private fun goneIn(o: JSONObject?): Map<String, Long> {
+        val g = o?.optJSONObject("gone") ?: return emptyMap()
+        return g.keys().asSequence().associateWith { g.optLong(it) }
+    }
 
     companion object {
         const val MAX = 600
         /** Unter einer Minute gilt es nur als hineingeschaut. */
         const val MIN = 60L
+        /** So lange merkt sich der Abgleich Entferntes (ein halbes Jahr). */
+        private const val KEEP_GONE = 180L * 24 * 3600 * 1000
 
         /** „43:12“ bzw. „1:43:12“ */
         fun clock(seconds: Long): String {

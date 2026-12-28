@@ -955,7 +955,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         foreground = true
         refreshIfStale()
         if (settings.account == null || syncLock.isLocked) return
-        if (currentTimeMillis() - settings.lastSyncAt > 60_000L || settings.favoritesDirty) syncNow(quiet = true)
+        if (currentTimeMillis() - settings.lastSyncAt > 60_000L || settings.favoritesDirty || repo.positions.changed) syncNow(quiet = true)
     }
 
     fun onBackground() {
@@ -973,7 +973,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         _state.update { it.copy(syncStatus = text) }
     }
 
-    /** Kurzer Abgleich nur der Favoriten (Stand am Server vergleichen, offene Änderungen hochladen). */
+    /** Kurzer Abgleich nur der Favoriten (Stand am Server vergleichen, offene Änderungen hochladen) und von „Weiterschauen“. */
     private suspend fun quickSync() {
         val acc = settings.account ?: return
         if (_state.value.syncing || syncLock.isLocked) return
@@ -982,6 +982,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 val client = repo.sync(acc)
                 val me = withContext(ioDispatcher) { client.me() }
                 if (me.favoritesVersion != settings.favoritesVersion || settings.favoritesDirty) syncFavorites(client)
+                if (repo.positions.changed) syncPositions(client)
                 settings.lastSyncAt = currentTimeMillis()
                 noteSync(null)
                 checkAbos()
@@ -1046,6 +1047,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 _state.update { it.copy(devices = me.devices, deviceSync = me.device?.settingsSync, deviceId = me.device?.id) }
                 syncSettings(client, me, firstLogin)
                 syncFavorites(client)
+                syncPositions(client)
                 checkUpdate(client)
                 settings.lastSyncAt = currentTimeMillis()
                 noteSync(null)
@@ -1330,6 +1332,14 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 }
             }
         }
+    }
+
+    /** „Weiterschauen“ gilt mit Konto auf allen Geräten: am Fernseher anfangen, am Handy weiterschauen. */
+    private suspend fun syncPositions(client: SyncClient, again: Boolean = true) {
+        val remote = withContext(ioDispatcher) { client.getData("positions") }
+        if (!repo.positions.merge(remote.data)) return
+        val sent = withContext(ioDispatcher) { client.putData("positions", remote.version, repo.positions.export()) }
+        if (sent is SyncClient.PutResult.Conflict && again) syncPositions(client, again = false)     // ein anderes Gerät war schneller
     }
 
     /** Was der Benutzer sieht: welche Einträge, welche Gruppen in welcher Reihenfolge, Markierungen. */

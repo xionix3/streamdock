@@ -162,7 +162,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
         }
     } else {
         Row(Modifier.fillMaxSize()) {
-            Column(Modifier.width(if (ui.tv) 300.dp else 260.dp).fillMaxHeight()) {
+            Column(Modifier.width(if (ui.tv) 280.dp else 260.dp).fillMaxHeight()) {
                 SourceFilterRow(s, vm)
                 val catState = rememberLazyListState()
                 val catWrap = rememberWrapNav(catState)
@@ -178,9 +178,13 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
             }
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Title(selected.name, Modifier.weight(1f))
-                    Box(Modifier.width(if (ui.tv) 360.dp else 300.dp)) { SearchField(query, searchLabel) { query = it } }
+                BoxWithConstraints {
+                    // Am Fernseher reicht der Platz nur für das Suchfeld – die Kategorie ist links ohnehin markiert
+                    val narrow = maxWidth < 520.dp
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!narrow) Title(selected.name, Modifier.weight(1f))
+                        Box(if (narrow) Modifier.fillMaxWidth() else Modifier.width(300.dp)) { SearchField(query, searchLabel) { query = it } }
+                    }
                 }
                 bar()
                 Items(s, vm, kind, selected, play, marks) { menuFor = it }

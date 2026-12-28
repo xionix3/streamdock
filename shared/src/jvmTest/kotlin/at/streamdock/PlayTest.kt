@@ -161,6 +161,45 @@ class PlayTest {
         assertTrue(!vm.hasPosition(serie) && vm.hasPosition(item("10", MediaKind.MOVIE)))
     }
 
+    /** „Weiterschauen“ über das Konto: zwei Geräte, je Film zählt das zuletzt Angesehene, Entferntes bleibt weg. */
+    @Test
+    fun positionsOnAllDevices() {
+        val tv = Positions(dir.toPath() / "tv.json")
+        val phone = Positions(dir.toPath() / "handy.json")
+        fun film(id: String, parent: String? = null) = PlayItem("Film $id", "x", live = false, streamId = id, sourceId = "p1", key = "m|p1|$id", parent = parent)
+        var account: at.streamdock.json.JSONObject? = null
+        fun sync(p: Positions): Boolean = p.merge(account?.let { at.streamdock.json.JSONObject(it.toString()) }).also { if (it) account = p.export() }
+
+        tv.note(film("1"), 600, 6000)
+        assertTrue(tv.changed)
+        assertTrue(sync(tv) && !tv.changed, "Neues hochladen")
+        assertTrue(!sync(phone), "nur übernommen, nichts Eigenes")
+        assertEquals(600L, phone["m|p1|1"]!!.pos)
+        assertTrue(!sync(tv) && !sync(phone), "danach ist Ruhe")
+
+        // Am Handy weitergeschaut, am Fernseher einen anderen Film begonnen
+        Thread.sleep(5)
+        phone.note(film("1"), 900, 6000)
+        tv.note(film("2"), 120, 5000)
+        assertTrue(sync(phone)); assertTrue(sync(tv)); assertTrue(!sync(phone))
+        for (p in listOf(tv, phone)) assertEquals(listOf(900L, 120L), listOf(p["m|p1|1"]!!.pos, p["m|p1|2"]!!.pos))
+
+        // Am Fernseher entfernt: kommt vom Handy nicht zurück; wieder angesehen gilt es wieder
+        Thread.sleep(5)
+        tv.forget("m|p1|1")
+        assertTrue(sync(tv)); assertTrue(!sync(phone))
+        assertNull(phone["m|p1|1"]); assertNull(tv["m|p1|1"])
+        Thread.sleep(5)
+        phone.note(film("1"), 300, 6000)
+        assertTrue(sync(phone)); assertTrue(!sync(tv))
+        assertEquals(300L, tv["m|p1|1"]!!.pos)
+
+        // Abmelden leert nur das Gerät
+        phone.clear()
+        assertTrue(!sync(phone))
+        assertEquals(2, phone.all.value.size)
+    }
+
     @Test
     fun longListsAreCut() {
         val c = item("3", MediaKind.LIVE)

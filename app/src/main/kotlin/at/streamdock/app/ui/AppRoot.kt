@@ -252,12 +252,14 @@ private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen)
 private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, onSelect: (Screen) -> Unit) {
     val ui = LocalUi.current
     val first = remember { FocusRequester() }
-    BoxWithConstraints(Modifier.width(if (compact) (if (low) 68.dp else 92.dp) else 228.dp).fillMaxHeight().background(Palette.Panel)) {
+    // Fernseher: nicht breiter als nötig – sonst bleiben daneben nur zwei Plakate und halbe Sendernamen
+    val gap = if (ui.tv) 12.dp else 14.dp
+    BoxWithConstraints(Modifier.width(if (compact) (if (low) 68.dp else 92.dp) else if (ui.tv) 208.dp else 228.dp).fillMaxHeight().background(Palette.Panel)) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
-            .padding(horizontal = if (compact) 8.dp else 14.dp, vertical = if (ui.tv) 24.dp else if (low) 4.dp else 12.dp),
+            .padding(horizontal = if (compact) 8.dp else gap, vertical = if (ui.tv) 24.dp else if (low) 4.dp else 12.dp),
     ) {
-        if (!(compact && low)) Row(Modifier.padding(start = if (compact) 10.dp else 12.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!(compact && low)) Row(Modifier.padding(start = if (compact) 10.dp else if (ui.tv) 8.dp else 12.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Box(
                 Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Palette.Accent, Palette.AccentDeep))),
                 contentAlignment = Alignment.Center,
@@ -287,9 +289,9 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, on
                         Text(sc.short.take(12), fontSize = barText(11), maxLines = 1, softWrap = false)
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = gap, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         SdIcon(sc.icon, size = 24.dp)
-                        Spacer(Modifier.width(14.dp))
+                        Spacer(Modifier.width(gap))
                         Text(sc.label, fontSize = barText(17), maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
                     }
                 }

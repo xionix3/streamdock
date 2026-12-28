@@ -73,7 +73,7 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
     val next = list.firstOrNull { it.start > nowS }
     Logo(c.channel.logo, title)
     Column(Modifier.weight(1f)) {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = runningTitle())
         Spacer(Modifier.height(2.dp))
         val line = when {
             now != null -> "Jetzt: ${now.title}" + (next?.let { "  ·  ${hm(it.start)} ${it.title}" } ?: "")

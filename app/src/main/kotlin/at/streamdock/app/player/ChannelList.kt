@@ -111,6 +111,9 @@ class ChannelList(
 
     private fun row(): View {
         val h = Holder(text(14f, MUTED), text(17f, Color.WHITE), text(13f, MUTED))
+        // Zu langer Name der markierten Zeile läuft durch (bei Event-Sendern steht das Spiel erst hinten)
+        h.title.ellipsize = TextUtils.TruncateAt.MARQUEE
+        h.title.marqueeRepeatLimit = 5
         val lines = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             addView(h.title)
@@ -132,7 +135,7 @@ class ChannelList(
         val item = Playback.items.getOrNull(i) ?: return
         val on = i == Playback.index
         h.number.text = "${i + 1}"
-        h.title.text = item.title
+        if (h.title.text.toString() != item.title) h.title.text = item.title        // neu gesetzt, finge er wieder von vorn an
         h.title.setTextColor(if (on) CURRENT else NORMAL)
         h.title.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         val now = PlaybackQueue.actions?.nowOn(item)
