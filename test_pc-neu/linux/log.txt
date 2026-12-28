@@ -4,62 +4,13 @@ OK     Senderlisten geladen (510 Einträge)
 == Bereiche
 == Gruppe wählen, Sender abspielen
 OK     Klick auf einen Sender öffnet den Player
-OK     Player im Fenster: Bild ist zu sehen und läuft
-OK     eine Verbindung zum Anbieter (offen: 1, insgesamt 1)
-== Favoriten und Hinweis neben dem Bild
-OK     Stern öffnet die Auswahl der Gruppe neben dem Bild
-OK     Feld „Neue Gruppe“ nimmt den Klick an
-OK     Tippen im Feld löst keine Player-Tasten aus
-OK     Esc schließt nur die Auswahl
-OK     fällige Erinnerung fragt neben dem Bild
-OK     Frage ist zu sehen
-OK     neben der Frage: Bild ist zu sehen und läuft
-OK     „Hier bleiben“ schließt die Frage
-== Umschalten
-OK     3× ▼ geht drei Sender weiter
-OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
-== Anbieter trennt die Verbindung
-OK     verbindet nach einem Abbruch von selbst neu
-OK     nach dem Abbruch: Bild ist zu sehen und läuft
-== Letzter Sender
-OK     → springt zum letzten Sender
-OK     letzter Sender: Bild ist zu sehen und läuft
-OK     dabei nur eine neue Verbindung (1)
-OK     nochmal → wieder zurück
-OK     beide stehen unter „Zuletzt gesehen“
-OK     wieder zurück: Bild ist zu sehen und läuft
-== Kleines Fenster im Vordergrund
-OK     kleines Fenster, bleibt vorne (480×340 bei 1424,724)
-FEHLER kleines Fenster: Bild ist zu sehen und läuft – kein Bild
-FEHLER Esc: Fenster wieder wie vorher (960×620 bei 280,110, vorher 1352×855 bei 280,110)
-FEHLER wieder normal: Bild ist zu sehen und läuft – kein Bild
-OK     ohne neue Verbindung (0)
-== Vollbild
-FEHLER Vollbild: Bild ist zu sehen und läuft – kein Bild
-OK     über den ganzen Bildschirm (1920×1080 bei 0,0)
-OK     Erinnerung im Vollbild
-OK     Frage ist zu sehen
-FEHLER Vollbild mit Frage: Bild ist zu sehen und läuft – kein Bild
-OK     Esc beendet das Vollbild
-FEHLER nach dem Vollbild: Bild ist zu sehen und läuft – kein Bild
-OK     Fenster wieder wie vorher (960×620 bei 280,110, vorher 960×620 bei 280,110)
-OK     ohne neue Verbindung (0)
-== Vollbild aus einem maximierten Fenster
-FEHLER Vollbild: Bild ist zu sehen und läuft – kein Bild
-OK     über den ganzen Bildschirm (1920×1080 bei 0,0)
-OK     Esc beendet das Vollbild
-FEHLER nach dem Vollbild: Bild ist zu sehen und läuft – kein Bild
-OK     Fenster wieder wie vorher (1922×1086 bei -1,-1, vorher 1922×1086 bei -1,-1)
-OK     ohne neue Verbindung (0)
-== Zurück: klein weiter
-FEHLER Esc: läuft klein weiter
+FEHLER Player im Fenster: Bild ist zu sehen und läuft – kein Bild
 == Film: weiterschauen
-OK     Film läuft
-OK     ▼ springt je 1 Minute vor (187 s)
-OK     Film nach dem Spulen: Bild ist zu sehen und läuft
+FEHLER Film läuft
+FEHLER ▼ springt je 1 Minute vor (0 s)
+FEHLER Film nach dem Spulen: Bild ist zu sehen und läuft – kein Bild
 OK     Esc beendet einen Film (kein kleines Bild)
-OK     Stelle gemerkt (188 von 600 s)
-OK     steht unter „Weiterschauen“
-OK     geht dort weiter (184 s)
+FEHLER Stelle gemerkt (null von null s)
+FEHLER steht unter „Weiterschauen“
+FEHLER geht dort weiter (19 s)
 OK     Pos1: von vorn (0 s)
