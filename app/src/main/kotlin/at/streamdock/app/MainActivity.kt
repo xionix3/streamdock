@@ -80,8 +80,10 @@ class MainActivity : ComponentActivity() {
             at.streamdock.app.ui.ShotControl.screen.value = runCatching { at.streamdock.app.ui.Screen.valueOf(name) }.getOrNull()
         }
         intent.removeExtra("sd_xtream")
+        if (intent.hasExtra("sd_hold")) Playback.holdControls = intent.getBooleanExtra("sd_hold", false)
         intent.removeExtra("sd_refresh")
         intent.removeExtra("sd_sleep")
+        intent.removeExtra("sd_hold")
         intent.removeExtra("sd_demo")
         intent.removeExtra("sd_query")
         intent.removeExtra("sd_screen")

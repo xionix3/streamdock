@@ -126,6 +126,9 @@ object Playback {
      */
     var window: Any? = null
 
+    /** Nur für den Bedienungstest: Die Steuerung bleibt stehen, bis der Test sie abgelesen hat. */
+    var holdControls = false
+
     /** Einschlaf-Timer – beendet auch das kleine Bild bzw. den Ton bei gesperrtem Bildschirm. */
     val sleep = SleepTimer()
 

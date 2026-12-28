@@ -118,7 +118,7 @@ class PlayerActivity : ComponentActivity() {
         playerView = PlayerView(this).apply {
             useController = true
             controllerAutoShow = Playback.current()?.live != true     // Live: nicht von selbst einblenden
-            controllerShowTimeoutMs = if (isTv) 7000 else 4000        // mit Pfeiltasten dauert der Weg zu einem Knopf länger
+            controllerShowTimeoutMs = if (Playback.holdControls) 0 else if (isTv) 7000 else 4000       // mit Pfeiltasten dauert der Weg zum Knopf länger
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
             keepScreenOn = true
         }
