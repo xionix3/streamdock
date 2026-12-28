@@ -1,40 +1,27 @@
-12-28 10:30:19.097   579   579 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:19.098   579   579 I AndroidRuntime: Using default boot image
-12-28 10:30:19.098   579   579 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:19.164   579   579 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 10:30:20.202   579   579 D AndroidRuntime: Shutting down VM
-12-28 10:30:20.680   597   597 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:20.681   597   597 I AndroidRuntime: Using default boot image
-12-28 10:30:20.681   597   597 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:20.728   597   597 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 10:30:20.731   597   597 D AndroidRuntime: Shutting down VM
-12-28 10:30:22.705   612   612 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:22.707   612   612 I AndroidRuntime: Using default boot image
-12-28 10:30:22.707   612   612 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:22.757   612   612 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 10:30:23.819   612   612 D AndroidRuntime: Shutting down VM
-12-28 10:30:24.314   686   686 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:24.316   686   686 I AndroidRuntime: Using default boot image
-12-28 10:30:24.316   686   686 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:24.364   686   686 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 10:30:24.367   686   686 D AndroidRuntime: Shutting down VM
-12-28 10:30:26.371   712   712 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:26.372   712   712 I AndroidRuntime: Using default boot image
-12-28 10:30:26.372   712   712 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:26.424   712   712 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 10:30:27.455   712   712 D AndroidRuntime: Shutting down VM
-12-28 10:30:27.932   743   743 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:27.934   743   743 I AndroidRuntime: Using default boot image
-12-28 10:30:27.934   743   743 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:27.987   743   743 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 10:30:27.990   743   743 D AndroidRuntime: Shutting down VM
-12-28 10:30:29.952   757   757 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:29.953   757   757 I AndroidRuntime: Using default boot image
-12-28 10:30:29.953   757   757 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:29.999   757   757 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 10:30:30.007   757   757 D AndroidRuntime: Shutting down VM
-12-28 10:30:37.203   794   794 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 10:30:37.204   794   794 I AndroidRuntime: Using default boot image
-12-28 10:30:37.204   794   794 I AndroidRuntime: Leaving lock profiling enabled
-12-28 10:30:37.255   794   794 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 10:30:38.318   794   794 D AndroidRuntime: Shutting down VM
+12-28 11:04:25.571 31577 31577 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 11:04:25.572 31577 31577 I AndroidRuntime: Using default boot image
+12-28 11:04:25.572 31577 31577 I AndroidRuntime: Leaving lock profiling enabled
+12-28 11:04:25.622 31577 31577 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 11:04:26.640 31577 31577 D AndroidRuntime: Shutting down VM
+12-28 11:04:27.105 31595 31595 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 11:04:27.106 31595 31595 I AndroidRuntime: Using default boot image
+12-28 11:04:27.106 31595 31595 I AndroidRuntime: Leaving lock profiling enabled
+12-28 11:04:27.148 31595 31595 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 11:04:27.155 31595 31595 D AndroidRuntime: Shutting down VM
+12-28 11:04:27.208 18849 18849 I ExoPlayerImpl: Init fee2d0d [AndroidXMedia3/1.5.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-28 11:05:13.716 18849 18849 I ExoPlayerImpl: Release fee2d0d [AndroidXMedia3/1.5.1] [generic_x86, AOSP TV on x86, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-28 11:05:18.343   495   495 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 11:05:18.345   495   495 I AndroidRuntime: Using default boot image
+12-28 11:05:18.345   495   495 I AndroidRuntime: Leaving lock profiling enabled
+12-28 11:05:18.399   495   495 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 11:05:19.424   495   495 D AndroidRuntime: Shutting down VM
+12-28 11:05:19.893   570   570 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 11:05:19.894   570   570 I AndroidRuntime: Using default boot image
+12-28 11:05:19.894   570   570 I AndroidRuntime: Leaving lock profiling enabled
+12-28 11:05:19.939   570   570 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 11:05:19.942   570   570 D AndroidRuntime: Shutting down VM
+12-28 11:05:26.081   587   587 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 11:05:26.082   587   587 I AndroidRuntime: Using default boot image
+12-28 11:05:26.082   587   587 I AndroidRuntime: Leaving lock profiling enabled
+12-28 11:05:26.130   587   587 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 11:05:26.134   587   587 D AndroidRuntime: Shutting down VM

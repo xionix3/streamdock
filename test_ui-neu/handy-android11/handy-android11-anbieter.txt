@@ -31,12 +31,8 @@ GET get_short_epg 19
 CONTROL bad=1 · offen: 1
 STREAM-ZU 100003.ts
 STREAM-GESTOERT 100006.ts
+STREAM-GESTOERT 100006.ts
 GET get_short_epg 19
-STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
@@ -73,23 +69,23 @@ CONTROL all= · offen: 1
 STREAM-ZU 100000.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
-GET get_short_epg 19
 STREAM-ZU 100001.ts
 STREAM 100002.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100002.ts
+GET get_short_epg 19
 STREAM 100000.ts stream.ts
 STREAM-ZU 100000.ts
 STREAM 100002.ts stream.ts
 GET get_short_epg 19
-GET get_short_epg 19
 STREAM-ZU 100002.ts
+GET get_short_epg 19
 STREAM 100001.ts stream.ts
 STREAM-ZU 100001.ts
-GET get_short_epg 19
 STREAM 100003.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100003.ts
+GET get_short_epg 19
 STREAM 100006.ts stream.ts
 STREAM-ZU 100006.ts
 STREAM 100003.ts stream.ts
