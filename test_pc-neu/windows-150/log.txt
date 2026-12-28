@@ -67,13 +67,13 @@ OK     geschlossen: Verbindung zum Anbieter ist frei (offen: 0)
 OK     danach steht wieder dieselbe Gruppe da (0.0 % anders)
 == Film: weiterschauen
 OK     Film läuft
-OK     ▼ springt je 1 Minute vor (187 s)
+OK     ▼ springt je 1 Minute vor (186 s)
 OK     Film nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet einen Film (kein kleines Bild)
-OK     Stelle gemerkt (188 von 600 s)
+OK     Stelle gemerkt (187 von 600 s)
 OK     steht unter „Weiterschauen“
-OK     geht dort weiter (183 s)
-OK     Pos1: von vorn (0 s)
+OK     geht dort weiter (182 s)
+OK     Pos1: von vorn (2 s)
 OK     Film zu: Verbindung ist frei
 == Serie: Folgen hintereinander
 OK     Serie zeigt ihre Folgen
