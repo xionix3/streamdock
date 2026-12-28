@@ -71,9 +71,14 @@ final class AffeTest: XCTestCase {
         case 77..<83: note("lang \(where_)"); p.press(forDuration: 0.9)
         case 83..<87: note("doppelt \(where_)"); p.doubleTap()
         case 87..<92:
-            if app.keyboards.firstMatch.exists {
-                let text = ["orf", "1", "zdf hd", "ä", "2027", "\n", "xyz"].randomElement(using: &d)!
-                note("schreiben \(text)"); app.typeText(text)
+            // Auf der Bildschirmtastatur tippen: typeText bricht den Test ab, wenn sie genau dann zugeht
+            let keys = app.keyboards.firstMatch
+            guard keys.exists else { return }
+            let f = keys.frame
+            note("schreiben")
+            for _ in 0..<5 {
+                let k = CGVector(dx: f.minX + f.width * Double.random(in: 0.03...0.97, using: &d), dy: f.minY + f.height * Double.random(in: 0.1...0.9, using: &d))
+                app.coordinate(withNormalizedOffset: .zero).withOffset(k).tap()
             }
         case 92..<95:
             let o = [UIDeviceOrientation.portrait, .landscapeLeft, .landscapeRight].randomElement(using: &d)!
