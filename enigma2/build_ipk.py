@@ -16,8 +16,8 @@ PACKAGES = ["segno"]          # mitgelieferte Bibliotheken (QR-Code für „Mit 
 
 
 def files(src):
-    """Alle Python-Dateien des Plugins + Symbol – keine feste Liste mehr (dort fehlten sonst neue Module)."""
-    return sorted(f for f in os.listdir(src) if f.endswith(".py")) + ["plugin.png"]
+    """Alle Python-Dateien des Plugins, Stammzertifikate und Symbol – keine feste Liste mehr (dort fehlten sonst neue Module)."""
+    return sorted(f for f in os.listdir(src) if f.endswith((".py", ".pem"))) + ["plugin.png"]
 
 
 def tar_gz(entries):

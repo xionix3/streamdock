@@ -9,6 +9,9 @@ import hashlib
 import os
 import time
 from collections import OrderedDict
+from urllib.request import Request, urlopen
+
+import sdtls
 
 CACHE_DIR = "/tmp/streamdock-logos"
 MAX_BYTES = 600 * 1024
@@ -140,17 +143,13 @@ def _prune(limit=None):
 
 def _download(url, base):
     """Im Hintergrund: Logo laden, nur JPEG/PNG behalten (ePicLoad kann kein WebP/SVG)."""
-    try:
-        from urllib.request import Request, urlopen
-    except ImportError:  # pragma: no cover
-        from urllib2 import Request, urlopen
     if not os.path.isdir(CACHE_DIR):
         try:
             os.makedirs(CACHE_DIR)
         except OSError:
             pass
     req = Request(url, headers={"User-Agent": "Mozilla/5.0 StreamDock-Enigma2"})
-    data = urlopen(req, timeout=8).read(MAX_BYTES + 1)
+    data = urlopen(req, timeout=8, context=sdtls.context()).read(MAX_BYTES + 1)
     if not data or len(data) < 64 or len(data) > MAX_BYTES:
         return None
     if data[:3] == b"\xff\xd8\xff":

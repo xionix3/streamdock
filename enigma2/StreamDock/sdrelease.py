@@ -6,13 +6,9 @@ Gleiche Schnittstelle wie sdaccount.Account (update_info, download_update), dami
 import json
 import os
 import re
-import ssl
+from urllib.request import Request
 
-try:
-    from urllib.request import Request, urlopen
-    from urllib.error import URLError
-except ImportError:  # pragma: no cover
-    from urllib2 import Request, urlopen, URLError
+import sdtls
 
 REPO = "xionix3/StreamDock"
 API = "https://api.github.com"
@@ -43,16 +39,7 @@ class GitHubUpdates(object):
         self._url = None
 
     def _open(self, req, timeout):
-        try:
-            return urlopen(req, timeout=timeout)
-        except URLError as e:
-            # Ältere Boxen haben oft veraltete Zertifikatslisten
-            if isinstance(getattr(e, "reason", None), ssl.SSLError):
-                ctx = ssl.create_default_context()
-                ctx.check_hostname = False
-                ctx.verify_mode = ssl.CERT_NONE
-                return urlopen(req, timeout=timeout, context=ctx)
-            raise
+        return sdtls.open_url(req, timeout)
 
     def latest(self):
         req = Request("%s/repos/%s/releases/latest" % (self.api, self.repo),

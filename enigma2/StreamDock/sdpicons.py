@@ -15,8 +15,10 @@ import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from urllib.request import Request, urlopen
 
 import sdbouquets
+import sdtls
 import sdupdate
 
 CANDIDATES = ["/media/hdd/picon", "/media/usb/picon", "/media/mmc/picon", "/usr/share/enigma2/picon", "/picon"]
@@ -92,12 +94,8 @@ def wanted(state_dir=None):
 
 
 def _download(url):
-    try:
-        from urllib.request import Request, urlopen
-    except ImportError:  # pragma: no cover
-        from urllib2 import Request, urlopen
     req = Request(url, headers={"User-Agent": "StreamDock-Enigma2"})
-    data = urlopen(req, timeout=10).read(MAX_BYTES + 1)
+    data = urlopen(req, timeout=10, context=sdtls.context()).read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise IOError("Logo zu groß")
     return data
