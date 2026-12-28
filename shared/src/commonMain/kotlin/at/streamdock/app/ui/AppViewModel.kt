@@ -1422,6 +1422,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 synced.forEach { repo.deleteCache(it.id) }
                 repo.deleteFavorites()
                 repo.positions.clear()
+                repo.recents.clear()
             }
             val rest = settings.playlists.filterNot { it.synced }
             settings.playlists = rest
@@ -1454,6 +1455,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 settings.playlists.forEach { repo.deleteCache(it.id) }
                 repo.deleteFavorites()
                 repo.positions.clear()
+                repo.recents.clear()
             }
             settings.clearAll()
             _guide.value = null
@@ -1981,11 +1983,15 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val s = _state.value
         val playable = ArrayList<PlayItem>()
         var start = 0
-        items.forEachIndexed { i, c ->
+        // Sehr lange Listen („Alle“ mit zigtausend Sendern): Nur die Umgebung mitgeben. Für alle die Adressen zu bauen, dauerte am
+        // TV-Stick spürbar und kostete viel Speicher – bis ans Ende schaltet ohnehin niemand durch.
+        val from = if (items.size <= NEAR) 0 else (index - NEAR / 2).coerceIn(0, items.size - NEAR)
+        for (i in from until minOf(from + NEAR, items.size)) {
+            val c = items[i]
             // Umschalten geht nur zwischen Sendern; ein Film läuft allein (danach soll nicht der nächste der Liste anfangen)
-            if (if (chosen.channel.kind == MediaKind.LIVE) c.channel.kind != MediaKind.LIVE else i != index) return@forEachIndexed
-            val p = s.playlist(c.channel.source) ?: return@forEachIndexed
-            val url = repo.playUrl(p, c.channel) ?: return@forEachIndexed
+            if (if (chosen.channel.kind == MediaKind.LIVE) c.channel.kind != MediaKind.LIVE else i != index) continue
+            val p = s.playlist(c.channel.source) ?: continue
+            val url = repo.playUrl(p, c.channel) ?: continue
             if (i == index) start = playable.size
             val alts = favorites?.getOrNull(i)?.let { f ->
                 alternatives(f).filter { it.channel.uid != c.channel.uid }
@@ -1993,7 +1999,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             }.orEmpty()
             val title = favorites?.getOrNull(i)?.label ?: c.channel.name
             val live = c.channel.kind == MediaKind.LIVE
-            playable += PlayItem(title, url, live, c.channel.streamId, c.channel.source, alts, c.channel.logo, key = if (live) null else resumeKey(c))
+            playable += PlayItem(title, url, live, c.channel.streamId, c.channel.source, alts, c.channel.logo,
+                key = if (live) null else resumeKey(c), adult = live && isAdult(c))
         }
         if (playable.isEmpty()) return
         startPlayer(playable, start)
@@ -2041,6 +2048,29 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     fun forgetPosition(c: IndexedChannel) = repo.positions.forget(if (c.channel.kind == MediaKind.SERIES) c.channel.uid else resumeKey(c))
     fun hasPosition(c: IndexedChannel, known: Map<String, at.streamdock.app.data.Positions.Entry> = positions.value): Boolean =
         if (c.channel.kind == MediaKind.SERIES) known.values.any { it.parent == c.channel.uid } else resumeKey(c) in known
+
+    // ------------------------------------------------ Zuletzt gesehen
+    val recents: StateFlow<List<at.streamdock.app.data.Recents.Seen>> get() = repo.recents.all
+
+    /** Zuletzt gesehene Sender, neueste zuerst – soweit es sie beim Anbieter noch gibt. */
+    fun recentChannels(known: List<at.streamdock.app.data.Recents.Seen> = recents.value): List<IndexedChannel> {
+        val catalog = _state.value.catalog ?: return emptyList()
+        return known.mapNotNull { catalog.byId(MediaKind.LIVE, it.id, it.source) }.filterNot { adultHiddenNow() && isAdult(it) }
+    }
+    fun isRecent(c: IndexedChannel) = at.streamdock.app.data.Recents.Seen(c.channel.source, c.channel.streamId) in recents.value
+    fun forgetRecent(c: IndexedChannel) = repo.recents.forget(at.streamdock.app.data.Recents.Seen(c.channel.source, c.channel.streamId))
+
+    /**
+     * Kategorie, die gleich nach „Alle“ steht: angefangene Filme bzw. Serien, bei Live-TV die zuletzt gesehenen Sender
+     * (null = noch nichts). [only] = nur dieser Anbieter.
+     */
+    fun againCategory(
+        kind: MediaKind, known: Map<String, at.streamdock.app.data.Positions.Entry>, seen: List<at.streamdock.app.data.Recents.Seen>, only: String? = null,
+    ): CategoryGroup? {
+        val items = (if (kind == MediaKind.LIVE) recentChannels(seen) else resumeItems(kind, known)).filter { only == null || it.channel.source == only }
+        return if (items.isEmpty()) null
+        else if (kind == MediaKind.LIVE) CategoryGroup("~zuletzt", "Zuletzt gesehen", null, items) else CategoryGroup("~weiter", "Weiterschauen", null, items)
+    }
 
     /** Laufende Sendung für die Senderliste im Player; noch unbekannte wird geholt und steht beim nächsten Mal da. */
     fun nowOn(item: PlayItem): String? {
@@ -2103,6 +2133,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     companion object {
         private val ADULT = at.streamdock.core.Rx("(?i)(xxx|adult|porn|erotik|\\b18\\+)")
+        /** So viele Einträge einer langen Senderliste gehen höchstens an den Player. */
+        private const val NEAR = 2_000
         @OptIn(ExperimentalUuidApi::class)
         fun newId(): String = Uuid.random().toString()
     }

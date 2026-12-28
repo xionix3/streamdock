@@ -268,7 +268,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             a cycle audio
             u cycle sub
             LEFT seek -10
-            RIGHT seek 10
+            RIGHT script-message sd right
             SPACE cycle pause
         """.trimIndent()
 

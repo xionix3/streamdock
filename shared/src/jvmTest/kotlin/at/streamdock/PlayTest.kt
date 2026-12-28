@@ -5,6 +5,7 @@ import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Positions
+import at.streamdock.app.data.Recents
 import at.streamdock.app.data.Repository
 import at.streamdock.app.data.Settings
 import at.streamdock.app.data.XtreamClient
@@ -72,6 +73,7 @@ class PlayTest {
             Channel("1", "ORF 1", MediaKind.LIVE, "a", "AT"), Channel("2", "ORF 2", MediaKind.LIVE, "a", "AT"), Channel("3", "ZDF", MediaKind.LIVE, "b", "DE"),
             Channel("10", "Film A", MediaKind.MOVIE, "m", "Kino", extension = "mkv"), Channel("11", "Film B", MediaKind.MOVIE, "m", "Kino"),
             Channel("20", "Serie", MediaKind.SERIES, "s", "Serien"), Channel("21", "Andere Serie", MediaKind.SERIES, "s", "Serien"),
+            Channel("4", "Nachtkanal", MediaKind.LIVE, "x", "XXX"),
         ))
         val s = Settings(Kv(), "Test")
         s.playlists = listOf(PlaylistConfig("p1", "Test", PlaylistConfig.Type.XTREAM, server = "http://127.0.0.1:9", username = "u", password = "p"))
@@ -157,6 +159,59 @@ class PlayTest {
         assertTrue(again["m|p1|10"]!!.done && again[vm.episodeKey(serie.channel, eps[2])]!!.last)
         vm.forgetPosition(serie)
         assertTrue(!vm.hasPosition(serie) && vm.hasPosition(item("10", MediaKind.MOVIE)))
+    }
+
+    @Test
+    fun longListsAreCut() {
+        val c = item("3", MediaKind.LIVE)
+        val many = List(5_000) { i -> c.copy(channel = c.channel.copy(streamId = "s$i", name = "Sender $i")) }
+        for (i in listOf(0, 999, 2_500, 4_999)) {
+            vm.play(many, i)
+            val (items, index) = started!!
+            assertEquals(2_000, items.size)
+            assertEquals("Sender $i", items[index].title)
+        }
+        assertEquals("Sender 3000", started!!.first.first().title, "am Ende der Liste die letzten 2000")
+    }
+
+    @Test
+    fun lastChannels() {
+        val r = repo.recents
+        fun watch(id: String): PlayItem {
+            vm.play(listOf(item(id, MediaKind.LIVE)), 0)
+            val (items, index) = started!!
+            r.watched(items, index)
+            return items[index]
+        }
+        fun names() = vm.recentChannels().map { it.channel.name }
+        assertNull(r.last(null))
+        val orf1 = watch("1")
+        assertNull(r.last(orf1), "der erste Sender hat keinen Vorgänger")
+        val zdf = watch("3")
+        assertEquals("ORF 1", r.last(zdf)!!.item.title)
+        assertEquals(listOf("ZDF", "ORF 1"), names())
+        // Hin und her, auch wenn man nur kurz schaut
+        assertEquals("ZDF", r.last(orf1)!!.item.title)
+        val orf2 = watch("2")
+        assertEquals("ZDF", r.last(orf2)!!.item.title)
+        assertEquals(listOf("ORF 1", "ORF 2"), r.last(orf1)!!.items.map { it.title }, "samt der Liste, aus der er kam")
+        assertEquals("ORF 2", r.last(PlayItem("Neu", "x", live = true, streamId = "99", sourceId = "p1"))!!.item.title)
+        watch("4")
+        assertEquals(listOf("ORF 2", "ZDF", "ORF 1"), names(), "Erwachsenen-Sender merkt sich die App nicht")
+        r.watched(listOf(PlayItem("Film A", "x", live = false, streamId = "10", sourceId = "p1")), 0)
+        assertEquals(3, names().size, "Filme gehören nicht dazu")
+        assertTrue(vm.isRecent(item("3", MediaKind.LIVE)))
+        vm.forgetRecent(item("3", MediaKind.LIVE))
+        assertEquals(listOf("ORF 2", "ORF 1"), names())
+        assertEquals(listOf("ORF 2"), vm.againCategory(MediaKind.LIVE, emptyMap(), r.all.value.take(1))!!.items.map { it.channel.name })
+        assertNull(vm.againCategory(MediaKind.LIVE, emptyMap(), r.all.value, only = "anderer"))
+        // Nach einem Neustart noch da, höchstens 30
+        val file = dir.toPath() / "recent.json"
+        assertTrue(generateSequence { Thread.sleep(50); Recents(file).all.value.map { it.id } }.take(60).any { it == listOf("2", "1") })
+        repeat(40) { r.watched(listOf(PlayItem("$it", "u$it", live = true, streamId = "n$it", sourceId = "p1")), 0) }
+        assertEquals(30, r.all.value.size)
+        r.clear()
+        assertTrue(r.all.value.isEmpty() && r.last(null) == null)
     }
 
     @Test

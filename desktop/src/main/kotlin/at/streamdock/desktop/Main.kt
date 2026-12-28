@@ -261,7 +261,7 @@ fun main() {
     val kv = FileKv(File(dir, "settings.json"))
     val settings = Settings(kv, deviceName())
     val repo = Repository(dir.path, settings)
-    val player = PlayerController(dir, kv, repo.positions) { settings.userAgent.takeIf { it.isNotBlank() } }
+    val player = PlayerController(dir, kv, repo.positions, repo.recents) { settings.userAgent.takeIf { it.isNotBlank() } }
     val platform = DesktopPlatform(dir, player)
 
     // Tasten für den Player an einer Stelle abfangen – egal ob Oberfläche oder Videofenster den Fokus hat

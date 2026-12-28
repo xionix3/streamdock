@@ -65,20 +65,21 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     val ctx = LocalContext.current
     val ui = LocalUi.current
     val all = s.categories[kind].orEmpty()
-    // Angefangene Filme/Serien als eigene Kategorie gleich nach „Alle“
+    // Angefangene Filme/Serien bzw. zuletzt gesehene Sender als eigene Kategorie gleich nach „Alle“
     val known by vm.positions.collectAsStateWithLifecycle()
-    val resume = remember(known, s.catalog, s.adultHidden, s.sourceFilter, kind) {
-        if (kind == MediaKind.LIVE) emptyList() else vm.resumeItems(kind, known).filter { s.sourceFilter == null || it.channel.source == s.sourceFilter }
+    val seen by vm.recents.collectAsStateWithLifecycle()
+    val again = remember(if (kind == MediaKind.LIVE) seen else known, s.catalog, s.adultHidden, s.sourceFilter, kind) {
+        vm.againCategory(kind, known, seen, s.sourceFilter)
     }
     // Anbieter-Filter: nur Kategorien dieses Anbieters, "Alle" entsprechend eingeschränkt
-    val cats = remember(all, s.sourceFilter, resume) {
+    val cats = remember(all, s.sourceFilter, again) {
         val f = s.sourceFilter
         val shown = if (f == null) all
         else {
             val own = all.filter { it.source == f }
             if (own.size > 1) listOf(CategoryGroup("*", "Alle", null, own.flatMap { it.items })) + own else own
         }
-        if (resume.isEmpty() || shown.isEmpty()) shown else shown.take(1) + CategoryGroup("~weiter", "Weiterschauen", null, resume) + shown.drop(1)
+        if (again == null || shown.isEmpty()) shown else shown.take(1) + again + shown.drop(1)
     }
     var selectedKey by rememberSaveable(kind) { mutableStateOf<String?>(null) }
     var menuFor by remember { mutableStateOf<IndexedChannel?>(null) }
@@ -202,6 +203,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                 add("Zu Favoriten …" to { addFor = c })
                 if (kind != MediaKind.LIVE && vm.hasPosition(c, known)) add("Als nicht angesehen markieren" to { vm.forgetPosition(c) })
                 add("Mehrere auswählen …" to { selecting = true; chosen.clear(); chosen[c.channel.uid] = c })
+                if (kind == MediaKind.LIVE && selected.key == "~zuletzt") add("Aus dieser Liste entfernen" to { vm.forgetRecent(c) })
             },
         ) { menuFor = null }
     }

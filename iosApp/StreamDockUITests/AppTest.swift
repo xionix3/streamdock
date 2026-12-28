@@ -114,6 +114,20 @@ final class AppTest: XCTestCase {
         check(until(6) { self.title(4) }, "nach oben wischen: nächster Sender")
         app.swipeDown()
         check(until(6) { self.title(3) }, "nach unten wischen: voriger Sender")
+
+        say("== Letzter Sender")                         // gezählt wird, was länger als 10 s läuft
+        pause(15)
+        app.swipeUp()
+        check(until(6) { self.title(4) }, "weiter zum nächsten Sender")
+        pause(17)
+        controls()
+        shot("letzter-sender")
+        tap("Letzter Sender")
+        check(until(6) { self.title(3) }, "Knopf springt zum letzten Sender")
+        check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
+        controls()
+        tap("Letzter Sender")
+        check(until(6) { self.title(4) }, "nochmal: wieder zurück")
         pause(6)
         controls()
         tap("Zu Favoriten")
@@ -130,6 +144,11 @@ final class AppTest: XCTestCase {
         controls()
         tap("Schließen")
         check(until(5) { !self.app.buttons["Ton & Bild"].exists }, "Player zu")
+        start("live")
+        pause(3)
+        if !pad { tap("Alle", starts: true); pause(1.5) }
+        check(element("Zuletzt gesehen").waitForExistence(timeout: 4), "„Zuletzt gesehen“ ist da")
+        shot("zuletzt-gesehen")
     }
 
     private func films() {

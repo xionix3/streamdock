@@ -32,6 +32,7 @@ internal object IosApp {
         val settings = Settings(UserDefaultsKv(), deviceName())
         val repo = Repository(dir, settings)
         IosPlayer.positions = repo.positions
+        IosPlayer.recents = repo.recents
         val platform = IosPlatform(dir, settings)
         if (IosShots.active) platform.clearCrash()
         AppViewModel(scope, repo, platform).also { vm ->

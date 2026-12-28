@@ -43,9 +43,10 @@ import kotlin.math.hypot
 
 /**
  * Vollbild-Player. Live: ▲/▼ bzw. CH+/CH− schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht
- * zügig durch die Liste), ◀ zeigt die Senderliste ([ChannelList]), OK zeigt Infos, zweimal OK die Steuerung (dann bewegt
- * ▲/▼ den Fokus darin), lange OK / MENÜ / lange aufs Bild tippen: laufenden Sender zu Favoriten.
- * Am Handy: nach oben/unten wischen oder ⏮/⏭ schaltet um, die Liste öffnet der Knopf oben rechts.
+ * zügig durch die Liste), ◀ zeigt die Senderliste ([ChannelList]), ▶ springt zum letzten Sender und wieder zurück, OK
+ * zeigt Infos, zweimal OK die Steuerung (dann bewegt ▲/▼ den Fokus darin), lange OK / MENÜ / lange aufs Bild tippen:
+ * laufenden Sender zu Favoriten.
+ * Am Handy: nach oben/unten wischen oder ⏮/⏭ schaltet um, Liste und letzten Sender gibt es als Knöpfe oben rechts.
  * Filme und Folgen gehen dort weiter, wo man aufgehört hat; nach einer Folge kommt von selbst die nächste.
  * Hängt ein Stream, lädt zu lange oder steht das Bild, verbindet [Playback] neu (danach andere Quellen desselben Senders).
  *
@@ -67,6 +68,7 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var root: FrameLayout
     private lateinit var pipButton: ImageButton
     private lateinit var listButton: ImageButton
+    private lateinit var lastButton: ImageButton
     /** Offene Senderliste. */
     private var list: ChannelList? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -124,8 +126,10 @@ class PlayerActivity : ComponentActivity() {
         }
         pipButton = button(R.drawable.ic_pip, "Kleines Fenster") { enterPip() }
         listButton = button(R.drawable.ic_list, "Senderliste öffnen") { openList() }
+        lastButton = button(R.drawable.ic_last, "Letzter Sender") { playerView.hideController(); Playback.toLast() }
         val top = LinearLayout(this).apply {
             val gap = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (10 * d).toInt() }
+            addView(lastButton, gap)
             addView(listButton, gap)
             addView(pipButton, gap)
         }
@@ -150,6 +154,7 @@ class PlayerActivity : ComponentActivity() {
         playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
             pipButton.visibility = if (v == View.VISIBLE && pipAllowed() && !inPip()) View.VISIBLE else View.GONE
             listButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.canZap()) View.VISIBLE else View.GONE
+            lastButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.hasLast()) View.VISIBLE else View.GONE
             if (v != View.VISIBLE) controllerByUser = false
         })
         player.addListener(listener)
@@ -183,7 +188,7 @@ class PlayerActivity : ComponentActivity() {
         Playback.onMessage = { text, ms -> showInfo(text, ms) }
         Playback.onChannelChanged = { liveMode(); showInfo(current().title); updatePip() }
         Playback.onEpg = { item, lines ->
-            val hint = if (isTv) (if (Playback.canZap()) "◀ Senderliste  ·  " else "") + "lange OK: zu Favoriten"
+            val hint = if (isTv) (if (Playback.canZap()) "◀ Senderliste  ·  " else "") + (if (Playback.hasLast()) "▶ letzter Sender  ·  " else "") + "lange OK: zu Favoriten"
             else (if (Playback.canZap()) "Wischen: anderer Sender  ·  " else "") + "lange tippen: zu Favoriten"
             if (item === Playback.current() && list == null) showInfo(item.title + "\n" + lines.joinToString("\n") + "\n" + hint, 6000)
         }
@@ -390,6 +395,7 @@ class PlayerActivity : ComponentActivity() {
             overApp = false
             closeList()
             listButton.visibility = View.GONE
+            lastButton.visibility = View.GONE
             playerView.useController = false
             info.visibility = View.GONE
             pipButton.visibility = View.GONE
@@ -426,6 +432,12 @@ class PlayerActivity : ComponentActivity() {
                 return true
             }
             if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !inController && Playback.canZap()) { openList(); return true }
+            if (event.keyCode == KeyEvent.KEYCODE_LAST_CHANNEL || (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && !inController)) {
+                if (event.repeatCount > 0) return true
+                if (playerView.isControllerFullyVisible) playerView.hideController()
+                if (!Playback.toLast()) showInfo(current().title + "\nNoch kein letzter Sender")
+                return true
+            }
             if (!playerView.isControllerFullyVisible && (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER)) {
                 if (info.visibility == View.VISIBLE) { controllerByUser = true; playerView.showController() }
                 else { showInfo(current().title); Playback.loadEpg() }

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -192,6 +193,9 @@ private fun PlayerControls(s: UiState, vm: AppViewModel, session: IosPlayer.Sess
                         RoundButton(Icons.Rounded.KeyboardArrowUp, "Voriger Sender", big = true) { IosPlayer.zap(-1) }
                         RoundButton(Icons.Rounded.KeyboardArrowDown, "Nächster Sender", big = true) { IosPlayer.zap(1) }
                     }
+                }
+                if (IosPlayer.last != null) Box(Modifier.align(Alignment.CenterStart).padding(start = 8.dp)) {
+                    RoundButton(Icons.Rounded.SwapHoriz, "Letzter Sender", big = true) { IosPlayer.toLast() }
                 }
                 Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (!item.live) RoundButton(Icons.Rounded.Replay10, "10 s zurück", big = true) { IosPlayer.seekBy(-10) }

@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import at.streamdock.app.data.XtreamClient
 import at.streamdock.app.ui.AppViewModel
-import at.streamdock.app.ui.CategoryGroup
 import at.streamdock.app.ui.UiState
 import at.streamdock.app.ui.groupDeleteText
 import at.streamdock.app.ui.groupFavorites
@@ -438,11 +437,12 @@ fun SelectMark(sel: Selection, c: IndexedChannel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
-    // Angefangene Filme/Serien als eigene Kategorie gleich nach „Alle“
+    // Angefangene Filme/Serien bzw. zuletzt gesehene Sender als eigene Kategorie gleich nach „Alle“
     val known by vm.positions.collectAsState()
-    val resume = remember(known, s.catalog, s.adultHidden, kind) { if (kind == MediaKind.LIVE) emptyList() else vm.resumeItems(kind, known) }
+    val seen by vm.recents.collectAsState()
+    val again = remember(if (kind == MediaKind.LIVE) seen else known, s.catalog, s.adultHidden, s.sourceFilter, kind) { vm.againCategory(kind, known, seen, s.sourceFilter) }
     val all = s.categories[kind].orEmpty().filter { s.sourceFilter == null || it.source == null || it.source == s.sourceFilter }
-        .let { if (resume.isEmpty() || it.isEmpty()) it else it.take(1) + CategoryGroup("~weiter", "Weiterschauen", null, resume) + it.drop(1) }
+        .let { if (again == null || it.isEmpty()) it else it.take(1) + again + it.drop(1) }
     var catKey by remember(kind) { mutableStateOf<String?>(null) }
     var catFilter by remember(kind) { mutableStateOf("") }
     var favFor by remember { mutableStateOf<IndexedChannel?>(null) }
@@ -526,10 +526,11 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                                 onClick = { open(i, c) },
                                 selected = sel.active && c in sel,
                                 leading = if (sel.active) ({ SelectMark(sel, c) }) else null,
-                                menu = listOf(
+                                menu = listOfNotNull(
                                     "Zu Favoriten …" to { favFor = c },
                                     "Mehrere auswählen" to { sel.start(c) },
                                     "Programm & Erinnerungen …" to { programmeFor = c },
+                                    if (found == null && selected.key == "~zuletzt") "Aus dieser Liste entfernen" to { vm.forgetRecent(c) } else null,
                                 ),
                             ) { LiveRowContent(vm, c, c.channel.name, c.channel.categoryName, favorite = vm.isFavorite(c)) }
                         }

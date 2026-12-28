@@ -27,6 +27,7 @@ import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Positions
+import at.streamdock.app.data.Recents
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.isTvDevice
 import kotlinx.coroutines.Dispatchers
@@ -88,6 +89,8 @@ object Playback {
     private var lastPos = -1L
     private var lastProgressAt = 0L
     private var stableSince = 0L
+    /** Schon als „zuletzt gesehen“ gemerkt. */
+    private var counted: PlayItem? = null
     private const val BUFFERING_LIMIT_MS = 15_000L
     private const val FROZEN_LIMIT_MS = 12_000L
     private const val STABLE_MS = 30_000L
@@ -157,6 +160,7 @@ object Playback {
     /** Gibt es in dieser Richtung noch etwas? Sender gehen rundherum, Folgen nicht. */
     fun canSkip(delta: Int) = if (current()?.live == true) canZap() else index + delta in items.indices
     private fun positions() = (app as StreamDockApp).repo.positions
+    private fun recents() = (app as StreamDockApp).repo.recents
 
     fun ensure(ctx: Context): ExoPlayer {
         app = ctx.applicationContext
@@ -276,11 +280,26 @@ object Playback {
     fun zapDeferred(delta: Int): Boolean {
         if (items.size < 2) return false
         PlaybackQueue.index = (index + delta).mod(items.size)
+        startSoon()
+        return true
+    }
+
+    private fun startSoon() {
         retryJob?.cancel()
         zapJob?.cancel()
         nowPlaying = current()?.title.orEmpty()
         onChannelChanged?.invoke()
         zapJob = scope.launch { delay(450); zapJob = null; playCurrent() }
+    }
+
+    fun hasLast() = current()?.live == true && recents().last(current()) != null
+
+    /** Zurück zum letzten Sender (Fernseher ▶) und samt der Liste, aus der er kam – nochmal drücken wechselt hin und her. */
+    fun toLast(): Boolean {
+        val s = current()?.takeIf { it.live }?.let { recents().last(it) } ?: return false
+        PlaybackQueue.items = s.items
+        PlaybackQueue.index = s.index
+        startSoon()
         return true
     }
 
@@ -309,6 +328,7 @@ object Playback {
                     lastProgressAt = now
                     if (stableSince == 0L) stableSince = now
                     if (pictureStuck(p, now)) { pictureTries++; recover("Bild steht"); return }
+                    if (now - stableSince > Recents.STAY_MS && current() !== counted) { counted = current(); recents().watched(items, index) }
                     if (now - stableSince > STABLE_MS) { urlRetries = 0; rounds = 0 }
                 } else if (now - lastProgressAt > FROZEN_LIMIT_MS) recover("Bild steht")
             }

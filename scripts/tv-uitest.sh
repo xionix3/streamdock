@@ -13,7 +13,8 @@
 #   9. Sendungen im TV-Programm vormerken (ab Android 13 mit Frage nach der Erlaubnis für Benachrichtigungen): Im Vollbild
 #      wird rechtzeitig gefragt bzw. von selbst umgeschaltet
 #  10. Handy quer: Auch „Einstellungen“ ganz unten in der Seitenleiste ist zu sehen und lässt sich öffnen
-#  11. Senderliste im Vollbild (Fernseher ◀, Handy Knopf), Handy: nach oben/unten wischen schaltet um
+#  11. Senderliste im Vollbild (Fernseher ◀, Handy Knopf), Handy: nach oben/unten wischen schaltet um; letzter Sender
+#      (Fernseher ▶, Handy Knopf) hin und her, „Zuletzt gesehen“ bei Live-TV
 #  12. Film verlassen und wieder geöffnet: läuft dort weiter, steht unter „Weiterschauen“; Serie: Folgen laufen nacheinander
 #  13. Fernseher: Die Tastatur geht erst mit OK auf, nicht schon, wenn man über das Suchfeld fährt
 #  14. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
@@ -387,16 +388,17 @@ fi
 
 say "== 17. Senderliste im Vollbild"
 hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; n1="$(letzter)"
+knopf() {                                              # Knopf in der Steuerung am Handy suchen → POS (angehalten bleibt sie stehen)
+  local i l t r b=""
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1
+  for i in 1 2 3 4; do read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] && break; adb shell input tap 500 500; sleep 0.5; done
+  adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 8
+  [ -n "${b:-}" ] && POS="$(((l + r) / 2)) $(((t + b) / 2))" || { say "  kein Knopf $1"; return 1; }
+}
 liste() {                                              # öffnen: ◀ bzw. antippen und auf den Knopf (die Steuerung verschwindet nach 4 s)
   local i
   if [ $TV = 1 ]; then key KEYCODE_DPAD_LEFT; return; fi
-  if [ -z "${KNOPF:-}" ]; then                         # Wo ist er? Angehalten bleibt die Steuerung stehen
-    adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; b=""
-    for i in 1 2 3 4; do read -r l t r b <<< "$(tree bounds "^Senderliste öffnen$")"; [ -n "${b:-}" ] && break; adb shell input tap 500 500; sleep 0.5; done
-    adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 8
-    [ -n "${b:-}" ] || { say "  kein Knopf „Senderliste“"; return; }
-    KNOPF="$(((l + r) / 2)) $(((t + b) / 2))"
-  fi
+  [ -n "${KNOPF:-}" ] || { knopf "^Senderliste öffnen$" && KNOPF="$POS"; } || return
   for i in 1 2 3; do adb shell "input tap 500 500; sleep 1; input tap $KNOPF"; sleep 2; tree has "^Senderliste$" && return; sleep 5; done
 }
 liste; shot 21-senderliste
@@ -413,7 +415,20 @@ if [ $TV = 0 ]; then
   adb shell input swipe 600 300 600 800 150; bis 25 '[ "$(letzter)" != "$n2" ]'; sleep 4; n3="$(letzter)"; say "gewischt: $n1 → $n2 → $n3 · Ton $(sound)"
   [ "$n1" != "$n2" ] && [ "$n1" = "$n3" ] && [ "$(sound)" -ge 1 ] && ok "Wischen schaltet um" || bad "Wischen schaltet nicht um"
 fi
-key KEYCODE_BACK; sleep 4
+
+say "== 17b. Letzter Sender"                            # gezählt wird, was länger als 10 s läuft
+sleep 14; n1="$(letzter)"
+if [ $TV = 1 ]; then key KEYCODE_DPAD_DOWN; else adb shell input swipe 600 800 600 300 150; fi
+bis 25 '[ "$(letzter)" != "$n1" ]'; sleep 16; n2="$(letzter)"
+[ $TV = 1 ] || knopf "^Letzter Sender$"
+zurueck_zum_letzten() { if [ $TV = 1 ]; then key KEYCODE_DPAD_RIGHT; else adb shell "input tap 500 500; sleep 1; input tap ${POS:-0 0}"; fi; }
+zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n1" ]'; n3="$(letzter)"; shot 21-letzter-sender; sleep 6
+zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n2" ]'; n4="$(letzter)"; sleep 3
+say "Sender $n1 → $n2, letzter: $n3, nochmal: $n4 · vorne $(top) · Ton $(sound)"
+[ "$n1" != "$n2" ] && [ "$n3" = "$n1" ] && [ "$n4" = "$n2" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "hin und her zum letzten Sender" || bad "letzter Sender"
+key KEYCODE_BACK; sleep 4; hoch; start --es sd_screen LIVE; sleep 4; [ $TV = 0 ] && tippe "^Kategorie"; shot 21-zuletzt-gesehen
+tree has "^Zuletzt gesehen" && ok "„Zuletzt gesehen“ ist da" || bad "„Zuletzt gesehen“ fehlt"
+[ $TV = 0 ] && key KEYCODE_BACK
 
 say "== 18. Film: später dort weiter"
 plakat() {                                             # erstes Plakat der Seite öffnen („AT - Titel“)

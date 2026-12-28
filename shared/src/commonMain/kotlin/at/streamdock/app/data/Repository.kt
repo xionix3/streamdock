@@ -18,6 +18,8 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
     private val catalogs = CatalogStore(dir)
     /** Wie weit Filme und Folgen angesehen sind. */
     val positions = Positions(dir / "positions.json")
+    /** Zuletzt gesehene Sender. */
+    val recents = Recents(dir / "recent.json")
     val guideFile: Path = dir / "epg.json"
 
     init {
@@ -134,6 +136,8 @@ data class PlayItem(
     /** Film oder Folge: Kennung, unter der [Positions] den Stand merkt; [parent] = Serie. */
     val key: String? = null,
     val parent: String? = null,
+    /** Erwachsenen-Sender: taucht nicht unter „Zuletzt gesehen“ auf. */
+    val adult: Boolean = false,
 )
 
 /** Übergabe an den Player (Android: Intent-Extras wären für lange Senderlisten zu groß). */

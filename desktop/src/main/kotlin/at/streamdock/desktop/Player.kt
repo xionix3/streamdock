@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.ViewDay
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,6 +77,7 @@ import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Positions
+import at.streamdock.app.data.Recents
 import at.streamdock.app.data.XtreamClient.EpgEntry
 import at.streamdock.app.player.LiveRecovery
 import at.streamdock.app.player.StallDetector
@@ -93,7 +95,8 @@ import kotlin.math.abs
 
 /** Zustand der Wiedergabe (Senderliste, Vollbild, kleines Bild, Lautstärke, Spuren, Ausfallsicherung). */
 class PlayerController(
-    private val dataDir: File, private val kv: KeyValueStore, private val positions: Positions, private val userAgent: () -> String?,
+    private val dataDir: File, private val kv: KeyValueStore, private val positions: Positions, private val recents: Recents,
+    private val userAgent: () -> String?,
 ) : MpvListener {
 
     /** Frage über dem Bild (fällige Erinnerung) – ein Dialog der App läge am PC hinter dem Videofenster. */
@@ -154,6 +157,9 @@ class PlayerController(
     private var retryJob: Job? = null
     private var zapJob: Job? = null
     private var pausedAt = 0L
+    /** Seit wann der Sender ohne Hänger läuft; schon als „zuletzt gesehen“ gemerkt. */
+    private var playingSince = 0L
+    private var counted: PlayItem? = null
 
     init {
         scope.launch {
@@ -288,6 +294,19 @@ class PlayerController(
         startCurrent()
     }
 
+    /** Der zuletzt gesehene Sender vor dem laufenden (null = noch keiner). */
+    val last: Recents.Stop? get() = current?.takeIf { it.live }?.let { recents.last(it) }
+
+    /** Zurück zum letzten Sender, samt der Liste, aus der er kam – nochmal wechselt hin und her. */
+    fun toLast() {
+        val s = session ?: return
+        val to = last ?: run { mpv?.osd("Noch kein letzter Sender", 2_000); return }
+        session = s.copy(items = to.items)
+        index = to.index
+        showList = showList && to.items.size > 1
+        startSoon()
+    }
+
     fun next() = step(+1)
     fun prev() = step(-1)
 
@@ -300,6 +319,10 @@ class PlayerController(
         if (current?.live != true) { mpv?.command("seek", (delta * 60).toString()); return }
         if (s.items.size < 2) return
         index = (index + delta).mod(s.items.size)
+        startSoon()
+    }
+
+    private fun startSoon() {
         retryJob?.cancel()
         zapJob?.cancel()
         message = null
@@ -402,6 +425,7 @@ class PlayerController(
         recovery = LiveRecovery(listOf(item.url) + item.alternatives)
         stall.reset(System.currentTimeMillis())
         pausedAt = 0
+        playingSince = 0
         message = null
         tracks = emptyList()
         if (!keepPosition) { epg = emptyList(); resumeAt = 0.0; filmTries = 0; seenPos = 0.0; seenDur = 0.0 }
@@ -446,7 +470,7 @@ class PlayerController(
             KeyEvent.VK_UP, KeyEvent.VK_PAGE_UP -> prev()
             KeyEvent.VK_DOWN, KeyEvent.VK_PAGE_DOWN -> next()
             KeyEvent.VK_LEFT -> if (current?.live == false) seek(-10) else return false
-            KeyEvent.VK_RIGHT -> if (current?.live == false) seek(10) else return false
+            KeyEvent.VK_RIGHT -> if (current?.live == false) seek(10) else toLast()
             KeyEvent.VK_SPACE -> togglePause()
             KeyEvent.VK_PLUS, KeyEvent.VK_ADD, KeyEvent.VK_EQUALS -> changeVolume(5)
             KeyEvent.VK_MINUS, KeyEvent.VK_SUBTRACT -> changeVolume(-5)
@@ -525,6 +549,8 @@ class PlayerController(
         }
         val buffering = m.get("paused-for-cache") == "yes" || m.get("idle-active") == "yes"
         val pos = m.get("time-pos")?.toDoubleOrNull()
+        if (buffering || pos == null) playingSince = 0L else if (playingSince == 0L) playingSince = now
+        if (playingSince > 0 && now - playingSince > Recents.STAY_MS && counted !== item) { counted = item; session?.let { recents.watched(it.items, index) } }
         when (stall.sample(now, buffering, pos)) {
             StallDetector.Result.STABLE -> recovery?.stable()
             StallDetector.Result.BUFFERING -> recover("lädt seit 15 s nicht")
@@ -555,6 +581,7 @@ class PlayerController(
         when (args.getOrNull(1)) {
             "next" -> next()
             "prev" -> prev()
+            "right" -> if (current?.live == true) toLast() else seek(10)
             "back" -> back()
             "list" -> if ((session?.items?.size ?: 0) > 1 || showList) { panel = "channels"; showList = !showList }
             "fullscreen" -> toggleFullscreen()
@@ -897,6 +924,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
             IconButton(onClick = { p.next() }) {
                 Icon(if (live) Icons.Rounded.SkipNext else Icons.Rounded.FastForward, if (live) "Nächster Sender (↓)" else "1 min vor (↓)", tint = Palette.Text)
             }
+            if (p.last != null) IconButton(onClick = { p.toLast() }) { Icon(Icons.Rounded.SwapHoriz, "Letzter Sender (→)", tint = Palette.Text) }
             IconButton(onClick = { p.toggleMute() }) {
                 Icon(if (p.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, "Ton aus/an (M)",
                     tint = if (p.muted) Palette.Warn else Palette.Text)

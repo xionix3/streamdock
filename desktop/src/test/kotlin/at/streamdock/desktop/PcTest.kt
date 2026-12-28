@@ -177,6 +177,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         val before = group(live)
         if (inWindow()) {
             zapping()
+            lastChannel()
             fullscreen()
             small(before)
         }
@@ -352,11 +353,35 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         pause(1_500)
         changed(before, grab(content)).let { check(it < 0.03, "danach steht wieder dieselbe Gruppe da (%.1f %% anders)".format(it * 100)) }
         shot("19-wieder-da")
+        Shots.screen.value = Screen.LIVE
+        pause(1_500)
+        shot("19b-live-zuletzt-gesehen")
     }
 
     // Am Mac bleibt Java hängen, wenn ein Programm sein maximiertes Fenster selbst verkleinert (der gelbe Knopf geht)
     private fun minimize() = !mac && true.also { val f = window as java.awt.Frame; ui { f.extendedState = f.extendedState or java.awt.Frame.ICONIFIED }; pause(1_000) }
     private fun restored(seconds: Int) = until(seconds) { read { (window as java.awt.Frame).extendedState and java.awt.Frame.ICONIFIED == 0 } }
+
+    private fun lastChannel() {
+        say("== Letzter Sender")
+        fun now() = read { player.current?.streamId }
+        pause(13_000)                                                     // gezählt wird, was länger als 10 s läuft
+        val a = now()
+        key(KeyEvent.VK_DOWN)
+        until(5) { now() != a }
+        pause(14_000)
+        val b = now()
+        control("reset=1")
+        key(KeyEvent.VK_RIGHT)
+        check(until(5) { now() == a } && a != b, "→ springt zum letzten Sender")
+        pause(1_500)
+        plays("letzter Sender")
+        check(streams().second == 1, "dabei nur eine neue Verbindung (${streams().second})")
+        key(KeyEvent.VK_RIGHT)
+        check(until(5) { now() == b }, "nochmal → wieder zurück")
+        check(vm.recentChannels().take(2).map { it.channel.streamId }.toSet() == setOf(a, b), "beide stehen unter „Zuletzt gesehen“")
+        plays("wieder zurück")
+    }
 
     private fun whileMinimized() {
         if (!minimize()) return

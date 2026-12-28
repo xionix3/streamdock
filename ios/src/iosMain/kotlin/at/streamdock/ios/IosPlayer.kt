@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.Positions
+import at.streamdock.app.data.Recents
 import at.streamdock.app.data.XtreamClient.EpgEntry
 import at.streamdock.app.player.LiveRecovery
 import at.streamdock.app.player.StallDetector
@@ -47,6 +48,7 @@ internal object IosPlayer {
     private val kv = UserDefaultsKv()
     /** Merkt sich, wie weit Filme und Folgen angesehen sind (von [IosApp] gesetzt). */
     var positions: Positions? = null
+    var recents: Recents? = null
 
     var session by mutableStateOf<Session?>(null)
         private set
@@ -107,6 +109,9 @@ internal object IosPlayer {
     private var vodFallback = false
     private var vodFailed = false
     private var startedAt = 0L
+    /** Seit wann der Sender ohne Hänger läuft; schon als „zuletzt gesehen“ gemerkt. */
+    private var playingSince = 0L
+    private var counted: PlayItem? = null
     /** Anbieter ohne HLS: Live gleich als MPEG-TS über VLC (merkt sich die App bis zum Beenden). */
     private val tsFirst = HashSet<String>()
 
@@ -172,11 +177,26 @@ internal object IosPlayer {
         startCurrent()
     }
 
+    /** Der zuletzt gesehene Sender vor dem laufenden (null = noch keiner). */
+    val last: Recents.Stop? get() = current?.takeIf { it.live }?.let { recents?.last(it) }
+
+    /** Zurück zum letzten Sender, samt der Liste, aus der er kam – nochmal wechselt hin und her. */
+    fun toLast() {
+        val to = last ?: return
+        session = Session(to.items, session?.userAgent)
+        index = to.index
+        startSoon()
+    }
+
     /** Umschalten: Name sofort zeigen, den Sender erst starten, wenn ~½ s nichts mehr kommt (zügig durchblättern). */
     fun zap(delta: Int) {
         val s = session ?: return
         if (!canZap) return
         index = (index + delta).mod(s.items.size)
+        startSoon()
+    }
+
+    private fun startSoon() {
         retryJob?.cancel()
         zapJob?.cancel()
         message = null
@@ -260,6 +280,7 @@ internal object IosPlayer {
         recovery = LiveRecovery(urls)
         stall.reset(now())
         startedAt = now()
+        playingSince = 0
         // Film bzw. Folge: dort weiter, wo man aufgehört hat
         val from = positions?.startAt(item) ?: 0L
         load(urls[0], startAt = from.toDouble())
@@ -395,6 +416,8 @@ internal object IosPlayer {
             e.hasEnded() -> return recover("Stream unterbrochen")
             paused -> { stall.reset(now()); return }
         }
+        if (buffering) playingSince = 0 else if (playingSince == 0L) playingSince = now()
+        if (playingSince > 0 && now() - playingSince > Recents.STAY_MS && counted !== item) { counted = item; session?.let { recents?.watched(it.items, index) } }
         when (stall.sample(now(), buffering, pos.takeIf { it >= 0 })) {
             StallDetector.Result.STABLE -> {
                 recovery?.stable()
