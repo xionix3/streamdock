@@ -69,7 +69,7 @@ final class AppTest: XCTestCase {
         tap(row, "erster Sender")
         check(app.buttons["Schließen"].waitForExistence(timeout: 6), "Player offen")
         check(until(25) { self.picture(self.middle) }, "Bild ist zu sehen")
-        check(until(8) { self.moving(self.middle) }, "Bild läuft")
+        check(until(8) { self.moving(self.whole) }, "Bild läuft")
         controls()
         shot("player")
         tree("player")
@@ -148,7 +148,7 @@ final class AppTest: XCTestCase {
         shot("anruf")
         event("anruf-vorbei")
         check(until(8) { !self.held() }, "danach geht es von selbst weiter")
-        check(until(15) { self.moving(self.middle) }, "Bild läuft wieder")
+        check(until(15) { self.moving(self.whole) }, "Bild läuft wieder")
         event("kopfhoerer-ab")
         check(until(5) { self.held() }, "Kopfhörer abgezogen: hält an")
         event("anruf")
@@ -157,7 +157,7 @@ final class AppTest: XCTestCase {
         check(held(), "ein Anruf danach startet es nicht von selbst")
         controls()
         tap("Weiter")
-        check(until(15) { !self.held() && self.moving(self.middle) }, "mit „Weiter“ läuft es wieder")
+        check(until(15) { !self.held() && self.moving(self.whole) }, "mit „Weiter“ läuft es wieder")
 
         controls()
         tap("Zu Favoriten")
@@ -219,7 +219,7 @@ final class AppTest: XCTestCase {
         shot("film-gespult")
         let at = clock()
         check(at > 90, "ziehen am Balken springt weiter (\(at) s)")
-        check(until(8) { self.moving(self.middle) }, "Film läuft nach dem Spulen")
+        check(until(8) { self.moving(self.whole) }, "Film läuft nach dem Spulen")
         controls()
         tap("Schließen")
         pause(3)
@@ -287,6 +287,11 @@ final class AppTest: XCTestCase {
     private var channel: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)([A-Z0-9?]{1,2}\\n)?[A-Z]{2}: .*") }
     private var film: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)([A-Z0-9?]{1,2}\\n)?[A-Z]{2} - .*") }
     private var middle: CGRect { CGRect(x: app.frame.midX - 90, y: app.frame.midY - 40, width: 180, height: 80) }
+    /// Das ganze Bild (16:9) – in der Mitte allein bewegt sich beim Testbild manchmal sekundenlang nichts
+    private var whole: CGRect {
+        let w = min(app.frame.width, app.frame.height * 16 / 9), h = w * 9 / 16
+        return CGRect(x: app.frame.midX - w / 2 + 2, y: app.frame.midY - h / 2 + 2, width: w - 4, height: h - 4)
+    }
 
     private func start(_ screen: String, _ more: [String] = []) {
         app.terminate()
