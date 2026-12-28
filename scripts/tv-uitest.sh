@@ -457,6 +457,14 @@ for v in $ab; do [ "$v" -ge $((soll - 12)) ] && [ "$v" -le $((soll + 6)) ] && sp
 say "Hinweis: $da · geladen ab ${ab:-0} % (gemerkt $soll %) · Ton $(sound)"
 # Der Hinweis „Weiter ab …“ steht nur kurz da; bis die Oberfläche ausgelesen ist, kann er schon weg sein (Foto 22-film-hinweis)
 [ $spult = 1 ] && [ "$(sound)" -ge 1 ] && ok "Film läuft dort weiter" || bad "Film beginnt von vorn"
+if [ $TV = 1 ]; then                                    # Standby mitten im Film: Verbindung frei, danach an derselben Stelle weiter
+  stelle() { adb shell run-as $P cat files/positions.json 2>/dev/null | grep -oE '"p":[0-9]+' | head -1 | cut -d: -f2; }
+  key KEYCODE_SLEEP; sleep 5; p1="$(stelle)"; o="$(offen)"; s="$(sound)"; key KEYCODE_WAKEUP; sleep 12
+  t="$(sound)"; v="$(top)"; key KEYCODE_SLEEP; sleep 5; p2="$(stelle)"; key KEYCODE_WAKEUP; sleep 6
+  say "Standby im Film: Ton $s, offene Verbindungen $o, bei ${p1:-?} s · danach vorne $v, Ton $t, bei ${p2:-?} s"
+  [ "$s" -eq 0 ] && [ "$o" = 0 ] && ok "Standby im Film: still und Verbindung frei" || bad "Standby im Film: Verbindung bleibt offen"
+  [ "$t" -ge 1 ] && [ "${p2:-0}" -gt "${p1:-999999}" ] && [ "${p2:-0}" -lt $((${p1:-0} + 60)) ] && ok "Film läuft nach dem Standby an derselben Stelle weiter" || bad "Film nach dem Standby"
+fi
 sleep 5; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
 
 say "== 19. Serie: Folgen nacheinander"

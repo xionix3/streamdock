@@ -133,14 +133,20 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
     private fun entries(o: JSONObject?): List<Entry> {
         val a = o?.optJSONArray("items") ?: return emptyList()
         return (0 until a.length()).mapNotNull { a.optJSONObject(it) }
-            .map { Entry(it.optString("k"), it.optLong("p"), it.optLong("d"), it.optLong("t"), if (it.has("s")) it.optString("s") else null, it.optBoolean("l", false)) }
+            .map { Entry(it.optString("k"), it.optLong("p"), it.optLong("d"), time(it.optLong("t")), if (it.has("s")) it.optString("s") else null, it.optBoolean("l", false)) }
             .filter { it.key.isNotEmpty() }
     }
 
     private fun goneIn(o: JSONObject?): Map<String, Long> {
         val g = o?.optJSONObject("gone") ?: return emptyMap()
-        return g.keys().asSequence().associateWith { g.optLong(it) }
+        return g.keys().asSequence().associateWith { time(g.optLong(it)) }
     }
+
+    /**
+     * Ging die Uhr eines Geräts vor (falsches Jahr), schlüge sein Stand jahrelang jeden neueren – auf allen Geräten des Kontos.
+     * Zeiten aus der Zukunft zählen deshalb als ganz alt; beim nächsten Ansehen steht wieder das Richtige da.
+     */
+    private fun time(t: Long): Long = if (t > currentTimeMillis() + 24 * 3600_000L) 1L else t
 
     companion object {
         const val MAX = 600

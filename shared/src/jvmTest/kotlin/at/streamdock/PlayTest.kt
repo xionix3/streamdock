@@ -182,6 +182,29 @@ class PlayTest {
         phone.clear()
         assertTrue(!sync(phone))
         assertEquals(2, phone.all.value.size)
+
+        // Ein Gerät mit falschem Jahr darf den anderen nicht jahrelang seinen Stand aufzwingen
+        val future = System.currentTimeMillis() + 4L * 365 * 24 * 3600 * 1000
+        val list = account!!.getJSONArray("items")
+        (0 until list.length()).map { list.getJSONObject(it) }.first { it.optString("k") == "m|p1|1" }.put("p", 77).put("t", future)
+        assertTrue(sync(tv), "der eigene Stand gilt weiter und geht wieder ins Konto")
+        tv.note(film("1"), 1_200, 6000)
+        assertTrue(sync(tv)); assertTrue(!sync(phone))
+        assertEquals(listOf(1_200L, 1_200L), listOf(tv["m|p1|1"]!!.pos, phone["m|p1|1"]!!.pos))
+    }
+
+    /** Anbieter gerade entfernt: nicht einfach den ersten anderen Eintrag der Liste starten. */
+    @Test
+    fun nothingElseStarts() {
+        started = null
+        val c = item("3", MediaKind.LIVE)
+        val lost = c.copy(channel = c.channel.copy(streamId = "s9", name = "Weg", source = "gibt-es-nicht"))
+        vm.play(listOf(c, lost), 1)
+        assertNull(started)
+        assertTrue("Weg" in vm.state.value.error.orEmpty())
+        vm.play(listOf(lost, c), 1)
+        assertEquals("s9" to 0, "s9" to started!!.second)
+        assertEquals(1, started!!.first.size)
     }
 
     @Test

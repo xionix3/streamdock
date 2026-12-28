@@ -380,9 +380,9 @@ object Playback {
     }
 
     /**
-     * Player nicht mehr zu sehen und kein Ton im Hintergrund (Home-Taste oder Standby am Fernseher): anhalten. Live gibt dabei
-     * auch die Verbindung frei: Viele Anbieter erlauben nur eine, und der Fernseher hielte sie sonst besetzt, während man am
-     * Handy weiterschauen will. Beim Zurückkommen wird ohnehin frisch verbunden ([comeBack]).
+     * Player nicht mehr zu sehen und kein Ton im Hintergrund (Home-Taste oder Standby am Fernseher): anhalten und die Verbindung
+     * freigeben. Viele Anbieter erlauben nur eine, und der Fernseher hielte sie sonst besetzt, während man am Handy
+     * weiterschauen will. Beim Zurückkommen geht es mit einer neuen weiter ([comeBack]), ein Film an derselben Stelle.
      */
     fun leave() {
         val p = player ?: return
@@ -390,7 +390,6 @@ object Playback {
         zapJob?.cancel()
         notePosition(now = true)
         p.playWhenReady = false
-        if (current()?.live != true) return
         retryJob?.cancel()
         p.stop()
     }

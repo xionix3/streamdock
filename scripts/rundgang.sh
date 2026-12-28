@@ -8,7 +8,10 @@ P=at.streamdock.app
 mkdir -p "$(dirname "$OUT")"; LOG="$OUT-log.txt"; : > "$LOG"
 say() { echo "$*" | tee -a "$LOG"; }
 nr=0
-foto() { nr=$((nr + 1)); adb exec-out screencap -p > "$OUT-$(printf %02d $nr)-$1.png"; say "$(printf %02d $nr) $1"; }
+foto() {                                               # dazu: Knöpfe, für die eine Sprachausgabe (TalkBack) nichts vorzulesen hätte
+  nr=$((nr + 1)); adb exec-out screencap -p > "$OUT-$(printf %02d $nr)-$1.png"
+  local st; st="$(tree stumm | tr '\n' ';')"; say "$(printf %02d $nr) $1${st:+   OHNE BESCHREIBUNG: $st}"
+}
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null 2>&1; }
 ui() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
 tree() { ui | python3 scripts/ui_tree.py "$@"; }

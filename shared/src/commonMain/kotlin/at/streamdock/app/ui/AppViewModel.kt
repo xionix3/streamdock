@@ -2004,7 +2004,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         }
         val s = _state.value
         val playable = ArrayList<PlayItem>()
-        var start = 0
+        var start = -1
         // Sehr lange Listen („Alle“ mit zigtausend Sendern): Nur die Umgebung mitgeben. Für alle die Adressen zu bauen, dauerte am
         // TV-Stick spürbar und kostete viel Speicher – bis ans Ende schaltet ohnehin niemand durch.
         val from = if (items.size <= NEAR) 0 else (index - NEAR / 2).coerceIn(0, items.size - NEAR)
@@ -2024,7 +2024,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             playable += PlayItem(title, url, live, c.channel.streamId, c.channel.source, alts, c.channel.logo,
                 key = if (live) null else resumeKey(c), adult = live && isAdult(c))
         }
-        if (playable.isEmpty()) return
+        if (start < 0) { _state.update { it.copy(error = "„${chosen.channel.name}“ lässt sich gerade nicht abspielen – Anbieter noch eingeschaltet?") }; return }
         startPlayer(playable, start)
     }
 
