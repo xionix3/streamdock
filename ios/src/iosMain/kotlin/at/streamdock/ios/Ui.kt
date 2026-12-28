@@ -54,6 +54,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.automirrored.rounded.List
@@ -278,7 +284,7 @@ internal fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Compo
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis) },
-        text = { Column(Modifier.widthIn(max = 560.dp)) { content() } },
+        text = { Column(Modifier.widthIn(max = 560.dp).closesKeyboard()) { content() } },
         confirmButton = { confirm?.invoke() ?: TextButton(onClick = onDismiss) { Text("Schließen") } },
         dismissButton = if (confirm != null) ({ TextButton(onClick = onDismiss) { Text("Abbrechen") } }) else null,
         containerColor = Palette.Panel,
@@ -396,4 +402,22 @@ internal val SearchKeyboard = KeyboardOptions(imeAction = ImeAction.Search)
 internal fun searchActions(): KeyboardActions {
     val focus = LocalFocusManager.current
     return KeyboardActions(onSearch = { focus.clearFocus() }, onDone = { focus.clearFocus() })
+}
+
+/**
+ * Wie in iOS üblich: Scrollen oder ein Tipp daneben schließt die Tastatur. Sonst lägen die untere Leiste, das kleine Bild und
+ * die letzten Treffer dahinter, bis man die Taste „Suchen“ findet.
+ */
+@Composable
+internal fun Modifier.closesKeyboard(): Modifier {
+    val focus = LocalFocusManager.current
+    val scroll = remember(focus) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) focus.clearFocus()
+                return Offset.Zero
+            }
+        }
+    }
+    return nestedScroll(scroll).pointerInput(focus) { detectTapGestures { focus.clearFocus() } }
 }

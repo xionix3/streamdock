@@ -14,7 +14,9 @@ STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Ech
 HLS_DIR=<Ordner mit seg*.ts zu je 4 s>: Live-Sender auch als HLS (…/123.m3u8), wie ihn das iPhone bevorzugt.
 FILM_DIR=<Ordner mit film.mkv und film.mp4>: Filme als richtige Filmdateien statt als MPEG-TS (VLC kennt sonst die Länge nicht).
 Jede Serie hat drei kurze Folgen (EPISODE_SECONDS, sonst 15 s – nur wenn STREAM_SECONDS bekannt ist, sonst volle Länge).
+UNSINN=<Startzahl>: Antworten zufällig verfälscht (Werte fehlen, falsch, doppelt, überlang; abgeschnitten, Fehlerseiten) – die App muss das aushalten.
 """
+import base64
 import glob
 import json
 import os
@@ -160,6 +162,42 @@ if EPG_FILE:
 print("Größen:", {k: "%.1f MB" % (len(v) / 1e6) for k, v in BODY.items() if len(v) > 100000}, flush=True)
 
 
+UNSINN = random.Random(int(os.environ["UNSINN"])) if os.environ.get("UNSINN") else None
+MUELL = [None, "", "abc", " ", "0", -1, 1e300, "99999999999999999999999", True, False, [], {}, "\u0000\u001f\t\n", "🏈 ÄÖÜ مباراة كرة القدم", "x" * 3000, "W" * 180, "'\"<b>&amp;\\", [1, [2]], {"a": None}]
+
+
+def verfaelscht(v):
+    r = UNSINN
+    if r.random() < 0.02:
+        return r.choice(MUELL)
+    if isinstance(v, dict):
+        return {k: verfaelscht(x) for k, x in v.items() if r.random() > 0.02}
+    if isinstance(v, list):
+        return [y for x in v for y in ([verfaelscht(x), x, x] if r.random() < 0.08 else [verfaelscht(x)])]
+    return v
+
+
+def unsinn(action, body):
+    """-> (Code, Inhalt)"""
+    r = UNSINN
+    if action == "get_short_epg":
+        t = int(time.time()) - 600
+        body = json.dumps({"epg_listings": [{"title": base64.b64encode(("Sendung %d " % i + title(3)).encode()).decode(), "start_timestamp": str(t + i * 1800),
+                                             "stop_timestamp": str(t + i * 1800 + 1800)} for i in range(8)]}).encode()
+    body = json.dumps(verfaelscht(json.loads(body))).encode()
+    if r.random() < (0.05 if action is None else 0.15):
+        kind = r.randrange(5)
+        if kind == 0:
+            return 200, body[:r.randrange(len(body) + 1)]
+        if kind == 1:
+            b = bytearray(body)
+            for _ in range(1 + len(b) // 200):
+                b[r.randrange(len(b))] = r.randrange(256)
+            return 200, bytes(b)
+        return [(200, b"<html><body>Wartungsarbeiten</body></html>"), (200, b""), (r.choice([401, 403, 404, 429, 500, 503]), b"")][kind - 2]
+    return 200, body
+
+
 BAD = False
 NEXT = None                                  # Datei für die nächste Live-Verbindung
 ALL = None                                   # Datei für alle Live-Verbindungen
@@ -199,7 +237,8 @@ class H(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         action = q.get("action", [None])[0]
         body = json.dumps(episodes(q.get("series_id", ["0"])[0])).encode() if action == "get_series_info" else BODY.get(action, b"[]")
-        self.send_response(200)
+        code, body = unsinn(action, body) if UNSINN else (200, body)
+        self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

@@ -149,7 +149,7 @@ internal fun IosRoot(vm: AppViewModel) {
         CompositionLocalProvider(LocalWide provides wide) {
             // Unter dem großen Player ist die App nicht zu sehen – dann soll VoiceOver sie auch nicht vorlesen
             val covered = IosPlayer.session != null && !IosPlayer.mini
-            Box(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
+            Box(Modifier.fillMaxSize().closesKeyboard().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
             if (s.playlists.isEmpty() && s.account == null) {
                 WelcomeScreen(s, vm)
             } else {
@@ -180,7 +180,7 @@ internal fun IosRoot(vm: AppViewModel) {
                                     selected = current == sc,
                                     onClick = { screen = sc },
                                     icon = { Icon(sc.icon, sc.label) },
-                                    label = if (low) null else ({ Text(sc.label, fontSize = 12.sp) }),
+                                    label = if (low) null else ({ Text(sc.shortLabel, fontSize = 11.sp, maxLines = 1, softWrap = false) }),
                                     colors = NavigationRailItemDefaults.colors(
                                         selectedIconColor = Palette.OnAccent, indicatorColor = Palette.Accent,
                                         unselectedIconColor = Palette.Muted, unselectedTextColor = Palette.Muted, selectedTextColor = Palette.Accent,

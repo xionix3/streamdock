@@ -85,10 +85,22 @@ final class AppTest: XCTestCase {
         shot("klein")
         check(until(6) { self.picture(small) }, "kleines Bild ist zu sehen")
         check(until(8) { self.moving(small) }, "kleines Bild läuft")
+        tree("klein")
+        // Dafür ist es da: nebenbei einen anderen Sender suchen und antippen
+        tap(app.buttons.matching(channel).element(boundBy: 4), "Sender 5")
+        check(until(6) { self.title(5) } && !end.exists, "anderer Sender aus der Liste, während es klein läuft")
+        check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
+        controls()
+        tap("Kleines Bild")
+        check(end.waitForExistence(timeout: 5), "wieder klein")
+
         tap("Suche")
         pause(2)
-        check(end.exists, "läuft beim Wechsel des Bereichs weiter")
         shot("klein-suche")
+        // Die Tastatur ist offen und verdeckt am iPhone Leiste und kleines Bild: Ein Tipp daneben schließt sie
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.45)).tap()
+        check(until(4) { !self.app.keyboards.firstMatch.exists }, "Tipp daneben schließt die Tastatur")
+        check(end.exists, "läuft beim Wechsel des Bereichs weiter")
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * 0.6, dy: end.frame.midY)).tap()
         check(app.buttons["Schließen"].waitForExistence(timeout: 5) && !end.exists, "Tippen macht es wieder groß")
         check(until(6) { self.picture(self.middle) }, "wieder groß: Bild ist zu sehen")
@@ -280,7 +292,9 @@ final class AppTest: XCTestCase {
     @discardableResult
     private func tap(_ e: XCUIElement, _ name: String) -> Bool {
         let there = e.waitForExistence(timeout: 3)
-        if there { e.tap() } else { bad("nicht gefunden: \(name)") }
+        if !there { bad("nicht gefunden: \(name)") }
+        else if e.isHittable { e.tap() }
+        else { say("       laut System nicht antippbar: \(name)"); e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         pause(0.6)
         return there
     }
