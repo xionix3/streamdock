@@ -1,0 +1,95 @@
+Attributes: Application, 0x1080c1b80, pid: 46844, label: 'StreamDock'
+Element subtree:
+ →Application, 0x1080c1b80, pid: 46844, label: 'StreamDock'
+    Window (Main), 0x1080c1cc0, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x1080c1e00, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x1080c1f40, {{0.0, 0.0}, {744.0, 1133.0}}
+          Other, 0x1080c2080, {{0.0, 0.0}, {744.0, 1133.0}}
+            Other, 0x1080c21c0, {{0.0, 0.0}, {744.0, 1133.0}}
+              Other, 0x1080c2300, {{0.0, 0.0}, {744.0, 1133.0}}
+                Other, 0x1080c2440, {{0.0, 32.0}, {744.0, 1081.0}}
+                  Other, 0x1080c2580, {{0.0, 32.0}, {744.0, 1081.0}}
+                    Other, 0x1080c26c0, {{0.0, 32.0}, {744.0, 1081.0}}
+                      Other, 0x1080c2800, {{0.0, 32.0}, {744.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=1)'
+                      Other, 0x1080c2940, {{0.0, 32.0}, {87.0, 1081.0}}
+                        Other, 0x1080c2a80, {{0.0, 32.0}, {87.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=31)'
+                        Other, 0x1080c2bc0, {{0.0, 36.0}, {87.0, 1073.0}}
+                          Other, 0x1080c2d00, {{0.0, 36.0}, {87.0, 1073.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=32)'
+                          Other, 0x1080c2e40, {{0.0, 36.0}, {87.0, 432.0}}
+                            Other, 0x1080c2f80, {{0.0, 36.0}, {87.0, 432.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=33)'
+                            Button, 0x1080c30c0, {{3.5, 52.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=35)', label: 'Favoriten'
+                            Button, 0x1080c3200, {{3.5, 112.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=44)', label: 'Live-TV'
+                            Button, 0x1080c3340, {{0.0, 172.0}, {87.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=53)', label: 'TV-Programm'
+                            Button, 0x1080c3480, {{3.5, 232.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=62)', label: 'Filme'
+                            Button, 0x1080c35c0, {{3.5, 292.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=71)', label: 'Serien'
+                            Button, 0x1080c3700, {{3.5, 352.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=80)', label: 'Suche'
+                            Button, 0x1080c3840, {{1.5, 412.0}, {84.5, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=89)', label: 'Einstellungen'
+                      Button, 0x1080c3980, {{584.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=105)', label: 'Erinnerungen'
+                      Button, 0x1080c3ac0, {{632.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=107)', label: 'Mit Server abgleichen'
+                      Button, 0x1080c3c00, {{680.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=109)', label: 'Senderlisten neu laden'
+                      Other, 0x1080c3d40, {{107.0, 58.5}, {123.0, 31.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=101)', label: 'Favoriten'
+                      Other, 0x1080c3e80, {{248.0, 62.0}, {180.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=104)', label: '380 Einträge · Testanbieter'
+                      Other, 0x104a6f200, {{107.0, 106.0}, {244.0, 1007.0}}
+                        Other, 0x10816c000, {{107.0, 106.0}, {244.0, 1007.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=154)'
+                        Other, 0x10816c140, {{107.0, 107.0}, {244.0, 48.0}}
+                          Button, 0x10816c280, {{107.0, 107.0}, {244.0, 48.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=158)', label: 'Nachrichten
+6'
+                          Button, 0x10816c3c0, {{307.0, 115.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=164)', label: 'Menü'
+                        Other, 0x10816c500, {{107.0, 157.0}, {244.0, 48.0}}
+                          Button, 0x10816c640, {{107.0, 157.0}, {244.0, 48.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=167)', label: 'Sport
+4'
+                          Button, 0x10816c780, {{307.0, 165.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=173)', label: 'Menü'
+                        Other, 0x10816c8c0, {{107.0, 207.0}, {244.0, 48.0}}
+                          Button, 0x10816ca00, {{107.0, 207.0}, {244.0, 48.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=176)', label: 'Kinder
+0'
+                          Button, 0x10816cb40, {{307.0, 215.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=182)', label: 'Menü'
+                        Button, 0x10816cc80, {{107.0, 257.0}, {244.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=185)', label: 'Neue Gruppe'
+                      Other, 0x10816cdc0, {{367.0, 106.0}, {357.0, 1007.0}}
+                        Other, 0x10816cf00, {{367.0, 106.0}, {357.0, 1007.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=156)'
+                        Other, 0x10816d040, {{367.0, 106.0}, {357.0, 42.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=190)', label: 'A–Z sortiert · am Griff ⋮⋮ ziehen = eigene Reihenfolge'
+                        Other, 0x10816d180, {{367.0, 157.0}, {357.0, 72.0}}
+                          Button, 0x10816d2c0, {{367.0, 157.0}, {357.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=193)', label: 'Ziehen zum Sortieren'
+                          Button, 0x10816d400, {{680.0, 177.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=202)', label: 'Menü'
+                        Other, 0x10816d540, {{367.0, 231.0}, {357.0, 72.0}}
+                          Button, 0x10816d680, {{367.0, 231.0}, {357.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=206)', label: 'Ziehen zum Sortieren'
+                          Button, 0x10816d7c0, {{680.0, 251.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=215)', label: 'Menü'
+                        Other, 0x10816d900, {{367.0, 305.0}, {357.0, 72.0}}
+                          Button, 0x10816da40, {{367.0, 305.0}, {357.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=219)', label: 'Ziehen zum Sortieren'
+                          Button, 0x10816db80, {{680.0, 325.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=228)', label: 'Menü'
+                        Other, 0x10816dcc0, {{367.0, 379.0}, {357.0, 72.0}}
+                          Button, 0x10816de00, {{367.0, 379.0}, {357.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=232)', label: 'Ziehen zum Sortieren'
+                          Button, 0x10816df40, {{680.0, 399.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=241)', label: 'Menü'
+                        Other, 0x10816e080, {{367.0, 453.0}, {357.0, 72.0}}
+                          Button, 0x10816e1c0, {{367.0, 453.0}, {357.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=245)', label: 'Ziehen zum Sortieren'
+                          Button, 0x10816e300, {{680.0, 473.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=254)', label: 'Menü'
+                        Other, 0x10816e440, {{367.0, 527.0}, {357.0, 72.0}}
+                          Button, 0x10816e580, {{367.0, 527.0}, {357.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=258)', label: 'Ziehen zum Sortieren'
+                          Button, 0x10816e6c0, {{680.0, 547.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=267)', label: 'Menü'
+                  Other, 0x10816e800, {{0.0, 32.0}, {744.0, 1081.0}}
+      Other, 0x10816e940, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x10816ea80, {{0.0, 0.0}, {744.0, 1133.0}}
+          Other, 0x10816ebc0, {{0.0, 0.0}, {744.0, 1133.0}}
+            Other, 0x10816ed00, {{0.0, 0.0}, {744.0, 1133.0}}
+              Other, 0x10816ee40, {{0.0, 0.0}, {744.0, 1133.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=127)'
+              Other, 0x10816ef80, {{0.0, 0.0}, {744.0, 1133.0}}
+                Other, 0x10816f0c0, {{0.0, 0.0}, {744.0, 1133.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=130)'
+                Other, 0x10816f200, {{92.0, 371.5}, {560.0, 402.0}}
+                  Other, 0x10816f340, {{92.0, 371.5}, {560.0, 402.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=131)'
+                  Other, 0x10816f480, {{92.0, 371.5}, {560.0, 402.0}}
+                    Other, 0x10816f5c0, {{92.0, 371.5}, {560.0, 402.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=132)'
+                    Other, 0x10816f700, {{116.0, 395.5}, {512.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=135)', label: 'Einstellungen mit deinen anderen Geräten abgleichen?'
+                    Other, 0x10816f840, {{116.0, 475.5}, {512.0, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=138)', label: 'Dann sind Inhalte, Sprachen, Qualität und Aktualisierung auf allen Geräten mit Abgleich gleich – die zuletzt gemachte Änderung gilt. Welche Anbieter aktiv sind, bleibt pro Gerät. Ändern kannst du das jederzeit in den Einstellungen.'
+                    Button, 0x10816f980, {{116.0, 575.5}, {135.5, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=141)', label: 'Ja, abgleichen'
+                    Button, 0x10816fac0, {{116.0, 633.5}, {216.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=144)', label: 'Nein, nur auf diesem Gerät'
+                    Button, 0x10816fc00, {{536.0, 705.5}, {92.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=149)', label: 'Schließen'
+        Other, 0x10816fd40, {{0.0, 0.0}, {744.0, 1133.0}}
+    Window, 0x10816fe80, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x108170000, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x108170140, {{0.0, 0.0}, {744.0, 1133.0}}
+Path to element:
+ →Application, 0x1080c1b80, pid: 46844, label: 'StreamDock'
+Query chain:
+ →Find: Target Application 'at.streamdock.app'
+  Output: {
+    Application, 0x108170280, pid: 46844, label: 'StreamDock'
+  }
