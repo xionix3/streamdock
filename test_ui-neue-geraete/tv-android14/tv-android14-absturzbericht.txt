@@ -1,0 +1,68 @@
+Absturz im System-Code (nativ)
+Zeit: 2026-12-28 18:31:45
+App: 1.1.1 (1, direct)
+Gerät: Google AOSP TV on x86, Android 14 (API 34)
+Speicher der App beim Beenden: PSS 146 MB, RSS 235 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1974 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+
+Signal: SIGABRT (SI_USER)
+App lief seit 11 min 28 s
+
+Abgestürzt in: .streamdock.app (8080)
+  #00 __kernel_vsyscall ([vdso])
+  #01 syscall (libc.so)
+  #02 __futex_wait_ex(void volatile*, bool, int, bool, timespec const*) (libc.so)
+  #03 pthread_cond_wait (libc.so)
+  #04 android::uirenderer::renderthread::DrawFrameTask::postAndWait() (libhwui.so)
+  #05 android::uirenderer::renderthread::DrawFrameTask::drawFrame() (libhwui.so)
+  #06 android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long long, _jlongArray*, int) (.__uniq.98142604362848954914070330402921370559) (libhwui.so)
+  #07 art_quick_generic_jni_trampoline (libart.so)
+  #08 art_quick_invoke_static_stub (libart.so)
+  #09 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #10 art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*) (libart.so)
+  #11 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #12 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #13 ExecuteSwitchImplAsm (libart.so)
+  #14 android.graphics.HardwareRenderer.syncAndDrawFrame (framework.jar)
+  #15 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #16 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #17 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #18 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #19 ExecuteSwitchImplAsm (libart.so)
+  #20 android.view.ThreadedRenderer.draw (framework.jar)
+  #21 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #22 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #23 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #24 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #25 ExecuteSwitchImplAsm (libart.so)
+  #26 android.view.ViewRootImpl.draw (framework.jar)
+  #27 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #28 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #29 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #30 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #31 ExecuteSwitchImplAsm (libart.so)
+  #32 android.view.ViewRootImpl.performDraw (framework.jar)
+  #33 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #34 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #35 bool art::interpreter::DoCall<true>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #36 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #37 ExecuteSwitchImplAsm (libart.so)
+  #38 android.view.ViewRootImpl.performTraversals (framework.jar)
+  #39 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  … 101 weitere
+
+Grafik: RenderThread (8099)
+  #00 __kernel_vsyscall ([vdso])
+  #01 __epoll_pwait (libc.so)
+  #02 epoll_wait (libc.so)
+  #03 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #04 android::uirenderer::renderthread::RenderThread::threadLoop() (libhwui.so)
+  #05 android::Thread::_threadLoop(void*) (libutils.so)
+  #06 thread_data_t::trampoline(thread_data_t const*) (libutils.so)
+  #07 __pthread_start(void*) (libc.so)
+  #08 __start_thread (libc.so)
+
+Threads: 57 – binder:#_# ×10, ExoPlayer:Media ×4, CodecLooper ×3, DefaultDispatch ×3, MediaCodec_loop ×2, OkHttp Dispatch ×2, OkHttp TaskRunn ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
+Offene Dateien: 322 – anon_inode:sync_file ×60, /dev/goldfish_pipe_dprctd ×55, /dev/goldfish_address_space ×46, /dmabuf:system ×28, /dev/ashmemc#b#-a#c#-#ec-#eb#-#bb#f#bd#ca ×23, socket:[#] ×17, anon_inode:[eventfd] ×16, anon_inode:[eventpoll] ×14, /dev/null ×10, pipe:[#] ×2
+Adressraum: 2059 MB von höchstens 4096 MB (32 Bit), größte Lücke 965 MB – dalvik-main space (region space) 1024 MB, libwebview reservation 190 MB, ohne Namen 67 MB (256×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), dalvik-non moving space 57 MB (4×), stack_and_tls:# 56 MB (107×), icudt72l.dat 54 MB (2×), /dev/goldfish_address_space 42 MB (32×), framework.jar 38 MB (6×)

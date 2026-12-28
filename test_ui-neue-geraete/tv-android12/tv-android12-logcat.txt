@@ -1,0 +1,20 @@
+12-28 18:33:11.491  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1784)] App stopping: AndroidNativeApp (StreamDock), session_id=de5b802f-d45f-48fb-a5dc-07b145e53951
+12-28 18:33:11.492  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1789)] App stopped: AndroidNativeApp (StreamDock), session_id=de5b802f-d45f-48fb-a5dc-07b145e53951
+12-28 18:33:11.492  2428  2428 I chromium: [2428:2428:INFO:resource_manager_impl.cc(245)] All resources released for app AndroidNativeApp (StreamDock), session_id=de5b802f-d45f-48fb-a5dc-07b145e53951
+12-28 18:33:13.720  2428  2428 D cr_CastToNative: [NativeApplicationObserver.java:284] updateOrLaunchApp(name=StreamDock, sessionId=5fb80b36-7bdd-4bc5-ae89-68778b847ec3)
+12-28 18:33:13.721  2428  2428 I chromium: [2428:2428:INFO:resource_manager_impl.cc(118)] Resources requested for app AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3, mandatory=1, optional=0, tokens=[], external=0, only_if_available=0
+12-28 18:33:13.721  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1966)] Resources granted to app: app=AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3, resources=1, token_resources=[]
+12-28 18:33:13.721  2428  2428 I chromium: [2428:2428:INFO:remote_control_application_manager.cc(464)] Local media app AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3 does not require a remote control app
+12-28 18:33:13.722  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1748)] App starting: AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3
+12-28 18:33:13.722  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1762)] App pending: AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3
+12-28 18:33:13.735  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1767)] App started: AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3
+12-28 18:33:13.746  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1772)] App running: AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3
+12-28 18:33:30.260  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1784)] App stopping: AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3
+12-28 18:33:30.260  2428  2428 I chromium: [2428:2428:INFO:application_manager_impl.cc(1789)] App stopped: AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3
+12-28 18:33:30.261  2428  2428 I chromium: [2428:2428:INFO:resource_manager_impl.cc(245)] All resources released for app AndroidNativeApp (StreamDock), session_id=5fb80b36-7bdd-4bc5-ae89-68778b847ec3
+12-28 18:33:30.995 20280 20280 I ExoPlayerImpl: Release 27ab15c [AndroidXMedia3/1.5.1] [generic_x86, AOSP TV on x86, Google, 31] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-28 18:33:35.510  2743  2743 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:33:35.514  2743  2743 I AndroidRuntime: Using default boot image
+12-28 18:33:35.514  2743  2743 I AndroidRuntime: Leaving lock profiling enabled
+12-28 18:33:35.592  2743  2743 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 18:33:36.639  2743  2743 D AndroidRuntime: Shutting down VM
