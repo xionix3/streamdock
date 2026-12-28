@@ -43,6 +43,8 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.ViewDay
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -111,6 +113,9 @@ class PlayerController(
     var fullscreen by mutableStateOf(false)
     /** Läuft klein unten im Hauptfenster weiter, während man einen anderen Sender sucht. */
     var mini by mutableStateOf(false)
+        private set
+    /** Eigenes kleines Fenster, das über den anderen Programmen bleibt („Bild im Bild“). Das Fenster selbst ändert Main.kt. */
+    var popup by mutableStateOf(false)
         private set
     /** Zurück aus einem laufenden Live-Sender: klein weiterlaufen lassen (Einstellungen → Wiedergabe). */
     var miniOnBack by mutableStateOf(kv.getBoolean("playerMini", true))
@@ -229,6 +234,7 @@ class PlayerController(
         session = null
         fullscreen = false
         mini = false
+        popup = false
         question = null
         typing = false
         epg = emptyList()
@@ -341,8 +347,11 @@ class PlayerController(
         val now = System.currentTimeMillis()
         if (now - lastToggle < 600) return
         lastToggle = now
-        fullscreen = !fullscreen
+        if (popup) popup = false else fullscreen = !fullscreen          // aus dem kleinen Fenster erst wieder ins normale
     }
+
+    /** Kleines Fenster an/aus – aus dem Vollbild muss man erst zurück (das Fenster braucht dafür einen Moment). */
+    fun togglePopup() { if (session != null && !fullscreen && !mini) popup = !popup }
 
     fun toggleGuide() {
         showGuide = !showGuide
@@ -360,6 +369,7 @@ class PlayerController(
     fun back() {
         when {
             fullscreen -> fullscreen = false
+            popup -> popup = false
             current?.live == true && miniOnBack && healthy() && !paused -> { question = null; changeSize(small = true) }
             else -> close()
         }
@@ -465,8 +475,9 @@ class PlayerController(
         }
         when (e.keyCode) {
             KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE ->
-                if (showList && panel == "fav" && !fullscreen) { panel = "channels"; showList = (session?.items?.size ?: 0) > 1 } else back()
+                if (showList && panel == "fav" && !fullscreen && !popup) { panel = "channels"; showList = (session?.items?.size ?: 0) > 1 } else back()
             KeyEvent.VK_F, KeyEvent.VK_F11 -> toggleFullscreen()
+            KeyEvent.VK_P -> togglePopup()
             KeyEvent.VK_UP, KeyEvent.VK_PAGE_UP -> prev()
             KeyEvent.VK_DOWN, KeyEvent.VK_PAGE_DOWN -> next()
             KeyEvent.VK_LEFT -> if (current?.live == false) seek(-10) else return false
@@ -585,6 +596,7 @@ class PlayerController(
             "back" -> back()
             "list" -> if ((session?.items?.size ?: 0) > 1 || showList) { panel = "channels"; showList = !showList }
             "fullscreen" -> toggleFullscreen()
+            "popup" -> togglePopup()
             "click" -> click()
             "guide" -> toggleGuide()
             "info" -> showInfo()
@@ -646,10 +658,10 @@ fun PlayerScreen(p: PlayerController, vm: AppViewModel) {
         modifier = Modifier.fillMaxSize().then(cover),
         content = {
             Box { if (mini) Box(Modifier.fillMaxSize().background(Palette.Panel)) }
-            Column { if (!mini) { if (!p.fullscreen) PlayerHeader(p, vm, item); p.question?.let { QuestionBar(p, it) } } }
+            Column { if (!mini) { if (!p.fullscreen && !p.popup) PlayerHeader(p, vm, item); p.question?.let { QuestionBar(p, it) } } }
             Box(Modifier.background(Color.Black), contentAlignment = Alignment.Center) { VideoSurface(p) }
-            Box { if (mini) MiniInfo(p, item) else if (!p.fullscreen && p.showList) SidePanel(p, s, vm) }
-            Box { if (!mini && p.showGuide && item?.live == true) GuideStrip(p, vm, item) }
+            Box { if (mini) MiniInfo(p, item) else if (!p.fullscreen && !p.popup && p.showList) SidePanel(p, s, vm) }
+            Box { if (p.popup) PopupBar(p, item) else if (!mini && p.showGuide && item?.live == true) GuideStrip(p, vm, item) }
         },
     ) { parts, c ->
         val w = c.maxWidth
@@ -733,6 +745,23 @@ private fun MiniInfo(p: PlayerController, item: PlayItem?) {
         }
         IconButton(onClick = { p.enlarge() }) { Icon(Icons.Rounded.Fullscreen, "Wieder groß", tint = Palette.Text) }
         IconButton(onClick = { p.close() }) { Icon(Icons.Rounded.Close, "Beenden", tint = Palette.Text) }
+    }
+}
+
+/** Unter dem Bild im kleinen Fenster: Sender, umschalten, Ton, wieder normal. */
+@Composable
+private fun PopupBar(p: PlayerController, item: PlayItem?) {
+    Row(Modifier.fillMaxWidth().height(40.dp).background(Palette.Panel).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(p.message ?: item?.title.orEmpty(), color = if (p.message != null) Palette.Warn else Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        @Composable fun small(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color = Palette.Text, onClick: () -> Unit) =
+            IconButton(onClick = onClick, modifier = Modifier.size(36.dp)) { Icon(icon, label, tint = tint, modifier = Modifier.size(20.dp)) }
+        if (item?.live == true && (p.session?.items?.size ?: 0) > 1) {
+            small(Icons.Rounded.SkipPrevious, "Vorheriger Sender (↑)") { p.prev() }
+            small(Icons.Rounded.SkipNext, "Nächster Sender (↓)") { p.next() }
+        }
+        small(if (p.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, "Ton aus/an (M)", if (p.muted) Palette.Warn else Palette.Text) { p.toggleMute() }
+        small(Icons.Rounded.OpenInFull, "Wieder normal (Esc)") { p.togglePopup() }
     }
 }
 
@@ -951,6 +980,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
                 Icon(Icons.AutoMirrored.Rounded.List, if (many) "Senderliste (L)" else "Nur ein Sender – keine Senderliste",
                     tint = when { !many -> Palette.Muted.copy(alpha = 0.4f); p.showList && p.panel == "channels" -> Palette.Accent; else -> Palette.Text })
             }
+            IconButton(onClick = { p.togglePopup() }) { Icon(Icons.Rounded.PictureInPictureAlt, "Kleines Fenster im Vordergrund (P)", tint = Palette.Text) }
             IconButton(onClick = { p.toggleFullscreen() }) { Icon(Icons.Rounded.Fullscreen, "Vollbild (F)", tint = Palette.Text) }
             IconButton(onClick = { p.close() }) { Icon(Icons.Rounded.Close, "Beenden", tint = Palette.Text) }
         }

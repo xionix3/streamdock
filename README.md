@@ -38,7 +38,7 @@ Zahlen müssen immer exakt übereinstimmen: Aus „ORF 1“ wird nie „ORF 2“
 - **Letzter Sender** (Android, PC, iPhone/iPad): **▶** auf der Fernbedienung, **→** am PC bzw. der Knopf ⇄ springt zum zuletzt gesehenen Sender und wieder zurück – praktisch bei zwei Spielen gleichzeitig. Bei Live-TV steht **„Zuletzt gesehen“** gleich nach „Alle“ (gilt je Gerät; Erwachsenen-Sender werden nicht gemerkt).
 - Ein Design für Handy (untere Leiste), Tablet und TV (Seitenleiste); Bedienung per Touch und Fernbedienung.
 - **Handy/Tablet**: Ton läuft bei gesperrtem Bildschirm weiter (Pause und ⏮/⏭ zum Umschalten am Sperrbildschirm bzw. in der Benachrichtigung); Home-Taste bzw. Wischgeste während der Wiedergabe → kleines Fenster (Bild im Bild, ab Android 8). Beides in den Einstellungen abschaltbar.
-- **Kleines Bild** (Android, PC, iPhone/iPad): Zurück aus einem laufenden Live-Sender lässt ihn unten klein mit Ton weiterlaufen, während du einen anderen suchst (Android und PC: abschaltbar; iPhone: Knopf ⌄).
+- **Kleines Bild** (Android, PC, iPhone/iPad): Zurück aus einem laufenden Live-Sender lässt ihn unten klein mit Ton weiterlaufen, während du einen anderen suchst (Android und PC: abschaltbar; iPhone: Knopf ⌄). Am PC gibt es dazu ein **kleines Fenster**, das über den anderen Programmen bleibt (Knopf im Player bzw. Taste P).
 - **Weiterschauen** (Android, PC, iPhone/iPad): Filme und Folgen gehen dort weiter, wo du aufgehört hast. Angefangenes steht bei Filmen und Serien gleich als eigene Kategorie, Folgen starten hintereinander, Gesehenes bekommt ein Häkchen (gilt je Gerät).
 - **Fernbedienung**: Listen laufen rundherum – ganz oben ▲ springt zum letzten Eintrag, ganz unten ▼ zum ersten.
 

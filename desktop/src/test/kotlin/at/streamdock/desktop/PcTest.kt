@@ -142,6 +142,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
     /** Mitte des Bildes: im Fenster neben der Seitenleiste, im Vollbild, klein unten links. */
     private fun videoArea(): Rectangle {
         if (read { player.fullscreen }) return Rectangle(screen.x + screen.width / 2 - 200, screen.y + screen.height / 2 - 110, 400, 220)
+        if (read { player.popup }) return content.let { Rectangle(it.x + it.width / 2 - 100, it.y + it.height / 2 - 75, 200, 110) }
         if (read { player.mini }) return at(20, -108).let { (x, y) -> Rectangle(x, y, 168, 92) }
         val side = if (read { player.showList }) 330 else 0
         val (x, y) = at(0, 64); val (r, b) = at(-1, -1)
@@ -178,6 +179,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         if (inWindow()) {
             zapping()
             lastChannel()
+            popup()
             fullscreen()
             small(before)
         }
@@ -381,6 +383,23 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         check(until(5) { now() == b }, "nochmal → wieder zurück")
         check(vm.recentChannels().take(2).map { it.channel.streamId }.toSet() == setOf(a, b), "beide stehen unter „Zuletzt gesehen“")
         plays("wieder zurück")
+    }
+
+    private fun popup() {
+        say("== Kleines Fenster im Vordergrund")
+        fun size() = read { window.bounds }.let { "${it.width}×${it.height} bei ${it.x},${it.y}" }
+        val before = size()
+        control("reset=1")
+        key(KeyEvent.VK_P)
+        check(until(6) { read { window.isAlwaysOnTop && window.width < 600 } }, "kleines Fenster, bleibt vorne (${size()})")
+        pause(1_500)
+        plays("kleines Fenster")
+        shot("15b-kleines-fenster")
+        key(KeyEvent.VK_ESCAPE)
+        check(until(6) { read { !window.isAlwaysOnTop } && size() == before }, "Esc: Fenster wieder wie vorher (${size()}, vorher $before)")
+        pause(1_000)
+        plays("wieder normal")
+        check(streams().second == 0, "ohne neue Verbindung (${streams().second})")
     }
 
     private fun whileMinimized() {

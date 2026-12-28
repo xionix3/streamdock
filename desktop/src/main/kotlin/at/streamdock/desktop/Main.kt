@@ -291,7 +291,7 @@ fun main() {
             kotlinx.coroutines.delay(1_000)
             val max = ws.placement == WindowPlacement.Maximized
             val size = if (max) last.take(2) else listOf(ws.size.width.value.toInt(), ws.size.height.value.toInt())
-            if (!Shots.active && !ws.isMinimized && ws.placement != WindowPlacement.Fullscreen && !player.fullscreen)
+            if (!Shots.active && !ws.isMinimized && ws.placement != WindowPlacement.Fullscreen && !player.fullscreen && !player.popup)
                 kv.putString("window", (size + if (max) 1 else 0).joinToString(" "))
         }
         // Vollbild ist dieses Fenster selbst, kein eigenes: Das Videofenster bleibt bestehen, das Bild läuft ohne neue Verbindung weiter
@@ -318,8 +318,43 @@ fun main() {
             LaunchedEffect(ws.placement) { if (ws.placement != WindowPlacement.Fullscreen) { kotlinx.coroutines.delay(1_500); player.fullscreen = false } }
         }
 
+        // „Bild im Bild“: dasselbe Fenster klein unten rechts und über den anderen Programmen, danach wieder wie vorher.
+        // Größe und Platz hier direkt am Fenster setzen: Über [ws] käme eine Änderung der Mindestgröße dazwischen.
+        var normal by remember { mutableStateOf<Pair<WindowPlacement, java.awt.Rectangle>?>(null) }
+        val least = remember { java.awt.Dimension(minOf(960, usable.width), minOf(620, usable.height)) }
+        LaunchedEffect(player.popup) {
+            val w = mainWindow ?: return@LaunchedEffect
+            // Am Mac ist „maximiert“ nur eine Größe wie jede andere (und Java bliebe beim Umschalten mitunter hängen)
+            val states = !com.sun.jna.Platform.isMac()
+            if (player.popup) {
+                normal = ws.placement to w.bounds
+                w.minimumSize = java.awt.Dimension(340, 230)
+                if (states && ws.placement != WindowPlacement.Floating) { ws.placement = WindowPlacement.Floating; kotlinx.coroutines.delay(400) }
+                val gc = w.graphicsConfiguration
+                val edge = java.awt.Toolkit.getDefaultToolkit().getScreenInsets(gc)
+                val screen = gc.bounds.let { java.awt.Rectangle(it.x + edge.left, it.y + edge.top, it.width - edge.left - edge.right, it.height - edge.top - edge.bottom) }
+                // Größe und Platz wie beim letzten Mal, wenn das auf diesen Bildschirm passt
+                w.bounds = kv.getString("popup", null)?.split(' ')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 4 }
+                    ?.let { java.awt.Rectangle(it[0], it[1], it[2], it[3]) }?.takeIf { screen.contains(it) }
+                    ?: java.awt.Rectangle(screen.x + screen.width - 496, screen.y + screen.height - 356, 480, 340)
+                w.isAlwaysOnTop = true
+            } else normal?.let { (place, bounds) ->
+                normal = null
+                kv.putString("popup", w.bounds.let { "${it.x} ${it.y} ${it.width} ${it.height}" })
+                w.isAlwaysOnTop = false
+                if (states && place == WindowPlacement.Maximized) {
+                    w.setSize(minOf(1360, usable.width - 60), minOf(860, usable.height - 60))
+                    w.setLocationRelativeTo(null)
+                    w.minimumSize = least
+                    kotlinx.coroutines.delay(400)
+                    ws.placement = WindowPlacement.Maximized
+                } else { w.bounds = bounds; w.minimumSize = least }
+            }
+        }
+
         Window(
-            onCloseRequest = { player.close(); exitApplication() },
+            // Das kleine Fenster schließen beendet nur die Wiedergabe
+            onCloseRequest = { if (player.popup) player.close() else { player.close(); exitApplication() } },
             state = ws,
             title = "StreamDock",
             icon = painterResource("icon.png"),
@@ -328,7 +363,7 @@ fun main() {
             LaunchedEffect(Unit) {
                 mainWindow = window
                 window.background = java.awt.Color(0x0B0D10)            // sonst blitzt es beim Öffnen und Vergrößern weiß auf
-                window.minimumSize = java.awt.Dimension(minOf(960, usable.width), minOf(620, usable.height))
+                window.minimumSize = least
                 // Fenster wieder aktiv: Favoriten anderer Geräte holen bzw. offene hochladen
                 window.addWindowFocusListener(object : java.awt.event.WindowFocusListener {
                     override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = vm.onForeground()

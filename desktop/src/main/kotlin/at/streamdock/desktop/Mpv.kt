@@ -253,6 +253,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             i script-message sd info
             f script-message sd fullscreen
             F11 script-message sd fullscreen
+            p script-message sd popup
             MBTN_LEFT script-message sd click
             MBTN_LEFT_DBL ignore
             e script-message sd guide
