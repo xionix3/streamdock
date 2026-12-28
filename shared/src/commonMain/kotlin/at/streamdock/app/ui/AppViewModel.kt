@@ -2014,7 +2014,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val wanted = HashMap<String, Long>()
         for (e in known.values) {
             val uid = when {
-                kind == MediaKind.MOVIE && e.parent == null && !e.done -> e.key.removePrefix("m|")
+                // Von vorn begonnen und gleich wieder zu: gilt als nicht angefangen
+                kind == MediaKind.MOVIE && e.parent == null && !e.done && e.pos >= at.streamdock.app.data.Positions.MIN -> e.key.removePrefix("m|")
                 kind == MediaKind.SERIES && e.parent != null -> e.parent
                 else -> continue
             }
