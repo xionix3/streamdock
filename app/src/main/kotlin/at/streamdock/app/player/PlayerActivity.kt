@@ -296,7 +296,7 @@ class PlayerActivity : ComponentActivity() {
             .setItems(labels.toTypedArray()) { _, i ->
                 val minutes = SleepTimer.CHOICES.getOrNull(i)
                 if (minutes != null) Playback.sleep.start(minutes) else Playback.sleep.off()
-                showInfo("${current().title}\nEinschlaf-Timer " + if (minutes != null) "endet nach ${SleepTimer.label(minutes)}" else "aus")
+                showInfo("${current().title}\nEinschlaf-Timer" + if (minutes != null) ": Schluss in ${SleepTimer.label(minutes)}" else " aus")
                 showSleep()
             }
             .setNegativeButton("Abbrechen", null)
