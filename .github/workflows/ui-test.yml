@@ -9,6 +9,7 @@ name: Bedienungstest
 # Branch test/ui-fertig…: die verkleinerte Fassung, wie sie in die Stores geht (scripts/fertigtest.sh)
 # Branch test/ui-neustart…: Android beendet die App im Hintergrund, baut Fenster ab, startet neu (scripts/neustarttest.sh)
 # Branch test/ui-update…: Update über die vorige öffentliche Fassung, alle Daten noch da? (scripts/updatetest.sh)
+# Zusatz -alte-geraete im Branchnamen (z. B. test/ui-fertig-alte-geraete): auf Android 5.1, 7.1 und 8 statt 11 bis 14
 # Ergebnis (Protokolle + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 on:
   workflow_dispatch:
@@ -25,11 +26,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: tv-android11, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { name: tv-android13, api: 33, target: android-tv, arch: x86, profile: tv_1080p }
-          - { name: handy-android11, api: 30, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { name: handy-android14, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+        # Branchname mit „-alte-geraete“: die ältesten unterstützten Android-Fassungen (Fire TV Sticks haben 5.1 bzw. 7.1)
+        include: >-
+          ${{ fromJSON(contains(github.ref_name, '-alte-geraete') && '[
+            { "name": "tv-android5", "api": 22, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "tv-android7", "api": 25, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "handy-android5", "api": 21, "target": "google_apis", "arch": "x86", "profile": "pixel" },
+            { "name": "handy-android8", "api": 26, "target": "google_apis", "arch": "x86", "profile": "pixel_2" } ]' || '[
+            { "name": "tv-android11", "api": 30, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "tv-android13", "api": 33, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "handy-android11", "api": 30, "target": "google_apis", "arch": "x86_64", "profile": "pixel_6" },
+            { "name": "handy-android14", "api": 34, "target": "google_apis", "arch": "x86_64", "profile": "pixel_6" } ]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5

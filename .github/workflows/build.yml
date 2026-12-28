@@ -75,6 +75,11 @@ jobs:
       - name: Tests Kernlogik (Kotlin)
         run: ./gradlew :core:jvmTest :shared:jvmTest --stacktrace
 
+      - name: Keine Aufrufe, die es auf alten Android-Fassungen nicht gibt
+        run: |
+          ./gradlew :app:lintDirectDebug :app:lintPlayDebug --stacktrace > /tmp/lint.txt 2>&1 || {
+            cat app/build/reports/lint-results-*.txt 2>/dev/null || tail -80 /tmp/lint.txt; exit 1; }
+
       - name: Tests Sync-Server
         run: |
           python3 -m venv /tmp/sv

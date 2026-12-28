@@ -67,7 +67,9 @@ android {
     }
 
     lint {
-        abortOnError = false
+        // Läuft in der CI: Aufrufe, die es in den ältesten unterstützten Fassungen (Android 5) noch nicht gibt – nur dort stürzte die App ab
+        checkOnly += "NewApi"
+        abortOnError = true
         checkReleaseBuilds = false
     }
 
