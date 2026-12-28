@@ -1,0 +1,36 @@
+Attributes: Application, 0x103c539a0, pid: 34352, label: 'StreamDock'
+Element subtree:
+ →Application, 0x103c539a0, pid: 34352, label: 'StreamDock'
+    Window (Main), 0x103c51a70, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x103c532a0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x103c52f50, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x103c53630, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x103c52190, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x103c52be0, {{0.0, 20.0}, {375.0, 647.0}}
+                Other, 0x103c52870, {{0.0, 20.0}, {375.0, 647.0}}
+                  Other, 0x103c52500, {{0.0, 20.0}, {375.0, 647.0}}
+                    Other, 0x103c51e00, {{0.0, 20.0}, {375.0, 647.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=1)'
+                    Other, 0x103c4ccf0, {{0.0, 20.0}, {375.0, 647.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=6)'
+                    Button, 0x103c51380, {{6.0, 24.0}, {44.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=181)', label: 'Schließen'
+                    Button, 0x103c516e0, {{58.0, 24.0}, {44.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=183)', label: 'Kleines Bild'
+                    Button, 0x103c50920, {{221.0, 24.0}, {44.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=186)', label: 'Zu Favoriten'
+                    Button, 0x103c51010, {{273.0, 24.0}, {44.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=188)', label: 'Ton & Bild'
+                    Button, 0x103c50c80, {{325.0, 24.0}, {44.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=190)', label: 'Senderliste'
+                    Other, 0x103c4fed0, {{12.0, 76.0}, {218.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=193)', label: '1  AR: Netoia Nederia HD'
+                    Other, 0x103c50590, {{12.0, 100.0}, {200.0, 48.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=204)', label: '15:15–16:45  Wetter
+Danach 16:45  Der Bergdoktor'
+                    Button, 0x103c50230, {{309.0, 276.5}, {58.0, 58.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=195)', label: 'Voriger Sender'
+                    Button, 0x103c4f4a0, {{158.5, 314.5}, {58.0, 58.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=200)', label: 'Pause'
+                    Button, 0x103c4fb60, {{309.0, 352.5}, {58.0, 58.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=197)', label: 'Nächster Sender'
+                    Other, 0x103c4f810, {{14.0, 633.0}, {260.5, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=203)', label: 'Nach oben/unten wischen: anderer Sender'
+                Other, 0x103c4e230, {{0.0, 20.0}, {375.0, 647.0}}
+    Window, 0x103c4f120, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x103c4ed80, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x103c4d770, {{0.0, 0.0}, {375.0, 667.0}}
+Path to element:
+ →Application, 0x103c539a0, pid: 34352, label: 'StreamDock'
+Query chain:
+ →Find: Target Application 'at.streamdock.app'
+  Output: {
+    Application, 0x103c4de90, pid: 34352, label: 'StreamDock'
+  }

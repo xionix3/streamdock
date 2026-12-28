@@ -1,5 +1,12 @@
 == Startseite
 == Anmelden, Favoriten
-FEHLER angemeldet, Favoriten mit Sendern da
+OK     angemeldet, Favoriten mit Sendern da
 == Live-TV: abspielen
-FEHLER Senderliste da
+OK     Senderliste da
+OK     Player offen
+OK     Bild ist zu sehen
+OK     Bild läuft
+== klein weiter
+OK     läuft klein weiter
+OK     kleines Bild ist zu sehen
+OK     kleines Bild läuft

@@ -1,68 +1,62 @@
-Attributes: Application, 0x101243c50, pid: 30058, label: 'StreamDock'
+Attributes: Application, 0x103c18a50, pid: 33968, label: 'StreamDock'
 Element subtree:
- →Application, 0x101243c50, pid: 30058, label: 'StreamDock'
-    Window (Main), 0x101243fb0, {{0.0, 0.0}, {375.0, 667.0}}
-      Other, 0x101244a20, {{0.0, 0.0}, {375.0, 667.0}}
-        Other, 0x101244dc0, {{0.0, 0.0}, {375.0, 667.0}}
-          Other, 0x1012446b0, {{0.0, 0.0}, {375.0, 667.0}}
-            Other, 0x101244330, {{0.0, 0.0}, {375.0, 667.0}}
-              Other, 0x101245140, {{0.0, 20.0}, {375.0, 647.0}}
-                Other, 0x1012454a0, {{0.0, 20.0}, {375.0, 647.0}}
-                  Other, 0x1012457f0, {{0.0, 20.0}, {375.0, 647.0}}
-                    Other, 0x101246300, {{0.0, 20.0}, {375.0, 647.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=1)'
-                    Button, 0x101246650, {{223.0, 30.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=37)', label: 'Erinnerungen'
-                    Button, 0x1012469c0, {{271.0, 30.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=39)', label: 'Mit Server abgleichen'
-                    Button, 0x101246d00, {{319.0, 30.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=41)', label: 'Senderlisten neu laden'
-                    Other, 0x101247050, {{12.0, 38.0}, {100.5, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=33)', label: 'Favoriten'
-                    Other, 0x1012473c0, {{122.5, 38.0}, {96.5, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=36)', label: '380 Einträge · Testanbieter'
-                    Button, 0x101247730, {{12.0, 82.0}, {351.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=133)', label: 'Nachrichten', value: zu
-                    Other, 0x101247a80, {{12.0, 134.0}, {351.0, 453.0}}
-                      Other, 0x101247de0, {{12.0, 134.0}, {351.0, 453.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=139)'
-                      Other, 0x101248140, {{12.0, 134.0}, {351.0, 42.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=141)', label: 'A–Z sortiert · am Griff ⋮⋮ ziehen = eigene Reihenfolge'
-                      Other, 0x1012484a0, {{12.0, 185.0}, {351.0, 72.0}}
-                        Button, 0x101248800, {{12.0, 185.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=144)', label: 'AW
-AT: Water Waldrich Steinburgkaung Sport Light HD
-Jetzt: Sport am Sonntag  ·  12:45 Wetter'
-                        Button, 0x101248b60, {{319.0, 205.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=153)', label: 'Menü'
-                      Other, 0x101248f00, {{12.0, 259.0}, {351.0, 72.0}}
-                        Button, 0x1012492a0, {{12.0, 259.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=157)', label: 'CN
-CH: Night Exsu First Waldkaachion HD
-Jetzt: Sport am Sonntag  ·  12:15 Wetter'
-                        Button, 0x101249620, {{319.0, 279.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=166)', label: 'Menü'
-                      Other, 0x1012499a0, {{12.0, 333.0}, {351.0, 72.0}}
-                        Button, 0x101249d10, {{12.0, 333.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=170)', label: 'DO
-DE: Orheitlo Moon 4K
-Jetzt: Sport am Sonntag  ·  13:00 Wetter'
-                        Button, 0x10124a0b0, {{319.0, 353.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=179)', label: 'Menü'
-                      Other, 0x10124a420, {{12.0, 407.0}, {351.0, 72.0}}
-                        Button, 0x10124a780, {{12.0, 407.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=183)', label: 'ES
-EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD
-Jetzt: Wetter  ·  12:45 Der Bergdoktor'
-                        Button, 0x10124aae0, {{319.0, 427.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=192)', label: 'Menü'
-                      Other, 0x10124ae50, {{12.0, 481.0}, {351.0, 72.0}}
-                        Button, 0x10124b1d0, {{12.0, 481.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=196)', label: 'FL
-FR: Life Sun SD
-Jetzt: Der Bergdoktor  ·  13:15 Kulturmontag'
-                        Button, 0x10124b560, {{319.0, 501.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=205)', label: 'Menü'
-                      Other, 0x10124b8e0, {{12.0, 555.0}, {351.0, 32.0}}
-                        Button, 0x10124bc50, {{12.0, 555.0}, {351.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=209)', label: 'IB
-IT: Berwald Linorung Road Burgder Star 
-Jetzt: Kulturmontag  ·  12:15 Zeit im Bild'
-                        Button, 0x10124bfd0, {{319.0, 575.0}, {32.0, 12.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=218)', label: 'Menü'
-                    Other, 0x10124c350, {{0.0, 587.0}, {375.0, 80.0}}
-                      Other, 0x10124c6c0, {{0.0, 587.0}, {375.0, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=59)'
-                      Other, 0x10124ca40, {{0.0, 587.0}, {375.0, 80.0}}
-                        Other, 0x10124cde0, {{0.0, 587.0}, {375.0, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=60)'
-                        Button, 0x10124d130, {{0.0, 587.0}, {69.0, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=61)', label: 'Favoriten'
-                        Button, 0x10124d490, {{77.0, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=70)', label: 'Live-TV'
-                        Button, 0x10124d810, {{153.5, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=79)', label: 'Programm'
-                        Button, 0x10124dba0, {{230.0, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=88)', label: 'Suche'
-                        Button, 0x10124def0, {{306.5, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=97)', label: 'Mehr'
-                Other, 0x10124e280, {{0.0, 20.0}, {375.0, 647.0}}
+ →Application, 0x103c18a50, pid: 33968, label: 'StreamDock'
+    Window (Main), 0x103c49d20, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x103c4a0b0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x103c4a620, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x103c49990, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x103c1e3d0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x103c4a9a0, {{0.0, 20.0}, {375.0, 647.0}}
+                Other, 0x103c4ad30, {{0.0, 20.0}, {375.0, 647.0}}
+                  Other, 0x103c4b0c0, {{0.0, 20.0}, {375.0, 647.0}}
+                    Other, 0x103c4b440, {{0.0, 20.0}, {375.0, 647.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=1)'
+                    Other, 0x103c4b7c0, {{12.0, 24.0}, {100.5, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=35)', label: 'Favoriten'
+                    Button, 0x103c4bb50, {{223.0, 28.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=38)', label: 'Erinnerungen'
+                    Button, 0x103c4bed0, {{271.0, 28.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=40)', label: 'Mit Server abgleichen'
+                    Button, 0x103c4c270, {{319.0, 28.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=42)', label: 'Senderlisten neu laden'
+                    Other, 0x103c4c5f0, {{12.0, 48.0}, {180.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=37)', label: '380 Einträge · Testanbieter'
+                    Button, 0x103c4c970, {{12.0, 80.0}, {351.0, 44.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=134)', label: 'Nachrichten', value: zu
+                    Other, 0x103c4ccf0, {{12.0, 132.0}, {351.0, 455.0}}
+                      Other, 0x103c4d070, {{12.0, 132.0}, {351.0, 455.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=140)'
+                      Other, 0x103c4d3f0, {{12.0, 132.0}, {351.0, 42.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=142)', label: 'A–Z sortiert · am Griff ⋮⋮ ziehen = eigene Reihenfolge'
+                      Other, 0x103c4d770, {{12.0, 183.0}, {351.0, 72.0}}
+                        Button, 0x103c4db00, {{12.0, 183.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=145)', label: 'AT: Water Waldrich Steinburgkaung Sport Light HD
+Jetzt: Sport am Sonntag  ·  16:15 Wetter'
+                        Button, 0x103c4de90, {{319.0, 203.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=154)', label: 'Menü'
+                      Other, 0x103c4e230, {{12.0, 257.0}, {351.0, 72.0}}
+                        Button, 0x103c4ed80, {{12.0, 257.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=158)', label: 'CH: Night Exsu First Waldkaachion HD
+Jetzt: Sport am Sonntag  ·  15:45 Wetter'
+                        Button, 0x103c4f120, {{319.0, 277.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=167)', label: 'Menü'
+                      Other, 0x103c4f4a0, {{12.0, 331.0}, {351.0, 72.0}}
+                        Button, 0x103c4f810, {{12.0, 331.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=171)', label: 'DE: Orheitlo Moon 4K
+Jetzt: Sport am Sonntag  ·  16:30 Wetter'
+                        Button, 0x103c4fb60, {{319.0, 351.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=180)', label: 'Menü'
+                      Other, 0x103c4fed0, {{12.0, 405.0}, {351.0, 72.0}}
+                        Button, 0x103c50230, {{12.0, 405.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=184)', label: 'EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD
+Jetzt: Wetter  ·  16:15 Der Bergdoktor'
+                        Button, 0x103c50590, {{319.0, 425.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=193)', label: 'Menü'
+                      Other, 0x103c50920, {{12.0, 479.0}, {351.0, 72.0}}
+                        Button, 0x103c50c80, {{12.0, 479.0}, {351.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=197)', label: 'FR: Life Sun SD
+Jetzt: Der Bergdoktor  ·  16:45 Kulturmontag'
+                        Button, 0x103c51010, {{319.0, 499.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=206)', label: 'Menü'
+                      Other, 0x103c51380, {{12.0, 553.0}, {351.0, 34.0}}
+                        Button, 0x103c516e0, {{12.0, 553.0}, {351.0, 34.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=210)', label: 'IT: Berwald Linorung Road Burgder Star 
+Jetzt: Kulturmontag  ·  15:45 Zeit im Bild'
+                        Button, 0x103e3c550, {{319.0, 573.0}, {32.0, 14.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=219)', label: 'Menü'
+                    Other, 0x103c51a70, {{0.0, 587.0}, {375.0, 80.0}}
+                      Other, 0x103c51e00, {{0.0, 587.0}, {375.0, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=60)'
+                      Other, 0x103c52190, {{0.0, 587.0}, {375.0, 80.0}}
+                        Other, 0x103c52500, {{0.0, 587.0}, {375.0, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=61)'
+                        Button, 0x103c52870, {{0.0, 587.0}, {69.0, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=62)', label: 'Favoriten'
+                        Button, 0x103c52be0, {{77.0, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=71)', label: 'Live-TV'
+                        Button, 0x103c52f50, {{153.5, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=80)', label: 'Programm'
+                        Button, 0x103c532a0, {{230.0, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=89)', label: 'Suche'
+                        Button, 0x103c53630, {{306.5, 587.0}, {68.5, 80.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=98)', label: 'Mehr'
+                Other, 0x103c539a0, {{0.0, 20.0}, {375.0, 647.0}}
 Path to element:
- →Application, 0x101243c50, pid: 30058, label: 'StreamDock'
+ →Application, 0x103c18a50, pid: 33968, label: 'StreamDock'
 Query chain:
  →Find: Target Application 'at.streamdock.app'
   Output: {
-    Application, 0x101243190, pid: 30058, label: 'StreamDock'
+    Application, 0x103c54780, pid: 33968, label: 'StreamDock'
   }
