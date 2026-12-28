@@ -48,7 +48,7 @@ OK     ohne neue Verbindung (0)
 OK     Esc: läuft klein weiter
 OK     kleines Bild: Bild ist zu sehen und läuft
 OK     ohne neue Verbindung (0)
-FEHLER darüber dieselbe Gruppe wie vorher (6.4 % anders)
+OK     darüber dieselbe Gruppe wie vorher (0.0 % anders)
 OK     Suchen, während das kleine Bild läuft: Tasten gehen ins Suchfeld
 OK     kleines Bild beim Suchen: Bild ist zu sehen und läuft
 OK     Klick auf das kleine Bild macht es wieder groß
@@ -81,4 +81,4 @@ OK     keine Verbindung mehr offen
 == Noch einmal starten
 OK     zweiter Start beendet sich von selbst
 Maus: java.awt.Point[x=1021,y=705] · Schirme: java.awt.Dimension[width=1024,height=768]
-== Ergebnis: FEHLER
+== Ergebnis: OK
