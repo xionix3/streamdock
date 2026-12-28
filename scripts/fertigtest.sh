@@ -21,13 +21,26 @@ say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb logcat -b crash -c; sleep 40
 adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 15; foto start; pruefe "startet"
-tippe "Demo|ausprobieren" 12 || bad "kein Knopf für die Demo"
-foto demo; pruefe "Demo"
-for b in "Live-TV" "^Programm$|TV-Programm" "^Suche$" "Einstellungen|^Mehr$" "Favoriten"; do tippe "$b" 4 || say "       nicht gefunden: $b"; foto "$(echo "$b" | tr -cd 'A-Za-z')"; done
-pruefe "alle Bereiche"
-tippe "Live-TV" 4; tippe "^Demo|^Test|Big Buck|Sender" 12; foto player; pruefe "Sender abspielen"
-adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 2
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
+BLIND=0
+if ! tree has "StreamDock"; then                       # Android 5 gibt die Oberfläche nicht her: mit Tasten zum vierten Knopf
+  BLIND=1; say "       (Oberfläche nicht auslesbar – weiter mit Tasten)"
+  for i in $(seq $((4 - TV))); do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
+  adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 14
+else tippe "Demo|ausprobieren" 12 || bad "kein Knopf für die Demo"; fi
+foto demo; pruefe "Demo"
+[ $BLIND = 1 ] || for b in "Live-TV" "^Programm$|TV-Programm" "^Suche$" "Einstellungen|^Mehr$" "Favoriten"; do tippe "$b" 4 || say "       nicht gefunden: $b"; foto "$(echo "$b" | tr -cd 'A-Za-z')"; done
+pruefe "alle Bereiche"
+if [ $BLIND = 0 ]; then
+  tippe "Live-TV" 4; tippe "^Demo|^Test|Big Buck|Sender" 12; foto player; pruefe "Sender abspielen"
+  adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 2
+fi
+if [ $BLIND = 1 ] && [ $TV = 1 ]; then                 # Seitenleiste mit den Pfeiltasten, dann der erste Sender bei Live-TV
+  for i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DPAD_LEFT KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 4; foto "bereich-$i"; done
+  adb shell input keyevent KEYCODE_DPAD_LEFT KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_CENTER; sleep 4
+  adb shell input keyevent KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER; sleep 15; foto player-tasten; pruefe "mit Tasten durch alle Bereiche"
+  adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 2
+fi
 if [ $TV = 1 ]; then ART="--pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-nav 62 --pct-majornav 33 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"
 else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-majornav 17 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"; fi
 for n in 1 2 3; do
