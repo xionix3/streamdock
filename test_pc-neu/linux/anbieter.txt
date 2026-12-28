@@ -41,7 +41,6 @@ CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
-CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 STREAM 100010.ts stream.ts
@@ -84,7 +83,6 @@ STREAM-ZU 500190.mkv
 STREAM 500190.mkv stream.ts
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
-STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
@@ -92,6 +90,7 @@ STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
@@ -110,8 +109,8 @@ STREAM-ZU 9000221.ts
 STREAM 9000221.ts stream.ts
 STREAM-ZU 9000221.ts
 STREAM 9000222.ts stream.ts
-STREAM-ZU 9000222.ts
 STREAM-AB-94% 9000222.ts stream.ts
+STREAM-ZU 9000222.ts
 STREAM-ZU 9000222.ts
 STREAM 9000222.ts stream.ts
 STREAM-ZU 9000222.ts
