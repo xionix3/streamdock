@@ -1,7 +1,7 @@
 name: iPhone-Test
 
 # Bedienungstest der iPhone-/iPad-App im Simulator (iosApp/StreamDockUITests/AppTest.swift) mit nachgemachtem Anbieter und
-# Testserver: kleines iPhone und iPad. Starten: Actions → iPhone-Test → Run workflow, oder Push auf einen Branch test/ios…
+# Testserver: kleines iPhone und iPad. Starten: Actions → iPhone-Test → Run workflow, oder Push auf einen Branch test/iphone…
 # Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       runner:
         default: macos-latest
   push:
-    branches: ['test/ios**']
+    branches: ['test/iphone**']
 
 permissions:
   contents: write
