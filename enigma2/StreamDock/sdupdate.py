@@ -370,6 +370,13 @@ def box_epg(settings, state_dir=None, hours=36):
     return out
 
 
+def custom_lists(cat, settings):
+    """„Eigene Listen“ aus einer Suche – ohne Erwachsenen-Kategorien, solange sie nicht freigeschaltet sind."""
+    show = bool(settings.get("adult"))
+    return [(title, [(c.name, c) for c in sdcore.search(cat, query) if show or not sdcore.is_adult(c.category_name)])
+            for title, query in parse_custom(settings.get("custom", ""))]
+
+
 def build(channels, settings, state, presets):
     """Reine Logik (testbar): -> (groups, state, stats). groups = [(title, [(name, channel)])]"""
     cat = sdcore.Catalog(channels)
@@ -404,8 +411,7 @@ def build(channels, settings, state, presets):
                 seen.add(ch.stream_id)
                 items.append((f.label, ch))
         groups.append((title, items))
-    for title, query in parse_custom(settings.get("custom", "")):
-        groups.append((title, [(c.name, c) for c in sdcore.search(cat, query)]))
+    groups += custom_lists(cat, settings)
 
     new_state = {"favorites": [f.to_dict() for f in favs], "dismissed": sorted(dismissed)}
     return groups, new_state, stats
@@ -431,9 +437,7 @@ def build_account(channels, order, favs, settings, custom=()):
                 seen.add(ch.stream_id)
                 items.append((f.label, ch))
         groups.append((title, items))
-    for title, query in parse_custom(settings.get("custom", "")):
-        groups.append((title, [(c.name, c) for c in sdcore.search(cat, query)]))
-    return groups, stats
+    return groups + custom_lists(cat, settings), stats
 
 
 # ------------------------------------------------------------------ Lauf

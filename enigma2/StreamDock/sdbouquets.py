@@ -60,7 +60,11 @@ def write_bouquets(groups, stype="4097", position="bottom", e2_dir=E2_DIR):
     for title, entries in groups:
         if not entries:
             continue
-        fname = PREFIX + slug(title) + ".tv"
+        base, n = slug(title), 1
+        fname = PREFIX + base + ".tv"
+        while fname in wanted:                # „Sport“ und „Sport!“ ergäben dieselbe Datei – die zweite Liste fehlte dann
+            n += 1
+            fname = "%s%s_%d.tv" % (PREFIX, base, n)
         tmp = os.path.join(e2_dir, fname + ".tmp")
         with open(tmp, "w", encoding="utf-8") as fh:
             fh.write(bouquet_text(title, entries, stype))

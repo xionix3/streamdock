@@ -161,9 +161,13 @@ class Xtream(object):
             if not v:
                 return ""
             try:
-                return base64.b64decode(v).decode("utf-8", "replace").strip()
+                # Manche Anbieter schicken den Text unverschlüsselt: „News“ ist zufällig auch gültiges Base64
+                t = base64.b64decode(str(v), validate=True).decode("utf-8")
+                if all(ch.isprintable() or ch.isspace() for ch in t):
+                    return t.strip()
             except Exception:
-                return str(v).strip()
+                pass
+            return str(v).strip()
 
         r = self.api("get_short_epg", stream_id=stream_id, limit=limit)
         out, now = [], int(_time.time())

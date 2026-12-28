@@ -144,6 +144,10 @@ class Box(object):
         self._nn = {}            # Stream-ID -> (Zeitpunkt, [Sendung, Sendung])
         self._load()
 
+    def allowed(self, c):
+        """Sender zeigen? Erwachsenen-Kategorien nur, wenn in den Einstellungen freigeschaltet (wie in den Apps)."""
+        return bool(self.settings.get("adult")) or not sdcore.is_adult(c.category_name)
+
     # ------------------------------------------------------------ Senderliste
     def _load(self):
         self.meta, self.channels, self.catalog = sdupdate.load_catalog_fast(self.state_dir)
@@ -200,7 +204,7 @@ class Box(object):
         seen, out = set(), []
         for c in self.channels:
             cid = self._cat_id(c)
-            if cid not in seen:
+            if cid not in seen and self.allowed(c):
                 seen.add(cid)
                 out.append((cid, c.category_name or "Ohne Kategorie"))
         return out
@@ -235,7 +239,7 @@ class Box(object):
 
     # ------------------------------------------------------------ Suche
     def search_channels(self, query, limit=300):
-        return sdcore.search(self.catalog, query)[:limit]
+        return [c for c in sdcore.search(self.catalog, query) if self.allowed(c)][:limit]
 
     def search_programmes(self, query, limit=150):
         """Sendungen (nur mit StreamDock-Konto): [(programm, channel)] nach Beginn sortiert"""
@@ -246,7 +250,7 @@ class Box(object):
             if h.get("s") != self.source_id:
                 continue
             c = self.by_id.get(str(h.get("i")))
-            if c is not None:
+            if c is not None and self.allowed(c):
                 out.append((h, c))
         return sorted(out, key=lambda x: x[0]["start"])
 
