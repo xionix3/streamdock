@@ -35,6 +35,6 @@
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
 Events injected: 2200
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=25 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=181755ms (0ms mobile, 0ms wifi, 181755ms not connected)
+:Dropped: keys=0 pointers=40 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=130112ms (0ms mobile, 0ms wifi, 130112ms not connected)
 // Monkey finished

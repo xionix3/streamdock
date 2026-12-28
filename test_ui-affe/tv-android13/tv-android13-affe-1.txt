@@ -1,40 +1,40 @@
-    // Sending event #1600
-:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 18:55:46.182  system_uptime:269823]
+    //[calendar_time:2026-12-28 20:13:19.863  system_uptime:269455]
     // Sending event #1700
-    //[calendar_time:2026-12-28 18:55:46.292  system_uptime:269933]
+    //[calendar_time:2026-12-28 20:13:19.973  system_uptime:269565]
     // Sending event #1700
     // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.brightness.BrightnessDialog } in package com.android.systemui
-    //[calendar_time:2026-12-28 18:55:51.822  system_uptime:275463]
+    //[calendar_time:2026-12-28 20:13:25.637  system_uptime:275229]
     // Sending event #1800
-    //[calendar_time:2026-12-28 18:55:51.932  system_uptime:275573]
+    //[calendar_time:2026-12-28 20:13:25.766  system_uptime:275358]
     // Sending event #1800
     // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.brightness.BrightnessDialog } in package com.android.systemui
-    //[calendar_time:2026-12-28 18:55:57.431  system_uptime:281072]
+    //[calendar_time:2026-12-28 20:13:31.403  system_uptime:280995]
     // Sending event #1900
-    //[calendar_time:2026-12-28 18:55:57.541  system_uptime:281183]
+    //[calendar_time:2026-12-28 20:13:31.514  system_uptime:281106]
     // Sending event #1900
     // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.brightness.BrightnessDialog } in package com.android.systemui
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 18:56:03.144  system_uptime:286786]
+    //[calendar_time:2026-12-28 20:13:37.151  system_uptime:286743]
     // Sending event #2000
     // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
     // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
     // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
     // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
     // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
-    //[calendar_time:2026-12-28 18:56:08.742  system_uptime:292383]
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-28 20:13:42.778  system_uptime:292370]
     // Sending event #2100
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=135044ms (0ms mobile, 0ms wifi, 135044ms not connected)
+## Network stats: elapsed time=127835ms (0ms mobile, 0ms wifi, 127835ms not connected)
 // Monkey finished

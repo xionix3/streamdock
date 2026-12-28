@@ -1,0 +1,27 @@
+--------- beginning of crash
+12-28 20:14:39.569   368  4570 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-28 20:14:39.569   368  4570 F DEBUG   : Build fingerprint: 'google/sdk_google_atv_x86/generic_x86_arm:13/TTT5.221206.003/9379539:user/dev-keys'
+12-28 20:14:39.569   368  4570 F DEBUG   : Revision: '0'
+12-28 20:14:39.569   368  4570 F DEBUG   : ABI: 'x86'
+12-28 20:14:39.569   368  4570 F DEBUG   : Timestamp: 2026-12-28 20:14:39.437964879+0000
+12-28 20:14:39.569   368  4570 F DEBUG   : Process uptime: 339s
+12-28 20:14:39.570   368  4570 F DEBUG   : Cmdline: /vendor/bin/hw/android.hardware.media.c2@1.0-service-goldfish
+12-28 20:14:39.570   368  4570 F DEBUG   : pid: 368, tid: 4570, name: sh.h264.decoder  >>> /vendor/bin/hw/android.hardware.media.c2@1.0-service-goldfish <<<
+12-28 20:14:39.570   368  4570 F DEBUG   : uid: 1013
+12-28 20:14:39.570   368  4570 F DEBUG   : signal 0 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr --------
+12-28 20:14:39.570   368  4570 F DEBUG   :     eax eacc4e30  ebx eb535bd4  ecx ec35a140  edx 00000001
+12-28 20:14:39.570   368  4570 F DEBUG   :     edi ee6e2fe0  esi eacc4e30
+12-28 20:14:39.570   368  4570 F DEBUG   :     ebp eacbbd68  esp eacbbd30  eip eb4d0f62
+12-28 20:14:39.570   368  4570 F DEBUG   : backtrace:
+12-28 20:14:39.570   368  4570 F DEBUG   :       #00 pc 00030f62  /vendor/lib/libcodec2_goldfish_avcdec.so (android::C2GoldfishAvcDec::removePts(unsigned long long)+434) (BuildId: 41c0247f016dee2e13a19e20608e310a)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #01 pc 00031d8c  /vendor/lib/libcodec2_goldfish_avcdec.so (android::C2GoldfishAvcDec::process(std::__1::unique_ptr<C2Work, std::__1::default_delete<C2Work> > const&, std::__1::shared_ptr<C2BlockPool> const&)+3420) (BuildId: 41c0247f016dee2e13a19e20608e310a)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #02 pc 0000d6b3  /vendor/lib/libcodec2_goldfish_common.so (android::SimpleC2Component::processQueue()+2227) (BuildId: dd6043c2a6a2e7b3f994e903cf6fd64e)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #03 pc 0000c949  /vendor/lib/libcodec2_goldfish_common.so (android::SimpleC2Component::WorkHandler::onMessageReceived(android::sp<android::AMessage> const&)+185) (BuildId: dd6043c2a6a2e7b3f994e903cf6fd64e)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #04 pc 00015b63  /apex/com.android.vndk.v33/lib/libstagefright_foundation.so (android::AHandler::deliverMessage(android::sp<android::AMessage> const&)+51) (BuildId: c8de9f3fdec70ed400cb277be247522d)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #05 pc 0001a1b2  /apex/com.android.vndk.v33/lib/libstagefright_foundation.so (android::AMessage::deliver()+130) (BuildId: c8de9f3fdec70ed400cb277be247522d)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #06 pc 00016783  /apex/com.android.vndk.v33/lib/libstagefright_foundation.so (android::ALooper::loop()+771) (BuildId: c8de9f3fdec70ed400cb277be247522d)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #07 pc 00017323  /apex/com.android.vndk.v33/lib/libstagefright_foundation.so (android::ALooper::LooperThread::threadLoop()+35) (BuildId: c8de9f3fdec70ed400cb277be247522d)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #08 pc 0001041f  /apex/com.android.vndk.v33/lib/libutils.so (android::Thread::_threadLoop(void*)+175) (BuildId: 7232180240a0b9ee53ab1c7db0762c7f)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #09 pc 00018da2  /apex/com.android.vndk.v33/lib/libutils.so (thread_data_t::trampoline(thread_data_t const*)+194) (BuildId: 7232180240a0b9ee53ab1c7db0762c7f)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #10 pc 000eb344  /apex/com.android.runtime/lib/bionic/libc.so (__pthread_start(void*)+100) (BuildId: 4622c3ebf1339b043fe8855bfead5b3e)
+12-28 20:14:39.570   368  4570 F DEBUG   :       #11 pc 0007aac7  /apex/com.android.runtime/lib/bionic/libc.so (__start_thread+71) (BuildId: 4622c3ebf1339b043fe8855bfead5b3e)

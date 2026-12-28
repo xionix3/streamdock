@@ -1,40 +1,40 @@
-    //[calendar_time:2026-12-28 19:05:28.586  system_uptime:896928]
-    // Sending event #1300
-    //[calendar_time:2026-12-28 19:05:28.697  system_uptime:897039]
-    // Sending event #1300
-    //[calendar_time:2026-12-28 19:05:34.373  system_uptime:902715]
+    //[calendar_time:2026-12-28 20:23:03.258  system_uptime:931590]
     // Sending event #1400
-    //[calendar_time:2026-12-28 19:05:34.484  system_uptime:902825]
-    // Sending event #1400
-    //[calendar_time:2026-12-28 19:05:40.202  system_uptime:908543]
+    //[calendar_time:2026-12-28 20:23:09.183  system_uptime:937515]
     // Sending event #1500
-    //[calendar_time:2026-12-28 19:05:40.322  system_uptime:908664]
+    //[calendar_time:2026-12-28 20:23:09.298  system_uptime:937630]
     // Sending event #1500
-    //[calendar_time:2026-12-28 19:05:46.116  system_uptime:914458]
+    //[calendar_time:2026-12-28 20:23:15.344  system_uptime:943676]
     // Sending event #1600
-    //[calendar_time:2026-12-28 19:05:46.232  system_uptime:914574]
+    //[calendar_time:2026-12-28 20:23:15.455  system_uptime:943787]
     // Sending event #1600
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 19:05:51.983  system_uptime:920325]
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 20:23:22.294  system_uptime:950626]
     // Sending event #1700
-    //[calendar_time:2026-12-28 19:05:57.740  system_uptime:926082]
+    //[calendar_time:2026-12-28 20:23:28.246  system_uptime:956578]
     // Sending event #1800
-    //[calendar_time:2026-12-28 19:06:03.758  system_uptime:932100]
+    //[calendar_time:2026-12-28 20:23:34.063  system_uptime:962395]
     // Sending event #1900
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 19:06:09.689  system_uptime:938031]
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 20:23:40.339  system_uptime:968671]
     // Sending event #2000
-    //[calendar_time:2026-12-28 19:06:09.799  system_uptime:938141]
+    //[calendar_time:2026-12-28 20:23:40.450  system_uptime:968782]
     // Sending event #2000
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 19:06:16.082  system_uptime:944424]
+    //[calendar_time:2026-12-28 20:23:46.790  system_uptime:975122]
     // Sending event #2100
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=130441ms (0ms mobile, 0ms wifi, 130441ms not connected)
+## Network stats: elapsed time=140879ms (0ms mobile, 0ms wifi, 140879ms not connected)
 // Monkey finished
