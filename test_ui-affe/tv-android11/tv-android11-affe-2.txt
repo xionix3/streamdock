@@ -1,0 +1,40 @@
+    // Sending event #1400
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-28 14:11:33.546  system_uptime:389015]
+    // Sending event #1500
+    //[calendar_time:2026-12-28 14:11:33.656  system_uptime:389125]
+    // Sending event #1500
+    //[calendar_time:2026-12-28 14:11:39.193  system_uptime:394662]
+    // Sending event #1600
+    //[calendar_time:2026-12-28 14:11:39.304  system_uptime:394773]
+    // Sending event #1600
+    //[calendar_time:2026-12-28 14:11:45.243  system_uptime:400712]
+    // Sending event #1700
+    //[calendar_time:2026-12-28 14:11:45.354  system_uptime:400822]
+    // Sending event #1700
+    //[calendar_time:2026-12-28 14:11:51.148  system_uptime:406617]
+    // Sending event #1800
+    //[calendar_time:2026-12-28 14:11:51.259  system_uptime:406727]
+    // Sending event #1800
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-28 14:11:56.834  system_uptime:412303]
+    // Sending event #1900
+    //[calendar_time:2026-12-28 14:11:56.945  system_uptime:412413]
+    // Sending event #1900
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-28 14:12:02.495  system_uptime:417963]
+    // Sending event #2000
+    //[calendar_time:2026-12-28 14:12:02.605  system_uptime:418074]
+    // Sending event #2000
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-28 14:12:08.284  system_uptime:423753]
+    // Sending event #2100
+    // Rejecting start of Intent { cmp=com.google.android.tv/com.android.tv.dvr.ui.browse.DvrBrowseActivity } in package com.google.android.tv
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.results.activity.keyboard.KeyboardSearchActivity } in package com.google.android.katniss
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=132119ms (0ms mobile, 0ms wifi, 132119ms not connected)
+// Monkey finished

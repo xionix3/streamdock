@@ -1,0 +1,14 @@
+Gerät: AOSP TV on x86 · Android 11 · TV 1
+OK     1 (LIVE): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 174 · Speicher: 156851 kB
+OK     2 (FAVORITES): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 88 · Speicher: 136453 kB
+OK     3 (MOVIES): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 88 · Speicher: 135413 kB
+OK     4 (SERIES): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 95 · Speicher: 135921 kB
+OK     5 (GUIDE): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 94 · Speicher: 152080 kB
+OK     6 (SETTINGS): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 136 · Speicher: 148547 kB
+== Ergebnis: OK
