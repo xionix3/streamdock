@@ -96,6 +96,7 @@ object Playback {
     private const val BUFFERING_LIMIT_MS = 15_000L
     private const val FROZEN_LIMIT_MS = 12_000L
     private const val STABLE_MS = 30_000L
+    private const val NO_NETWORK = "Kein Netz – sobald es wieder da ist, geht es weiter"
 
     // Steht nur das Bild, läuft die Uhr des Players mit dem Ton weiter – deshalb zählen hier die gezeigten Bilder
     private var lastFrames = -1
@@ -446,6 +447,12 @@ object Playback {
         val url: String
         val wait: Long
         when {
+            // Ohne Netz helfen keine anderen Quellen. Ist es wieder da, meldet sich [networkBack] – zur Sicherheit trotzdem nachsehen
+            StreamDockApp.offline -> {
+                url = item.url
+                wait = 15_000L
+                notice(item, NO_NETWORK, wait)
+            }
             urlRetries < 2 -> {
                 urlRetries++
                 url = currentUrl ?: item.url
@@ -527,6 +534,7 @@ object Playback {
         if (switching()) return                      // gleich startet ohnehin ein anderer Sender
         val item = current() ?: return
         if (item.live) { recover("Verbindung unterbrochen (${e.errorCodeName.removePrefix("ERROR_CODE_")})"); return }
+        if (StreamDockApp.offline) { notice(item, NO_NETWORK, 15_000); return }
         if (filmAgain(item)) return
         if (altIndex < item.alternatives.size) {
             val url = item.alternatives[altIndex++]

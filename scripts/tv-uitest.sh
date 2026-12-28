@@ -601,7 +601,8 @@ hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPA
 netz disable; sleep 5
 if [ "$(anschluss)" = ja ]; then netz enable; say "HINWEIS Netz lässt sich an diesem Gerät nicht abschalten"
 else
-  sleep 85; n="$(streams)"; v="$(sound)"; shot 26-ohne-netz        # Puffer leer, die Pausen zwischen den Versuchen sind jetzt lang
+  sleep 85; n="$(streams)"; v="$(sound)"; shot 26-ohne-netz        # Puffer längst leer
+  for i in 1 2 3; do tree has "Kein Netz" && break; sleep 3; done; [ $i -lt 3 ] || tree has "Kein Netz" && ok "Hinweis „Kein Netz“ im Bild" || bad "kein Hinweis, dass das Netz fehlt"
   netz enable; warte_netz; t0=$(date +%s); for i in $(seq 1 80); do [ "$(streams)" -gt "$n" ] && break; sleep 0.4; done; t=$(($(date +%s) - t0))
   sleep 6; shot 26-netz-wieder-da; say "vorher Ton $s, ohne Netz Ton $v · nach $t s wieder verbunden, Ton $(sound)"
   [ "$s" -ge 1 ] && [ "$v" -eq 0 ] && [ $t -le 5 ] && [ "$(sound)" -ge 1 ] && ok "Netz wieder da: Sender läuft gleich weiter" || bad "Sender kommt nach dem Ausfall nicht gleich wieder"

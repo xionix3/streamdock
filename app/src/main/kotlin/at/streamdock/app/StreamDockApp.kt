@@ -76,10 +76,15 @@ class StreamDockApp : Application(), ImageLoaderFactory {
             if (logic.isInitialized()) vm.onNetwork()
         }
         runCatching {
-            (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).registerNetworkCallback(
+            val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+            @Suppress("DEPRECATION")
+            offline = cm.activeNetworkInfo?.isConnected != true
+            cm.registerNetworkCallback(
                 NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(),
                 object : ConnectivityManager.NetworkCallback() {
-                    override fun onAvailable(network: Network) { main.removeCallbacks(back); main.postDelayed(back, 300) }
+                    private val there = HashSet<Network>()
+                    override fun onAvailable(network: Network) { there += network; offline = false; main.removeCallbacks(back); main.postDelayed(back, 300) }
+                    override fun onLost(network: Network) { there -= network; offline = there.isEmpty() }
                 },
             )
         }
@@ -105,5 +110,7 @@ class StreamDockApp : Application(), ImageLoaderFactory {
         @Volatile var visibleActivities = 0
         /** Liegt eines ganz vorne? (nicht nur als kleines Fenster über einer anderen App) */
         @Volatile var frontActivities = 0
+        /** Gar kein Netz (WLAN weg, Kabel ab)? */
+        @Volatile var offline = false
     }
 }
