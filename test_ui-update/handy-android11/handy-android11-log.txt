@@ -1,0 +1,9 @@
+Gerät: sdk_gphone_x86_64 · Android 11 · alte Fassung installiert
+neue Fassung darüber installiert
+OK     Erinnerung nach dem Update wieder geplant
+OK     Favoriten-Gruppe ist da
+OK     Favoriten sind da
+OK     Filme sind da
+OK     10 Favoriten vorher, 10 nachher
+OK     Einstellungen: 3 vorher, fehlen: keine, geändert: keine
+== Ergebnis: OK
