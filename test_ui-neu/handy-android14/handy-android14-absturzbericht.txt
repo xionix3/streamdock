@@ -1,15 +1,15 @@
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 15:01:28
+Zeit: 2026-12-28 17:23:06
 App: 1.1.1 (1, direct)
 Gerät: Google sdk_gphone64_x86_64, Android 14 (API 34)
-Speicher der App beim Beenden: PSS 147 MB, RSS 221 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
+Speicher der App beim Beenden: PSS 61 MB, RSS 116 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 13 min 2 s
+App lief seit 13 min 0 s
 
-Abgestürzt in: .streamdock.app (8690)
+Abgestürzt in: .streamdock.app (8684)
   #00 __epoll_pwait (libc.so)
   #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
   #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
@@ -52,7 +52,7 @@ Abgestürzt in: .streamdock.app (8690)
   #39 art_quick_to_interpreter_bridge (libart.so)
   … 9 weitere
 
-Grafik: RenderThread (8709)
+Grafik: RenderThread (8705)
   #00 __epoll_pwait (libc.so)
   #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
   #02 android::uirenderer::renderthread::RenderThread::threadLoop() (libhwui.so)
@@ -60,6 +60,6 @@ Grafik: RenderThread (8709)
   #04 __pthread_start(void*) (libc.so)
   #05 __start_thread (libc.so)
 
-Threads: 67 – binder:#_# ×10, DefaultDispatch ×5, ExoPlayer:Media ×4, CodecLooper ×3, OkHttp Dispatch ×3, OkHttp TaskRunn ×3, MediaCodec_loop ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
-Offene Dateien: 319 – /dev/goldfish_pipe_dprctd ×55, anon_inode:sync_file ×47, /dev/goldfish_address_space ×46, /dmabuf:system ×28, /dev/ashmem#c#ff#-#c-#ded-#-#a#e#ba#ccd ×25, anon_inode:[eventfd] ×18, socket:[#] ×18, anon_inode:[eventpoll] ×16, /dev/null ×10, pipe:[#] ×2
-Adressraum: 14527 MB – scudo:primary_reserve 8420 MB (34×), cfi shadow 2048 MB (15×), dalvik-main space (region space) 1152 MB, ohne Namen 1065 MB (332×), libwebview reservation 1024 MB, stack_and_tls:# 66 MB (127×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), dalvik-non moving space 57 MB (4×), icudt72l.dat 54 MB (2×)
+Threads: 63 – binder:#_# ×10, DefaultDispatch ×4, ExoPlayer:Media ×4, OkHttp Dispatch ×4, CodecLooper ×3, MediaCodec_loop ×2, OkHttp TaskRunn ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
+Offene Dateien: 322 – /dev/goldfish_pipe_dprctd ×55, /dev/goldfish_address_space ×46, anon_inode:sync_file ×46, /dmabuf:system ×32, /dev/ashmem#cfb#c-bf#-#ad-b#d-#afc#c#d# ×25, anon_inode:[eventfd] ×18, socket:[#] ×18, anon_inode:[eventpoll] ×16, /dev/null ×10, pipe:[#] ×2
+Adressraum: 14367 MB – scudo:primary_reserve 8419 MB (34×), cfi shadow 2048 MB (17×), dalvik-main space (region space) 1152 MB, libwebview reservation 1024 MB, ohne Namen 905 MB (313×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), stack_and_tls:# 62 MB (119×), dalvik-non moving space 57 MB (4×), icudt72l.dat 54 MB (2×)
