@@ -1,15 +1,15 @@
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 12:45:58
+Zeit: 2026-12-28 14:18:44
 App: 1.1.1 (1, direct)
 Gerät: Google AOSP TV on x86, Android 13 (API 33)
-Speicher der App beim Beenden: PSS 151 MB, RSS 245 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
+Speicher der App beim Beenden: PSS 155 MB, RSS 248 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 10 min 54 s
+App lief seit 11 min 11 s
 
-Abgestürzt in: .streamdock.app (8062)
+Abgestürzt in: .streamdock.app (7970)
   #00 __kernel_vsyscall ([vdso])
   #01 __epoll_pwait (libc.so)
   #02 epoll_wait (libc.so)
@@ -40,7 +40,7 @@ Abgestürzt in: .streamdock.app (8062)
   #27 main (app_process32)
   #28 __libc_init (libc.so)
 
-Grafik: RenderThread (8085)
+Grafik: RenderThread (7990)
   #00 __kernel_vsyscall ([vdso])
   #01 __epoll_pwait (libc.so)
   #02 epoll_wait (libc.so)
@@ -51,6 +51,6 @@ Grafik: RenderThread (8085)
   #07 __pthread_start(void*) (libc.so)
   #08 __start_thread (libc.so)
 
-Threads: 56 – binder:#_# ×10, DefaultDispatch ×4, ExoPlayer:Media ×4, CodecLooper ×3, OkHttp TaskRunn ×3, MediaCodec_loop ×2, OkHttp Dispatch ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
-Offene Dateien: 258 – /dev/goldfish_pipe ×52, /dev/goldfish_address_space ×46, /dmabuf: ×25, /dev/ashmemf#a#e#a-#d#-#d#-b#-#e#be#c ×17, socket:[#] ×16, anon_inode:[eventfd] ×15, anon_inode:sync_file ×15, anon_inode:[eventpoll] ×13, /dev/null ×10, pipe:[#] ×2
-Adressraum: 2109 MB von höchstens 4096 MB (32 Bit), größte Lücke 756 MB – dalvik-main space (region space) 1024 MB, libwebview reservation 190 MB, /dev/goldfish_address_space 65 MB (35×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), dalvik-non moving space 56 MB (4×), stack_and_tls:# 55 MB (105×), icudt70l.dat 50 MB (2×), dalvik-classes.dex extracted in memory from /data/app/~~EWXP 41 MB, framework-res.apk 40 MB (2×)
+Threads: 55 – binder:#_# ×10, ExoPlayer:Media ×4, CodecLooper ×3, DefaultDispatch ×3, MediaCodec_loop ×2, OkHttp Dispatch ×2, OkHttp TaskRunn ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
+Offene Dateien: 275 – /dev/goldfish_pipe ×53, /dev/goldfish_address_space ×47, anon_inode:sync_file ×30, /dmabuf: ×25, /dev/ashmem#eb#eb#-e#-#b#-ad#-eee#f#ff ×17, socket:[#] ×16, anon_inode:[eventfd] ×15, anon_inode:[eventpoll] ×13, /dev/null ×10, pipe:[#] ×2
+Adressraum: 2105 MB von höchstens 4096 MB (32 Bit), größte Lücke 955 MB – dalvik-main space (region space) 1024 MB, libwebview reservation 190 MB, /dev/goldfish_address_space 65 MB (35×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), dalvik-non moving space 56 MB (4×), stack_and_tls:# 54 MB (103×), icudt70l.dat 50 MB (2×), dalvik-classes.dex extracted in memory from /data/app/~~ifqs 41 MB, framework-res.apk 40 MB (2×)

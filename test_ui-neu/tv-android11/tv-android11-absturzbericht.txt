@@ -1,7 +1,7 @@
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 12:47:09
+Zeit: 2026-12-28 14:17:40
 App: 1.1.1 (1, direct)
 Gerät: Google AOSP TV on x86, Android 11 (API 30)
-Speicher der App beim Beenden: PSS 99 MB, RSS 213 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
+Speicher der App beim Beenden: PSS 111 MB, RSS 225 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
