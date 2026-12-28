@@ -1,0 +1,10 @@
+Gerät: sdk_gphone64_x86_64 · Android 14 · 3376 kB
+OK     startet
+OK     Demo
+       nicht gefunden: Live-TV
+OK     alle Bereiche
+OK     Sender abspielen
+OK     zufällige Bedienung 1
+OK     zufällige Bedienung 2
+OK     zufällige Bedienung 3
+== Ergebnis: OK
