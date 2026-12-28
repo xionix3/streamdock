@@ -66,7 +66,7 @@ final class AppTest: XCTestCase {
         let row = app.buttons.matching(channel).firstMatch
         check(row.waitForExistence(timeout: 30), "Senderliste da")
         shot("live")
-        row.tap()
+        tap(row, "erster Sender")
         check(app.buttons["Schließen"].waitForExistence(timeout: 6), "Player offen")
         check(until(25) { self.picture(self.middle) }, "Bild ist zu sehen")
         check(until(8) { self.moving(self.middle) }, "Bild läuft")
@@ -107,7 +107,7 @@ final class AppTest: XCTestCase {
         tap("Senderliste")
         pause(1)
         shot("senderliste")
-        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '3  '")).firstMatch.tap()
+        tap("3  ", starts: true)
         check(until(6) { self.title(3) }, "anderer Sender aus der Liste")
         check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
         app.swipeUp()
@@ -157,7 +157,7 @@ final class AppTest: XCTestCase {
         let poster = app.buttons.matching(film).firstMatch
         check(poster.waitForExistence(timeout: 30), "Filme da")
         shot("filme")
-        poster.tap()
+        if !tap(poster, "erster Film") { return }
         check(until(25) { self.picture(self.middle) }, "Film: Bild ist zu sehen")
         controls()
         shot("film")
@@ -181,15 +181,16 @@ final class AppTest: XCTestCase {
         if !pad { tap("Alle", starts: true); pause(1.5) }
         check(element("Weiterschauen").waitForExistence(timeout: 4), "„Weiterschauen“ ist da")
         shot("weiterschauen")
-        element("Weiterschauen").tap()
-        pause(1.5)
+        if !tap("Weiterschauen", starts: true) { return }
+        pause(1)
         let again = app.buttons.matching(film).firstMatch
+        if !again.waitForExistence(timeout: 3) { bad("unter „Weiterschauen“ steht nichts"); return }
         again.press(forDuration: 1.2)
         pause(1.5)
         shot("film-menue")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
         pause(1)
-        again.tap()
+        tap(again, "angefangener Film")
         check(element("Weiter ab").waitForExistence(timeout: 12), "Hinweis „Weiter ab …“")
         check(until(20) { self.picture(self.middle) }, "Bild ist zu sehen")
         controls()
@@ -207,7 +208,7 @@ final class AppTest: XCTestCase {
         let poster = app.buttons.matching(film).firstMatch
         check(poster.waitForExistence(timeout: 30), "Serien da")
         shot("serien")
-        poster.tap()
+        if !tap(poster, "erste Serie") { return }
         pause(4)
         shot("folgen")
         // Dialoge von Compose meldet XCTest nicht immer: sonst über die Position (Bildschirmmitte)
@@ -227,7 +228,7 @@ final class AppTest: XCTestCase {
         shot("nach-der-letzten")
         start("series")
         pause(3)
-        poster.tap()
+        tap(poster, "erste Serie")
         pause(3)
         shot("folgen-gesehen")
     }
@@ -273,10 +274,15 @@ final class AppTest: XCTestCase {
     private func element(_ text: String, contains: Bool = false) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: contains ? "label CONTAINS %@" : "label BEGINSWITH %@", text)).firstMatch
     }
-    private func tap(_ label: String, starts: Bool = false) {
-        let e = starts ? element(label) : app.buttons[label]
-        if e.waitForExistence(timeout: 3) { e.tap() } else { bad("nicht gefunden: \(label)") }
+    @discardableResult
+    private func tap(_ label: String, starts: Bool = false) -> Bool { tap(starts ? element(label) : app.buttons[label], label) }
+    /// Fehlt das Element, steht das im Protokoll und der Test geht weiter (XCTest bräche sonst ganz ab)
+    @discardableResult
+    private func tap(_ e: XCUIElement, _ name: String) -> Bool {
+        let there = e.waitForExistence(timeout: 3)
+        if there { e.tap() } else { bad("nicht gefunden: \(name)") }
         pause(0.6)
+        return there
     }
     /// Steuerung des Players einblenden (verschwindet nach 4,5 s von selbst).
     private func controls() {

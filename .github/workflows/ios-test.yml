@@ -25,7 +25,9 @@ jobs:
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
             -t 300 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -b:a 96k -f mpegts bild/stream.ts
           ffmpeg -loglevel error -i bild/stream.ts -c copy -f hls -hls_time 4 -hls_list_size 0 -hls_segment_filename 'bild/seg%03d.ts' bild/liste.m3u8
-          ls -l bild | head -4; ls bild | wc -l
+          ffmpeg -loglevel error -i bild/stream.ts -c copy bild/film.mkv
+          ffmpeg -loglevel error -i bild/stream.ts -c copy -bsf:a aac_adtstoasc -movflags +faststart bild/film.mp4
+          ls -l bild | head -6; ls bild | wc -l
       - uses: actions/upload-artifact@v4
         with: { name: testbild, path: bild, retention-days: 1 }
 
@@ -49,7 +51,7 @@ jobs:
       - name: Nachgemachter Anbieter und Testserver
         run: |
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q -r server/requirements.txt
-          HLS_DIR="$PWD/bild" STREAM_FILE="$PWD/bild/stream.ts" STREAM_SECONDS=300 REALTIME=1 nohup python3 scripts/fake-xtream.py 8080 40 300 40 > anbieter.txt 2>&1 &
+          HLS_DIR="$PWD/bild" FILM_DIR="$PWD/bild" STREAM_FILE="$PWD/bild/stream.ts" STREAM_SECONDS=300 REALTIME=1 nohup python3 scripts/fake-xtream.py 8080 40 300 40 > anbieter.txt 2>&1 &
           for i in $(seq 1 30); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
           nohup "$RUNNER_TEMP/py/bin/python" scripts/test-server.py 8787 http://127.0.0.1:8080 > server.txt 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8787/api/v1/health && break; sleep 2; done; tail -3 server.txt

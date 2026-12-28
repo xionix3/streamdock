@@ -12,6 +12,7 @@ Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?a
 /control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1).
 STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
 HLS_DIR=<Ordner mit seg*.ts zu je 4 s>: Live-Sender auch als HLS (…/123.m3u8), wie ihn das iPhone bevorzugt.
+FILM_DIR=<Ordner mit film.mkv und film.mp4>: Filme als richtige Filmdateien statt als MPEG-TS (VLC kennt sonst die Länge nicht).
 Jede Serie hat drei kurze Folgen (EPISODE_SECONDS, sonst 15 s – nur wenn STREAM_SECONDS bekannt ist, sonst volle Länge).
 """
 import glob
@@ -31,6 +32,7 @@ SECONDS = float(os.environ.get("STREAM_SECONDS") or 0)
 REALTIME = os.environ.get("REALTIME") == "1"
 EPISODE = float(os.environ.get("EPISODE_SECONDS") or 15)
 SEGMENTS = sorted(glob.glob(os.path.join(os.environ["HLS_DIR"], "seg*.ts"))) if os.environ.get("HLS_DIR") else []
+FILMS = {e: f for e in ("mkv", "mp4") for f in [os.path.join(os.environ.get("FILM_DIR") or "", "film." + e)] if os.environ.get("FILM_DIR") and os.path.exists(f)}
 T0 = time.time() - 40
 rnd = random.Random(7)
 WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
@@ -230,20 +232,25 @@ class H(BaseHTTPRequestHandler):
         file, is_live, start = STREAM, self.path.startswith("/live/"), 0
         if is_live:
             file, NEXT = NEXT or ALL or STREAM, None
+        ending = self.path.rsplit(".", 1)[-1]
+        if self.path.startswith("/movie/"):
+            file = FILMS.get(ending, file)
         size = os.path.getsize(file)
         if self.path.startswith("/series/") and SECONDS:
             size = int(size * min(1, EPISODE / SECONDS)) // 188 * 188
         if is_live:                                  # hat wie beim echten Anbieter keine Länge (sonst sucht der Player das Ende)
             self.send_response(200)
         else:                                        # Film: Spulen über „Range“
-            r = (self.headers.get("Range") or "").replace("bytes=", "").split("-")[0]
-            start = min(int(r), size) if r.isdigit() else 0
+            r, _, to = (self.headers.get("Range") or "").replace("bytes=", "").partition("-")
+            start, whole = min(int(r), size) if r.isdigit() else 0, size
+            if r.isdigit() and to.isdigit():
+                size = min(size, int(to) + 1)
             self.send_response(206 if r.isdigit() else 200)
             self.send_header("Accept-Ranges", "bytes")
             self.send_header("Content-Length", str(size - start))
             if r.isdigit():
-                self.send_header("Content-Range", "bytes %d-%d/%d" % (start, size - 1, size))
-        self.send_header("Content-Type", "video/mp2t")
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (start, size - 1, whole))
+        self.send_header("Content-Type", {"film.mkv": "video/x-matroska", "film.mp4": "video/mp4"}.get(os.path.basename(file), "video/mp2t"))
         self.end_headers()
         print("STREAM" if not start else "STREAM-AB-%d%%" % (100 * start // size), self.path.rsplit("/", 1)[-1], os.path.basename(file), flush=True)
         me, cut, t0, sent = object(), CUT, time.time(), 0

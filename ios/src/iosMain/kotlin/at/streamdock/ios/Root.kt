@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -146,6 +147,9 @@ internal fun IosRoot(vm: AppViewModel) {
         val wide = maxWidth >= 700.dp
         val low = maxHeight < 500.dp
         CompositionLocalProvider(LocalWide provides wide) {
+            // Unter dem großen Player ist die App nicht zu sehen – dann soll VoiceOver sie auch nicht vorlesen
+            val covered = IosPlayer.session != null && !IosPlayer.mini
+            Box(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
             if (s.playlists.isEmpty() && s.account == null) {
                 WelcomeScreen(s, vm)
             } else {
@@ -243,6 +247,7 @@ internal fun IosRoot(vm: AppViewModel) {
                         }
                     }
                 }
+            }
             }
 
             s.crashReport?.let { report -> CrashDialog(report, s.crashSent) { vm.dismissCrash() } }
