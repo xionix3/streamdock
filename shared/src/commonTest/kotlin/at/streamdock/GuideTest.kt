@@ -48,6 +48,7 @@ class GuideTest {
     fun erinnerung() {
         val r = Reminder("q|1@1", "Tatort", "ORF 1", "q", "1", start = Guide.evening(1), end = Guide.evening(1) + 5400)
         assertEquals("Morgen 20:15 · ORF 1", r.label)
+        assertEquals("20:15 · ORF 1", r.short)
         val noon = localMillis(2026, 12, 28, 12, 0) / 1000
         assertEquals("Gleich: Tatort", r.copy(start = noon).headline(noon - 60))
         assertEquals("Läuft schon: Tatort", r.copy(start = noon).headline(noon + 300))

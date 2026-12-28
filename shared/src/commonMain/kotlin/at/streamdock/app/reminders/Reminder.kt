@@ -22,8 +22,11 @@ data class Reminder(
     fun toJson(): JSONObject = JSONObject().put("id", id).put("title", title).put("channel", channel)
         .put("source", source).put("streamId", streamId).put("start", start).put("end", end).put("switch", switch)
 
-    /** „20:15 · ORF 1“, an anderen Tagen „Morgen 20:15 · ORF 1“ */
-    val label: String get() = (Guide.dayLabel(start).takeIf { it != "Heute" }?.let { "$it " } ?: "") + hhmm(start * 1000) + " · " + channel
+    /** „20:15 · ORF 1“ – für Hinweise, die erst kurz vor der Sendung erscheinen, ihren Text aber schon vorher bekommen */
+    val short: String get() = hhmm(start * 1000) + " · " + channel
+
+    /** „20:15 · ORF 1“, an anderen Tagen „Morgen 20:15 · ORF 1“ (von heute aus gesehen) */
+    val label: String get() = (Guide.dayLabel(start).takeIf { it != "Heute" }?.let { "$it " } ?: "") + short
 
     /** „Gleich: Tatort“ – bzw. „Läuft schon: …“, wenn die App erst danach geöffnet wurde */
     fun headline(now: Long = currentTimeMillis() / 1000): String = (if (now < start + 60) "Gleich: " else "Läuft schon: ") + title

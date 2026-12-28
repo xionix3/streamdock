@@ -27,7 +27,7 @@ internal object IosNotifications {
         if (inSeconds <= 0) return
         val content = UNMutableNotificationContent()
         content.setTitle("Gleich: ${r.title}")
-        content.setBody(r.label)
+        content.setBody(r.short)
         content.setSound(UNNotificationSound.defaultSound)
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(inSeconds.toDouble(), repeats = false)
         center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(r.id, content, trigger), null)
