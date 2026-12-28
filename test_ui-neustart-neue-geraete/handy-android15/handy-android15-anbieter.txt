@@ -37,7 +37,6 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
-GET get_short_epg 19
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100001.ts
@@ -51,6 +50,8 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 STREAM 100001.ts stream.ts
+STREAM 100001.ts stream.ts
+STREAM-ZU 100001.ts
 GET get_short_epg 19
 STREAM-ZU 100001.ts
 GET get_short_epg 19
