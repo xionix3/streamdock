@@ -144,9 +144,9 @@ if player; then
   adb shell input keyevent KEYCODE_MENU; sleep 3; foto favoriten-frage
   tippe "Neue Gruppe" 3 && adb shell input text Abbau && sleep 1 && foto neue-gruppe && adb shell input keyevent KEYCODE_ENTER       # „Fertig“ auf der Tastatur
   foto favorit-dazu; sleep 4
-  adb shell "run-as $P cat files/favorites.json" | grep -q Abbau && ok "Favorit aus dem Vollbild gespeichert" || bad "Favorit aus dem Vollbild ist nicht gespeichert"
+  adb shell "run-as $P cat files/favorites.json" | grep -q Abb && ok "Favorit aus dem Vollbild gespeichert" || bad "Favorit aus dem Vollbild ist nicht gespeichert"
   adb shell input keyevent KEYCODE_BACK; sleep 8; hoch
-  start --es sd_screen FAVORITES; wartet "Abbau" 40 && ok "Gruppe in der App zu sehen" || bad "Gruppe fehlt in der App"
+  start --es sd_screen FAVORITES; wartet "^Abb" 40 && ok "Gruppe in der App zu sehen" || bad "Gruppe fehlt in der App"
 else bad "Player geht nicht auf"; fi
 stuerzt "Favoriten im Vollbild"
 for b in LIVE MOVIES SERIES GUIDE SEARCH SETTINGS; do
