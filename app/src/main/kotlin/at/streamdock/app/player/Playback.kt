@@ -135,8 +135,9 @@ object Playback {
     private fun checkSleep() {
         when (sleep.check(playing = true)) {
             SleepTimer.Event.SOON -> onMessage?.invoke("${current()?.title.orEmpty()}\n${SleepTimer.SOON_TEXT}", 10_000)
-            // Das Vollbild schließt sich selbst und beendet dabei alles, sonst läuft nur das kleine Bild oder der Ton
-            SleepTimer.Event.OVER -> onFinished.let { if (it != null) it() else stop(app) }
+            // Gleich still sein und die Verbindung freigeben. Das Vollbild schließt sich selbst und beendet dabei alles – ist der
+            // Bildschirm gesperrt, lässt sich Android damit manchmal Zeit. Sonst läuft nur das kleine Bild in der App
+            SleepTimer.Event.OVER -> { leave(); onFinished.let { if (it != null) it() else stop(app) } }
             SleepTimer.Event.NONE -> Unit
         }
     }

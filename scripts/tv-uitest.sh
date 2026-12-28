@@ -447,6 +447,12 @@ adb shell input keyevent KEYCODE_1 KEYCODE_1; shot 21-nummer-fehlt; sleep 5; w="
 say "3: $z3, ▼: $z4 · 10: $z10, ▼: $z1 · 4: $w4 · 1 OK: $w1 · 11: $w · vorne $(top) · Ton $(sound)"
 [ "$z3" != "$z4" ] && [ "$z10" != "$z1" ] && [ "$w4" = "$z4" ] && [ "$w1" = "$z1" ] && [ "$w" = "$w1" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] \
   && ok "Zifferntasten schalten zur Nummer in der Liste" || bad "Zifferntasten"
+if [ $TV = 1 ]; then                                   # etwas länger auf OK als gewöhnlich: Der Knopf muss trotzdem reagieren
+  sleep 6; adb shell "input keyevent KEYCODE_DPAD_CENTER; sleep 1.5; input keyevent KEYCODE_DPAD_CENTER; sleep 1; input keyevent --longpress KEYCODE_DPAD_CENTER"
+  sleep 2; s="$(sound)"; shot 21-langes-ok; key KEYCODE_MEDIA_PLAY; sleep 6; t="$(sound)"
+  say "OK, OK, langes OK: Ton $s · danach ▶: Ton $t"
+  [ "$s" = 0 ] && [ "$t" -ge 1 ] && ok "etwas längeres OK auf Pause hält an" || bad "etwas längeres OK auf Pause tut nichts"
+fi
 
 say "== 17d. Einschlaf-Timer"
 sicher() { local i f; for i in 1 2 3 4 5; do f="$("$@")"; [ -n "$f" ] && break; sleep 2; done; echo "$f"; }     # Oberfläche gerade nicht lesbar: noch einmal
@@ -494,6 +500,13 @@ start --es sd_screen LIVE --ei sd_sleep 45; t0=$(date +%s); sleep 3; enter_list 
 v="$(top)"; s="$(sound)"; while [ $(($(date +%s) - t0)) -lt 55 ]; do sleep 1; done; shot 21-klein-schluss
 say "klein, vorher: vorne $v, Ton $s · danach: vorne $(top), Ton $(sound)"
 [ "$v" = ".MainActivity" ] && [ "$s" -ge 1 ] && [ "$(sound)" -eq 0 ] && ! tree has "$BAR" && ok "Zeit um: auch das kleine Bild ist aus" || bad "Einschlaf-Timer beendet das kleine Bild nicht"
+if [ $TV = 0 ]; then                                   # Handy gesperrt: Der Ton läuft weiter, mit dem Timer ist aber Schluss
+  start --es sd_screen LIVE --ei sd_sleep 55; t0=$(date +%s); sleep 3; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; key KEYCODE_SLEEP; sleep 3
+  s="$(sound)"; while [ $(($(date +%s) - t0)) -lt 62 ]; do sleep 1; done; t="$(sound)"; o="$(offen)"
+  key KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 4; shot 21-gesperrt-schluss
+  say "gesperrt, vorher: Ton $s · danach: Ton $t, offene Verbindungen $o · entsperrt: vorne $(top)"
+  [ "$s" -ge 1 ] && [ "$t" -eq 0 ] && [ "$o" = 0 ] && ok "Zeit um bei gesperrtem Handy: Ton aus, Verbindung frei" || bad "Einschlaf-Timer beendet den Ton bei gesperrtem Handy nicht"
+fi
 
 say "== 18. Film: später dort weiter"
 plakat() {                                             # erstes Plakat der Seite öffnen („AT - Titel“)

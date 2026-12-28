@@ -524,9 +524,10 @@ class PlayerActivity : ComponentActivity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_UP && event.keyCode == taken) { taken = 0; return true }
-        if (!handleKey(event)) return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN) taken = event.keyCode
-        return true
+        val done = handleKey(event)
+        // Das erste Drücken zählt: Hat es ein Knopf im Bild bekommen, bekommt er auch das Loslassen (sonst täte er bei etwas längerem OK nichts)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) taken = if (done) event.keyCode else 0
+        return done || super.dispatchKeyEvent(event)
     }
 
     /** true = erledigt, sonst geht die Taste an die Steuerung im Bild bzw. an Android. */
