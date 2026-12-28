@@ -84,6 +84,18 @@ jobs:
             xcrun simctl spawn "$U" defaults write -g AppleLanguages -array de-AT de
             xcrun simctl spawn "$U" defaults write -g AppleLocale de_AT
             xcrun simctl spawn "$U" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
+            # Wächter für AffeTest: Steht ein Schritt 90 s, festhalten, was die App gerade tut; nach 6 Minuten abbrechen
+            ( sleep 60; while pgrep -q xcodebuild; do
+                a=$(( $(date +%s) - $(stat -f %m "out/$name/schritt.txt" 2>/dev/null || date +%s) ))
+                if [ $a -gt 90 ] && [ ! -f "out/$name/haengt.txt" ]; then
+                  echo "FEHLER steht seit $a s still: $(tail -n 1 "out/$name/schritt.txt")" >> "out/$name/log.txt"
+                  xcrun simctl io "$U" screenshot "out/$name/haengt.png" >/dev/null 2>&1 || true
+                  P="$(pgrep -x StreamDock | head -1)"; [ -n "$P" ] && sample "$P" 3 -file "out/$name/haengt.txt" >/dev/null 2>&1
+                  tail -n 80 "$RUNNER_TEMP/test-$name.log" > "out/$name/haengt-test.txt"
+                fi
+                [ $a -gt 360 ] && pkill xcodebuild
+                sleep 10
+              done ) &
             TEST_RUNNER_OUT="$PWD/out/$name" xcodebuild test-without-building -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
               -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -only-testing:StreamDockUITests/${{ contains(github.ref_name, 'affe') && 'AffeTest' || 'AppTest' }} \
               > "$RUNNER_TEMP/test-$name.log" 2>&1 || fehler=1

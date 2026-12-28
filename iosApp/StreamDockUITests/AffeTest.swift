@@ -90,7 +90,11 @@ final class AffeTest: XCTestCase {
         app.launch()
         Thread.sleep(forTimeInterval: 6)
     }
-    private func note(_ s: String) { last.append(s); if last.count > 25 { last.removeFirst() } }
+    /// Den Schritt vorher aufschreiben: Bleibt er hängen, hält der Wächter im Workflow fest, wo die App gerade steht.
+    private func note(_ s: String) {
+        last.append(s); if last.count > 25 { last.removeFirst() }
+        try? last.joined(separator: "\n").write(toFile: out + "/schritt.txt", atomically: false, encoding: .utf8)
+    }
     private func say(_ s: String) {
         print("APPTEST: \(s)")
         if let h = FileHandle(forWritingAtPath: out + "/log.txt") { h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); h.closeFile() }
