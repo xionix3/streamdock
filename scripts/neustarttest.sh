@@ -141,7 +141,7 @@ tippe "^[A-Z][A-Z]: " 8
 if player; then
   say "   Fenster der App: $(adb shell dumpsys activity activities 2>/dev/null | grep -oE "Hist +#[0-9]+: ActivityRecord\{[^}]*$P/[^ ]+" | grep -oE "[A-Za-z]+Activity" | tr '\n' ' ')"
   adb shell input keyevent KEYCODE_MENU; sleep 3; foto favoriten-frage
-  tippe "Neue Gruppe" 3 && adb shell input text Abbau && sleep 1 && { tippe "^Hinzufügen$|^HINZUFÜGEN$" 2 || { adb shell input keyevent KEYCODE_ENTER; sleep 1; tippe "(?i)^hinzufügen$" 2; }; }
+  tippe "Neue Gruppe" 3 && adb shell input text Abbau && sleep 1 && foto neue-gruppe && adb shell input keyevent KEYCODE_ENTER       # „Fertig“ auf der Tastatur
   foto favorit-dazu; sleep 4
   adb shell "run-as $P cat files/favorites.json" | grep -q Abbau && ok "Favorit aus dem Vollbild gespeichert" || bad "Favorit aus dem Vollbild ist nicht gespeichert"
   adb shell input keyevent KEYCODE_BACK; sleep 8; hoch

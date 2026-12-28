@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewParent
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -318,14 +319,24 @@ class PlayerActivity : ComponentActivity() {
             .setItems(labels) { _, which ->
                 if (which < groups.size) showInfo(actions.addToFavorites(item, groups[which]))
                 else {
-                    val input = EditText(this).apply { hint = "Name der Gruppe"; setSingleLine(true) }
-                    AlertDialog.Builder(this).setTitle("Neue Gruppe").setView(input)
-                        .setPositiveButton("Hinzufügen") { _, _ ->
-                            val name = input.text.toString().trim()
-                            if (name.isNotEmpty()) showInfo(actions.addToFavorites(item, name))
-                        }
+                    val input = EditText(this).apply {
+                        hint = "Name der Gruppe"
+                        setSingleLine(true)
+                        // Handy quer: sonst deckt die Tastatur alles mit einem weißen Eingabefeld samt Knopf „Weiter“ zu
+                        imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                    }
+                    val add = {
+                        val name = input.text.toString().trim()
+                        if (name.isNotEmpty()) showInfo(actions.addToFavorites(item, name))
+                    }
+                    val d = AlertDialog.Builder(this).setTitle("Neue Gruppe").setView(input)
+                        .setPositiveButton("Hinzufügen") { _, _ -> add() }
                         .setNegativeButton("Abbrechen", null)
                         .show()
+                    // „Fertig“ bzw. Enter auf der Tastatur legt die Gruppe gleich an
+                    input.setOnEditorActionListener { _, action, event ->
+                        (action == EditorInfo.IME_ACTION_DONE || event?.action == KeyEvent.ACTION_DOWN).also { if (it) { add(); d.dismiss() } }
+                    }
                 }
             }
             .setNegativeButton("Abbrechen", null)
