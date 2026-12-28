@@ -6,6 +6,7 @@ import at.streamdock.app.sys.utf8Chars
 import at.streamdock.core.Channel
 import at.streamdock.core.Interner
 import at.streamdock.core.MediaKind
+import at.streamdock.json.JSONException
 import at.streamdock.json.JsonReader
 import at.streamdock.json.JsonToken
 import okio.ByteString.Companion.decodeBase64
@@ -22,7 +23,6 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
      * alle Einträge zweimal im Speicher (alte Liste + frisch gelesene) – auf TV-Sticks mit 384 MB fast an der Grenze.
      */
     var reuse: (Channel) -> Channel = { it }
-
 
     val base: String = normalizeBase(cfg.server)
 
@@ -46,7 +46,9 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             } else r.skipValue()
         }
         r.endObject()
-        if (auth != "1") throw IOException("Anmeldung fehlgeschlagen – Benutzername/Passwort prüfen")
+        // Üblich ist 1, manche Panels schreiben true oder lassen es weg und nennen nur den Zustand des Zugangs
+        val ok = auth == "1" || auth.equals("true", ignoreCase = true) || auth == null && !acc.status.isNullOrBlank()
+        if (!ok) throw IOException("Anmeldung fehlgeschlagen – Benutzername/Passwort prüfen")
         acc
     }
 
@@ -62,49 +64,55 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     fun liveStreams(cats: Map<String, String>): List<Channel> = get(api("get_live_streams")) { r ->
         val out = ArrayList<Channel>()
+        val list = r.peek() == JsonToken.BEGIN_ARRAY
         val strings = Interner()
         r.forEachObject(setOf("num", "name", "stream_id", "stream_icon", "epg_channel_id", "category_id")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += reuse(Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.LIVE, source = cfg.id,
+                streamId = id, name = nameOf(m), kind = MediaKind.LIVE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 epgId = m["epg_channel_id"]?.takeIf { it.isNotBlank() },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 number = m["num"]?.toIntOrNull(),
             ))
         }
+        if (out.isEmpty() && !list) throw IOException(NONSENSE)
         out
     }
 
     fun vodStreams(cats: Map<String, String>): List<Channel> = get(api("get_vod_streams")) { r ->
         val out = ArrayList<Channel>()
+        val list = r.peek() == JsonToken.BEGIN_ARRAY
         val strings = Interner()
         r.forEachObject(setOf("name", "stream_id", "stream_icon", "category_id", "container_extension")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += reuse(Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.MOVIE, source = cfg.id,
+                streamId = id, name = nameOf(m), kind = MediaKind.MOVIE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 extension = strings.ofOrNull(m["container_extension"]?.takeIf { it.isNotBlank() }),
             ))
         }
+        if (out.isEmpty() && !list) throw IOException(NONSENSE)
         out
     }
 
     fun series(cats: Map<String, String>): List<Channel> = get(api("get_series")) { r ->
         val out = ArrayList<Channel>()
+        val list = r.peek() == JsonToken.BEGIN_ARRAY
         val strings = Interner()
         r.forEachObject(setOf("name", "series_id", "cover", "category_id")) { m ->
             val id = m["series_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += reuse(Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.SERIES, source = cfg.id,
+                streamId = id, name = nameOf(m), kind = MediaKind.SERIES, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["cover"]?.takeIf { it.isNotBlank() },
             ))
         }
+        if (out.isEmpty() && !list) throw IOException(NONSENSE)
         out
     }
 
@@ -172,7 +180,8 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             }
         }
         r.endObject()
-        out.sortedBy { it.start }
+        // Zweimal eingelesenes Programm: Gleiche Einträge brächten die Programmliste zum Absturz (gleicher Schlüssel)
+        out.sortedBy { it.start }.distinctBy { it.start to it.title }
     }
 
     fun liveUrl(id: String, format: String) = "$base/live/${cfg.username}/${cfg.password}/$id.$format"
@@ -191,11 +200,17 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
     private fun <T> get(url: String, block: (JsonReader) -> T): T {
         return http.execute("GET", url).use { resp ->
             if (!resp.isSuccessful) throw IOException("Server antwortet mit HTTP ${resp.code}")
-            JsonReader(utf8Chars(resp.body)).use { r -> block(r) }
+            try {
+                JsonReader(utf8Chars(resp.body)).use { r -> block(r) }
+            } catch (e: JSONException) {
+                throw IOException("$NONSENSE (${e.message})")        // Hinweisseite, abgebrochene Übertragung … – kein Fehler der App
+            }
         }
     }
 
     companion object {
+        private const val NONSENSE = "Unerwartete Antwort vom Anbieter – bitte später nochmal versuchen"
+
         /** "server.tv:8080/" -> "http://server.tv:8080" (ohne player_api.php / get.php). */
         fun normalizeBase(raw: String): String {
             var s = raw.trim()
@@ -227,6 +242,9 @@ private fun JsonReader.readObject(keys: Set<String>): Map<String, String?> {
     endObject()
     return m
 }
+
+/** Name eines Eintrags; Überlanges (kaputte Daten) gekürzt, sonst dauerte das Aufbereiten der Namen Sekunden. */
+private fun nameOf(m: Map<String, String?>): String = m["name"].orEmpty().trim().take(300)
 
 /** Liest ein Array von Objekten – oder ein Objekt {"0":{…},"1":{…}}, wie es manche Panels liefern. */
 private fun JsonReader.forEachObject(keys: Set<String>, f: (Map<String, String?>) -> Unit) {

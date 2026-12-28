@@ -113,6 +113,8 @@ class JsonReader(private val input: CharInput) : AutoCloseable {
                 stack[top] = NONEMPTY_ARRAY
                 val c = nextNonWhitespace()
                 if (c == ']'.code) return JsonToken.END_ARRAY
+                // Übertragung genau hier abgerissen: Ein Schritt zurück läse die Klammer wieder und wieder, bis der Speicher voll ist
+                if (c == -1) throw syntax("Unerwartetes Ende")
                 pos--
             }
             NONEMPTY_ARRAY -> {

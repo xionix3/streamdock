@@ -59,11 +59,7 @@ class Recents(private val file: Path, private val scope: CoroutineScope = Corout
             lock.withLock {
                 val items = JSONArray()
                 _all.value.forEach { items.put(JSONObject().put("s", it.source).put("i", it.id)) }
-                val tmp = file.parent!! / (file.name + ".tmp")
-                runCatching {
-                    fileSystem.write(tmp) { writeUtf8(JSONObject().put("v", 1).put("items", items).toString()) }
-                    fileSystem.atomicMove(tmp, file)
-                }
+                runCatching { SafeFile.write(file) { writeUtf8(JSONObject().put("v", 1).put("items", items).toString()) } }
             }
         }
     }

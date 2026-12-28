@@ -41,6 +41,9 @@ class Catalog private constructor(val items: List<IndexedChannel>, @Suppress("UN
         fun fromIndexed(items: List<IndexedChannel>) = Catalog(items, Unit)
     }
 
+    /** Kennzeichen dieses Stands der Senderliste (ohne ihn festzuhalten – eine alte Liste soll aus dem Speicher dürfen). */
+    val token: Long = kotlin.random.Random.nextLong()
+
     private val kinds = MediaKind.values()
     private val byCategory = HashMap<String?, MutableList<IndexedChannel>>()
 

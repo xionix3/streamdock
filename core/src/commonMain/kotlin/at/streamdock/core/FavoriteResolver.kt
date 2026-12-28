@@ -14,8 +14,15 @@ object FavoriteResolver {
     const val FUZZY_MIN_CATEGORY = 0.90
     const val FUZZY_MIN_GLOBAL = 0.93
 
-    fun resolveAll(favorites: List<Favorite>, catalog: Catalog): List<Resolution> =
-        favorites.map { resolve(it, catalog) }
+    /**
+     * [known]: Ergebnisse von vorhin für dieselbe Senderliste – dann nur neue und geänderte Favoriten zuordnen. Wer beim Anbieter
+     * fehlt, wird mit allen Sendern verglichen; bei jeder Änderung an den Favoriten wieder kostete das am TV-Stick Sekunden.
+     */
+    fun resolveAll(favorites: List<Favorite>, catalog: Catalog, known: Map<String, Resolution> = emptyMap()): List<Resolution> =
+        favorites.map { f -> known[f.id]?.takeIf { target(it.favorite) == target(f) }?.copy(favorite = f) ?: resolve(f, catalog) }
+
+    /** Was für die Zuordnung zählt (nicht: Kennung, Platz, Gruppe). */
+    private fun target(f: Favorite) = f.copy(id = "", position = 0, group = "", presetId = null)
 
     /** Platz des Favoriten; ältere Favoriten (vor neuen Platz-Mustern angelegt) aus dem gemerkten Namen. */
     fun slotOf(f: Favorite): String? = f.slotKey ?: NameNormalizer.detectSlot(f.label).first
@@ -68,9 +75,9 @@ object FavoriteResolver {
         }
 
         // 6) Ähnlicher Name: erst in derselben Kategorie, dann überall (strengere Schwelle)
-        bestFuzzy(anchor, cat.inCategory(f.categoryKey).filter { it.channel.kind == f.kind }, FUZZY_MIN_CATEGORY)
+        bestFuzzy(anchor, cat.inCategory(f.categoryKey), f.kind, FUZZY_MIN_CATEGORY)
             ?.let { return Resolution(f, it.first, MatchMethod.FUZZY, it.second) }
-        bestFuzzy(anchor, cat.items.filter { it.channel.kind == f.kind }, FUZZY_MIN_GLOBAL)
+        bestFuzzy(anchor, cat.items, f.kind, FUZZY_MIN_GLOBAL)
             ?.let { return Resolution(f, it.first, MatchMethod.FUZZY, it.second) }
 
         return Resolution(f, null, MatchMethod.NONE, 0.0)
@@ -94,19 +101,30 @@ object FavoriteResolver {
         return NormalizedName(f.label, f.anchorKey, tokens, emptyList(), f.quality, f.slotKey, null)
     }
 
-    private fun bestFuzzy(anchor: NormalizedName, pool: List<IndexedChannel>, min: Double): Pair<IndexedChannel, Double>? {
+    /**
+     * Läuft für jeden Favoriten, den es beim Anbieter nicht mehr gibt, über alle Sender – deshalb erst mit billigen Vergleichen
+     * aussieben (ohne neue Texte anzulegen), was ohnehin nicht passt. Nach einem Anbieterwechsel sind das Millionen Vergleiche.
+     */
+    private fun bestFuzzy(anchor: NormalizedName, pool: List<IndexedChannel>, kind: MediaKind, min: Double): Pair<IndexedChannel, Double>? {
         var best: IndexedChannel? = null
         var bestScore = 0.0
-        val first = anchor.tokens.firstOrNull()
+        val numbers = Similarity.numbers(anchor.tokens)
         for (c in pool) {
-            // Grobfilter: mindestens ein gemeinsames Token-Präfix, sonst gar nicht erst rechnen
-            if (first != null && c.norm.tokens.none { it.take(3) == first.take(3) } &&
-                anchor.tokens.none { t -> c.norm.tokens.any { it.take(3) == t.take(3) } }
-            ) continue
+            if (c.channel.kind != kind) continue
+            val tokens = c.norm.tokens
+            // Mindestens ein gemeinsamer Wortanfang und dieselben Zahlen (sonst ist die Ähnlichkeit 0)
+            if (anchor.tokens.isNotEmpty() && anchor.tokens.none { t -> tokens.any { sameStart(it, t) } }) continue
+            if (!Similarity.sameNumbers(numbers, tokens)) continue
             val s = Similarity.score(anchor, c.norm)
             if (s > bestScore) { bestScore = s; best = c }
         }
         return if (best != null && bestScore >= min) best to bestScore else null
+    }
+
+    /** Gleiche erste drei Zeichen (kürzere Wörter: ganz gleich). */
+    private fun sameStart(a: String, b: String): Boolean {
+        val n = minOf(3, a.length)
+        return n == minOf(3, b.length) && a.regionMatches(0, b, 0, n)
     }
 
     private fun pick(cands: List<IndexedChannel>, f: Favorite): IndexedChannel? =

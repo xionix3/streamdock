@@ -127,7 +127,9 @@ data class UiInfo(val kind: UiKind) {
 val LocalUi = staticCompositionLocalOf { UiInfo(UiKind.PHONE) }
 
 fun isTvDevice(ctx: Context): Boolean {
-    val ui = ctx.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+    // Über die App und nicht über das Fenster fragen: Die ersten Ausgaben von Android 14 geben ein Fenster, das hier fragt, nie wieder
+    // frei (Fehler im System, 3–4 MB je Öffnen des Players)
+    val ui = ctx.applicationContext.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
     return ui?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
         ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
 }

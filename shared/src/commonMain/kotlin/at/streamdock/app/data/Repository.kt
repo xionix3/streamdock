@@ -7,6 +7,8 @@ import at.streamdock.app.sys.fileSystem
 import at.streamdock.core.Channel
 import at.streamdock.core.M3uParser
 import at.streamdock.core.MediaKind
+import okio.BufferedSource
+import okio.ByteString.Companion.encodeUtf8
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
@@ -73,7 +75,9 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
                 account(x.authenticate())
                 val live = if (settings.loadLive) {
                     progress("${p.name}: Live-Sender …")
-                    x.liveStreams(x.categories("get_live_categories"))
+                    x.liveStreams(x.categories("get_live_categories")).also { list ->
+                        if (vanished(p, MediaKind.LIVE, list)) throw IOException("Der Anbieter liefert gerade keine Sender – die bisherigen bleiben")
+                    }
                 } else emptyList()
                 val movies = if (settings.loadMovies) {
                     progress("${p.name}: Filme …")
@@ -89,13 +93,18 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
                 progress("${p.name}: Playlist …")
                 http.execute("GET", p.m3uUrl).use { resp ->
                     if (!resp.isSuccessful) throw IOException("Playlist nicht erreichbar (HTTP ${resp.code})")
-                    M3uParser.parse(generateSequence { resp.body.readUtf8Line() }).map(reuse)
+                    M3uParser.parse(generateSequence { resp.body.readTextLine() }).map(reuse)
                 }
             }
         }
-        if (list.isEmpty()) throw IOException("${p.name}: leere Senderliste")
-        catalogs.save(p.id, list)
-        settings.setLastRefresh(p.id, currentTimeMillis())
+        if (list.isEmpty()) throw IOException("leere Senderliste")
+        try {
+            catalogs.save(p.id, list)
+            settings.setLastRefresh(p.id, currentTimeMillis())
+        } catch (e: IOException) {
+            // Voller Speicher (TV-Sticks haben wenig): Bis zum Beenden ist die neue Liste trotzdem da
+            warn("${p.name}: Senderliste nicht gespeichert, ist am Gerät noch Platz frei? (${e.message ?: "Fehler"})")
+        }
         // Xtream trägt die Quelle schon beim Lesen ein – keine Kopie aller Einträge (Speicher bei großen Listen)
         return if (list.all { it.source == p.id }) list else list.map { it.copy(source = p.id) }
     }
@@ -107,7 +116,7 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
     private inline fun orOld(
         p: PlaylistConfig, kind: MediaKind, what: String, warn: (String) -> Unit, block: () -> List<Channel>,
     ): List<Channel> = try {
-        block()
+        block().also { if (vanished(p, kind, it)) throw IOException("leere Liste vom Anbieter") }
     } catch (e: OutOfMemoryError) {
         throw e
     } catch (e: Throwable) {
@@ -116,11 +125,32 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
         old
     }
 
+    /**
+     * Auf einmal gar nichts mehr, obwohl der Anbieter die letzten Tage etwas geliefert hat: Das ist fast immer eine Störung
+     * dort. Bleibt es dabei, stimmt es wohl (Paket geändert) – dann gilt die leere Liste.
+     */
+    private fun vanished(p: PlaylistConfig, kind: MediaKind, list: List<Channel>): Boolean {
+        val now = currentTimeMillis()
+        if (list.isEmpty()) return now - settings.lastFilled(p.id, kind) < 3 * 86_400_000L
+        settings.setLastFilled(p.id, kind, now)
+        return false
+    }
+
     fun playUrl(p: PlaylistConfig, c: Channel): String? = c.url ?: when (c.kind) {
         MediaKind.LIVE -> xtream(p).liveUrl(c.streamId, settings.liveFormat)
         MediaKind.MOVIE -> xtream(p).movieUrl(c.streamId, c.extension ?: "mp4")
         MediaKind.SERIES -> null
     }
+}
+
+/** Zeile einer Playlist: üblich ist UTF-8, alte Listen sind aber noch in Latin-1 – sonst stünde statt „ö“ ein Fragezeichen da. */
+internal fun BufferedSource.readTextLine(): String? {
+    if (exhausted()) return null
+    val end = indexOf('\n'.code.toByte())
+    val bytes = if (end >= 0) readByteString(end).also { skip(1) } else readByteString()
+    val text = bytes.utf8()
+    return if ('\uFFFD' !in text || bytes.indexOf("\uFFFD".encodeUtf8()) >= 0) text
+    else CharArray(bytes.size) { (bytes[it].toInt() and 0xFF).toChar() }.concatToString()
 }
 
 data class PlayItem(

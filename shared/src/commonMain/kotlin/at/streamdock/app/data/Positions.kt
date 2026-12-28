@@ -119,20 +119,16 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
         scope.launch {
             lock.withLock {
                 val text = export().toString()
-                val tmp = file.parent!! / (file.name + ".tmp")
-                runCatching {
-                    fileSystem.write(tmp) { writeUtf8(text) }
-                    fileSystem.atomicMove(tmp, file)
-                }
+                runCatching { SafeFile.write(file, keep = true) { writeUtf8(text) } }
             }
         }
     }
 
-    private fun load(): Map<String, Entry> = runCatching {
-        val o = JSONObject(fileSystem.read(file) { readUtf8() })
+    private fun load(): Map<String, Entry> {
+        val o = SafeFile.read(file) { JSONObject(it) } ?: return emptyMap()
         gone = goneIn(o)
-        entries(o).associateBy { it.key }
-    }.getOrDefault(emptyMap())
+        return entries(o).associateBy { it.key }
+    }
 
     private fun entries(o: JSONObject?): List<Entry> {
         val a = o?.optJSONArray("items") ?: return emptyList()

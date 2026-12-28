@@ -22,6 +22,7 @@ import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Repository
+import at.streamdock.app.data.SafeFile
 import at.streamdock.app.data.Settings
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.AppViewModel
@@ -40,11 +41,11 @@ import java.awt.GraphicsEnvironment
 import java.awt.KeyboardFocusManager
 import java.io.File
 import java.net.InetAddress
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /** Privater Datenordner: Windows %APPDATA%\StreamDock, Linux ~/.local/share/streamdock. */
 fun appDir(): File {
@@ -66,18 +67,31 @@ fun deviceName(): String {
     return "$os - $host".take(60)
 }
 
-/** Einstellungen als JSON-Datei (atomar geschrieben). */
-class FileKv(private val file: File) : KeyValueStore {
-    private var o: JSONObject = runCatching { JSONObject(file.readText()) }.getOrElse { JSONObject() }
+/**
+ * Einstellungen als JSON-Datei. Änderungen kommen kurz gesammelt im Hintergrund auf die Platte, beim Beenden sofort. Klappt das
+ * nicht (Platte voll), gelten sie trotzdem weiter, bis das Programm endet.
+ */
+class FileKv(file: File) : KeyValueStore {
+    private val path = file.toOkioPath()
+    private var o: JSONObject = SafeFile.read(path) { JSONObject(it) } ?: JSONObject()
+    private val writer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "einstellungen").apply { isDaemon = true } }
+    private val writing = Any()
+    private var waiting = false
+
+    init {
+        Runtime.getRuntime().addShutdownHook(Thread { synchronized(writing) { if (synchronized(this) { waiting }) write() } })
+    }
 
     @Synchronized private fun save() {
-        val tmp = File(file.path + ".tmp")
-        tmp.writeText(o.toString())
-        try {
-            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-        } catch (_: Exception) {
-            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        }
+        if (waiting) return
+        waiting = true
+        writer.schedule({ write() }, 200, TimeUnit.MILLISECONDS)
+    }
+
+    private fun write() = synchronized(writing) {
+        val text = synchronized(this) { waiting = false; o.toString() }
+        runCatching { SafeFile.write(path, keep = true) { writeUtf8(text) } }
+        Unit
     }
 
     @Synchronized override fun getString(key: String, def: String?): String? = if (o.has(key) && !o.isNull(key)) o.optString(key) else def
@@ -109,14 +123,14 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
     override fun clearCrash() { crashFile.delete() }
 
     @Synchronized private fun all(): List<Reminder> = runCatching {
-        val a = JSONArray(reminderFile.readText())
+        val a = SafeFile.read(reminderFile.toOkioPath()) { JSONArray(it) } ?: JSONArray()
         (0 until a.length()).map { Reminder.fromJson(a.getJSONObject(it)) }
     }.getOrDefault(emptyList())
 
     @Synchronized private fun save(list: List<Reminder>) {
         val a = JSONArray()
         list.forEach { a.put(it.toJson()) }
-        reminderFile.writeText(a.toString())
+        runCatching { SafeFile.write(reminderFile.toOkioPath(), keep = true) { writeUtf8(a.toString()) } }
     }
 
     override fun addReminder(r: Reminder) = save(all().filterNot { it.id == r.id } + r)

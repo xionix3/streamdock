@@ -534,6 +534,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     // ================================================================ Favoriten
 
+    /** Für welche Senderliste ([Catalog.token]) die Zuordnungen in [UiState.resolutions] gelten. */
+    private var resolvedFor = 0L
+
     private suspend fun reconcileFavorites(announce: Boolean) = favLock.withLock {
       // Die Zuordnung dauert bei großen Listen Sekunden. Ändern sich währenddessen die Favoriten (z. B. neuer Stand
       // vom Server), wird neu gerechnet statt mit dem alten Stand zu überschreiben – sonst gingen neue Gruppen
@@ -552,7 +555,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 favs = PresetMatcher.apply(favs, PresetMatcher.match(Presets.DACH, catalog, order), dismissed) { newId() }
                 added = favs.size - before
             }
-            val res = FavoriteResolver.resolveAll(favs, catalog)
+            val res = FavoriteResolver.resolveAll(favs, catalog, if (resolvedFor == catalog.token) s.resolutions else emptyMap())
             Triple(res, added, res.map { FavoriteResolver.updated(it) })
         }
         val groups = s.groups.toMutableList()
@@ -571,6 +574,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             else it.copy(favorites = updated, groups = groups, resolutions = res.associateBy { r -> r.favorite.id }, notice = notice)
         }
         if (!applied) continue
+        resolvedFor = catalog.token
         persist(markDirty = added > 0)
         return@withLock
       }
@@ -579,8 +583,13 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     /** Lokal speichern; bei Benutzer-Änderungen zusätzlich zum Sync-Server schieben. */
     private suspend fun persist(markDirty: Boolean) {
         persistLock.withLock {
-            val s = _state.value
-            withContext(ioDispatcher) { repo.saveFavorites(FavoritesData(s.favorites, s.groups, s.smartLists, s.customOrder, s.hiddenGroups, s.adultGroups, s.parentalPin)) }
+            try {
+                val d = currentFavorites()
+                withContext(ioDispatcher) { repo.saveFavorites(d) }
+            } catch (e: okio.IOException) {
+                // Voller Speicher ist kein Programmfehler – aber der Benutzer muss es wissen
+                _state.update { it.copy(error = "Favoriten konnten nicht gespeichert werden – ist am Gerät noch Platz frei? (${e.message ?: "Fehler"})") }
+            }
         }
         if (markDirty && settings.account != null) {
             settings.favoritesDirty = true
@@ -1804,7 +1813,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     /** Programmvorschau für den Dialog (mehr Einträge). */
     suspend fun programme(c: IndexedChannel): List<XtreamClient.EpgEntry> {
         val nowS0 = currentTimeMillis() / 1000
-        _guide.value?.forChannel(c.channel.uid)?.filter { it.end == 0L || it.end > nowS0 }?.takeIf { it.isNotEmpty() }?.let { return it }
+        _guide.value?.forChannel(c.channel.uid)?.filter { it.end == 0L || it.end > nowS0 }?.distinctBy { it.start to it.title }
+            ?.takeIf { it.isNotEmpty() }?.let { return it }
         val p = _state.value.playlist(c.channel.source) ?: return emptyList()
         if (at.streamdock.app.data.Demo.isDemo(p)) return at.streamdock.app.data.Demo.epg(c.channel.streamId, 16)
         if (p.type != PlaylistConfig.Type.XTREAM) return emptyList()
@@ -2130,7 +2140,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val p = _state.value.playlist(item.sourceId) ?: return emptyList()
         val id = item.streamId ?: return emptyList()
         val nowG = currentTimeMillis() / 1000
-        _guide.value?.forChannel("${item.sourceId}|$id")?.filter { it.end == 0L || it.end > nowG }?.takeIf { it.isNotEmpty() }?.let { return it }
+        _guide.value?.forChannel("${item.sourceId}|$id")?.filter { it.end == 0L || it.end > nowG }?.distinctBy { it.start to it.title }
+            ?.takeIf { it.isNotEmpty() }?.let { return it }
         if (!item.live || p.type != PlaylistConfig.Type.XTREAM) return emptyList()
         val nowS = currentTimeMillis() / 1000
         return withContext(ioDispatcher) { runCatching { repo.xtream(p).shortEpg(id, limit) }.getOrDefault(emptyList()) }

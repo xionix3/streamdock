@@ -2,6 +2,7 @@ package at.streamdock.ios
 
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.data.SafeFile
 import at.streamdock.app.data.Settings
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.sys.currentTimeMillis
@@ -48,14 +49,14 @@ internal class IosPlatform(private val dir: String, private val settings: Settin
     override fun clearCrash() { runCatching { fileSystem.delete(crashFile) } }
 
     private fun all(): List<Reminder> = runCatching {
-        val a = JSONArray(fileSystem.read(reminderFile) { readUtf8() })
+        val a = SafeFile.read(reminderFile) { JSONArray(it) } ?: JSONArray()
         (0 until a.length()).map { Reminder.fromJson(a.getJSONObject(it)) }
     }.getOrDefault(emptyList())
 
     private fun save(list: List<Reminder>) {
         val a = JSONArray()
         list.forEach { a.put(it.toJson()) }
-        runCatching { fileSystem.write(reminderFile) { writeUtf8(a.toString()) } }
+        runCatching { SafeFile.write(reminderFile, keep = true) { writeUtf8(a.toString()) } }
     }
 
     override fun addReminder(r: Reminder) {
@@ -71,7 +72,7 @@ internal class IosPlatform(private val dir: String, private val settings: Settin
     override fun upcomingReminders(): List<Reminder> {
         val now = currentTimeMillis() / 1000
         val list = all()
-        val keep = list.filter { it.end > now }
+        val keep = list.filter { it.end > now || it.start > now }        // manche Programme nennen kein Ende
         if (keep.size != list.size) save(keep)
         return keep.sortedBy { it.start }
     }

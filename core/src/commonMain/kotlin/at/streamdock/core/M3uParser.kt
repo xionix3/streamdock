@@ -38,7 +38,7 @@ object M3uParser {
             if (ch == '"') inQuote = !inQuote
             else if (ch == ',' && !inQuote) { comma = i; break }
         }
-        val title = (if (comma >= 0) info.substring(comma + 1) else "").trim()
+        val title = (if (comma >= 0) info.substring(comma + 1) else "").trim().take(300)
         val name = title.ifEmpty { attrs["tvg-name"].orEmpty() }.ifEmpty { "Kanal ${index + 1}" }
         val kind = when {
             url.contains("/movie/") -> MediaKind.MOVIE

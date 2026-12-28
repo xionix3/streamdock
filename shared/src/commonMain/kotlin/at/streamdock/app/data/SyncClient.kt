@@ -246,7 +246,8 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
         http.execute(method, base + path, headers(), body = sendBody, followRedirects = false).use { resp ->
             if (redirects < 3 && moved(resp, path)) return call(method, path, body, redirects + 1)
             val text = resp.text()
-            val json = runCatching { JSONObject(text) }.getOrNull() ?: JSONObject()
+            val parsed = runCatching { JSONObject(text) }.getOrNull()
+            val json = parsed ?: JSONObject()
             if (resp.code == 409) throw Conflict409(json)
             if (!resp.isSuccessful) {
                 val detail = json.opt("detail")
@@ -260,6 +261,8 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
                 }
                 throw HttpError(resp.code, msg)
             }
+            // Hinweisseite eines Hotel-WLANs, eines Proxys …: nicht für einen leeren Stand des Kontos halten
+            if (parsed == null && text.isNotBlank()) throw IOException("Unerwartete Antwort – das ist nicht der StreamDock-Server")
             return json
         }
     }

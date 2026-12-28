@@ -26,8 +26,7 @@ for i in 1 2 3 4 5 6; do tippe ": .*(HD|4K|SD)" && sleep 5 && taste KEYCODE_BACK
 zahl "6x geöffnet, mit Zurück klein weiter"
 for i in 1 2 3 4 5 6; do tippe ": .*(HD|4K|SD)" && sleep 5 && taste KEYCODE_HOME; sleep 3; start; sleep 3; done
 zahl "6x geöffnet, mit Home verlassen, App wieder geholt"
-start --es sd_screen MOVIES; sleep 6
-for i in 1 2 3 4 5 6; do tippe "^[A-Z][A-Z] - " && sleep 5 && taste KEYCODE_BACK; sleep 1; taste KEYCODE_BACK; sleep 2; start; sleep 2; done
+for i in 1 2 3 4 5 6; do start --es sd_screen MOVIES; sleep 4; tippe "^[A-Z][A-Z] - " && sleep 5 && taste KEYCODE_BACK; sleep 2; done
 zahl "6x Film, mit Zurück beendet"
 if [ "${n:-0}" -gt 3 ]; then
   adb shell "am dumpheap $P /data/local/tmp/heap.hprof"; sleep 20
