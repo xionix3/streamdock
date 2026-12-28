@@ -6,6 +6,7 @@ name: Bedienungstest
 # Branch test/ui-rundgang…: stattdessen Bilder von jedem Bereich, Menü und Dialog (scripts/rundgang.sh).
 # Branch test/ui-affe…: zufällige Bedienung, findet Abstürze und Hänger (scripts/affentest.sh).
 # Branch test/ui-leck…: bleiben geschlossene Fenster im Speicher? (scripts/lecktest.sh)
+# Branch test/ui-fertig…: die verkleinerte Fassung, wie sie in die Stores geht (scripts/fertigtest.sh)
 # Ergebnis (Protokolle + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 on:
   workflow_dispatch:
@@ -38,7 +39,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Debug-APK bauen
-        run: ./gradlew :app:assembleDirectDebug --stacktrace
+        run: ./gradlew :app:assembleDirect${{ startsWith(github.ref_name, 'test/ui-fertig') && 'Release' || 'Debug' }} --stacktrace
       - name: Testbild und nachgemachter Anbieter
         run: |
           which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
@@ -68,7 +69,7 @@ jobs:
           ram-size: 2048M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || startsWith(github.ref_name, 'test/ui-affe') && 'affentest.sh' || startsWith(github.ref_name, 'test/ui-leck') && 'lecktest.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
+          script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || startsWith(github.ref_name, 'test/ui-affe') && 'affentest.sh' || startsWith(github.ref_name, 'test/ui-leck') && 'lecktest.sh' || startsWith(github.ref_name, 'test/ui-fertig') && 'fertigtest.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
       - name: Anbieter-Protokoll
         if: always()
         run: cp fake-xtream.log out/${{ matrix.name }}-anbieter.txt 2>/dev/null || true

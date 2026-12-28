@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Die fertige App, wie sie in die Stores geht (verkleinert mit R8), am Emulator: starten, Demo öffnen, Sender abspielen, alle Bereiche,
+# dazu zufällige Bedienung. Fehlt nach dem Verkleinern eine Klasse, stürzt nur diese Fassung ab – die Testfassung nie.
+#   scripts/fertigtest.sh out/handy     → out/handy-log.txt, out/handy-*.png
+set -u
+OUT="$1"
+P=at.streamdock.app
+mkdir -p "$(dirname "$OUT")"; LOG="$OUT-log.txt"; : > "$LOG"
+fehler=0; nr=0
+say() { echo "$*" | tee -a "$LOG"; }
+bad() { say "FEHLER $*"; fehler=1; }
+foto() { nr=$((nr + 1)); adb exec-out screencap -p > "$OUT-$(printf %02d $nr)-$1.png"; }
+tree() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null | python3 scripts/ui_tree.py "$@"; }
+tippe() { local l t r b; read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] || return 1; adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep "${2:-2}"; }
+stuerzt() { adb logcat -d -b crash 2>/dev/null | grep -A20 "Process: $P" | head -30; }
+pruefe() { local c; c="$(stuerzt)"; if [ -n "$c" ]; then bad "$1: Absturz"; echo "$c" | tee -a "$LOG"; foto absturz; adb logcat -b crash -c; return 1; else say "OK     $1"; fi; }
+
+adb install -r app/build/outputs/apk/direct/release/app-direct-release.apk >/dev/null && say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · $(du -k app/build/outputs/apk/direct/release/app-direct-release.apk | cut -f1) kB"
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+adb logcat -b crash -c; sleep 40
+adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 15; foto start; pruefe "startet"
+tippe "Demo|ausprobieren" 12 || bad "kein Knopf für die Demo"
+foto demo; pruefe "Demo"
+for b in "Live-TV" "^Programm$|TV-Programm" "^Suche$" "Einstellungen|^Mehr$" "Favoriten"; do tippe "$b" 4 || say "       nicht gefunden: $b"; foto "$(echo "$b" | tr -cd 'A-Za-z')"; done
+pruefe "alle Bereiche"
+tippe "Live-TV" 4; tippe "^Demo|^Test|Big Buck|Sender" 12; foto player; pruefe "Sender abspielen"
+adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 2
+TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
+if [ $TV = 1 ]; then ART="--pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-nav 62 --pct-majornav 33 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"
+else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-majornav 17 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"; fi
+for n in 1 2 3; do
+  adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 4; tippe "Demo|ausprobieren" 8
+  timeout 420 adb shell monkey -p $P -s $((n * 104729)) --throttle 110 $ART -v 2000 > "$OUT-affe-$n.txt" 2>&1
+  if grep -q "^// CRASH\|NOT RESPONDING" "$OUT-affe-$n.txt"; then bad "zufällige Bedienung $n"; grep -m2 -A14 "^// CRASH\|NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; else pruefe "zufällige Bedienung $n" && rm -f "$OUT-affe-$n.txt"; fi
+done
+[ $fehler = 0 ] && say "== Ergebnis: OK" || say "== Ergebnis: FEHLER"
+exit $fehler
