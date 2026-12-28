@@ -34,6 +34,9 @@ fun main(args: Array<String>) {
     val until = System.currentTimeMillis() + 45_000
     while (System.currentTimeMillis() < until && nonBlack < 10) Thread.sleep(200)
     // Die Überwachung im Player (StallDetector) liest diese Eigenschaften – müssen da sein und die Position muss laufen
+    // (kommen als Meldungen von mpv, auf ausgelasteten Rechnern etwas nach dem ersten Bild)
+    val wait = System.currentTimeMillis() + 5_000
+    while (System.currentTimeMillis() < wait && listOf("time-pos", "paused-for-cache", "idle-active").any { player.get(it) == null }) Thread.sleep(50)
     val pos1 = player.get("time-pos")?.toDoubleOrNull()
     val cache = player.get("paused-for-cache")
     val idle = player.get("idle-active")

@@ -9,9 +9,6 @@ import at.streamdock.json.JSONArray
 import at.streamdock.json.JSONObject
 import okio.IOException
 import okio.Path
-import okio.Path.Companion.toPath
-import okio.buffer
-import okio.use
 
 /** Spricht mit dem eigenen StreamDock-Sync-Server (siehe server/). */
 class SyncClient(private val http: HttpClient, serverUrl: String, private val token: String?, private val device: String) {
@@ -161,9 +158,7 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
     fun downloadEpg(dest: Path, hours: Int = 36) {
         get("/api/v1/epg?hours=$hours", readTimeout = 180).use { resp ->
             if (!resp.isSuccessful) throw HttpError(resp.code, "Programm nicht verfügbar (HTTP ${resp.code})")
-            val tmp = (dest.toString() + ".part").toPath()
-            fileSystem.sink(tmp).buffer().use { out -> out.writeAll(resp.body) }
-            fileSystem.atomicMove(tmp, dest)
+            SafeFile.write(dest) { writeAll(resp.body) }
         }
     }
 
@@ -206,24 +201,20 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
                 // ältere Update-Dateien weg (am PC je rund 150 MB)
                 runCatching { fileSystem.list(dir).filter { it.name.startsWith("StreamDock-") }.forEach { fileSystem.delete(it) } }
             }
-            val tmp = (dest.toString() + ".part").toPath()
-            fileSystem.sink(tmp).buffer().use { out ->
+            runCatching { fileSystem.delete(dest) }
+            SafeFile.write(dest) {
                 val buf = ByteArray(1 shl 16)
                 var done = 0L
                 var last = 0L
                 while (true) {
                     val n = resp.body.read(buf, 0, buf.size)
                     if (n < 0) break
-                    out.write(buf, 0, n)
+                    write(buf, 0, n)
                     done += n
                     if (total > 0 && done - last > total / 100) { last = done; progress(done.toFloat() / total) }
                 }
-            }
-            runCatching { fileSystem.delete(dest) }
-            try {
-                fileSystem.atomicMove(tmp, dest)
-            } catch (e: IOException) {
-                throw IOException("Datei konnte nicht gespeichert werden")
+                // Abgerissen: nicht installieren lassen (der Rest fehlt)
+                if (total in (done + 1)..Long.MAX_VALUE) throw IOException("Übertragung abgebrochen – bitte nochmal versuchen")
             }
         }
     }
