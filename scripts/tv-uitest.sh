@@ -601,6 +601,12 @@ schirm() { adb shell dumpsys media_session 2>/dev/null | grep -A40 "$P" | grep -
 control epg=60; adb shell am force-stop $P; adb shell run-as $P rm -f files/epg.json; hoch; start; sleep 8; start --es sd_screen LIVE; sleep 12
 a="$(jetzt)"; shot 25-jetzt; sleep 95; b="$(jetzt)"; shot 25-jetzt-spaeter; say "Liste: „$a“ → „$b“"
 [ -n "$a" ] && [ -n "$b" ] && [ "$a" != "$b" ] && ok "„Jetzt“ in der offenen Liste geht weiter" || bad "„Jetzt“ in der offenen Liste bleibt stehen"
+if [ $TV = 1 ]; then                                   # ☰ (Fire TV) öffnet dasselbe Menü wie langes OK, INFO im Vollbild zeigt die Sendung
+  enter_list >/dev/null; key KEYCODE_MENU; sleep 1; shot 25-menue-taste; tree has "^Programm & Erinnerungen" && ok "☰ öffnet das Menü" || bad "☰ öffnet kein Menü"; key KEYCODE_BACK
+  key KEYCODE_DPAD_CENTER; sleep 10; da=0; for i in 1 2 3; do key KEYCODE_INFO; tree has "Jetzt: .*Sendung" && { da=1; break; }; done; shot 25-info-taste
+  [ $da = 1 ] && ok "INFO zeigt die Sendung" || bad "INFO zeigt nichts"
+  key KEYCODE_BACK; sleep 1; key KEYCODE_BACK
+fi
 if [ $TV = 0 ]; then
   enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 12; a="$(schirm)"; sleep 75; b="$(schirm)"; say "Sperrbildschirm: „$a“ → „$b“"
   case "$a|$b" in *Sendung*"|"*Sendung*) [ "$a" != "$b" ] && ok "auch am Sperrbildschirm" || bad "Sendung am Sperrbildschirm bleibt stehen" ;; *) bad "keine Sendung am Sperrbildschirm" ;; esac

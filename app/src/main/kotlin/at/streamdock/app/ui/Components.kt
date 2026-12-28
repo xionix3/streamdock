@@ -186,6 +186,11 @@ fun Pressable(
             .background(if (active) activeContainer else container)
             .onPreviewKeyEvent { ev ->
                 val k = ev.nativeKeyEvent
+                // ☰ (Fire TV) bzw. INFO: dasselbe Menü wie bei langem OK. Beim Loslassen – sonst bekäme der Dialog das noch ab
+                if ((k.keyCode == KeyEvent.KEYCODE_MENU || k.keyCode == KeyEvent.KEYCODE_INFO) && onLongClick != null) {
+                    if (k.action == KeyEvent.ACTION_UP) onLongClick()
+                    return@onPreviewKeyEvent true
+                }
                 if (k.keyCode != KeyEvent.KEYCODE_DPAD_CENTER && k.keyCode != KeyEvent.KEYCODE_ENTER &&
                     k.keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER
                 ) return@onPreviewKeyEvent false

@@ -45,7 +45,7 @@ import kotlin.math.hypot
 /**
  * Vollbild-Player. Live: ▲/▼ bzw. CH+/CH− schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht
  * zügig durch die Liste), ◀ zeigt die Senderliste ([ChannelList]), ▶ springt zum letzten Sender und wieder zurück, OK
- * zeigt Infos, zweimal OK die Steuerung (dann bewegt ▲/▼ den Fokus darin), lange OK / MENÜ / lange aufs Bild tippen:
+ * bzw. INFO zeigt Infos, zweimal OK die Steuerung (dann bewegt ▲/▼ den Fokus darin), lange OK / MENÜ / lange aufs Bild tippen:
  * laufenden Sender zu Favoriten. Zifferntasten: Sendernummer wie in der Liste, 0 = letzter Sender.
  * Am Handy: nach oben/unten wischen oder ⏮/⏭ schaltet um, Liste und letzten Sender gibt es als Knöpfe oben rechts.
  * Filme und Folgen gehen dort weiter, wo man aufgehört hat; nach einer Folge kommt von selbst die nächste.
@@ -542,6 +542,10 @@ class PlayerActivity : ComponentActivity() {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { goToNumber(); return true }                     // OK: gleich hin
             KeyEvent.KEYCODE_BACK -> { dropNumber(); showInfo(current().title); return true }
             else -> dropNumber()
+        }
+        if (event.keyCode == KeyEvent.KEYCODE_INFO && Playback.items.isNotEmpty()) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) { showInfo(current().title); Playback.loadEpg() }
+            return true
         }
         if (Playback.items.isNotEmpty() && current().live) {
             val center = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER
