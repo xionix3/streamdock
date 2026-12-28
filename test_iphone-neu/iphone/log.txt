@@ -7,21 +7,46 @@ OK     Player offen
 OK     Bild ist zu sehen
 OK     Bild läuft
 == klein weiter
-FEHLER nicht gefunden: Kleines Bild
-FEHLER läuft nicht klein weiter
+OK     läuft klein weiter
+OK     kleines Bild ist zu sehen
+OK     kleines Bild läuft
+OK     läuft beim Wechsel des Bereichs weiter
+FEHLER Tippen macht es wieder groß
+FEHLER wieder groß: Bild ist zu sehen
+== Ton & Bild, Senderliste, Wischen
+FEHLER nicht gefunden: Ton & Bild
+FEHLER nicht gefunden: Bildschirm füllen
+FEHLER nicht gefunden: Ganz zeigen
+FEHLER nicht gefunden: Leiste schließen
+FEHLER nicht gefunden: Senderliste
+FEHLER nicht gefunden: 3  
+FEHLER anderer Sender aus der Liste
+FEHLER sein Bild ist zu sehen
+FEHLER nach oben wischen: nächster Sender
+FEHLER nach unten wischen: voriger Sender
+== Letzter Sender
+FEHLER weiter zum nächsten Sender
+FEHLER nicht gefunden: Letzter Sender
+FEHLER Knopf springt zum letzten Sender
+FEHLER sein Bild ist zu sehen
+FEHLER nicht gefunden: Letzter Sender
+FEHLER nochmal: wieder zurück
+FEHLER nicht gefunden: Zu Favoriten
+OK     Player zu
+OK     „Zuletzt gesehen“ ist da
 == Film: spulen, später dort weiter
 OK     Filme da
 OK     Film: Bild ist zu sehen
-FEHLER ziehen am Balken springt weiter (-1 s)
+OK     ziehen am Balken springt weiter (189 s)
 OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-FEHLER Film geht dort weiter (186 s)
+OK     Film geht dort weiter (186 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
-FEHLER danach von selbst Folge 2
-FEHLER nach der letzten zurück in der App
+OK     danach von selbst Folge 2
+OK     nach der letzten zurück in der App
 == Übrige Bereiche
-== Ergebnis: FEHLER (6)
+== Ergebnis: FEHLER (19)
