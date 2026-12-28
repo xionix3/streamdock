@@ -10,6 +10,14 @@ fehler=0
 say() { echo "$*" | tee -a "$LOG"; }
 bad() { say "FEHLER $*"; fehler=1; }
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null 2>&1; }
+# Hänger: Was tat der Hauptthread gerade? Die Datei dazu darf nur root lesen (am Emulator möglich)
+spur() {
+  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+  local f; f="$(adb shell "ls -t /data/anr/ 2>/dev/null | head -1" | tr -d '\r')"
+  [ -n "$f" ] || { say "       keine Spur zum Hänger gefunden"; return; }
+  adb exec-out cat "/data/anr/$f" > "$OUT-spur-$1.txt"
+  awk '/^"main"/{p=1} p&&/^$/{exit} p' "$OUT-spur-$1.txt" | head -45 | tee -a "$LOG"
+}
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
 for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk 2>&1 | tail -3 | tr '\n' ' ')"; case "$inst" in *Success*) break ;; esac; sleep 20; done
 case "$inst" in *Success*) ;; *) bad "Installation: $inst"; exit 1 ;; esac
@@ -40,7 +48,7 @@ for n in 1 2 3 4 5 6; do
   e="$(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$")"
   bereich="$bereich$([ $port = 8081 ] && echo ", Unsinn")"
   if [ "$c" != 0 ]; then bad "$n ($bereich): Absturz nach ${e:-?} Eingaben"; grep -A14 "^// CRASH" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-absturz-$n.png"
-  elif [ "$a" != 0 ]; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-haengt-$n.png"
+  elif [ "$a" != 0 ]; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-haengt-$n.png"; spur "$n"
   else say "OK     $n ($bereich): ${e:-?} Eingaben ohne Absturz"; fi
   # Danach: Player zu, zurück zur Startseite – dann darf nur noch ein Fenster im Speicher sein
   adb shell input keyevent KEYCODE_BACK; sleep 1; start; sleep 3
