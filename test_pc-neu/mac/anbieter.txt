@@ -75,8 +75,6 @@ STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
-STREAM-AB-99% 500190.mkv stream.ts
-STREAM-ZU 500190.mkv
 STREAM-AB-30% 500190.mkv stream.ts
 STREAM-AB-0% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
