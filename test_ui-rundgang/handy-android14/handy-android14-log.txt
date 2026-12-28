@@ -1,63 +1,83 @@
 installiert · 1080x2400 · TV 0
 01 willkommen
-02 anbieter-eintragen
-03 konto-anmelden
-04 handy-anmelden
-05 favoriten-leer
-06 live
-07 kategorie-waehlen
-08 sender-menue
-09 auswahl
-10 auswahl-alle
-11 gruppe-waehlen
-12 neue-gruppe
-13 live-mit-sternen
-14 favoriten
-15 favorit-menue
-16 andere-quelle
-17 verschieben
-18 gruppen-menue
-19 gruppe-loeschen
-20 sender-programm
-21 erinnern-waehlen
-22 programm
-23 sendung
-24 programm-abend
-25 filme
-26 film-steuerung
-27 filme-angefangen
-28 film-menue
-29 serien
-30 folgen
-31 folgen-gesehen
-32 suche
-33 suche-ohne-tastatur
-34 einstellungen-1
-35 anbieter-menue
-36 anbieter-bearbeiten
-37 abo-datum
-38 anbieter-loeschen
-39 einstellungen-2
-40 sprachen
-41 einstellungen-3
+   nicht gefunden: Anbieter direkt
+   nicht gefunden: Mit StreamDock-Konto
+   nicht gefunden: Mit Handy anmelden
+02 favoriten-leer
+03 live
+   nicht gefunden: ^Kategorie
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: Mehrere ausw
+   nicht gefunden: ^Alle$
+   nicht gefunden: ^Zu Favoriten$
+   nicht gefunden: Neue Gruppe
+04 favoriten
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: Andere Quelle
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: verschieben
+   nicht gefunden: ^Testgruppe
+   nicht gefunden: samt Favoriten
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: Programm & Er
+05 programm
+   nicht gefunden: Universum
+   nicht gefunden: ^20:15$|^Morgen$
+   nicht gefunden: ^Jetzt$
+06 filme
+   nicht gefunden: ^[A-Z][A-Z] - 
+07 film-steuerung
+08 filme-angefangen
+   nicht gefunden: ^[A-Z][A-Z] - 
+09 serien
+   nicht gefunden: ^[A-Z][A-Z] - 
+10 folgen
+   nicht gefunden: Folge 2
+   nicht gefunden: ^[A-Z][A-Z] - 
+11 folgen-gesehen
+12 suche
+13 suche-ohne-tastatur
+14 einstellungen-1
+   nicht gefunden: ^Testanbieter
+   nicht gefunden: ^Testanbieter
+   nicht gefunden: ^Testanbieter
+15 einstellungen-2
+   nicht gefunden: Sprachen bei Live
+16 einstellungen-3
    nicht gefunden: Jugendschutz-PIN
-42 einstellungen-4
-43 alles-loeschen
-44 player-info
-45 player-steuerung
-46 player-favoriten
-47 player-senderliste
-48 kleines-bild
-49 favoriten-kleines-bild
-50 quer-LIVE
-51 quer-FAVORITES
-52 quer-GUIDE
-53 quer-SETTINGS
-54 quer-SEARCH
-55 gross-LIVE
-56 gross-FAVORITES
-57 gross-GUIDE
-58 gross-SETTINGS
-59 gross-MOVIES
-60 gross-menue
-fertig: 60 Bilder
+17 einstellungen-4
+   nicht gefunden: Alle Daten
+   nicht gefunden: : .*(HD|4K|SD)
+18 player-info
+19 player-steuerung
+20 player-favoriten
+21 player-senderliste
+22 kleines-bild
+23 favoriten-kleines-bild
+24 quer-LIVE   OHNE BESCHREIBUNG: 360 982 1043 1080;
+25 quer-FAVORITES
+26 quer-GUIDE
+27 quer-SETTINGS   OHNE BESCHREIBUNG: 381 980 2326 1080;
+28 quer-SEARCH
+29 gross-LIVE   OHNE BESCHREIBUNG: 32 2142 1048 2167;
+30 gross-FAVORITES
+31 gross-GUIDE   OHNE BESCHREIBUNG: 211 1219 223 1382;1049 1565 1080 1728;211 1911 223 2074;32 2084 211 2167;
+32 gross-SETTINGS
+33 gross-MOVIES   OHNE BESCHREIBUNG: 32 1938 357 2167;378 1938 703 2167;724 1938 1048 2167;
+34 gross-menue
+35 schmal-LIVE   OHNE BESCHREIBUNG: 27 1296 693 1322;
+36 schmal-FAVORITES
+37 schmal-GUIDE   OHNE BESCHREIBUNG: 695 573 720 712;180 1020 185 1159;695 1020 720 1159;
+38 schmal-SETTINGS
+39 schmal-MOVIES   OHNE BESCHREIBUNG: 27 1083 351 1322;369 1083 693 1322;
+40 schmal-SEARCH
+41 schmal-menue
+42 tablet-LIVE
+43 tablet-FAVORITES
+44 tablet-GUIDE
+45 tablet-SETTINGS   OHNE BESCHREIBUNG: 240 2426 1544 2488;
+46 tablet-MOVIES   OHNE BESCHREIBUNG: 784 2359 1164 2488;1180 2359 1560 2488;
+47 tablet-quer-LIVE
+48 tablet-quer-GUIDE
+49 tablet-quer-MOVIES   OHNE BESCHREIBUNG: 921 1394 1228 1528;1244 1394 1551 1528;1567 1394 1874 1528;1890 1394 2197 1528;2213 1394 2520 1528;
+fertig: 49 Bilder
