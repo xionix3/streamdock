@@ -30,8 +30,8 @@ STREAM-ZU 9000343.ts
 STREAM 9000343.ts stream.ts
 STREAM-ZU 9000343.ts
 GET get_series_info 374
-STREAM 100001.ts stream.ts
 GET get_short_epg 19
+STREAM 100001.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100001.ts
 STREAM 100001.ts stream.ts
