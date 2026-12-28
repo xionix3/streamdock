@@ -33,6 +33,9 @@ jobs:
           - { name: linux, os: ubuntu-latest, mpv: common }
           - { name: windows, os: windows-latest, mpv: windows }
           - { name: mac, os: macos-latest, mpv: macos }
+          # Ubuntu 22.04 (auch Linux Mint 21) mit der älteren libmpv 0.34; Windows mit 150 % Skalierung wie auf den meisten Laptops
+          - { name: linux-alt, os: ubuntu-22.04, mpv: common }
+          - { name: windows-150, os: windows-latest, mpv: windows, scale: '1.5' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
@@ -49,7 +52,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ matrix.name }}" = linux ]; then sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox libmpv2 fonts-inter
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox fonts-inter ${{ matrix.name == 'linux-alt' && 'libmpv1' || 'libmpv2' }}
           else bash scripts/libmpv.sh ${{ matrix.mpv }}; fi
       - name: Nachgemachter Anbieter
         env: { PYTHONUTF8: '1' }
@@ -64,10 +68,12 @@ jobs:
         id: test
         continue-on-error: true
         run: |
-          RUN="./gradlew --no-daemon :desktop:pcTest -Pout=$PWD/out/${{ matrix.name }} -PmpvDir=${{ matrix.mpv }}"
+          RUN="./gradlew --no-daemon :desktop:pcTest -Pout=$PWD/out/${{ matrix.name }} -PmpvDir=${{ matrix.mpv }} -Pscale=${{ matrix.scale || '1' }}"
           mkdir -p "out/${{ matrix.name }}"
-          if [ "${{ matrix.name }}" = linux ]; then xvfb-run -a -s "-screen 0 1920x1080x24" bash -c "openbox & sleep 2; $RUN"
-          elif [ "${{ matrix.name }}" = windows ]; then ./gradlew --no-daemon :desktop:pcTest "-Pout=$(cygpath -m "$PWD")/out/windows" -PmpvDir=windows
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1920x1080x24" bash -c "openbox & sleep 2; $RUN"
+          elif [ "$RUNNER_OS" = Windows ]; then
+            [ -n "${{ matrix.scale }}" ] && powershell -Command "Set-DisplayResolution -Width 1920 -Height 1080 -Force" || true
+            ./gradlew --no-daemon :desktop:pcTest "-Pout=$(cygpath -m "$PWD")/out/${{ matrix.name }}" -PmpvDir=windows -Pscale=${{ matrix.scale || '1' }}
           else $RUN; fi
       - name: Anbieter-Protokoll
         if: always()
