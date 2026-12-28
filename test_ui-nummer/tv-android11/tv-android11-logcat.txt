@@ -1,27 +1,16 @@
-12-28 22:01:28.334  8529  8529 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:01:28.335  8529  8529 I AndroidRuntime: Using default boot image
-12-28 22:01:28.335  8529  8529 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:01:28.389  8529  8529 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:01:29.408  8529  8529 D AndroidRuntime: Shutting down VM
-12-28 22:01:29.878  8546  8546 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:01:29.880  8546  8546 I AndroidRuntime: Using default boot image
-12-28 22:01:29.880  8546  8546 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:01:29.927  8546  8546 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 22:01:29.937  8546  8546 D AndroidRuntime: Shutting down VM
-12-28 22:01:29.968 19991 19991 I ExoPlayerImpl: Init bd5e26 [AndroidXMedia3/1.5.1] [generic_x86, AOSP TV on x86, Google, 30]
-12-28 22:02:16.247 19991 19991 I ExoPlayerImpl: Release bd5e26 [AndroidXMedia3/1.5.1] [generic_x86, AOSP TV on x86, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
-12-28 22:02:20.880  9796  9796 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:02:20.882  9796  9796 I AndroidRuntime: Using default boot image
-12-28 22:02:20.882  9796  9796 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:02:20.931  9796  9796 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:02:21.959  9796  9796 D AndroidRuntime: Shutting down VM
-12-28 22:02:22.426  9813  9813 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:02:22.427  9813  9813 I AndroidRuntime: Using default boot image
-12-28 22:02:22.427  9813  9813 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:02:22.479  9813  9813 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 22:02:22.481  9813  9813 D AndroidRuntime: Shutting down VM
-12-28 22:02:28.609  9830  9830 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:02:28.611  9830  9830 I AndroidRuntime: Using default boot image
-12-28 22:02:28.611  9830  9830 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:02:28.664  9830  9830 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-28 22:02:28.669  9830  9830 D AndroidRuntime: Shutting down VM
+12-28 23:07:46.835 21090 21090 I ExoPlayerImpl: Release b488e2b [AndroidXMedia3/1.5.1] [generic_x86, AOSP TV on x86, Google, 30] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-28 23:07:51.977 11830 11830 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:07:51.978 11830 11830 I AndroidRuntime: Using default boot image
+12-28 23:07:51.978 11830 11830 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:07:52.034 11830 11830 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:07:53.066 11830 11830 D AndroidRuntime: Shutting down VM
+12-28 23:07:53.548 11848 11848 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:07:53.550 11848 11848 I AndroidRuntime: Using default boot image
+12-28 23:07:53.550 11848 11848 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:07:53.615 11848 11848 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 23:07:53.619 11848 11848 D AndroidRuntime: Shutting down VM
+12-28 23:07:59.859 11865 11865 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:07:59.861 11865 11865 I AndroidRuntime: Using default boot image
+12-28 23:07:59.861 11865 11865 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:07:59.914 11865 11865 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 23:07:59.917 11865 11865 D AndroidRuntime: Shutting down VM
