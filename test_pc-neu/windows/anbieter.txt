@@ -41,6 +41,7 @@ CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 CONTROL reset=1 · offen: 1

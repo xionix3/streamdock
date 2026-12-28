@@ -73,6 +73,8 @@ OK     dann Folge 3
 OK     nach der letzten zurück in die App
 OK     alles gesehen: nicht mehr unter „Weiterschauen“
 OK     keine Verbindung mehr offen
+== Erinnerung, während das Fenster verkleinert ist
+OK     Fenster kommt von selbst wieder
 == Noch einmal starten
 OK     zweiter Start beendet sich von selbst
 OK     stattdessen kommt das offene Fenster wieder
