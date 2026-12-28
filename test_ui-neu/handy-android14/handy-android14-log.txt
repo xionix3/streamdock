@@ -52,7 +52,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 28 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 961–1128 (Leiste ab 1897)
@@ -69,16 +69,16 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 21 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 25 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 40 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -86,7 +86,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 38 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -113,7 +113,7 @@ OK     App weggewischt: Ton aus
   Bild beim 2. Versuch: verändert 0.1 %
   Bild steht wie gewollt · Ton 1
 Verbindungen vorher/nachher: 6/8 · Ton 1
-  Bild: verändert 4.3 %
+  Bild: verändert 5.2 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
@@ -128,9 +128,9 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: 
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:48 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  10:22 Dann 100001
 läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 201 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 63 s vor Beginn
+Frage zu sehen: 1 · vorne .PlayerActivity · 61 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
@@ -146,18 +146,21 @@ OK     quer: Einstellungen erreichbar
   Fokus: 
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:48 Dann 100001
-  kein Knopf „Senderliste“
-FEHLER Senderliste geht nicht auf
-gewischt: 100001 → 100001 → 100007 · Ton 1
-FEHLER Wischen schaltet nicht um
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  10:22 Dann 100001
+OK     Senderliste offen
+vorher Sender 100001, jetzt 100003 · vorne .PlayerActivity · Ton 1
+OK     anderer Sender aus der Liste
+OK     Zurück schließt nur die Liste
+gewischt: 100003 → 100006 → 100003 · Ton 1
+OK     Wischen schaltet um
 == 18. Film: später dort weiter
 vorne .PlayerActivity · Ton 1
 vorne .MainActivity · Ton 0 · gemerkt: 135 s
 OK     Film zu, Stelle gemerkt
+  nicht gefunden: ^Kategorie
 OK     „Weiterschauen“ ist da
 Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
-FEHLER Film beginnt von vorn
+OK     Film läuft dort weiter
 == 19. Serie: Folgen nacheinander
 läuft: 9000341 · vorne .PlayerActivity · Ton 1
 danach: 9000342, 9000343 · vorne .MainActivity · Ton 0
@@ -165,24 +168,29 @@ OK     nächste Folge startet von selbst
 OK     nach der letzten Folge zurück in der App
 == 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
   Fokus: 
-  Fokus: 
-  Fokus: Kategorie|Alle|10
-  Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
-vorher: vorne .MainActivity · Ton 1
-Bericht: 5525 Zeichen
+  Fokus: Favoriten
+  Fokus: Live-TV
+  Fokus: TV-Programm
+  Fokus: Filme
+  Fokus: Serien
+  Fokus: Suche
+  Fokus: Einstellungen
+  Fokus: Einstellungen
+  Fokus: Einstellungen
+vorher: vorne .MainActivity · Ton 0
+Bericht: 5492 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 09:53:22
+Zeit: 2026-12-28 10:27:05
 App: 1.1.1 (1, direct)
 Gerät: Google sdk_gphone64_x86_64, Android 14 (API 34)
-Speicher der App beim Beenden: PSS 113 MB, RSS 163 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
+Speicher der App beim Beenden: PSS 127 MB, RSS 171 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
 Grund: 5 · Wichtigkeit 100 · crash
-Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+Lief gerade: 1.1.1 · kein Player
 
 Signal: SIGABRT (SI_USER)
-App lief seit 11 min 7 s
+App lief seit 11 min 25 s
 
-Abgestürzt in: .streamdock.app (8909)
+Abgestürzt in: .streamdock.app (8838)
   #00 __epoll_pwait (libc.so)
   #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
   #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
@@ -212,7 +220,7 @@ Abgestürzt in: .streamdock.app (8909)
   #26 art_quick_invoke_static_stub (libart.so)
   #27 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
 OK     Bericht ist da
-OK     Bericht sagt, was lief
+FEHLER Bericht sagt nicht, was lief
 OK     Bericht nennt Signal, Stelle und offene Dateien
 OK     nur lesbare Zeichen
 == Ergebnis: FEHLER
