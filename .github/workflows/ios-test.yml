@@ -3,6 +3,7 @@ name: iPhone-Test
 # Bedienungstest der iPhone-/iPad-App im Simulator (iosApp/StreamDockUITests/AppTest.swift) mit nachgemachtem Anbieter und
 # Testserver: kleines iPhone und iPad. Starten: Actions → iPhone-Test → Run workflow, oder Push auf einen Branch test/iphone…
 # Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
+# Branch test/iphone-affe…: zufällige Bedienung, findet Abstürze und Hänger (AffeTest.swift).
 on:
   workflow_dispatch:
     inputs:
@@ -84,12 +85,13 @@ jobs:
             xcrun simctl spawn "$U" defaults write -g AppleLocale de_AT
             xcrun simctl spawn "$U" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
             TEST_RUNNER_OUT="$PWD/out/$name" xcodebuild test-without-building -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
-              -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -only-testing:StreamDockUITests/AppTest \
+              -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -only-testing:StreamDockUITests/${{ contains(github.ref_name, 'affe') && 'AffeTest' || 'AppTest' }} \
               > "$RUNNER_TEMP/test-$name.log" 2>&1 || fehler=1
             grep -E 'APPTEST:|error:|Executed' "$RUNNER_TEMP/test-$name.log" | head -120
             [ -s "out/$name/log.txt" ] || { echo "FEHLER Test nicht gestartet" > "out/$name/log.txt"; tail -n 60 "$RUNNER_TEMP/test-$name.log" >> "out/$name/log.txt"; }
             D="$(xcrun simctl get_app_container "$U" at.streamdock.app data 2>/dev/null || true)/Library/Application Support/StreamDock"
             [ -f "$D/crash-last.txt" ] && { cp "$D/crash-last.txt" "out/$name/fehlerbericht.txt"; echo "FEHLER Absturzbericht:" | tee -a "out/$name/log.txt"; head -30 "$D/crash-last.txt" | tee -a "out/$name/log.txt"; fehler=1; }
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/StreamDock-*.ips 2>/dev/null | head -3); do echo "FEHLER Absturz: $(basename "$f")" | tee -a "out/$name/log.txt"; head -c 60000 "$f" > "out/$name/$(basename "$f").txt"; rm -f "$f"; fehler=1; done
             tail -n 300 "$D/player-log.txt" > "out/$name/player-log.txt" 2>/dev/null || true
             cp anbieter.txt "out/$name/anbieter.txt"; tail -n 200 server.txt > "out/$name/server.txt"
             xcrun simctl shutdown "$U" || true

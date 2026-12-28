@@ -209,17 +209,24 @@ class Session(object):
 		return scr
 
 	def close(self, scr, *ret):
-		assert scr in self.stack, "closing screen not on stack: %s" % scr
 		assert self.stack[-1] is scr, "closing %s but top is %s" % (scr.__class__.__name__, self.stack[-1].__class__.__name__)
-		self.stack.remove(scr)
-		if self.stack:
-			self.stack[-1].execing = True
-			self.stack[-1].show()          # … und beim Schließen wieder eingeblendet (setzt Screen.shown)
+		self.stack.pop()          # nicht remove(): Bildschirme sind Wörterbücher, zwei leere gelten als gleich
+		scr.execing = False
+		below = self.stack[-1] if self.stack else None
+		if below is not None:
+			below.execing = True
+			below.show()          # … und beim Schließen wieder eingeblendet (setzt Screen.shown)
 		for f in list(scr.onClose):
 			f()
 		self.closed_log.append((scr.__class__.__name__, ret))
-		if scr._cb:
-			scr._cb(*ret)
+		cb = scr._cb
+		scr.__dict__.clear()          # wie Screen.doClose: Danach gibt es an diesem Bildschirm nichts mehr
+		dict.clear(scr)
+		if cb:
+			cb(*ret)
+		if below is not None and below is self.top and below.close_on_next_exec is not None:      # Screen.execBegin
+			ret, below.close_on_next_exec = below.close_on_next_exec, None
+			below.close(*ret)
 
 	@property
 	def top(self):

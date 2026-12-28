@@ -600,6 +600,9 @@ def remind_menu(session, box, c, p, report):
         ("Umschalten – die Box wechselt automatisch auf den Sender", "zap")])
 
 
+_choosing = [0]
+
+
 def _choose_group(session, box, title, report, done):
     """Favoriten-Gruppe wählen oder neu anlegen -> done(Gruppe)"""
     def chosen(res):
@@ -612,10 +615,18 @@ def _choose_group(session, box, title, report, done):
             done(res[1])
 
     def groups(lst):
+        _choosing[0] = 0
         session.openWithCallback(chosen, ChoiceBox, title=title, list=[(g, g) for g in lst] + [("Neue Gruppe …", None)])
 
+    def failed(e):
+        _choosing[0] = 0
+        report("Fehler: " + _msg(e))
+
+    if time.time() - _choosing[0] < 20:              # schon unterwegs: mehrmals GRÜN öffnete die Auswahl mehrfach übereinander
+        return
+    _choosing[0] = time.time()
     report("Lade Favoriten-Gruppen …")
-    threads.deferToThread(box.favorite_groups).addCallbacks(groups, lambda e: report("Fehler: " + _msg(e)))
+    threads.deferToThread(box.favorite_groups).addCallbacks(groups, failed)
 
 
 def add_to_favorites(session, box, chans, report, done=None):
@@ -752,6 +763,10 @@ def _playing_name(session):
 
 class _ScreenBase(object):
     """Gemeinsames: Hintergrund, Status-Einblendung, Aktionen für Sender (umschalten, Favorit, Erinnerung)."""
+
+    # Nach dem Schließen räumt Enigma2 den Bildschirm ganz leer – dann gilt dieser Wert. Antworten aus dem Hintergrund, die erst
+    # danach kommen, müssen deshalb zuerst hier nachsehen.
+    _closed = True
 
     def _setup_common(self):
         self._closed = False
@@ -1318,12 +1333,13 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
             return
 
         def ok(progs):
+            if self._closed:
+                return
             for p in progs or []:
                 if p.get("desc"):
                     self.desc_cache[(c.stream_id, p["start"])] = p["desc"]
             self.desc_cache.setdefault((c.stream_id, 0), "")
-            cur = self["list"].data() if not self._closed else None
-            if cur is d:
+            if self["list"].data() is d:
                 self.hero(d)
 
         threads.deferToThread(self.box.programmes, c).addCallbacks(ok, lambda e: None)
@@ -1371,6 +1387,10 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
         """Bereich wechseln. -> Nummer dieser Anfrage: Kommt eine Antwort erst, wenn schon etwas anderes offen ist,
         wird sie verworfen (sonst stünden z. B. Programm-Zeilen unter „Live-TV“)."""
         self._req = getattr(self, "_req", 0) + 1
+        if section not in (self.section, "live"):
+            # Reiter des vorigen Bereichs weg, solange der neue noch lädt: Mit ▶ stand man sonst auf einem, den es hier
+            # nicht gibt – und die Box startete neu
+            self.set_tabs([])
         self.section = section
         self.marking, self.marked = False, set()
         self["brand"].setText(brand)
@@ -1590,7 +1610,7 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
         threads.deferToThread(work).addCallbacks(ok, self._failed_for(req))
 
     def fill_search(self):
-        rows = list(self.search_data[self.tab])
+        rows = list(self.search_data[min(self.tab, 1)])
         if not rows:
             rows = [{"t": "info", "title": "Keine Treffer – ROT für eine neue Suche."}]
         self.rows = rows
@@ -1820,6 +1840,8 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
             add_to_favorites(self.session, self.box, chans, self.toast, self._added)
 
     def _added(self, group):
+        if self._closed:
+            return
         self.marking, self.marked = False, set()
         if self.section == "live" and group == self.group:
             self.show_live(group, getattr(self, "last_toast", None))
@@ -1918,17 +1940,20 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
         abo = sdabo.label(current_expiry())
         lst.append((("%s – ändern …" % abo) if abo else "Abo-Ablauf eintragen …", "abo"))
         lst.append(("Einstellungen", "setup"))
-        self.session.openWithCallback(self._menu, ChoiceBox, title="StreamDock – Optionen", list=lst)
+        self.session.openWithCallback(lambda res: self._menu(res, d), ChoiceBox, title="StreamDock – Optionen", list=lst)
 
-    def _menu(self, res):
+    def _menu(self, res, d):
+        """d = die Zeile, für die das Menü aufging (die Liste kann sich inzwischen im Hintergrund erneuert haben)."""
         if not res:
             return
         what = res[1]
-        d = self["list"].data()
-        if what == "zap" and d:
+        now = self["list"].data()
+        if what in ("fav_add", "fav_remove") and not self.marking and (now or {}).get("c") is not (d or {}).get("c"):
+            self.toast("Die Liste hat sich gerade geändert – bitte nochmal wählen")
+        elif what == "zap" and d:
             self.zap(d["c"])
-        elif what == "epg":
-            self.keyYellow()
+        elif what == "epg" and d:
+            open_programme(self.session, self.box, d["c"], self.watchClosed)
         elif what == "fav_add":
             self.addFavorites()
         elif what == "fav_remove":
@@ -2385,6 +2410,8 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
         add_to_favorites(self.session, self.box, chans, self.toast, self._added)
 
     def _added(self, group):
+        if self._closed:
+            return
         self.marked, self.mark_order = {}, []
 
         def ok(fm):
@@ -2620,7 +2647,7 @@ class StreamDockCategories(_ScreenBase, Screen):
     def load(self):
         settings = current_settings()
         threads.deferToThread(lambda: sdupdate.open_provider(settings).categories(self.kind)).addCallbacks(
-            self.loaded, lambda e: self["description"].setText("Fehler: " + _msg(e)))
+            self.loaded, lambda e: self._closed or self["description"].setText("Fehler: " + _msg(e)))
 
     def loaded(self, cats):
         if self._closed:
@@ -2817,6 +2844,8 @@ class StreamDockPair(_ScreenBase, Screen):
 
 
 class StreamDockSetup(ConfigListScreen, Screen):
+    _closed = True                      # wie in _ScreenBase
+
     @staticmethod
     def version_text():
         b = plugin_build()
@@ -2858,6 +2887,8 @@ class StreamDockSetup(ConfigListScreen, Screen):
         }, -2)
         ConfigListScreen.__init__(self, [], session=session)
         self.initial_source = cfg.acc_source.value
+        self.logging_in = False
+        self._closed = False
         self.initial_adult = bool(cfg.adult.value)
         self.adult_ok = self.initial_adult and cfg.source.value == "account" and bool(cfg.acc_token.value)  # schon mit PIN
         self.buildList()
@@ -2963,6 +2994,8 @@ class StreamDockSetup(ConfigListScreen, Screen):
 
         def refuse(text):
             cfg.adult.value = False
+            if self._closed:
+                return
             try:
                 self["config"].invalidateCurrent()
             except Exception:
@@ -2970,6 +3003,9 @@ class StreamDockSetup(ConfigListScreen, Screen):
             self["status"].setText(text)
 
         def got(data):
+            if self._closed:
+                cfg.adult.value = False
+                return
             stored = (data or {}).get("parentalPin")
             if not stored:
                 return granted()
@@ -3024,8 +3060,9 @@ class StreamDockSetup(ConfigListScreen, Screen):
 
     def keyBlue(self):
         """Am StreamDock-Server anmelden (Favoriten-Gruppen werden zu Senderlisten)."""
-        if cfg.source.value != "account":
+        if cfg.source.value != "account" or self.logging_in:
             return
+        self.logging_in = True
         if not self.adult_ok:                # Freischalten erst nach dem Anmelden, mit der PIN dieses Kontos (GRÜN)
             cfg.adult.value = False
         self._save()
@@ -3038,6 +3075,7 @@ class StreamDockSetup(ConfigListScreen, Screen):
             return acc.token, acc.me()
 
         def ok(res):
+            self.logging_in = False
             token, me = res
             cfg.acc_token.value = token
             sources = [{"id": s.get("id"), "name": s.get("name")} for s in me.get("sources") or []]
@@ -3046,6 +3084,8 @@ class StreamDockSetup(ConfigListScreen, Screen):
             for c in (cfg.acc_token, cfg.acc_sources, cfg.acc_name, cfg.acc_source):
                 c.save()
             configfile.save()
+            if self._closed:                                   # inzwischen mit EXIT hinaus: angemeldet ist man trotzdem
+                return
             self.buildList()
             names = ", ".join(s["name"] or "?" for s in sources) or "keine Anbieter"
             if len(sources) == 1:
@@ -3058,6 +3098,9 @@ class StreamDockSetup(ConfigListScreen, Screen):
                 cfg.acc_name.value, names))
 
         def fail(err):
+            if self._closed:
+                return
+            self.logging_in = False
             msg = getattr(err, "getErrorMessage", lambda: str(err))()
             self["status"].setText("Anmeldung fehlgeschlagen: " + msg)
 

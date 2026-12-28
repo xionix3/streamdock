@@ -1,6 +1,7 @@
 from enigma import eTimer
 
 JOBS = []
+WAITING = []          # hält die Aufgabe samt Zeitgeber fest, bis sie gelaufen ist
 
 
 class Deferred(object):
@@ -10,6 +11,7 @@ class Deferred(object):
 		self.timer = eTimer()
 		self.timer.callback.append(self._run)
 		self.timer.start(1, True)
+		WAITING.append(self)
 
 	def addCallbacks(self, ok, fail=None):
 		self.callbacks.append((ok, fail))
@@ -20,6 +22,7 @@ class Deferred(object):
 
 	def _run(self):
 		JOBS.append(self.fn)
+		WAITING.remove(self)
 		try:
 			res, good = self.fn(*self.args), True
 		except Exception as e:

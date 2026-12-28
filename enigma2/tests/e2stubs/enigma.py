@@ -1,11 +1,26 @@
 # Minimal enigma stub for off-box testing
 import itertools
+import weakref
 
 VCLOCK = [0]  # virtual milliseconds
 
 
+class _Alive(object):
+	"""Wie auf der Box: Ein Zeitgeber, den niemand mehr hält (Bildschirm geschlossen), ist weg und feuert nicht mehr."""
+
+	def __init__(self):
+		self.refs = []
+
+	def append(self, t):
+		self.refs.append(weakref.ref(t))
+
+	def __iter__(self):
+		self.refs = [r for r in self.refs if r() is not None]
+		return iter([t for t in (r() for r in self.refs) if t is not None])
+
+
 class eTimer(object):
-	all = []
+	all = _Alive()
 
 	def __init__(self):
 		self.callback = []

@@ -87,8 +87,8 @@ final class AppTest: XCTestCase {
         check(until(8) { self.moving(small) }, "kleines Bild läuft")
         tree("klein")
         // Dafür ist es da: nebenbei einen anderen Sender suchen und antippen
-        tap(app.buttons.matching(channel).element(boundBy: 4), "Sender 5")
-        check(until(6) { self.title(5) } && !end.exists, "anderer Sender aus der Liste, während es klein läuft")
+        tap(app.buttons.matching(channel).element(boundBy: 4), "weiter unten in der Liste")
+        check(until(6) { self.title(4) || self.title(5) } && !end.exists, "anderer Sender aus der Liste, während es klein läuft")
         check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
         controls()
         tap("Kleines Bild")

@@ -16,8 +16,14 @@ class Screen(dict):
 		self.shown = True
 		self.screenTitle = ""
 
+	close_on_next_exec = None
+
 	def close(self, *retval):
-		self.session.close(self, *retval)
+		# wie OpenPLi: Liegt gerade etwas darüber (oder ist der Bildschirm schon zu), wird erst geschlossen, wenn er wieder dran ist
+		if not self.execing:
+			self.close_on_next_exec = retval
+		else:
+			self.session.close(self, *retval)
 
 	def setTitle(self, title, showPath=True):
 		self.screenTitle = title

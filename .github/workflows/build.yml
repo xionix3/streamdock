@@ -93,6 +93,7 @@ jobs:
           python3 -m venv /tmp/e2
           /tmp/e2/bin/pip install -q pillow pyflakes
           /tmp/e2/bin/python enigma2/tests/test_ui.py
+          /tmp/e2/bin/python enigma2/tests/test_affe.py 1500 $(( ${{ github.run_number }} % 1000 ))
           /tmp/e2/bin/python -m pyflakes enigma2/StreamDock enigma2/tests/*.py enigma2/scripts/make_assets.py
           /tmp/e2/bin/python enigma2/tests/screenshots.py /tmp/enigma2-screens
 
