@@ -1,11 +1,6 @@
 Gerät: AOSP TV on x86 · Android 13
-Anfang: Fenster 1 · Ansichten 7 · 116901 kB
-6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 148773 kB
-6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 57 · 132909 kB
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-   nicht gefunden: ^[A-Z][A-Z] - 
-6x Film, mit Zurück beendet: Fenster 1 · Ansichten 7 · 132243 kB
+Anfang: Fenster 1 · Ansichten 7 · 114935 kB
+6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 89 · 147625 kB
+6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 2 · Ansichten 57 · 131674 kB
+6x Film, mit Zurück beendet: Fenster 1 · Ansichten 7 · 133426 kB
 == Ergebnis: OK

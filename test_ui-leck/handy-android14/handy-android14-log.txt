@@ -1,13 +1,24 @@
 Gerät: sdk_gphone64_x86_64 · Android 14
-Anfang: Fenster 1 · Ansichten 6 · 114514 kB
-6x geöffnet, mit Zurück klein weiter: Fenster 7 · Ansichten 395 · 153799 kB
-6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 8 · Ansichten 364 · 154699 kB
+Anfang: Fenster 1 · Ansichten 6 · 115416 kB
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+6x geöffnet, mit Zurück klein weiter: Fenster 1 · Ansichten 6 · 121348 kB
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+   nicht gefunden: : .*(HD|4K|SD)
+6x geöffnet, mit Home verlassen, App wieder geholt: Fenster 1 · Ansichten 6 · 120665 kB
    nicht gefunden: ^[A-Z][A-Z] - 
    nicht gefunden: ^[A-Z][A-Z] - 
    nicht gefunden: ^[A-Z][A-Z] - 
    nicht gefunden: ^[A-Z][A-Z] - 
    nicht gefunden: ^[A-Z][A-Z] - 
-6x Film, mit Zurück beendet: Fenster 13 · Ansichten 398 · 156656 kB
--rw-r--r-- 1 runner runner 80345613 Dec 28 15:10 heap.hprof
-shark-cli-2.14
-== Ergebnis: FEHLER
+   nicht gefunden: ^[A-Z][A-Z] - 
+6x Film, mit Zurück beendet: Fenster 1 · Ansichten 6 · 121621 kB
+== Ergebnis: OK
