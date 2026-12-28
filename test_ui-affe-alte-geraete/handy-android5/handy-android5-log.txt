@@ -1,0 +1,16 @@
+Gerät: Android SDK built for x86 · Android 5.0.2 · TV 0
+OK     1 (LIVE): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 284 · Speicher: 91388 kB
+OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 247 · Speicher: 93326 kB
+OK     3 (MOVIES): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 263 · Speicher: 97760 kB
+FEHLER 4 (SERIES, Unsinn): reagiert nicht mehr nach 1709 Eingaben
+// NOT RESPONDING: at.streamdock.app (pid 3292)
+ANR in at.streamdock.app (at.streamdock.app/.MainActivity)
+PID: 3292
+Reason: Input dispatching timed out (Waiting because no window has focus but there is a focused application that may eventually add a window when it finishes starting up.)
+Load: 0.94 / 0.86 / 0.5
+CPU usage from 7754ms to 2458ms ago:
+  22% 3292/at.streamdock.app: 9.8% user + 12% kernel / faults: 9652 minor
+       Fenster: 2 · Ansichten: 163 · Speicher: 113400 kB
