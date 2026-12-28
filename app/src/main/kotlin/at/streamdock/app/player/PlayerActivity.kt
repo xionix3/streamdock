@@ -84,6 +84,11 @@ class PlayerActivity : ComponentActivity() {
     private var overApp = false
     /** Offene Frage zu einer fälligen Erinnerung. */
     private var question: AlertDialog? = null
+    /** Offene Auswahl bzw. Eingabe (Favoriten, neue Gruppe, Einschlaf-Timer). */
+    private var dialog: AlertDialog? = null
+
+    /** Im kleinen Fenster (Bild im Bild) ist dafür kein Platz: Android zeigte sie dort winzig und ohne Bedienung weiter an. */
+    private fun closeDialogs() { dialog?.dismiss(); question?.dismiss() }
 
     private val listener = object : Player.Listener {
         override fun onVideoSizeChanged(videoSize: VideoSize) = updatePip()
@@ -286,7 +291,7 @@ class PlayerActivity : ComponentActivity() {
     private fun chooseSleep() {
         val left = Playback.sleep.left()
         val labels = SleepTimer.CHOICES.map { SleepTimer.label(it) } + if (left != null) listOf("Ausschalten") else emptyList()
-        AlertDialog.Builder(this)
+        dialog = AlertDialog.Builder(this)
             .setTitle(if (left != null) "Einschlaf-Timer: noch $left Min." else "Einschlaf-Timer: Wiedergabe endet nach")
             .setItems(labels.toTypedArray()) { _, i ->
                 val minutes = SleepTimer.CHOICES.getOrNull(i)
@@ -392,7 +397,7 @@ class PlayerActivity : ComponentActivity() {
         if (!item.live || actions == null) { showInfo("${item.title}\nZu Favoriten geht nur bei Live-Sendern"); return }
         val groups = actions.favoriteGroups()
         val labels = (groups + "+ Neue Gruppe …").toTypedArray()
-        AlertDialog.Builder(this)
+        dialog = AlertDialog.Builder(this)
             .setTitle("„${item.title}“ zu Favoriten")
             .setItems(labels) { _, which ->
                 if (which < groups.size) showInfo(actions.addToFavorites(item, groups[which]))
@@ -413,6 +418,7 @@ class PlayerActivity : ComponentActivity() {
                         .setPositiveButton("Hinzufügen") { _, _ -> add() }
                         .setNegativeButton("Abbrechen", null)
                         .show()
+                    dialog = d
                     // „Fertig“ bzw. Enter auf der Tastatur legt die Gruppe gleich an
                     input.setOnEditorActionListener { _, action, event ->
                         (action == EditorInfo.IME_ACTION_DONE || event?.action == KeyEvent.ACTION_DOWN).also { if (it) { add(); d.dismiss() } }
@@ -494,6 +500,7 @@ class PlayerActivity : ComponentActivity() {
         if (isInPictureInPictureMode) {
             overApp = false
             closeList()
+            closeDialogs()
             listButton.visibility = View.GONE
             lastButton.visibility = View.GONE
             playerView.useController = false
@@ -585,7 +592,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        question?.dismiss()
+        closeDialogs()
         if (::player.isInitialized) {
             player.removeListener(listener)
             playerView.player = null
