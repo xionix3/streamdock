@@ -25,8 +25,8 @@ class StreamDockApp : Application(), ImageLoaderFactory {
             override fun onActivityStarted(a: Activity) { visibleActivities++ }
             override fun onActivityStopped(a: Activity) { visibleActivities = (visibleActivities - 1).coerceAtLeast(0) }
             override fun onActivityCreated(a: Activity, b: Bundle?) {}
-            override fun onActivityResumed(a: Activity) {}
-            override fun onActivityPaused(a: Activity) {}
+            override fun onActivityResumed(a: Activity) { frontActivities++ }
+            override fun onActivityPaused(a: Activity) { frontActivities = (frontActivities - 1).coerceAtLeast(0) }
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
             override fun onActivityDestroyed(a: Activity) {}
         })
@@ -49,5 +49,7 @@ class StreamDockApp : Application(), ImageLoaderFactory {
     companion object {
         /** Ist gerade ein Fenster der App sichtbar? (Umschalt-Erinnerungen erledigt dann die App selbst) */
         @Volatile var visibleActivities = 0
+        /** Liegt eines ganz vorne? (nicht nur als kleines Fenster über einer anderen App) */
+        @Volatile var frontActivities = 0
     }
 }

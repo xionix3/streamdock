@@ -48,6 +48,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,8 +57,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -216,19 +219,23 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
         Row(verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.width(nameWidth))
             Box(Modifier.weight(1f)) {
+                // Andere Tage: links steht, welcher
+                val day by remember { derivedStateOf { Guide.dayLabel(start + (h.value / pxPerSec).toLong()) } }
+                var dayWidth by remember { mutableIntStateOf(0) }
+                val covered = if (day == "Heute") 0 else dayWidth
                 Box(Modifier.fillMaxWidth().horizontalScroll(h)) {
                     Box(Modifier.width(total).height(28.dp)) {
                         for (t in start until end step 1800) if (t in from..to) key(t) {
                             Text(if (hm(t) == "00:00") Guide.dayLabel(t) else hm(t), color = Palette.Muted, fontSize = 12.sp, maxLines = 1,
-                                modifier = Modifier.offset(x = xOf(t) + 4.dp).padding(top = 6.dp))
+                                // Angeschnitten läse man „7:00“ statt „17:00“ – dann lieber gar nicht
+                                modifier = Modifier.offset(x = xOf(t) + 4.dp).padding(top = 6.dp)
+                                    .graphicsLayer { alpha = if ((t - start) * pxPerSec + 4.dp.toPx() < h.value + covered) 0f else 1f })
                         }
                         Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent))
                     }
                 }
-                // Andere Tage: links steht, welcher
-                val day by remember { derivedStateOf { Guide.dayLabel(start + (h.value / pxPerSec).toLong()) } }
                 if (day != "Heute") Text(day, color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                    modifier = Modifier.background(Palette.Background).padding(top = 6.dp, end = 8.dp))
+                    modifier = Modifier.onSizeChanged { dayWidth = it.width }.padding(top = 6.dp, end = 8.dp))
             }
         }
         Row {

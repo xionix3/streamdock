@@ -385,12 +385,12 @@ fun Badge(text: String, colorIn: Color) {
 }
 
 @Composable
-fun RowScope.TwoLines(title: String, subtitle: String?) {
+fun RowScope.TwoLines(title: String, subtitle: String?, titleLines: Int = 1, subtitleLines: Int = 1) {
     Column(Modifier.weight(1f)) {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(title, maxLines = titleLines, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         if (!subtitle.isNullOrBlank()) {
             Spacer(Modifier.height(2.dp))
-            Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp, color = LocalMuted())
+            Text(subtitle, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis, fontSize = 13.sp, color = LocalMuted())
         }
     }
 }
@@ -492,7 +492,7 @@ fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composab
 fun SettingRow(title: String, subtitle: String? = null, value: String? = null, icon: ImageVector? = null, onClick: () -> Unit) {
     FocusItem(onClick = onClick) {
         if (icon != null) { SdIcon(icon, tint = LocalMuted()); Spacer(Modifier.width(14.dp)) }
-        TwoLines(title, subtitle)
+        TwoLines(title, subtitle, titleLines = 2, subtitleLines = 3)
         if (value != null) Text(value, fontSize = 14.sp, color = LocalMuted(), modifier = Modifier.padding(start = 12.dp))
     }
 }

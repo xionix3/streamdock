@@ -125,7 +125,7 @@ object Reminders {
             .setContentIntent(pi)
             .setAutoCancel(true)
             // Fragt die App ohnehin, nur still in die Leiste. Nach der Sendung verschwindet der Hinweis von selbst.
-            .setSilent(appWatches())
+            .setSilent(appWatches() && StreamDockApp.frontActivities > 0)
             .setTimeoutAfter((maxOf(r.end, r.start + 1800) * 1000 - System.currentTimeMillis()).coerceAtLeast(60_000))
         // Von selbst nach vorne kommt die App nur zum Umschalten. Bei „Erinnern“ startete am gesperrten Handy sonst gleich der
         // Sender, und wer das Handy gerade benutzt, bekäme den Hinweis nicht mehr vom Bild, bis er ihn wegwischt.

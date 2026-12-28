@@ -223,7 +223,8 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         say("== Favoriten und Hinweis neben dem Bild")
         click(-332, 31)                                                   // Stern = zu Favoriten
         check(until(3) { read { player.showList && player.panel == "fav" } }, "Stern öffnet die Auswahl der Gruppe neben dem Bild")
-        val typing = listOf(344, 366, 388).any { y -> click(-165, y); until(1) { read { player.typing } } }      // Höhe je nach Schrift
+        // Von unten nach oben suchen (Höhe je nach Schrift und Programm im Kopf): darunter liegt nur ein Knopf, der leer nichts tut
+        val typing = (430 downTo 330 step 20).any { y -> click(-165, y); until(1) { read { player.typing } } }
         check(typing, "Feld „Neue Gruppe“ nimmt den Klick an")
         if (typing) {
             key(KeyEvent.VK_F); key(KeyEvent.VK_M)
