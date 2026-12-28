@@ -27,8 +27,6 @@ STREAM-AB-30% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM-AB-35% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
-STREAM-AB-37% 501666.mkv stream.ts
-STREAM-ZU 501666.mkv
 STREAM-AB-40% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM-AB-42% 501666.mkv stream.ts
