@@ -33,7 +33,7 @@ if cmd.startswith("focus"):
     show(hit[-1]) if cmd == "focus-bounds" else print("|".join(texts(hit[-1]))[:140])
 else:
     for n in root.iter("node"):
-        if re.search(arg, (n.get("text") or "") + "\n" + (n.get("content-desc") or "")):
+        if re.search(arg, (n.get("text") or "") + "\n" + (n.get("content-desc") or ""), re.M):
             if cmd == "has":
                 sys.exit(0)
             while n is not None and n.get("clickable") != "true" and parent.get(n) is not None and parent[n].tag == "node":

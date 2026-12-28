@@ -13,7 +13,9 @@
 #   9. Sendungen im TV-Programm vormerken (ab Android 13 mit Frage nach der Erlaubnis für Benachrichtigungen): Im Vollbild
 #      wird rechtzeitig gefragt bzw. von selbst umgeschaltet
 #  10. Handy quer: Auch „Einstellungen“ ganz unten in der Seitenleiste ist zu sehen und lässt sich öffnen
-#  11. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
+#  11. Senderliste im Vollbild (Fernseher ◀, Handy Knopf), Handy: nach oben/unten wischen schaltet um
+#  12. Film verlassen und wieder geöffnet: läuft dort weiter, steht unter „Weiterschauen“; Serie: Folgen laufen nacheinander
+#  13. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -59,6 +61,15 @@ bewegt() {
     m="$(python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png")" && { r=0; break; }
   done
   rm -f "$OUT-spaeter.png"; say "  Bild: $m"; return $r
+}
+# Steht das Bild? Gut 10 s lang immer wieder zwei Fotos kurz hintereinander: Einmal gleich heißt, es steht
+steht() {
+  local i m
+  for i in $(seq 1 7); do
+    shot "$1"; adb exec-out screencap -p > "$OUT-spaeter.png"
+    m="$(python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png")" || { rm -f "$OUT-spaeter.png"; say "  Bild beim $i. Versuch: $m"; return 0; }
+  done
+  rm -f "$OUT-spaeter.png"; say "  Bild: $m"; return 1
 }
 # Kleines Bild prüfen: Leiste da, Bild läuft (nicht schwarz), Fokus vollständig darüber. $1 = Name des Fotos
 mini_ok() {
@@ -265,9 +276,9 @@ if [ -n "${STEHT:-}" ]; then
   say "== 12. Bild steht, Ton läuft weiter"
   start --es sd_screen LIVE; sleep 4; enter_list >/dev/null
   control "next=$STEHT"; n1=$(streams)
-  key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 17
-  if bewegt 16-steht; then bad "Teststream: Bild steht gar nicht"; else say "  Bild steht wie gewollt · Ton $(sound)"; fi
-  sleep 20; n2=$(streams); say "Verbindungen vorher/nachher: $n1/$n2 · Ton $(sound)"
+  key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 11       # das Bild bleibt nach 12 s stehen, gut 6 s später verbindet die App neu
+  if steht 16-steht; then say "  Bild steht wie gewollt · Ton $(sound)"; else bad "Teststream: Bild steht gar nicht"; fi
+  sleep 24; n2=$(streams); say "Verbindungen vorher/nachher: $n1/$n2 · Ton $(sound)"
   bewegt 16-laeuft-wieder && [ "$(sound)" -ge 1 ] && [ "$n2" = $((n1 + 2)) ] && ok "stehendes Bild: einmal neu verbunden, läuft wieder" || bad "stehendes Bild"
   key KEYCODE_BACK; sleep 5
   if [ $TV = 1 ]; then
@@ -336,7 +347,8 @@ while [ "$(uhr)" -lt $((T + 330)) ]; do tree has "Gleich: ${A:-Erst}" && { da=1;
 shot 18-frage; say "Frage zu sehen: $da · vorne $(top) · $((T + 290 - $(uhr))) s vor Beginn"
 if [ $da = 1 ] && [ "$(top)" = ".PlayerActivity" ]; then
   ok "Erinnerung fragt im Vollbild"
-  key KEYCODE_DPAD_CENTER; sleep 6; shot 18-angenommen; say "danach: Sender $(letzter) · vorne $(top) · Ton $(sound)"
+  if [ $TV = 1 ]; then key KEYCODE_DPAD_CENTER; sleep 5; else tippe "^(Jetzt ansehen|JETZT ANSEHEN)$"; sleep 3; fi
+  shot 18-angenommen; say "danach: Sender $(letzter) · vorne $(top) · Ton $(sound)"
   [ "$(letzter)" = "${A#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "„Jetzt ansehen“ wechselt zum Sender" || bad "„Jetzt ansehen“ wechselt nicht"
 else bad "Erinnerung im Vollbild nicht zu sehen"; fi
 while [ "$(uhr)" -lt $((T + 430)) ] && [ "$(letzter)" != "${B#* }" ]; do sleep 2; done
@@ -355,6 +367,71 @@ if [ $TV = 0 ]; then
   shot 19-quer-einstellungen
   adb shell settings put system user_rotation 0; sleep 4
 fi
+
+say "== 17. Senderliste im Vollbild"
+start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; n1="$(letzter)"
+liste() {                                              # öffnen: ◀ bzw. antippen und auf den Knopf (die Steuerung verschwindet nach 4 s)
+  if [ $TV = 1 ]; then key KEYCODE_DPAD_LEFT; return; fi
+  if [ -z "${KNOPF:-}" ]; then
+    adb shell input tap 500 500; read -r l t r b <<< "$(tree bounds "^Senderliste$")"
+    [ -n "${b:-}" ] || { say "  kein Knopf „Senderliste“"; return; }
+    KNOPF="$(((l + r) / 2)) $(((t + b) / 2))"; sleep 5
+  fi
+  adb shell "input tap 500 500; sleep 0.8; input tap $KNOPF"; sleep 2
+}
+liste; shot 21-senderliste
+if tree has "^Senderliste$"; then
+  ok "Senderliste offen"
+  if [ $TV = 1 ]; then key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; else tippe "^Senderliste$"; fi
+  sleep 6; n2="$(letzter)"; say "vorher Sender $n1, jetzt $n2 · vorne $(top) · Ton $(sound)"
+  [ "$n1" != "$n2" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "anderer Sender aus der Liste" || bad "Auswahl aus der Senderliste"
+  liste; key KEYCODE_BACK
+  [ "$(top)" = ".PlayerActivity" ] && ! tree has "^Senderliste$" && ok "Zurück schließt nur die Liste" || bad "Zurück bei offener Senderliste"
+else bad "Senderliste geht nicht auf"; fi
+if [ $TV = 0 ]; then
+  n1="$(letzter)"; adb shell input swipe 600 800 600 300 150; sleep 6; n2="$(letzter)"; shot 21-gewischt
+  adb shell input swipe 600 300 600 800 150; sleep 6; n3="$(letzter)"; say "gewischt: $n1 → $n2 → $n3 · Ton $(sound)"
+  [ "$n1" != "$n2" ] && [ "$n1" = "$n3" ] && [ "$(sound)" -ge 1 ] && ok "Wischen schaltet um" || bad "Wischen schaltet nicht um"
+fi
+key KEYCODE_BACK; sleep 4
+
+say "== 18. Film: später dort weiter"
+plakat() {                                             # erstes Plakat der Seite öffnen („AT - Titel“)
+  local i f
+  if [ $TV = 0 ]; then tippe "^[A-Z][A-Z] - "; return; fi
+  for i in $(seq 1 8); do f="$(focus)"; case "$f" in [A-Z][A-Z]" - "*) break ;; esac; key KEYCODE_DPAD_RIGHT; done
+  say "  Fokus: $f"; key KEYCODE_DPAD_CENTER
+}
+start --es sd_screen MOVIES; sleep 6; plakat; sleep 8
+say "vorne $(top) · Ton $(sound)"
+adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 0.5; done'; sleep 6; shot 22-film
+key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 4
+pos="$(adb shell run-as $P cat files/positions.json 2>/dev/null | grep -oE '"p":[0-9]+' | head -1 | cut -d: -f2)"
+say "vorne $(top) · Ton $(sound) · gemerkt: ${pos:-nichts} s"
+[ "$(top)" = ".MainActivity" ] && [ "$(sound)" -eq 0 ] && [ "${pos:-0}" -ge 100 ] && ok "Film zu, Stelle gemerkt" || bad "Stelle im Film nicht gemerkt"
+[ $TV = 0 ] && tippe "^Kategorie"
+shot 22-weiterschauen; tree has "^Weiterschauen" && ok "„Weiterschauen“ ist da" || bad "„Weiterschauen“ fehlt"
+[ $TV = 0 ] && key KEYCODE_BACK
+zeilen="$(wc -l < fake-xtream.log)"; start --es sd_screen MOVIES; sleep 4; plakat; da=0
+for i in 1 2 3; do tree has "Weiter ab [0-9]" && { da=1; break; }; done; shot 22-film-weiter
+soll=$((${pos:-0} * 100 / 300)); spult=0          # das Testbild ist 300 s lang: Ab welcher Stelle hat der Player geladen?
+ab="$(tail -n +$((zeilen + 1)) fake-xtream.log | grep -oE "^STREAM-AB-[0-9]+" | grep -oE "[0-9]+" | tr '\n' ' ')"
+for v in $ab; do [ "$v" -ge $((soll - 12)) ] && [ "$v" -le $((soll + 6)) ] && spult=1; done
+say "Hinweis: $da · geladen ab ${ab:-0} % (gemerkt $soll %) · Ton $(sound)"
+[ $da = 1 ] && [ $spult = 1 ] && [ "$(sound)" -ge 1 ] && ok "Film läuft dort weiter" || bad "Film beginnt von vorn"
+sleep 5; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
+
+say "== 19. Serie: Folgen nacheinander"
+start --es sd_screen SERIES; sleep 6; plakat; sleep 5; shot 23-folgen
+if tree has "Folge 1"; then
+  if [ $TV = 1 ]; then key KEYCODE_DPAD_CENTER; else tippe "Folge 1"; fi
+  sleep 6; f1="$(letzter)"; say "läuft: $f1 · vorne $(top) · Ton $(sound)"; f2="$f1"; f3=""
+  for i in $(seq 1 30); do x="$(letzter)"; [ "$x" != "$f1" ] && [ "$f2" = "$f1" ] && f2="$x"; [ "$x" != "$f1" ] && [ "$x" != "$f2" ] && f3="$x"; [ "$(top)" = ".MainActivity" ] && break; sleep 2; done
+  say "danach: $f2, $f3 · vorne $(top) · Ton $(sound)"
+  [ "$f2" = "$((f1 + 1))" ] && [ "$f3" = "$((f1 + 2))" ] && ok "nächste Folge startet von selbst" || bad "nächste Folge startet nicht"
+  [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -eq 0 ] && ok "nach der letzten Folge zurück in der App" || bad "nach der letzten Folge"
+  start --es sd_screen SERIES; sleep 4; plakat; sleep 4; shot 23-folgen-gesehen; key KEYCODE_BACK
+else bad "Serie zeigt keine Folgen"; fi
 
 crashed && bad "Absturz/abgefangener Fehler"
 adb logcat -d -t 400 2>/dev/null | grep -E "AndroidRuntime|ExoPlayer|StreamDock" | tail -40 > "$OUT-logcat.txt"

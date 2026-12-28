@@ -1,5 +1,8 @@
 package at.streamdock.ios
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import at.streamdock.app.sys.currentTimeMillis
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -133,6 +136,12 @@ internal fun IosRoot(vm: AppViewModel) {
     }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 
+    // Platz für das kleine Bild (Streifen über der unteren Leiste) – das Bild selbst liegt darüber, siehe PlayerOverlay
+    var miniSlot by remember { mutableStateOf<Rect?>(null) }
+    val miniPlace: @Composable () -> Unit = {
+        if (IosPlayer.mini) Box(Modifier.fillMaxWidth().height(miniHeight).onGloballyPositioned { miniSlot = it.boundsInRoot() })
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Background)) {
         val wide = maxWidth >= 700.dp
         val low = maxHeight < 500.dp
@@ -176,10 +185,13 @@ internal fun IosRoot(vm: AppViewModel) {
                             }
                             }
                         }
-                        Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp)) {
-                            TopBar(s, vm, current) { showReminders = true }
-                            Banners(s, vm)
-                            Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+                        Column(Modifier.weight(1f).fillMaxHeight()) {
+                            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp)) {
+                                TopBar(s, vm, current) { showReminders = true }
+                                Banners(s, vm)
+                                Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+                            }
+                            miniPlace()
                         }
                     }
                 } else {
@@ -193,6 +205,7 @@ internal fun IosRoot(vm: AppViewModel) {
                             Banners(s, vm)
                             Box(Modifier.weight(1f).fillMaxWidth()) { content() }
                         }
+                        miniPlace()
                         NavigationBar(containerColor = Palette.Panel) {
                             val colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Palette.OnAccent, indicatorColor = Palette.Accent,
@@ -233,6 +246,7 @@ internal fun IosRoot(vm: AppViewModel) {
             }
 
             s.crashReport?.let { report -> CrashDialog(report, s.crashSent) { vm.dismissCrash() } }
+            s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
             due?.let { r ->
                 SimpleDialog(
                     "Gleich: ${r.title}", onDismiss = { due = null },
@@ -241,7 +255,7 @@ internal fun IosRoot(vm: AppViewModel) {
             }
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
-            if (IosPlayer.session != null) PlayerOverlay()
+            if (IosPlayer.session != null) PlayerOverlay(s, vm, miniSlot)
         }
     }
 }

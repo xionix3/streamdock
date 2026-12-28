@@ -108,6 +108,16 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         }
         return bright > n * 0.4 && colors.size >= 8
     }
+    /** Ist der hellblaue Knopf einer Frage in dem Streifen ab dieser Höhe zu sehen? */
+    private fun button(i: BufferedImage, y: Int): Boolean {
+        val from = y - screen.y
+        var n = 0
+        for (yy in from until minOf(i.height, from + 75)) for (x in 0 until i.width) {
+            val p = i.getRGB(x, yy)
+            if (abs((p shr 16 and 255) - 0x4F) < 30 && abs((p shr 8 and 255) - 0xC3) < 30 && abs((p and 255) - 0xF7) < 30) n++
+        }
+        return n > 1_500
+    }
     private fun changed(a: BufferedImage, b: BufferedImage): Double {
         var d = 0; var n = 0
         for (y in 0 until minOf(a.height, b.height) step 3) for (x in 0 until minOf(a.width, b.width) step 3) {
@@ -199,8 +209,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         say("== Favoriten und Hinweis neben dem Bild")
         click(-332, 31)                                                   // Stern = zu Favoriten
         check(until(3) { read { player.showList && player.panel == "fav" } }, "Stern öffnet die Auswahl der Gruppe neben dem Bild")
-        click(-165, 344)
-        val typing = until(2) { read { player.typing } }
+        val typing = listOf(344, 366, 388).any { y -> click(-165, y); until(1) { read { player.typing } } }      // Höhe je nach Schrift
         check(typing, "Feld „Neue Gruppe“ nimmt den Klick an")
         if (typing) {
             key(KeyEvent.VK_F); key(KeyEvent.VK_M)
@@ -213,9 +222,9 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         remind(5, "Testsendung")
         check(until(25) { read { player.question != null } }, "fällige Erinnerung fragt neben dem Bild")
         pause(800)
-        shot("13-player-erinnerung")
+        check(button(shot("13-player-erinnerung"), at(0, 64).second), "Frage ist zu sehen")
         plays("neben der Frage")
-        click(-78, 92)
+        click(-78, 95)
         check(until(3) { read { player.question == null } }, "„Hier bleiben“ schließt die Frage")
         ui { player.question = null }
         forgetReminders()
@@ -252,7 +261,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         remind(6, "Zweite Sendung")
         check(until(25) { read { player.question != null } }, "Erinnerung im Vollbild")
         pause(800)
-        shot("15-vollbild-erinnerung")
+        check(button(shot("15-vollbild-erinnerung"), screen.y), "Frage ist zu sehen")
         plays("Vollbild mit Frage")
         ui { player.question = null }
         forgetReminders()
@@ -350,7 +359,8 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         ui { vm.playEpisodes(series.channel, list, 0) }
         check(until(20) { (read { player.position } ?: 0.0) > 1 }, "Folge 1 läuft")
         shot("24-folge")
-        check(until(40) { read { player.index } == 1 && (read { player.position } ?: 0.0) > 1 }, "danach von selbst Folge 2")
+        if (!until(40) { read { player.index } == 1 && (read { player.position } ?: 0.0) > 1 }) { bad("danach nicht von selbst Folge 2"); shot("24-folge-ende"); ui { player.close() }; return }
+        ok("danach von selbst Folge 2")
         check(vm.positions.value[vm.episodeKey(series.channel, list[0])]?.done == true, "Folge 1 gilt als gesehen")
         check(vm.nextEpisode(series.channel, list) == 1, "Folgenliste beginnt bei Folge 2")
         check(until(40) { read { player.index } == 2 && (read { player.position } ?: 0.0) > 1 }, "dann Folge 3")

@@ -31,6 +31,7 @@ internal object IosApp {
     val vm: AppViewModel by lazy {
         val settings = Settings(UserDefaultsKv(), deviceName())
         val repo = Repository(dir, settings)
+        IosPlayer.positions = repo.positions
         val platform = IosPlatform(dir, settings)
         if (IosShots.active) platform.clearCrash()
         AppViewModel(scope, repo, platform).also { vm ->

@@ -280,7 +280,11 @@ fun main() {
             var before by remember { mutableStateOf(WindowPlacement.Floating) }
             LaunchedEffect(player.fullscreen) {
                 if (player.fullscreen) { before = ws.placement; ws.placement = WindowPlacement.Fullscreen }
-                else if (ws.placement == WindowPlacement.Fullscreen) ws.placement = before
+                else if (ws.placement == WindowPlacement.Fullscreen && before != WindowPlacement.Fullscreen) {
+                    // Nur „Floating“ verlässt das Vollbild; ein vorher maximiertes Fenster danach wieder maximieren
+                    ws.placement = WindowPlacement.Floating
+                    if (before == WindowPlacement.Maximized) { kotlinx.coroutines.delay(1_500); ws.placement = WindowPlacement.Maximized }
+                }
             }
             // Über den grünen Knopf bzw. die Menüleiste verlassen
             LaunchedEffect(ws.placement) { if (ws.placement != WindowPlacement.Fullscreen) { kotlinx.coroutines.delay(1_500); player.fullscreen = false } }
@@ -296,6 +300,7 @@ fun main() {
             if (Shots.active) LaunchedEffect(Unit) { Shots.run(vm, window) { player.close(); exitApplication() } }
             LaunchedEffect(Unit) {
                 mainWindow = window
+                window.background = java.awt.Color(0x0B0D10)            // sonst blitzt es beim Öffnen und Vergrößern weiß auf
                 window.minimumSize = java.awt.Dimension(minOf(960, usable.width), minOf(620, usable.height))
                 // Fenster wieder aktiv: Favoriten anderer Geräte holen bzw. offene hochladen
                 window.addWindowFocusListener(object : java.awt.event.WindowFocusListener {
@@ -325,6 +330,7 @@ fun main() {
                 resizable = false,
             ) {
                 LaunchedEffect(Unit) {
+                    window.background = java.awt.Color.BLACK
                     window.toFront()
                     window.requestFocus()
                 }

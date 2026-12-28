@@ -36,6 +36,8 @@ import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -430,6 +432,7 @@ class PlayerController(
     private var seenPos = 0.0
     private var seenDur = 0.0
     private var filmTries = 0
+    private var tornAt = 0.0
 
     /** Tastatur – greift immer, auch wenn das Videofenster den Fokus hat (nicht beim kleinen Bild: da wird in der App getippt). */
     fun onKey(e: KeyEvent): Boolean {
@@ -470,7 +473,7 @@ class PlayerController(
         current?.let { item ->
             scope.launch {
                 delay(700)
-                if (current == item) mpv?.osd(if (from > 0) "${item.title}\nWeiter ab ${Positions.clock(from)}  ·  Pos1: von vorn" else infoText(item), if (from > 0) 6000 else 4000)
+                if (current == item) mpv?.osd(if (from > 0) "${item.title}\nWeiter ab ${Positions.clock(from)}  ·  ${if (embedded) "Pos1" else "fn ←"}: von vorn" else infoText(item), if (from > 0) 6000 else 4000)
             }
         }
     }
@@ -480,23 +483,31 @@ class PlayerController(
         if (reason == 2 || reason == 3 || reason == 5) return          // neu geladen / beendet / Weiterleitung
         if (item.live) {
             recover(if (reason == 4) "Verbindung unterbrochen" else "Stream unterbrochen")
-        } else if (reason == 0) {
-            val s = session ?: return
-            // Mitten im Film „zu Ende“ heißt: Anbieter hat die Verbindung getrennt – dort weiter, wo es abriss
-            if (seenDur - seenPos > maxOf(60.0, seenDur / 10) && filmTries < 3) {
+            return
+        }
+        val s = session ?: return
+        // Ohne Lautsprecher (kein Tongerät) meldet mpv auch das normale Ende als Fehler – es zählt, wie weit der Film war
+        val left = seenDur - seenPos
+        val torn = if (reason == 0) left > maxOf(60.0, seenDur / 10) else seenPos > 10 && left > 5
+        when {
+            // Mitten im Film: Der Anbieter hat die Verbindung getrennt – dort weiter, wo es abriss
+            torn && filmTries < 3 -> {
                 filmTries++
+                tornAt = seenPos
                 resumeAt = seenPos
                 startCurrent(keepPosition = true)
                 message = "Verbindung unterbrochen – weiter ab ${Positions.clock(seenPos.toLong())}"
-                return
             }
             // Folge zu Ende: gleich die nächste. Film bzw. letzte Folge: zurück in die App
-            val dur = maxOf(seenDur.toLong(), positions[item.key]?.dur ?: 0L)
-            if (dur > 0) positions.note(item, dur, dur, last = index == s.items.lastIndex, now = true)
-            if (index < s.items.lastIndex) { index++; startCurrent() } else close()
-        } else {
-            message = "Wiedergabe fehlgeschlagen"
-            mpv?.osd("Wiedergabe fehlgeschlagen", 6000)
+            !torn && (reason == 0 || seenPos > 10) -> {
+                val dur = maxOf(seenDur.toLong(), positions[item.key]?.dur ?: 0L)
+                if (dur > 0) positions.note(item, dur, dur, last = index == s.items.lastIndex, now = true)
+                if (index < s.items.lastIndex) { index++; startCurrent() } else close()
+            }
+            else -> {
+                message = "Wiedergabe fehlgeschlagen"
+                mpv?.osd("Wiedergabe fehlgeschlagen", 6000)
+            }
         }
     }
 
@@ -507,6 +518,7 @@ class PlayerController(
         val m = mpv
         if (item != null && !item.live && m != null) {
             position?.let { seenPos = it }
+            if (filmTries > 0 && seenPos > tornAt + 60) filmTries = 0
             m.get("duration")?.toDoubleOrNull()?.let { seenDur = it }
         }
         if (item == null || !item.live || m == null || paused || retryJob?.isActive == true || zapJob?.isActive == true) {
@@ -702,7 +714,15 @@ private fun MiniInfo(p: PlayerController, item: PlayItem?) {
 /** Frage zwischen Kopfzeile und Bild (auch im Vollbild): fällige Erinnerung. Verschwindet nach einer Minute von selbst. */
 @Composable
 private fun QuestionBar(p: PlayerController, q: PlayerController.Question) {
-    LaunchedEffect(q) { delay(60_000); if (p.question === q) p.question = null }
+    // Restzeit als schmaler Balken. Er zeichnet nebenbei laufend neu: Nur einmal gezeichnet, blieb die Leiste unter Windows im
+    // Vollbild leer, weil das Videofenster beim Platzmachen darüberwischt.
+    var left by remember(q) { mutableStateOf(1f) }
+    LaunchedEffect(q) {
+        val end = System.currentTimeMillis() + 60_000
+        while (left > 0f) { delay(200); left = ((end - System.currentTimeMillis()) / 60_000f).coerceAtLeast(0f) }
+        if (p.question === q) p.question = null
+    }
+    Box(Modifier.fillMaxWidth().height(3.dp).background(Palette.PanelHigh)) { Box(Modifier.fillMaxWidth(left).fillMaxHeight().background(Palette.Accent)) }
     Row(Modifier.fillMaxWidth().background(Palette.PanelHigh).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Notifications, null, tint = Palette.Warn)
         Spacer(Modifier.width(14.dp))
@@ -890,8 +910,12 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
         }
         val live = item?.live == true
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { p.prev() }) { Icon(Icons.Rounded.SkipPrevious, if (live) "Vorheriger Sender (↑)" else "1 min zurück", tint = Palette.Text) }
-            IconButton(onClick = { p.next() }) { Icon(Icons.Rounded.SkipNext, if (live) "Nächster Sender (↓)" else "1 min vor", tint = Palette.Text) }
+            IconButton(onClick = { p.prev() }) {
+                Icon(if (live) Icons.Rounded.SkipPrevious else Icons.Rounded.FastRewind, if (live) "Vorheriger Sender (↑)" else "1 min zurück (↑)", tint = Palette.Text)
+            }
+            IconButton(onClick = { p.next() }) {
+                Icon(if (live) Icons.Rounded.SkipNext else Icons.Rounded.FastForward, if (live) "Nächster Sender (↓)" else "1 min vor (↓)", tint = Palette.Text)
+            }
             IconButton(onClick = { p.toggleMute() }) {
                 Icon(if (p.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, "Ton aus/an (M)",
                     tint = if (p.muted) Palette.Warn else Palette.Text)
@@ -1011,7 +1035,7 @@ private fun AvSettings(p: PlayerController) {
         }
         Spacer(Modifier.height(10.dp))
         Hint(
-            "Tasten: ↑ ↓ Sender · ← → spulen · Leertaste Pause · + − Lautstärke (oder Mausrad im Bild) · M stumm · " +
+            "Tasten: ↑ ↓ Sender (Film: 1 min) · ← → spulen · Leertaste Pause · + − Lautstärke (oder Mausrad im Bild) · M stumm · " +
                 "A Tonspur · U Untertitel · I Info · L Liste · F / Doppelklick Vollbild · Esc zurück",
             color = Palette.Muted.copy(alpha = 0.8f),
         )

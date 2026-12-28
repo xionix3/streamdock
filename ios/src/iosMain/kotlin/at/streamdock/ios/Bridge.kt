@@ -11,7 +11,8 @@ import platform.UIKit.UIView
 interface VideoEngine {
     /** Ansicht mit dem Bild – wird in den Player eingesetzt. */
     fun view(): UIView
-    fun load(url: String, userAgent: String?)
+    /** [startAt] = Stelle in Sekunden, an der es losgeht (0 = von vorn). */
+    fun load(url: String, userAgent: String?, startAt: Double)
     fun play()
     fun pause()
     fun stop()
@@ -31,6 +32,21 @@ interface VideoEngine {
     /** Bild-in-Bild möglich (nur AVPlayer). */
     fun canPip(): Boolean
     fun startPip()
+    /** Spuren zur Auswahl ([kind] = "audio" bzw. "sub"): je Zeile „Nummer|Name|1“, letzte Stelle 1 = läuft gerade, sonst 0. */
+    fun tracks(kind: String): String
+    /** Spur wählen, -1 = keine (Untertitel aus). */
+    fun selectTrack(kind: String, id: Int)
+    /** Bild füllen (Ränder abschneiden) oder ganz zeigen. */
+    fun setFill(on: Boolean)
+}
+
+/** Tasten am Sperrbildschirm, im Kontrollzentrum und am Kopfhörer. */
+interface RemoteControl {
+    /** 1 = weiter, 0 = Pause, -1 = umschalten. */
+    fun play(mode: Int)
+    /** Nächster (1) bzw. voriger (-1) Sender, bei Serien die Folge. */
+    fun step(delta: Int)
+    fun seekTo(seconds: Double)
 }
 
 /** Ergebnis des QR-Scanners. */
@@ -46,6 +62,9 @@ interface NativeHost {
     /** "av" = AVPlayer (HLS/MP4, Bild-in-Bild, AirPlay), "vlc" = alle anderen Formate; null = nicht vorhanden. */
     fun videoEngine(kind: String): VideoEngine?
     fun scanQr(callback: ScanCallback)
+    fun setRemote(remote: RemoteControl)
+    /** Was gerade läuft, für Sperrbildschirm und Kontrollzentrum (title = null: nichts mehr). */
+    fun nowPlaying(title: String?, live: Boolean, paused: Boolean, position: Double, duration: Double)
 }
 
 object IosBridge {

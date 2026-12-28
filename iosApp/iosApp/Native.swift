@@ -1,5 +1,6 @@
 import AVFoundation
 import AVKit
+import MediaPlayer
 import UIKit
 import StreamDockKit
 #if canImport(MobileVLCKit)
@@ -50,6 +51,37 @@ final class NativeBridgeHost: NSObject, NativeHost {
         }
     }
 
+    // Sperrbildschirm, Kontrollzentrum, Kopfhörertasten
+
+    func setRemote(remote: RemoteControl) {
+        let c = MPRemoteCommandCenter.shared()
+        c.playCommand.addTarget { _ in remote.play(mode: 1); return .success }
+        c.pauseCommand.addTarget { _ in remote.play(mode: 0); return .success }
+        c.togglePlayPauseCommand.addTarget { _ in remote.play(mode: -1); return .success }
+        c.nextTrackCommand.addTarget { _ in remote.step(delta: 1); return .success }
+        c.previousTrackCommand.addTarget { _ in remote.step(delta: -1); return .success }
+        c.changePlaybackPositionCommand.addTarget { e in
+            guard let to = e as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+            remote.seekTo(seconds: to.positionTime)
+            return .success
+        }
+    }
+
+    func nowPlaying(title: String?, live: Bool, paused: Bool, position: Double, duration: Double) {
+        guard let title = title else { MPNowPlayingInfoCenter.default().nowPlayingInfo = nil; return }
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: title,
+            MPNowPlayingInfoPropertyIsLiveStream: live,
+            MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0,
+        ]
+        if !live && duration > 0 {
+            info[MPMediaItemPropertyPlaybackDuration] = duration
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPRemoteCommandCenter.shared().changePlaybackPositionCommand.isEnabled = !live
+    }
+
     static func topController() -> UIViewController? {
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
         var vc = (windows.first { $0.isKeyWindow } ?? windows.first)?.rootViewController
@@ -71,6 +103,7 @@ final class AVEngine: NSObject, VideoEngine {
     private var pip: AVPictureInPictureController?
     private var ended = false
     private var endObserver: NSObjectProtocol?
+    private var ready: NSKeyValueObservation?
 
     override init() {
         super.init()
@@ -94,18 +127,31 @@ final class AVEngine: NSObject, VideoEngine {
 
     func view() -> UIView { box }
 
-    func load(url: String, userAgent: String?) {
+    func load(url: String, userAgent: String?, startAt: Double) {
         ended = false
+        ready = nil
         guard let u = URL(string: url) else { player.replaceCurrentItem(with: nil); return }
         var options: [String: Any] = [:]
         if let ua = userAgent, !ua.isEmpty { options["AVURLAssetHTTPHeaderFieldsKey"] = ["User-Agent": ua] }
-        player.replaceCurrentItem(with: AVPlayerItem(asset: AVURLAsset(url: u, options: options)))
+        let item = AVPlayerItem(asset: AVURLAsset(url: u, options: options))
+        if startAt > 0 {
+            // Springen geht erst, wenn der Film bereit ist
+            ready = item.observe(\.status, options: [.initial, .new]) { [weak self] it, _ in
+                guard it.status == .readyToPlay else { return }
+                DispatchQueue.main.async {
+                    self?.ready = nil
+                    it.seek(to: CMTime(seconds: startAt, preferredTimescale: 600), completionHandler: nil)
+                }
+            }
+        }
+        player.replaceCurrentItem(with: item)
     }
 
     func play() { player.play() }
     func pause() { player.pause() }
 
     func stop() {
+        ready = nil
         player.pause()
         player.replaceCurrentItem(with: nil)
         ended = false
@@ -148,26 +194,58 @@ final class AVEngine: NSObject, VideoEngine {
         guard let p = pip else { return }
         if p.isPictureInPictureActive { p.stopPictureInPicture() } else { p.startPictureInPicture() }
     }
+
+    private func choices(_ kind: String) -> AVMediaSelectionGroup? {
+        guard let item = player.currentItem, item.status == .readyToPlay else { return nil }
+        return item.asset.mediaSelectionGroup(forMediaCharacteristic: kind == "audio" ? .audible : .legible)
+    }
+
+    func tracks(kind: String) -> String {
+        guard let item = player.currentItem, let group = choices(kind) else { return "" }
+        let now = item.currentMediaSelection.selectedMediaOption(in: group)
+        return trackLines(group.options.enumerated().map { ($0.offset, $0.element.displayName, $0.element == now) })
+    }
+
+    func selectTrack(kind: String, id: Int32) {
+        guard let item = player.currentItem, let group = choices(kind) else { return }
+        item.select(group.options.indices.contains(Int(id)) ? group.options[Int(id)] : nil, in: group)
+    }
+
+    func setFill(on: Bool) { box.playerLayer.videoGravity = on ? .resizeAspectFill : .resizeAspect }
+}
+
+/// Spuren für die Kotlin-Seite: je Zeile „Nummer|Name|1“ (1 = läuft gerade)
+private func trackLines(_ list: [(Int, String, Bool)]) -> String {
+    list.map { "\($0.0)|\($0.1.replacingOccurrences(of: "|", with: "/").replacingOccurrences(of: "\n", with: " "))|\($0.2 ? 1 : 0)" }
+        .joined(separator: "\n")
 }
 
 // MARK: - VLC (MPEG-TS, MKV, AVI … – alles, was AVPlayer nicht kann)
 
 #if canImport(MobileVLCKit)
+final class VLCBox: UIView {
+    var onLayout: (() -> Void)?
+    override func layoutSubviews() { super.layoutSubviews(); onLayout?() }
+}
+
 final class VLCEngine: NSObject, VideoEngine {
     private let player = VLCMediaPlayer()
-    private let box = UIView()
+    private let box = VLCBox()
+    private var fill = false
 
     override init() {
         super.init()
         box.backgroundColor = .black
         player.drawable = box
+        box.onLayout = { [weak self] in self?.applyFill() }
     }
 
     func view() -> UIView { box }
 
-    func load(url: String, userAgent: String?) {
+    func load(url: String, userAgent: String?, startAt: Double) {
         guard let u = URL(string: url) else { return }
         let media = VLCMedia(url: u)
+        if startAt > 0 { media.addOption(":start-time=\(Int(startAt))") }
         if let ua = userAgent, !ua.isEmpty { media.addOption(":http-user-agent=\(ua)") }
         media.addOption(":network-caching=2000")
         player.media = media
@@ -202,6 +280,30 @@ final class VLCEngine: NSObject, VideoEngine {
     func hasEnded() -> Bool { player.state == .ended }
     func canPip() -> Bool { false }
     func startPip() {}
+
+    func tracks(kind: String) -> String {
+        let audio = kind == "audio"
+        let names = (audio ? player.audioTrackNames : player.videoSubTitlesNames) as? [String] ?? []
+        let ids = (audio ? player.audioTrackIndexes : player.videoSubTitlesIndexes) as? [NSNumber] ?? []
+        let now = Int(audio ? player.currentAudioTrackIndex : player.currentVideoSubTitleIndex)
+        // Der erste Eintrag ist „Deaktivieren“ mit der Nummer -1
+        return trackLines(zip(ids, names).filter { $0.0.intValue >= 0 }.map { ($0.0.intValue, $0.1, $0.0.intValue == now) })
+    }
+
+    func selectTrack(kind: String, id: Int32) {
+        if kind == "audio" { player.currentAudioTrackIndex = id } else { player.currentVideoSubTitleIndex = id }
+    }
+
+    func setFill(on: Bool) { fill = on; applyFill() }
+
+    /// Füllen heißt bei VLC: auf das Seitenverhältnis der Ansicht zuschneiden (nach dem Drehen neu)
+    private func applyFill() {
+        let size = box.bounds.size
+        guard fill, size.width > 0, size.height > 0 else { player.videoCropGeometry = nil; return }
+        let text = strdup("\(Int(size.width)):\(Int(size.height))")
+        player.videoCropGeometry = text
+        free(text)
+    }
 }
 #endif
 

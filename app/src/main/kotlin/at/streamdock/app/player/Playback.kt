@@ -189,7 +189,11 @@ object Playback {
                 // Live-Stream „zu Ende“ heißt: Anbieter hat die Verbindung geschlossen
                 if (state == Player.STATE_ENDED && current()?.live == true && player?.playWhenReady == true) recover("Stream unterbrochen")
                 // Folge zu Ende: gleich die nächste. Film bzw. letzte Folge: zurück in die App
-                if (state == Player.STATE_ENDED && current()?.live == false) {
+                val film = current()?.takeIf { !it.live }
+                if (state == Player.STATE_ENDED && film != null) {
+                    val dur = player?.duration?.takeIf { it != C.TIME_UNSET } ?: 0L
+                    // Mitten im Film „zu Ende“ heißt: Der Anbieter hat die Verbindung getrennt
+                    if (dur - (player?.currentPosition ?: 0L) > maxOf(60_000L, dur / 10) && filmAgain(film)) return
                     notePosition(ended = true)
                     if (!skip(+1)) onFinished?.invoke()
                 }
@@ -237,6 +241,8 @@ object Playback {
         rounds = 0
         pictureTries = 0
         freshOnReturn = false
+        filmTries = 0
+        tornAt = 0
         nowPlaying = item.title
         trouble = null
         limit = null
@@ -376,7 +382,7 @@ object Playback {
         when {
             freshOnReturn -> playCurrent()
             item.live && p.playbackState == Player.STATE_IDLE -> start(item, currentUrl ?: item.url)
-            else -> p.playWhenReady = true
+            else -> { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.playWhenReady = true }
         }
     }
 
@@ -438,6 +444,28 @@ object Playback {
         p.playWhenReady = true
     }
 
+    /** Film: Versuche nach einem Abbruch mittendrin und die Stelle (ms), an der er abriss. */
+    private var filmTries = 0
+    private var tornAt = 0L
+
+    /** Film mittendrin abgerissen: gleich dort weiter statt mit einer Fehlermeldung stehen zu bleiben (höchstens dreimal hintereinander). */
+    private fun filmAgain(item: PlayItem): Boolean {
+        val at = player?.currentPosition ?: return false
+        if (at > tornAt + 60_000) filmTries = 0
+        if (at < 10_000 || filmTries >= 3) return false
+        filmTries++
+        tornAt = at
+        notice(item, "Verbindung unterbrochen – weiter ab ${Positions.clock(at / 1000)}", 5000)
+        val url = currentUrl ?: item.url
+        retryJob?.cancel()
+        retryJob = scope.launch {
+            delay(2_000L * filmTries)
+            retryJob = null
+            if (current() === item && player?.playWhenReady == true) start(item, url, at / 1000)
+        }
+        return true
+    }
+
     private fun handleError(e: PlaybackException) {
         val p = player ?: return
         if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
@@ -448,6 +476,7 @@ object Playback {
         if (switching()) return                      // gleich startet ohnehin ein anderer Sender
         val item = current() ?: return
         if (item.live) { recover("Verbindung unterbrochen (${e.errorCodeName.removePrefix("ERROR_CODE_")})"); return }
+        if (filmAgain(item)) return
         if (altIndex < item.alternatives.size) {
             val url = item.alternatives[altIndex++]
             notice(item, "Quelle gestört – versuche Alternative $altIndex …", 4000)
