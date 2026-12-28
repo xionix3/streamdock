@@ -10,6 +10,7 @@ import at.streamdock.app.data.Positions
 import at.streamdock.app.data.Recents
 import at.streamdock.app.data.XtreamClient.EpgEntry
 import at.streamdock.app.player.LiveRecovery
+import at.streamdock.app.player.SleepTimer
 import at.streamdock.app.player.StallDetector
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.fileSystem
@@ -131,7 +132,37 @@ internal object IosPlayer {
         mini = false
         if (same) showControls() else startCurrent()
         listenToSystem()
-        if (watchJob?.isActive != true) watchJob = scope.launch { while (isActive) { delay(1_000); tick() } }
+        if (watchJob?.isActive != true) {
+            sleep.check(playing = false)                 // inzwischen abgelaufen: nicht gleich wieder ausschalten
+            watchJob = scope.launch { while (isActive) { delay(1_000); checkSleep(); tick() } }
+        }
+    }
+
+    // ------------------------------------------------ Einschlaf-Timer
+    private val sleep = SleepTimer()
+    /** Minuten bis zum Ende der Wiedergabe, null = aus. */
+    var sleepLeft by mutableStateOf<Int?>(null)
+        private set
+    /** Gewählte Zeit in Minuten. */
+    val sleepChosen: Int? get() = if (sleepLeft != null) sleep.chosen else null
+
+    fun sleepIn(minutes: Int) {
+        when {
+            minutes <= 0 -> sleep.off()
+            IosShots.uiTest && minutes == 15 -> sleep.startSeconds(20)       // der Test wartet nicht so lange
+            else -> sleep.start(minutes)
+        }
+        sleepLeft = sleep.left()
+        showControls()
+    }
+
+    private fun checkSleep() {
+        when (sleep.check(playing = session != null)) {
+            SleepTimer.Event.SOON -> say(SleepTimer.SOON_TEXT, 10_000)
+            SleepTimer.Event.OVER -> close()
+            SleepTimer.Event.NONE -> Unit
+        }
+        sleepLeft = sleep.left()
     }
 
     /** Live-TV klein weiterlaufen lassen; ist es gestört oder angehalten, stattdessen beenden. */

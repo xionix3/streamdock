@@ -1215,9 +1215,9 @@
   }
   function osdFill() {
     var ch = S.playing;
-    if (!ch) { return; }
+    if (!ch || typed) { return; }                         // gerade wird eine Nummer getippt
     $('ologo').innerHTML = logoHtml(ch);
-    $('otitle').textContent = ch.n;
+    $('otitle').textContent = (S.playList.length > 1 ? S.playIdx + 1 + ' \u00a0' : '') + ch.n;
     var cn = curNext(progs(ch)), p = cn[0], x = cn[1];
     $('onow').textContent = p ? hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ' + p[2] : '';
     $('obar').firstChild.style.width = p ? pct(p) + '%' : '0';
@@ -1237,7 +1237,36 @@
     var i = (S.playIdx + d + n) % n;
     soon(S.playList[i], S.playList, i, S.playGroup);
   }
+  /** Sendernummer mit den Zifferntasten, gezählt wie in der Senderliste; 0 = letzter Sender. */
+  var typed = '', typedTimer = null;
+  function digit(d) {
+    var n = S.playList.length, l;
+    show('olist', false);
+    if (!typed && d === 0) { l = lastSeen(); if (l) { soon(l.ch, l.list, l.idx, l.group); } return; }
+    if (n < 2) { return; }
+    typed += d;
+    var ch = S.playList[+typed - 1];
+    show('oinfo', true);
+    clearTimeout(osdTimer);
+    $('ologo').innerHTML = ch ? logoHtml(ch) : '';
+    $('otitle').textContent = typed + ' \u00a0' + (ch ? ch.n : '–');
+    $('onow').textContent = ''; $('onext').textContent = ''; $('obar').firstChild.style.width = '0';
+    clearTimeout(typedTimer);
+    if (+typed * 10 > n) { goNumber(); } else { typedTimer = setTimeout(goNumber, 1800); }
+  }
+  function goNumber() {
+    var t = typed, i = +typed - 1, ch = S.playList[i];
+    dropNumber();
+    if (!ch) { toast(t + ' gibt es nicht – die Liste hat ' + S.playList.length + ' Sender'); osd(); return; }
+    if (i === S.playIdx) { osd(); } else { begin(ch, S.playList, i, false, S.playGroup); }
+  }
+  function dropNumber() { typed = ''; clearTimeout(typedTimer); }
   function watchKey(k) {
+    if (typed) {
+      if (k === 'ok') { goNumber(); return; }
+      dropNumber();
+      if (k === 'back') { osd(); return; }
+    }
     if (visible('olist')) {
       if (k === 'up') { L.osd.step(-1); } else if (k === 'down') { L.osd.step(1); }
       else if (k === 'pgup') { L.osd.page(-1); } else if (k === 'pgdn') { L.osd.page(1); }
@@ -1255,7 +1284,7 @@
         show('olist', true);
         L.osd = new List($('olist'), 64, function (ch, i) {
           return '<span class="lg logo" style="left:16px;top:5px">' + logoHtml(ch) + '</span><span class="nm" style="left:128px;top:13px;width:600px">' +
-            (i === S.playIdx ? '▶ ' : '') + esc(ch.n) + '</span>';
+            (i === S.playIdx ? '▶ ' : '') + (i + 1) + ' &nbsp;' + esc(ch.n) + '</span>';
         }, { height: 680, onClick: function (ch, i) { show('olist', false); if (ch) { play(ch, S.playList, i); } },
           onMenu: function (ch, i) { show('olist', false); channelMenu(ch, S.playList, i, S.playGroup); } });
         L.osd.el.style.paddingTop = '10px';
@@ -1475,6 +1504,12 @@
     lastKeyCode = code; lastKeyAt = now;
     // Im Textfeld: Buchstaben, Löschen und Cursor gehören dem Feld
     if (inInput && (code === 8 || code === 37 || code === 39 || (code >= 48 && code <= 90) || code === 32)) { return; }
+    var num = code >= 48 && code <= 57 ? code - 48 : code >= 96 && code <= 105 ? code - 96 : -1;
+    if (num >= 0 && !inInput && S.watching && !visible('modal') && !visible('login') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      if (!e.repeat) { digit(num); }
+      return;
+    }
     if (!k) { return; }
     e.preventDefault();
     if (k === 'ok' && !inInput && okUp && okHoldable()) {

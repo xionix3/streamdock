@@ -182,6 +182,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
             popup()
             fullscreen()
             small(before)
+            numbers(live)
         }
         films()
         episodes()
@@ -385,6 +386,46 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         check(until(5) { now() == b }, "nochmal → wieder zurück")
         check(vm.recentChannels().take(2).map { it.channel.streamId }.toSet() == setOf(a, b), "beide stehen unter „Zuletzt gesehen“")
         plays("wieder zurück")
+    }
+
+    private fun numbers(live: List<at.streamdock.core.IndexedChannel>) {
+        say("== Sendernummer mit den Zifferntasten")
+        fun now() = read { player.index + 1 }
+        ui { vm.play(live, 0) }
+        if (!plays("Sender 1 von ${live.size}")) { ui { player.close() }; return }
+        key(KeyEvent.VK_3)
+        check(until(5) { now() == 3 }, "3: dritter Sender (${now()})")
+        if (live.size >= 12) {
+            key(KeyEvent.VK_1); key(KeyEvent.VK_2)
+            check(until(5) { now() == 12 }, "1 und 2: zwölfter Sender (${now()})")
+        }
+        key(KeyEvent.VK_5); key(KeyEvent.VK_ENTER)
+        check(until(2) { now() == 5 } && read { player.showList }, "5 und Enter: gleich hin (${now()})")
+        pause(1_500)
+        "${live.size + 1}".forEach { key(KeyEvent.VK_0 + (it - '0')) }
+        pause(2_600)
+        check(now() == 5, "${live.size + 1} gibt es nicht: Sender bleibt (${now()})")
+        // Klick ins Bild: Unter Windows gehen die Tasten danach an mpv statt an die App
+        val v = videoArea()
+        robot.mouseMove(v.x + v.width / 2, v.y + v.height / 2); pause(200)
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK); pause(50); robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK); pause(900)
+        key(KeyEvent.VK_Q)
+        pause(2_000)
+        plays("nach einem Klick ins Bild und Q")
+        key(KeyEvent.VK_2)
+        check(until(5) { now() == 2 }, "Ziffern gehen auch dann (${now()})")
+
+        say("== Einschlaf-Timer")
+        ui { player.panel = "av"; player.showList = true; player.sleepIn(30) }
+        pause(2_500)
+        check(read { player.sleepLeft } == 30, "endet in ${read { player.sleepLeft }} Min.")
+        shot("19c-einschlaf-timer")
+        ui { player.sleepSeconds(8) }
+        pause(3_500)
+        shot("19d-gleich-schluss")
+        check(until(12) { read { player.session == null } }, "Zeit um: Wiedergabe endet von selbst")
+        ui { player.close() }
+        check(until(8) { streams().first == 0 }, "Verbindung zum Anbieter ist frei")
     }
 
     private fun popup() {

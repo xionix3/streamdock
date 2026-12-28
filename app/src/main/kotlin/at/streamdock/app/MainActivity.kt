@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
             )
         }
         if (intent.getBooleanExtra("sd_refresh", false)) vm.load(force = true)
+        intent.getIntExtra("sd_sleep", 0).takeIf { it > 0 }?.let { Playback.sleep.startSeconds(it.toLong()) }         // Einschlaf-Timer in Sekunden
         intent.getStringExtra("sd_query")?.let { at.streamdock.app.ui.ShotControl.query.value = it }
         intent.getStringExtra("sd_screen")?.let { name ->
             vm.dismissNotice()
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
         }
         intent.removeExtra("sd_xtream")
         intent.removeExtra("sd_refresh")
+        intent.removeExtra("sd_sleep")
         intent.removeExtra("sd_demo")
         intent.removeExtra("sd_query")
         intent.removeExtra("sd_screen")

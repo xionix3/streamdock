@@ -113,6 +113,8 @@ interface MpvListener {
     fun onVolume(volume: Double) {}
     fun onMute(muted: Boolean) {}
     fun onTracksChanged() {}
+    /** mpv hat sich von selbst beendet. */
+    fun onQuit() {}
 }
 
 class MpvPlayer private constructor(private val lib: LibMpv, private val h: Pointer, private val listener: MpvListener) {
@@ -174,7 +176,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             val ev = lib.mpv_wait_event(h, 0.5)
             val id = ev.getInt(0)
             if (id == 0) continue
-            if (id == EV_SHUTDOWN) break
+            if (id == EV_SHUTDOWN) { SwingUtilities.invokeLater { if (!closing) listener.onQuit() }; break }
             val err = ev.getInt(4)
             val data: Pointer? = ev.getPointer(16)
             when (id) {
@@ -265,7 +267,11 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             return name.startsWith("[") || dirs.any { !it.isNullOrBlank() && File(it, name).exists() } || File(name).isAbsolute && File(name).exists()
         }
 
-        /** Tastenbelegung im Video: Senderwechsel, Liste, Vollbild … (sendet "script-message sd …") */
+        /**
+         * Tastenbelegung im Video: Senderwechsel, Liste, Vollbild … (sendet "script-message sd …"). Von den mitgelieferten Tasten
+         * von mpv bleibt keine – Q beendete sonst die Wiedergabe, 1 bis 8 verstellten Kontrast und Farbe. Ältere Fassungen kennen
+         * den Schalter dafür nicht: Die schlimmsten stehen deshalb hier.
+         */
         private val INPUT_CONF = """
             UP script-message sd prev
             DOWN script-message sd next
@@ -297,7 +303,16 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             LEFT seek -10
             RIGHT script-message sd right
             SPACE cycle pause
-        """.trimIndent()
+            MBTN_RIGHT cycle pause
+            PLAYPAUSE cycle pause
+            PLAY cycle pause
+            PAUSE cycle pause
+            NEXT script-message sd next
+            PREV script-message sd prev
+            MUTE cycle mute
+        """.trimIndent() + (0..9).joinToString("") { "\n$it script-message sd digit $it\nKP$it script-message sd digit $it" } +
+            listOf("q", "Q", "Ctrl+w", "Ctrl+c", "STOP", "POWER", "CLOSE_WIN", "s", "S", "Ctrl+s", "[", "]", "{", "}", "d", "`", "T", "<", ">", ".", ",")
+                .joinToString("") { "\n$it ignore" }
 
         /**
          * Erzeugt mpv und bindet es an das native Fenster [wid]. wid = 0: kein Fenster (macOS) – mpv zeichnet über die
@@ -332,7 +347,8 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             opt("volume", volume.coerceIn(0, 150).toString())
             opt("osc", "yes")
             opt("script-opts", "osc-layout=bottombar,osc-seekbarstyle=bar,osc-hidetimeout=1200")
-            opt("input-default-bindings", "yes")
+            opt("input-default-bindings", "yes")                    // braucht die Bedienleiste im Bild
+            opt("input-builtin-bindings", "no")
             opt("input-vo-keyboard", "yes")
             opt("input-conf", conf.absolutePath)
             opt("idle", "yes")

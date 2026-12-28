@@ -76,6 +76,7 @@ import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.Positions
+import at.streamdock.app.player.SleepTimer
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
@@ -256,9 +257,10 @@ private fun SeekBar(item: PlayItem) {
 private fun BoxScope.SidePanel(title: String, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.matchParentSize()) {
         Column(
-            // Tippen auf die Leiste selbst soll nicht die Steuerung darunter umschalten
+            // Tippen und Wischen auf der Leiste selbst soll darunter nichts auslösen (Steuerung aus, anderer Sender)
             Modifier.align(Alignment.CenterEnd).width(if (maxWidth > 700.dp) 360.dp else maxWidth * 0.78f).fillMaxHeight().background(Color(0xF0101318))
-                .pointerInput(Unit) { detectTapGestures { } }.windowInsetsPadding(WindowInsets.safeDrawing),
+                .pointerInput(Unit) { detectTapGestures { } }.pointerInput(Unit) { detectVerticalDragGestures { _, _ -> } }
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -287,7 +289,7 @@ private fun BoxScope.ChannelPanel(session: IosPlayer.Session, live: Boolean) = S
     Spacer(Modifier.height(6.dp))
 }
 
-/** Tonspur, Untertitel, Bild ganz zeigen oder füllen. */
+/** Tonspur, Untertitel, Bild ganz zeigen oder füllen, Einschlaf-Timer. */
 @Composable
 private fun BoxScope.SoundAndPicturePanel() = SidePanel("Ton & Bild") {
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
@@ -303,6 +305,9 @@ private fun BoxScope.SoundAndPicturePanel() = SidePanel("Ton & Bild") {
         Head("Bild")
         Choice("Ganz zeigen", !IosPlayer.fill) { IosPlayer.changeFill(false) }
         Choice("Bildschirm füllen (Ränder abschneiden)", IosPlayer.fill) { IosPlayer.changeFill(true) }
+        Head("Einschlaf-Timer" + (IosPlayer.sleepLeft?.let { ": noch $it Min." } ?: ""))
+        Choice("Nicht von selbst beenden", IosPlayer.sleepLeft == null) { IosPlayer.sleepIn(0) }
+        SleepTimer.CHOICES.forEach { m -> Choice("Nach ${SleepTimer.label(m)}", IosPlayer.sleepChosen == m) { IosPlayer.sleepIn(m) } }
     }
 }
 

@@ -46,7 +46,7 @@ import kotlin.math.hypot
  * Vollbild-Player. Live: ▲/▼ bzw. CH+/CH− schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht
  * zügig durch die Liste), ◀ zeigt die Senderliste ([ChannelList]), ▶ springt zum letzten Sender und wieder zurück, OK
  * zeigt Infos, zweimal OK die Steuerung (dann bewegt ▲/▼ den Fokus darin), lange OK / MENÜ / lange aufs Bild tippen:
- * laufenden Sender zu Favoriten.
+ * laufenden Sender zu Favoriten. Zifferntasten: Sendernummer wie in der Liste, 0 = letzter Sender.
  * Am Handy: nach oben/unten wischen oder ⏮/⏭ schaltet um, Liste und letzten Sender gibt es als Knöpfe oben rechts.
  * Filme und Folgen gehen dort weiter, wo man aufgehört hat; nach einer Folge kommt von selbst die nächste.
  * Hängt ein Stream, lädt zu lange oder steht das Bild, verbindet [Playback] neu (danach andere Quellen desselben Senders).
@@ -162,8 +162,9 @@ class PlayerActivity : ComponentActivity() {
             pipButton.visibility = if (v == View.VISIBLE && pipAllowed() && !inPip()) View.VISIBLE else View.GONE
             listButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.canZap()) View.VISIBLE else View.GONE
             lastButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.hasLast()) View.VISIBLE else View.GONE
-            if (v != View.VISIBLE) controllerByUser = false
+            if (v != View.VISIBLE) controllerByUser = false else showSleep()
         })
+        addSleepButton()
         player.addListener(listener)
         attachCallbacks()
         liveMode()
@@ -218,6 +219,83 @@ class PlayerActivity : ComponentActivity() {
         l.remove()
         playerView.requestFocus()
         return true
+    }
+
+    // ------------------------------------------------ Zifferntasten der Fernbedienung: Sendernummer, gezählt wie in der Senderliste
+    private val number = ChannelNumber()
+    private val goNumber = Runnable { goToNumber() }
+
+    private fun digitOf(keyCode: Int): Int? = when (keyCode) {
+        in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> keyCode - KeyEvent.KEYCODE_0
+        in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> keyCode - KeyEvent.KEYCODE_NUMPAD_0
+        else -> null
+    }
+
+    private fun digit(d: Int) {
+        closeList()
+        playerView.hideController()
+        if (d == 0 && number.typed.isEmpty()) {
+            if (!Playback.toLast()) showInfo(current().title + "\nNoch kein letzter Sender")
+            return
+        }
+        val items = Playback.items
+        val full = number.add(d, items.size)
+        banner("${number.typed}  ${number.index(items.size)?.let { items[it].title } ?: "–"}")
+        handler.removeCallbacks(goNumber)
+        if (full) goToNumber() else handler.postDelayed(goNumber, ChannelNumber.WAIT_MS)
+    }
+
+    private fun goToNumber() {
+        val typed = number.typed
+        val size = Playback.items.size
+        val i = number.index(size)
+        dropNumber()
+        if (i == null) { banner("$typed gibt es nicht – die Liste hat $size Sender"); return }
+        val same = i == Playback.index
+        Playback.zapTo(i)
+        if (same) { showInfo(current().title); Playback.loadEpg() }
+    }
+
+    private fun dropNumber() { handler.removeCallbacks(goNumber); number.clear() }
+
+    // ------------------------------------------------ Einschlaf-Timer
+    private var sleepButton: ImageButton? = null
+
+    /** Mond in der Leiste unten, neben dem Zahnrad – dort kommt man am Fernseher auch mit den Pfeiltasten hin. */
+    private fun addSleepButton() {
+        val cog = playerView.findViewById<ImageButton>(androidx.media3.ui.R.id.exo_settings) ?: return
+        val bar = cog.parent as? ViewGroup ?: return
+        val size = cog.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        sleepButton = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_sleep)
+            scaleType = cog.scaleType
+            background = cog.background?.constantState?.newDrawable(resources)
+            setPadding(cog.paddingLeft, cog.paddingTop, cog.paddingRight, cog.paddingBottom)
+            setOnClickListener { chooseSleep() }
+            bar.addView(this, 0, LinearLayout.LayoutParams(size))
+        }
+        showSleep()
+    }
+
+    private fun showSleep() {
+        val left = Playback.sleep.left()
+        sleepButton?.setColorFilter(if (left != null) 0xFF4FC3F7.toInt() else Color.WHITE)
+        sleepButton?.contentDescription = "Einschlaf-Timer" + if (left != null) ", noch $left Minuten" else ""
+    }
+
+    private fun chooseSleep() {
+        val left = Playback.sleep.left()
+        val labels = SleepTimer.CHOICES.map { SleepTimer.label(it) } + if (left != null) listOf("Ausschalten") else emptyList()
+        AlertDialog.Builder(this)
+            .setTitle(if (left != null) "Einschlaf-Timer: noch $left Min." else "Einschlaf-Timer: Wiedergabe endet nach")
+            .setItems(labels.toTypedArray()) { _, i ->
+                val minutes = SleepTimer.CHOICES.getOrNull(i)
+                if (minutes != null) Playback.sleep.start(minutes) else Playback.sleep.off()
+                showInfo("${current().title}\nEinschlaf-Timer " + if (minutes != null) "endet nach ${SleepTimer.label(minutes)}" else "aus")
+                showSleep()
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
     }
 
     // ------------------------------------------------ Handy: nach oben/unten wischen schaltet um (wie am iPhone)
@@ -361,9 +439,12 @@ class PlayerActivity : ComponentActivity() {
         playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.alpha = if (live) 0f else 1f
     }
 
-    private fun showInfo(text: String, ms: Long = 4000) {
+    private fun showInfo(text: String, ms: Long = 4000) =
+        banner((if (current().live) "${Playback.index + 1}  $text" else text) + Playback.limit?.let { "\n$it" }.orEmpty(), ms)
+
+    private fun banner(text: String, ms: Long = 4000) {
         if (inPip()) return
-        info.text = (if (current().live) "${Playback.index + 1}  $text" else text) + Playback.limit?.let { "\n$it" }.orEmpty()
+        info.text = text
         info.visibility = View.VISIBLE
         handler.removeCallbacks(hideInfo)
         handler.postDelayed(hideInfo, ms)
@@ -426,7 +507,17 @@ class PlayerActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val figure = digitOf(event.keyCode)
+        if (figure != null && ::player.isInitialized && Playback.canZap()) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) digit(figure)
+            return true
+        }
         list?.let { return if (it.key(event) { closeList() }) true else super.dispatchKeyEvent(event) }
+        if (number.typed.isNotEmpty() && event.action == KeyEvent.ACTION_DOWN) when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { goToNumber(); return true }                     // OK: gleich hin
+            KeyEvent.KEYCODE_BACK -> { dropNumber(); showInfo(current().title); return true }
+            else -> dropNumber()
+        }
         if (Playback.items.isNotEmpty() && current().live) {
             val center = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER
             if (event.action == KeyEvent.ACTION_DOWN && (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_BOOKMARK ||

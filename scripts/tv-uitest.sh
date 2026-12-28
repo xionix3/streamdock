@@ -15,6 +15,7 @@
 #  10. Handy quer: Auch „Einstellungen“ ganz unten in der Seitenleiste ist zu sehen und lässt sich öffnen
 #  11. Senderliste im Vollbild (Fernseher ◀, Handy Knopf), Handy: nach oben/unten wischen schaltet um; letzter Sender
 #      (Fernseher ▶, Handy Knopf) hin und her, „Zuletzt gesehen“ bei Live-TV
+#      Zifferntasten schalten zur Nummer in der Liste; Einschlaf-Timer einstellen, abwarten (Vollbild und kleines Bild)
 #  12. Film verlassen und wieder geöffnet: läuft dort weiter, steht unter „Weiterschauen“; Serie: Folgen laufen nacheinander
 #  13. Fernseher: Die Tastatur geht erst mit OK auf, nicht schon, wenn man über das Suchfeld fährt
 #  14. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
@@ -430,6 +431,50 @@ say "Sender $n1 → $n2, letzter: $n3, nochmal: $n4 · vorne $(top) · Ton $(sou
 key KEYCODE_BACK; sleep 4; hoch; start --es sd_screen LIVE; sleep 4; [ $TV = 0 ] && tippe "^Kategorie"; shot 21-zuletzt-gesehen
 tree has "^Zuletzt gesehen" && ok "„Zuletzt gesehen“ ist da" || bad "„Zuletzt gesehen“ fehlt"
 [ $TV = 0 ] && key KEYCODE_BACK
+
+say "== 17c. Sendernummer mit den Zifferntasten"          # Liste mit 10 Sendern: 1 und 0 gehören zusammen, 3 und 4 gelten sofort
+hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8
+key KEYCODE_3; sleep 5; z3="$(letzter)"; key KEYCODE_DPAD_DOWN; sleep 5; z4="$(letzter)"
+adb shell input keyevent KEYCODE_1 KEYCODE_0; shot 21-nummer; sleep 6; z10="$(letzter)"; key KEYCODE_DPAD_DOWN; sleep 5; z1="$(letzter)"
+key KEYCODE_4; sleep 5; w4="$(letzter)"; adb shell input keyevent KEYCODE_1 KEYCODE_DPAD_CENTER; sleep 5; w1="$(letzter)"
+adb shell input keyevent KEYCODE_1 KEYCODE_1; shot 21-nummer-fehlt; sleep 5; w="$(letzter)"
+say "3: $z3, ▼: $z4 · 10: $z10, ▼: $z1 · 4: $w4 · 1 OK: $w1 · 11: $w · vorne $(top) · Ton $(sound)"
+[ "$z3" != "$z4" ] && [ "$z10" != "$z1" ] && [ "$w4" = "$z4" ] && [ "$w1" = "$z1" ] && [ "$w" = "$w1" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] \
+  && ok "Zifferntasten schalten zur Nummer in der Liste" || bad "Zifferntasten"
+
+say "== 17d. Einschlaf-Timer"
+mond() {                                               # Knopf in der Leiste unten; angehalten bleibt sie stehen
+  local i f
+  if [ $TV = 1 ]; then
+    f="$(focus)"; case "$f" in Einschlaf-Timer*) ;; *) key KEYCODE_DPAD_CENTER KEYCODE_DPAD_CENTER ;; esac
+    for i in 1 2 3 4 5 6 7 8; do f="$(focus)"; case "$f" in Einschlaf-Timer*) key KEYCODE_DPAD_CENTER; return 0 ;; esac; [ $i -le 3 ] && key KEYCODE_DPAD_DOWN || key KEYCODE_DPAD_LEFT; done
+    say "  Fokus zuletzt: $f"; return 1
+  fi
+  for i in 1 2 3; do tippe "^Einschlaf-Timer" && return 0; adb shell input tap 500 500; sleep 1; done; return 1
+}
+waehle() {                                             # Eintrag einer Auswahl: am Fernseher mit ▼ hin, am Handy antippen
+  local i
+  if [ $TV = 0 ]; then tippe "$1"; return; fi
+  for i in 1 2 3 4 5 6 7 8; do tree selected | grep -qE "$1" && { key KEYCODE_DPAD_CENTER; return 0; }; key KEYCODE_DPAD_DOWN; done
+  say "  nicht gefunden: $1"; key KEYCODE_BACK; return 1
+}
+key KEYCODE_MEDIA_PAUSE
+if mond; then
+  sleep 1; shot 21-einschlaf-timer; waehle "^30 Minuten"
+  sleep 1; shot 21-einschlaf-timer-an; mond; sleep 1; shot 21-einschlaf-timer-laeuft
+  tree has "noch (29|30) Min" && ok "Einschlaf-Timer eingestellt" || bad "Einschlaf-Timer läuft nicht"
+  waehle "^Ausschalten"
+  mond; sleep 1; shot 21-einschlaf-timer-aus; tree has "noch [0-9]+ Min" && bad "Einschlaf-Timer lässt sich nicht ausschalten" || ok "und wieder ausgeschaltet"; key KEYCODE_BACK
+else bad "Knopf „Einschlaf-Timer“ nicht erreichbar"; shot 21-einschlaf-timer; fi
+key KEYCODE_MEDIA_PLAY; sleep 3; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
+hoch; start --es sd_screen LIVE --ei sd_sleep 50; t0=$(date +%s); sleep 3; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; shot 21-gleich-schluss
+v="$(top)"; s="$(sound)"; while [ $(($(date +%s) - t0)) -lt 60 ]; do sleep 1; done
+say "vorher: vorne $v, Ton $s · danach: vorne $(top), Ton $(sound), offene Verbindungen $(offen)"
+[ "$v" = ".PlayerActivity" ] && [ "$s" -ge 1 ] && [ "$(top)" = ".MainActivity" ] && [ "$(sound)" -eq 0 ] && [ "$(offen)" = 0 ] && ok "Zeit um: Player zu, Ton aus, Verbindung frei" || bad "Einschlaf-Timer beendet das Vollbild nicht"
+start --es sd_screen LIVE --ei sd_sleep 45; t0=$(date +%s); sleep 3; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; key KEYCODE_BACK; sleep 3
+v="$(top)"; s="$(sound)"; while [ $(($(date +%s) - t0)) -lt 55 ]; do sleep 1; done; shot 21-klein-schluss
+say "klein, vorher: vorne $v, Ton $s · danach: vorne $(top), Ton $(sound)"
+[ "$v" = ".MainActivity" ] && [ "$s" -ge 1 ] && [ "$(sound)" -eq 0 ] && ! tree has "$BAR" && ok "Zeit um: auch das kleine Bild ist aus" || bad "Einschlaf-Timer beendet das kleine Bild nicht"
 
 say "== 18. Film: später dort weiter"
 plakat() {                                             # erstes Plakat der Seite öffnen („AT - Titel“)

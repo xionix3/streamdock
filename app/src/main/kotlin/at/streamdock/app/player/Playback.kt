@@ -126,6 +126,18 @@ object Playback {
      */
     var window: Any? = null
 
+    /** Einschlaf-Timer – beendet auch das kleine Bild bzw. den Ton bei gesperrtem Bildschirm. */
+    val sleep = SleepTimer()
+
+    private fun checkSleep() {
+        when (sleep.check(playing = true)) {
+            SleepTimer.Event.SOON -> onMessage?.invoke("${current()?.title.orEmpty()}\n${SleepTimer.SOON_TEXT}", 10_000)
+            // Das Vollbild schließt sich selbst und beendet dabei alles, sonst läuft nur das kleine Bild oder der Ton
+            SleepTimer.Event.OVER -> onFinished.let { if (it != null) it() else stop(app) }
+            SleepTimer.Event.NONE -> Unit
+        }
+    }
+
     fun showMini() { miniSeq++; mini = true }
     fun hideMini() { mini = false }
 
@@ -169,6 +181,7 @@ object Playback {
 
     private fun build(ctx: Context): ExoPlayer {
         val repo = (ctx as StreamDockApp).repo
+        sleep.check(playing = false)                 // inzwischen abgelaufen: nicht gleich wieder ausschalten
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
@@ -213,7 +226,7 @@ object Playback {
             }
         })
         watchJob?.cancel()
-        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState(); if (++ticks % 5 == 0 && player?.isPlaying == true) notePosition() } }
+        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState(); if (++ticks % 5 == 0 && player?.isPlaying == true) notePosition(); checkSleep() } }
         return p
     }
 

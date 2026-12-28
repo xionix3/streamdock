@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -82,7 +83,9 @@ import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Positions
 import at.streamdock.app.data.Recents
 import at.streamdock.app.data.XtreamClient.EpgEntry
+import at.streamdock.app.player.ChannelNumber
 import at.streamdock.app.player.LiveRecovery
+import at.streamdock.app.player.SleepTimer
 import at.streamdock.app.player.StallDetector
 import at.streamdock.app.ui.AppViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -167,6 +170,15 @@ class PlayerController(
     private var playingSince = 0L
     private var counted: PlayItem? = null
 
+    private val sleep = SleepTimer()
+    /** Einschlaf-Timer: Minuten bis zum Ende der Wiedergabe, null = aus. */
+    var sleepLeft by mutableStateOf<Int?>(null)
+        private set
+    /** Gewählte Zeit in Minuten. */
+    val sleepChosen: Int? get() = if (sleepLeft != null) sleep.chosen else null
+    fun sleepIn(minutes: Int) { if (minutes > 0) sleep.start(minutes) else sleep.off(); sleepLeft = sleep.left() }
+    internal fun sleepSeconds(seconds: Long) = sleep.startSeconds(seconds)          // für den Bedienungstest
+
     init {
         scope.launch {
             var n = 0
@@ -175,6 +187,12 @@ class PlayerController(
                 X11Errors.restore()
                 watch()
                 StayAwake.set(session != null && mpv != null && !paused)
+                when (sleep.check(playing = session != null)) {
+                    SleepTimer.Event.SOON -> mpv?.osd(SleepTimer.SOON_TEXT, 10_000)
+                    SleepTimer.Event.OVER -> close()
+                    SleepTimer.Event.NONE -> Unit
+                }
+                sleepLeft = sleep.left()
                 if (++n % 5 == 0 && !paused) notePosition()
             }
         }
@@ -231,6 +249,7 @@ class PlayerController(
         StayAwake.set(false)
         retryJob?.cancel()
         zapJob?.cancel()
+        dropNumber()
         recovery = null
         session = null
         if (fullscreen || popup) lastToggle = System.currentTimeMillis()
@@ -302,6 +321,34 @@ class PlayerController(
         startCurrent()
     }
 
+    // Sendernummer mit den Zifferntasten – gezählt wird wie in der Senderliste daneben, 0 = letzter Sender
+    private val number = ChannelNumber()
+    private var numberJob: Job? = null
+
+    fun digit(d: Int) {
+        val items = session?.items ?: return
+        if (current?.live != true) return
+        if (d == 0 && number.typed.isEmpty()) { toLast(); return }
+        val full = number.add(d, items.size)
+        mpv?.osd("${number.typed}  ${number.index(items.size)?.let { items[it].title } ?: "–"}", 3_000)
+        numberJob?.cancel()
+        numberJob = scope.launch { if (!full) delay(ChannelNumber.WAIT_MS); goNumber() }
+    }
+
+    private fun goNumber() {
+        val size = session?.items?.size ?: 0
+        val i = number.index(size)
+        val typed = number.typed
+        number.clear()
+        when {
+            i == null -> mpv?.osd("$typed gibt es nicht – die Liste hat $size Sender", 3_000)
+            i == index && healthy() -> showInfo()
+            else -> select(i)
+        }
+    }
+
+    private fun dropNumber() { numberJob?.cancel(); number.clear() }
+
     /** Der zuletzt gesehene Sender vor dem laufenden (null = noch keiner). */
     val last: Recents.Stop? get() = current?.takeIf { it.live }?.let { recents.last(it) }
 
@@ -333,6 +380,7 @@ class PlayerController(
     private fun startSoon() {
         retryJob?.cancel()
         zapJob?.cancel()
+        dropNumber()
         message = null
         epg = emptyList()
         mpv?.osd("${index + 1}  ${current?.title.orEmpty()}", 2_000)
@@ -442,6 +490,7 @@ class PlayerController(
     private fun startCurrent(keepPosition: Boolean = false) {
         val item = current ?: return
         retryJob?.cancel()
+        dropNumber()
         recovery = LiveRecovery(listOf(item.url) + item.alternatives)
         stall.reset(System.currentTimeMillis())
         pausedAt = 0
@@ -501,10 +550,18 @@ class PlayerController(
             KeyEvent.VK_I -> showInfo()
             KeyEvent.VK_HOME -> if (current?.live == false) mpv?.command("seek", "0", "absolute") else return false
             KeyEvent.VK_E, KeyEvent.VK_G -> toggleGuide()
-            KeyEvent.VK_L, KeyEvent.VK_ENTER -> if ((session?.items?.size ?: 0) > 1 || showList) { panel = "channels"; showList = !showList }
+            in KeyEvent.VK_0..KeyEvent.VK_9 -> digit(e.keyCode - KeyEvent.VK_0)
+            in KeyEvent.VK_NUMPAD0..KeyEvent.VK_NUMPAD9 -> digit(e.keyCode - KeyEvent.VK_NUMPAD0)
+            KeyEvent.VK_L, KeyEvent.VK_ENTER -> toggleList()
             else -> return false
         }
         return true
+    }
+
+    /** Senderliste ein/aus – mitten in einer Sendernummer heißt Enter „gleich hin“. */
+    private fun toggleList() {
+        if (number.typed.isNotEmpty()) { numberJob?.cancel(); goNumber(); return }
+        if ((session?.items?.size ?: 0) > 1 || showList) { panel = "channels"; showList = !showList }
     }
 
     // ------------------------------------------------ Ereignisse aus mpv
@@ -604,7 +661,8 @@ class PlayerController(
             "prev" -> prev()
             "right" -> if (current?.live == true) toLast() else seek(10)
             "back" -> back()
-            "list" -> if ((session?.items?.size ?: 0) > 1 || showList) { panel = "channels"; showList = !showList }
+            "list" -> toggleList()
+            "digit" -> args.getOrNull(2)?.toIntOrNull()?.let { digit(it) }
             "fullscreen" -> toggleFullscreen()
             "popup" -> togglePopup()
             "click" -> click()
@@ -633,6 +691,8 @@ class PlayerController(
         pausedAt = 0
     }
     override fun onMute(muted: Boolean) { this.muted = muted }
+    /** mpv hat sich selbst beendet – ohne Player bliebe das Bild einfach schwarz. */
+    override fun onQuit() = close()
     override fun onTracksChanged() = refreshTracks()
 
     override fun onVolume(volume: Double) {
@@ -944,6 +1004,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
             val line = p.message ?: listOfNotNull(
                 now?.let { "Jetzt: ${it.title}" },
                 next?.let { "${hm(it.start)} ${it.title}" },
+                p.sleepLeft?.let { "endet in $it Min." },
             ).joinToString("  ·  ")
             if (line.isNotBlank()) {
                 Text(line, color = if (p.message != null) Palette.Warn else Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1057,6 +1118,7 @@ private fun trackLabel(t: MpvPlayer.Track, n: Int): String {
         .joinToString(" · ")
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AvSettings(p: PlayerController) {
     LaunchedEffect(Unit) { p.refreshTracks() }
@@ -1077,6 +1139,13 @@ private fun AvSettings(p: PlayerController) {
             Option("4:3", p.aspect == "4:3") { p.setAspectMode("4:3") }
             Option("Bild füllen (Ränder abschneiden)", p.aspect == "fill") { p.setAspectMode("fill") }
         }
+        Section("Einschlaf-Timer") {
+            FlowRow {
+                Chip("Aus", p.sleepLeft == null) { p.sleepIn(0) }
+                SleepTimer.CHOICES.forEach { m -> Chip(SleepTimer.label(m), p.sleepChosen == m) { p.sleepIn(m) } }
+            }
+            p.sleepLeft?.let { Hint("Die Wiedergabe endet in $it Min.") }
+        }
         Section("Wiedergabe") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 TwoLines("Hardware-Beschleunigung", "Bei Bildfehlern ausschalten", Modifier.weight(1f))
@@ -1085,7 +1154,7 @@ private fun AvSettings(p: PlayerController) {
         }
         Spacer(Modifier.height(10.dp))
         Hint(
-            "Tasten: ↑ ↓ Sender (Film: 1 min) · ← → spulen · Leertaste Pause · + − Lautstärke (oder Mausrad im Bild) · M stumm · " +
+            "Tasten: ↑ ↓ Sender (Film: 1 min) · Ziffern Sendernummer · → bzw. 0 letzter Sender · ← → spulen · Leertaste Pause · + − Lautstärke (oder Mausrad im Bild) · M stumm · " +
                 "A Tonspur · U Untertitel · I Info · L Liste · F / Doppelklick Vollbild · Esc zurück",
             color = Palette.Muted.copy(alpha = 0.8f),
         )

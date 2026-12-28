@@ -171,9 +171,27 @@ final class AppTest: XCTestCase {
         shot("player-quer")
         XCUIDevice.shared.orientation = .portrait
         pause(2)
+
+        say("== Einschlaf-Timer")
         controls()
-        tap("Schließen")
-        check(until(5) { !self.app.buttons["Ton & Bild"].exists }, "Player zu")
+        tap("Ton & Bild")
+        pause(1)
+        let timer = element("Nach 30 Minuten")
+        for _ in 0..<4 where !(timer.exists && timer.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.8)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)))
+            pause(1)
+        }
+        tap(timer, "Nach 30 Minuten")
+        check(element("Einschlaf-Timer: noch 30", contains: true).waitForExistence(timeout: 4), "Einschlaf-Timer eingestellt")
+        shot("einschlaf-timer")
+        check(title(4), "Wischen auf der Leiste schaltet nicht um")
+        tap("Nach 15 Minuten", starts: true)               // im Test sind das 20 Sekunden
+        tap("Leiste schließen")
+        check(app.buttons["Schließen"].waitForExistence(timeout: 3), "läuft vorerst weiter")
+        pause(4)
+        shot("gleich-schluss")
+        check(until(35) { !self.app.buttons["Schließen"].exists && !self.app.buttons["Ton & Bild"].exists && !self.picture(self.middle) }, "Zeit um: Player geht von selbst zu")
+        shot("nach-dem-timer")
         start("live")
         pause(3)
         if !pad { tap("Alle", starts: true); pause(1.5) }
