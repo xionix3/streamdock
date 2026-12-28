@@ -1,14 +1,14 @@
 Gerät: sdk_gphone64_x86_64 · Android 14 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 5 · Ansichten: 201 · Speicher: 159071 kB
-OK     2 (FAVORITES): 2200 Eingaben ohne Absturz
-       Fenster: 7 · Ansichten: 273 · Speicher: 153964 kB
+       Fenster: 2 · Ansichten: 67 · Speicher: 149955 kB
+OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 8 · Speicher: 136940 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 8 · Ansichten: 353 · Speicher: 178220 kB
-OK     4 (SERIES): 2200 Eingaben ohne Absturz
-       Fenster: 8 · Ansichten: 348 · Speicher: 166328 kB
+       Fenster: 2 · Ansichten: 70 · Speicher: 162717 kB
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 8 · Speicher: 145011 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 10 · Ansichten: 534 · Speicher: 186276 kB
-OK     6 (SETTINGS): 2200 Eingaben ohne Absturz
-       Fenster: 14 · Ansichten: 714 · Speicher: 170106 kB
+       Fenster: 1 · Ansichten: 9 · Speicher: 142517 kB
+OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 9 · Speicher: 144950 kB
 == Ergebnis: OK
