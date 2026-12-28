@@ -31,8 +31,8 @@ GET get_short_epg 19
 CONTROL bad=1 · offen: 1
 STREAM-ZU 100003.ts
 STREAM-GESTOERT 100006.ts
-STREAM-GESTOERT 100006.ts
 GET get_short_epg 19
+STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
 STREAM-GESTOERT 100006.ts
@@ -62,8 +62,8 @@ GET get_short_epg 19
 CONTROL next=/home/runner/work/_temp/steht.ts · offen: 0
 STREAM 100002.ts steht.ts
 GET get_short_epg 19
-STREAM 100002.ts stream.ts
 STREAM-ZU 100002.ts
+STREAM 100002.ts stream.ts
 CONTROL all=/home/runner/work/_temp/dolby.ts · offen: 1
 STREAM-ZU 100002.ts
 STREAM 100000.ts dolby.ts
@@ -79,8 +79,8 @@ STREAM-ZU 100002.ts
 STREAM 100000.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100000.ts
-STREAM 100002.ts stream.ts
 GET get_short_epg 19
+STREAM 100002.ts stream.ts
 STREAM-ZU 100002.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
@@ -88,9 +88,12 @@ STREAM-ZU 100001.ts
 STREAM 100003.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100003.ts
-STREAM 100000.ts stream.ts
+STREAM 100006.ts stream.ts
 GET get_short_epg 19
-STREAM-ZU 100000.ts
+GET get_short_epg 19
+STREAM-ZU 100006.ts
+STREAM 100003.ts stream.ts
+STREAM-ZU 100003.ts
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM-AB-99% 501666.mkv stream.ts
@@ -103,7 +106,7 @@ STREAM-AB-21% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM-AB-26% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
-STREAM-AB-31% 501666.mkv stream.ts
+STREAM-AB-30% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM-AB-35% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv

@@ -82,16 +82,16 @@ OK     kleines Bild per Fernbedienung groß gemacht
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 23 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 28 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -99,7 +99,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -115,19 +115,19 @@ OK     HOME: still und Verbindung frei
 App wieder geöffnet: vorne .MainActivity · Ton 0 · Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 10.1 %
+  Bild: verändert 11.9 %
 OK     nach HOME läuft der Sender wieder
 nach SLEEP: vorne ? · Ton 0 · offene Verbindungen 0
 OK     SLEEP: still und Verbindung frei
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 11.1 %
+  Bild: verändert 11.5 %
 OK     nach SLEEP läuft der Sender wieder
 == 12. Bild steht, Ton läuft weiter
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Bild beim 1. Versuch: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
 Verbindungen vorher/nachher: 8/10 · Ton 1
-  Bild: verändert 2.3 %
+  Bild: verändert 4.7 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 10/13 · Ton 1
 OK     dauerhaft stehendes Bild: nach zwei Versuchen Ruhe, Ton läuft
@@ -143,9 +143,9 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  11:02 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  12:08 Dann 100001
 läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 206 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 47 s vor Beginn
+Frage zu sehen: 1 · vorne .PlayerActivity · 46 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
@@ -154,7 +154,7 @@ Umschalten: Sender 100001 · 62 s vor Beginn
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
 == 17. Senderliste im Vollbild
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  11:02 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  12:08 Dann 100001
 OK     Senderliste offen
 vorher Sender 100001, jetzt 100002 · vorne .PlayerActivity · Ton 1
 OK     anderer Sender aus der Liste
@@ -181,12 +181,12 @@ OK     nach der letzten Folge zurück in der App
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .MainActivity · Ton 1
-Bericht: 326 Zeichen
+Bericht: 327 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 11:06:05
+Zeit: 2026-12-28 12:12:25
 App: 1.1.1 (1, direct)
 Gerät: Google AOSP TV on x86, Android 11 (API 30)
-Speicher der App beim Beenden: PSS 92 MB, RSS 204 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
+Speicher der App beim Beenden: PSS 109 MB, RSS 219 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 OK     Bericht ist da
