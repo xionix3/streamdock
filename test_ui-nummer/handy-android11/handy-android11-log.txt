@@ -52,7 +52,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 21 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 723–890 (Leiste ab 1834)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 896–1063 (Leiste ab 1834)
@@ -69,16 +69,16 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 22 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -86,7 +86,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 24 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -100,7 +100,7 @@ OK     kleines Bild beendet, App bleibt offen
 vorne: com.android.systemui/.pip.phone.PipMenuActivity · Ton: 1
 vorne: .PlayerActivity · Ton: 1
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 28 Farben · bewegt sich · eigene Videofläche
 OK     Zurück landet in der App mit kleinem Bild
 == 10. Handy: App aus den letzten Apps wischen
 Startbildschirm, Ton: 1
@@ -115,7 +115,7 @@ OK     App weggewischt: Ton aus
   Bild beim 2. Versuch: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
 Verbindungen vorher/nachher: 6/8 · Ton 1
-  Bild: verändert 1.4 %
+  Bild: verändert 7.6 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
@@ -130,14 +130,14 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  21:08 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 201 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 48 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  21:49 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 203 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 49 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-Umschalten: Sender 100001 · 61 s vor Beginn
+Umschalten: Sender 100001 · 60 s vor Beginn
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
 == 15. Handy quer
@@ -149,7 +149,7 @@ OK     quer: Einstellungen erreichbar
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  21:08 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  21:49 Dann 100001
 OK     Senderliste offen
 vorher Sender 100001, jetzt 100003 · vorne .PlayerActivity · Ton 1
 OK     anderer Sender aus der Liste
@@ -171,16 +171,8 @@ OK     „Zuletzt gesehen“ ist da
 OK     Zifferntasten schalten zur Nummer in der Liste
 == 17d. Einschlaf-Timer
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
-  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
-  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
-  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
 OK     Einschlaf-Timer eingestellt
-  nicht gefunden: ^Ausschalten
-FEHLER Einschlaf-Timer lässt sich nicht ausschalten
+OK     und wieder ausgeschaltet
   Fokus: 
   Fokus: Erinnerungen
   Fokus: Kategorie|Alle|10
@@ -194,10 +186,10 @@ klein, vorher: vorne .MainActivity, Ton 1 · danach: vorne .MainActivity, Ton 0
 OK     Zeit um: auch das kleine Bild ist aus
 == 18. Film: später dort weiter
 vorne .PlayerActivity · Ton 1
-vorne .MainActivity · Ton 0 · gemerkt: 144 s
+vorne .MainActivity · Ton 0 · gemerkt: 142 s
 OK     Film zu, Stelle gemerkt
 OK     „Weiterschauen“ ist da
-Hinweis: 0 · geladen ab 99 44 46  % (gemerkt 48 %) · Ton 1
+Hinweis: 0 · geladen ab 99 43 45  % (gemerkt 47 %) · Ton 1
 OK     Film läuft dort weiter
 == 19. Serie: Folgen nacheinander
 läuft: 9000341 · vorne .PlayerActivity · Ton 1
@@ -214,13 +206,13 @@ OK     nach der letzten Folge zurück in der App
 vorher: vorne .MainActivity · Ton 1
 Bericht: 330 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 21:20:29
+Zeit: 2026-12-28 22:01:09
 App: 1.1.1 (1, direct)
 Gerät: Google sdk_gphone_x86_64, Android 11 (API 30)
-Speicher der App beim Beenden: PSS 107 MB, RSS 202 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
+Speicher der App beim Beenden: PSS 124 MB, RSS 232 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 OK     Bericht ist da
 OK     Bericht sagt, was lief
 OK     nur lesbare Zeichen
-== Ergebnis: FEHLER
+== Ergebnis: bestanden
