@@ -1,0 +1,123 @@
+Gerät: sdk_gphone64_x86_64 · Android 14
+installiert
+Benutzer-Nummer der App: 10192
+== 1. Start, Anbieter eintragen, laden
+== 2. Filme (fremde Ziffern in den Namen)
+OK     Filme ohne Sortierfehler
+== 3. Live-Liste rundherum
+Fokus am Anfang: 
+  Fokus: 
+  Fokus: Close app
+  Fokus: Wait
+  Fokus: Wait
+  Fokus: Wait
+  Fokus: Wait
+  Fokus: Wait
+  Fokus: Wait
+  Fokus: Wait
+  Fokus: Wait
+FEHLER Senderliste nicht erreicht
+  ▲ 1: Close app
+  ▲ 2: Close app
+  ▲ 3: Close app
+  ▲ 4: Close app
+  ▲ 5: Close app
+  ▲ 6: Close app
+  ▲ 7: Close app
+  ▲ 8: Close app
+  ▲ 9: Close app
+  ▲ 10: Close app
+  ▲ 11: Close app
+  ▲ 12: Close app
+  ▲ 13: Close app
+  ▲ 14: Close app
+  ▲ 15: Close app
+  ▲ 16: Close app
+  → bleibt stehen: 1 · wiederholt sich alle 2 Schritte
+FEHLER Liste rundherum nach oben
+  ▼ 1: Wait
+  ▼ 2: Wait
+  ▼ 3: Wait
+  ▼ 4: Wait
+  ▼ 5: Wait
+  ▼ 6: Wait
+  ▼ 7: Wait
+  ▼ 8: Wait
+  ▼ 9: Wait
+  ▼ 10: Wait
+  ▼ 11: Wait
+  ▼ 12: Wait
+  ▼ 13: Wait
+  ▼ 14: Wait
+  ▼ 15: Wait
+  ▼ 16: Wait
+  → bleibt stehen: 1 · wiederholt sich alle 2 Schritte
+FEHLER Liste rundherum nach unten
+== 4. Abspielen und kleines Bild
+vorne: .MainActivity · Ton: 0
+FEHLER Sender läuft nicht
+vorne: .MainActivity · Ton: 0
+FEHLER kleines Bild mit Ton
+  ▼ 1: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 2: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 3: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 4: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 5: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 6: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 7: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 8: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 9: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 10: Wait · 1296–1422 (Leiste ab 99999)
+  ▼ 11: Wait · 1296–1422 (Leiste ab 99999)
+OK     ausgewählter Sender nie verdeckt
+== 5. Anderen Sender wählen, denselben wieder groß
+vorne: .MainActivity · Ton: 0
+FEHLER anderer Sender
+FEHLER wieder klein
+vorne: .MainActivity · Ton: 0 · Verbindungen vorher/nachher: 1/1
+FEHLER gleicher Sender wieder groß
+FEHLER nochmal klein
+== 6. Schnell: Zurück und sofort den nächsten Sender
+vorne: .NexusLauncherActivity · Ton: 0
+FEHLER nächster Sender nach schnellem Umschalten
+FEHLER klein nach schnellem Umschalten
+== 7. Gestörter Sender
+vorne: .HomeActivity · Ton: 0
+vorne: .HomeActivity · Ton: 0
+FEHLER gestörter Sender im kleinen Bild
+== 8. Beenden über Zurück auf den Favoriten
+vorne: .HomeActivity · Ton: 0
+FEHLER kleines Bild nach der Störung
+vorne: .HomeActivity · Ton: 0
+FEHLER Ton weg beim Wechsel zu den Favoriten
+vorne: .HomeActivity · Ton: 0
+FEHLER Beenden des kleinen Bilds
+== 9. Handy: App verlassen, Player wieder öffnen, Zurück
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+vorne: .NexusLauncherActivity · Ton: 1
+vorne: .PlayerActivity · Ton: 1
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
+OK     Zurück landet in der App mit kleinem Bild
+== 10. Handy: App aus den letzten Apps wischen
+Startbildschirm, Ton: 1
+Aufgabe 10 (Stapel 10) entfernt, Ton: 0
+OK     App weggewischt: Ton aus
+== 12. Bild steht, Ton läuft weiter
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  Bild: verändert 0.0 %
+  Bild steht wie gewollt · Ton 1
+Verbindungen vorher/nachher: 2/3 · Ton 1
+  Bild: verändert 0.0 %
+FEHLER stehendes Bild
+== 13. Ton in einem Format, das dieses Gerät nicht kann
+  Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+FEHLER kein Hinweis im Player
+FEHLER kein Hinweis beim kleinen Bild
+== Ergebnis: FEHLER

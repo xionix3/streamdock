@@ -1,0 +1,22 @@
+12-28 07:31:00.354   688   688 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
+12-28 07:31:03.322   688   688 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
+12-28 07:31:04.924  9387  9387 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 07:31:04.927  9387  9387 I AndroidRuntime: Using default boot image
+12-28 07:31:04.927  9387  9387 I AndroidRuntime: Leaving lock profiling enabled
+12-28 07:31:05.032  9387  9387 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 07:31:06.056  9387  9387 D AndroidRuntime: Shutting down VM
+12-28 07:31:07.101   688   688 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
+12-28 07:31:10.103   688   688 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
+12-28 07:31:13.101   688   688 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
+12-28 07:31:14.666  9407  9407 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 07:31:14.668  9407  9407 I AndroidRuntime: Using default boot image
+12-28 07:31:14.668  9407  9407 I AndroidRuntime: Leaving lock profiling enabled
+12-28 07:31:14.749  9407  9407 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 07:31:14.806  9407  9407 D AndroidRuntime: Shutting down VM
+12-28 07:31:16.158   688   688 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
+12-28 07:31:19.107   688   688 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="DE: Orheitlo Moon 4K" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }
+12-28 07:31:22.346  9427  9427 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 07:31:22.347  9427  9427 I AndroidRuntime: Using default boot image
+12-28 07:31:22.348  9427  9427 I AndroidRuntime: Leaving lock profiling enabled
+12-28 07:31:22.416  9427  9427 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 07:31:23.474  9427  9427 D AndroidRuntime: Shutting down VM
