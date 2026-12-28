@@ -40,13 +40,17 @@ interface VideoEngine {
     fun setFill(on: Boolean)
 }
 
-/** Tasten am Sperrbildschirm, im Kontrollzentrum und am Kopfhörer. */
+/** Tasten am Sperrbildschirm, im Kontrollzentrum und am Kopfhörer; Unterbrechungen durch das iPhone. */
 interface RemoteControl {
     /** 1 = weiter, 0 = Pause, -1 = umschalten. */
     fun play(mode: Int)
     /** Nächster (1) bzw. voriger (-1) Sender, bei Serien die Folge. */
     fun step(delta: Int)
     fun seekTo(seconds: Double)
+    /** Anruf, Wecker, Siri …: [on] = beginnt gerade, sonst vorbei; [resume] = iOS empfiehlt, wieder weiterzuspielen. */
+    fun interrupted(on: Boolean, resume: Boolean)
+    /** Kopfhörer abgezogen bzw. getrennt. */
+    fun headphonesGone()
 }
 
 /** Ergebnis des QR-Scanners. */

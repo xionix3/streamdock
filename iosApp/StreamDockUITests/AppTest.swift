@@ -141,6 +141,24 @@ final class AppTest: XCTestCase {
         tap("Letzter Sender")
         check(until(6) { self.title(4) }, "nochmal: wieder zurück")
         pause(6)
+
+        say("== Anruf, Kopfhörer")
+        event("anruf")
+        check(until(5) { self.held() }, "Anruf hält das Bild an")
+        shot("anruf")
+        event("anruf-vorbei")
+        check(until(8) { !self.held() }, "danach geht es von selbst weiter")
+        check(until(15) { self.moving(self.middle) }, "Bild läuft wieder")
+        event("kopfhoerer-ab")
+        check(until(5) { self.held() }, "Kopfhörer abgezogen: hält an")
+        event("anruf")
+        event("anruf-vorbei")
+        pause(3)
+        check(held(), "ein Anruf danach startet es nicht von selbst")
+        controls()
+        tap("Weiter")
+        check(until(15) { !self.held() && self.moving(self.middle) }, "mit „Weiter“ läuft es wieder")
+
         controls()
         tap("Zu Favoriten")
         pause(1.5)
@@ -306,6 +324,13 @@ final class AppTest: XCTestCase {
     }
     private func controlsShow(_ text: String) -> Bool { controls(); return element(text, contains: true).exists }
     private func title(_ n: Int) -> Bool { controls(); return element("\(n)  ").exists }
+    /// Angehalten? (dann heißt der Knopf in der Mitte „Weiter“)
+    private func held() -> Bool { controls(); return app.buttons["Weiter"].exists }
+    /// Anruf bzw. abgezogene Kopfhörer (siehe TestCalls in Native.swift)
+    private func event(_ name: String) {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("at.streamdock.test.\(name)" as CFString), nil, nil, true)
+        pause(1)
+    }
     /// Erste Zeitangabe („2:31“) in Sekunden – die Stelle im Film.
     private func clock() -> Int {
         let t = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "([0-9]+:)?[0-9]+:[0-9]{2}")).firstMatch

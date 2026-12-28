@@ -65,6 +65,21 @@ final class NativeBridgeHost: NSObject, NativeHost {
             remote.seekTo(seconds: to.positionTime)
             return .success
         }
+        let center = NotificationCenter.default
+        // Anruf, Wecker, Siri: anhalten und danach weiter (iOS hält nur AVPlayer an und startet ihn nicht wieder)
+        center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { n in
+            guard let raw = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            let options = AVAudioSession.InterruptionOptions(rawValue: n.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+            remote.interrupted(on: type == .began, resume: options.contains(.shouldResume))
+        }
+        center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { n in
+            guard let raw = n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
+            remote.headphonesGone()
+        }
+        #if DEBUG
+        TestCalls.listen()
+        #endif
     }
 
     func nowPlaying(title: String?, live: Bool, paused: Bool, position: Double, duration: Double) {
@@ -89,6 +104,38 @@ final class NativeBridgeHost: NSObject, NativeHost {
         return vc
     }
 }
+
+#if DEBUG
+/// Nur für den Bedienungstest: Einen Anruf und abgezogene Kopfhörer gibt es im Simulator nicht – der Test löst dieselben Nachrichten aus.
+enum TestCalls {
+    static func listen() {
+        guard UserDefaults.standard.bool(forKey: "sdUiTest") else { return }
+        for name in ["anruf", "anruf-vorbei", "kopfhoerer-ab"] {
+            CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, name, _, _ in
+                let which = name.map { $0.rawValue as String } ?? ""
+                DispatchQueue.main.async { TestCalls.post(which) }
+            }, "at.streamdock.test.\(name)" as CFString, nil, .deliverImmediately)
+        }
+    }
+
+    private static func post(_ name: String) {
+        let center = NotificationCenter.default
+        switch name {
+        case "at.streamdock.test.anruf":
+            center.post(name: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance(),
+                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        case "at.streamdock.test.anruf-vorbei":
+            center.post(name: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance(),
+                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue,
+                                   AVAudioSessionInterruptionOptionKey: AVAudioSession.InterruptionOptions.shouldResume.rawValue])
+        case "at.streamdock.test.kopfhoerer-ab":
+            center.post(name: AVAudioSession.routeChangeNotification, object: AVAudioSession.sharedInstance(),
+                        userInfo: [AVAudioSessionRouteChangeReasonKey: AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue])
+        default: break
+        }
+    }
+}
+#endif
 
 // MARK: - AVPlayer (HLS, MP4 – Bild-in-Bild, AirPlay, Ton im Hintergrund)
 

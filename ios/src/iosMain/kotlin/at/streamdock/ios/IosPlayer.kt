@@ -207,19 +207,44 @@ internal object IosPlayer {
 
     fun togglePause() {
         val e = engine ?: return
-        if (e.isPaused()) {
-            // Live nach längerer Pause: neu verbinden statt an der toten Verbindung zu hängen
-            val item = current
-            if (item?.live == true && now() - pausedAt > 10_000) recovery?.let { load(it.currentUrl) } else e.play()
-        } else {
-            pausedAt = now()
-            e.pause()
-            notePosition(now = true)
-        }
-        paused = !paused
+        if (held || e.isPaused()) goOn(e) else hold(e)
         showControls()
     }
     private var pausedAt = 0L
+    /** Angehalten – auch wenn die Technik dahinter gerade gar nichts abspielt (z. B. mitten im Neuverbinden). */
+    private var held = false
+    /** Ein Anruf (Wecker, Siri …) hat das laufende Bild angehalten: danach geht es von selbst weiter. */
+    private var cutOff = false
+
+    private fun hold(e: VideoEngine) {
+        pausedAt = now()
+        if (retryJob?.isActive == true) { retryJob?.cancel(); retryJob = null; pausedAt = 0 }       // später gleich neu verbinden
+        held = true
+        paused = true
+        e.pause()
+        notePosition(now = true)
+    }
+
+    private fun goOn(e: VideoEngine) {
+        held = false
+        cutOff = false
+        paused = false
+        // Live nach längerer Pause: neu verbinden statt an der toten Verbindung zu hängen
+        val r = recovery
+        if (current?.live == true && r != null && now() - pausedAt > 10_000) load(r.currentUrl) else e.play()
+    }
+
+    private fun interrupted(on: Boolean, resume: Boolean) {
+        val e = engine ?: return
+        if (on) { if (!held) { hold(e); cutOff = true } } else if (cutOff) { cutOff = false; if (resume && held) goOn(e) }
+    }
+
+    /** Kopfhörer abgezogen: anhalten statt auf einmal laut weiterzuspielen (bei AVPlayer macht das iOS, bei VLC niemand). */
+    private fun headphonesGone() {
+        val e = engine ?: return
+        cutOff = false
+        if (!held) { hold(e); showControls() }
+    }
 
     fun seekTo(seconds: Double) {
         val e = engine ?: return
@@ -276,6 +301,8 @@ internal object IosPlayer {
         vodFailed = false
         filmTries = 0
         paused = false
+        held = false
+        cutOff = false
         val urls = urlsFor(item)
         recovery = LiveRecovery(urls)
         stall.reset(now())
@@ -370,6 +397,8 @@ internal object IosPlayer {
             override fun play(mode: Int) { if (session != null && (mode < 0 || (mode == 1) == paused)) togglePause() }
             override fun step(delta: Int) { if (canZap) zap(delta) else if (current?.live == false) select(index + delta) }
             override fun seekTo(seconds: Double) = this@IosPlayer.seekTo(seconds)
+            override fun interrupted(on: Boolean, resume: Boolean) { if (session != null) this@IosPlayer.interrupted(on, resume) }
+            override fun headphonesGone() { if (session != null) this@IosPlayer.headphonesGone() }
         })
     }
 
@@ -395,14 +424,16 @@ internal object IosPlayer {
         val length = e.duration()
         if (length > 0) duration = length
         buffering = e.isBuffering() || pos < 0
-        paused = e.isPaused()
+        // Über das kleine System-Fenster (Bild-in-Bild) wieder gestartet
+        if (held && pos >= 0 && !e.isPaused() && now() - pausedAt > 3_000) { held = false; cutOff = false }
+        paused = held || e.isPaused()
         keepAwake(!paused)
         tellSystem(item)
         if (panel == "av") refreshTracks()
         if (++ticks % 10 == 0 && !paused) notePosition()
         if (filmTries > 0 && position > tornAt + 60) filmTries = 0
         if (IosShots.uiTest && now() - startedAt < 16_000) log("t=${(now() - startedAt) / 1000}s engine=$engineKind pos=$pos buffering=$buffering error=${e.errorText()}")
-        if (retryJob?.isActive == true || zapJob?.isActive == true) { stall.reset(now()); return }
+        if (held || retryJob?.isActive == true || zapJob?.isActive == true) { stall.reset(now()); return }
         val err = e.errorText()
         if (!item.live) {
             when {
