@@ -75,8 +75,7 @@ final class AppTest: XCTestCase {
         tree("player")
 
         say("== klein weiter")
-        controls()
-        tap("Kleines Bild")
+        press("Kleines Bild")
         let end = app.buttons["Kleines Bild beenden"]
         if !end.waitForExistence(timeout: 5) { bad("läuft nicht klein weiter"); shot("nicht-klein"); return }
         ok("läuft klein weiter")
@@ -90,8 +89,7 @@ final class AppTest: XCTestCase {
         tap(app.buttons.matching(channel).element(boundBy: 4), "weiter unten in der Liste")
         check(until(6) { self.title(4) || self.title(5) } && !end.exists, "anderer Sender aus der Liste, während es klein läuft")
         check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
-        controls()
-        tap("Kleines Bild")
+        press("Kleines Bild")
         check(end.waitForExistence(timeout: 5), "wieder klein")
 
         tap("Suche")
@@ -106,8 +104,7 @@ final class AppTest: XCTestCase {
         check(until(6) { self.picture(self.middle) }, "wieder groß: Bild ist zu sehen")
 
         say("== Ton & Bild, Senderliste, Wischen")
-        controls()
-        tap("Ton & Bild")
+        press("Ton & Bild")
         pause(1)
         shot("ton-und-bild")
         tap("Bildschirm füllen", starts: true)
@@ -115,10 +112,11 @@ final class AppTest: XCTestCase {
         shot("bild-gefuellt")
         tap("Ganz zeigen", starts: true)
         tap("Leiste schließen")
-        controls()
-        tap("Senderliste")
+        press("Senderliste")
         pause(1)
         shot("senderliste")
+        let shows = NSPredicate(format: "label MATCHES %@", "(?s).*(Zeit im Bild|Universum|Tatort|Sport am Sonntag|Wetter|Bergdoktor|Kulturmontag).*")
+        check(app.descendants(matching: .any).matching(shows).count >= 3, "Senderliste zeigt die laufenden Sendungen")
         tap("3  ", starts: true)
         check(until(6) { self.title(3) }, "anderer Sender aus der Liste")
         check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
@@ -137,8 +135,7 @@ final class AppTest: XCTestCase {
         tap("Letzter Sender")
         check(until(6) { self.title(3) }, "Knopf springt zum letzten Sender")
         check(until(20) { self.picture(self.middle) }, "sein Bild ist zu sehen")
-        controls()
-        tap("Letzter Sender")
+        press("Letzter Sender")
         check(until(6) { self.title(4) }, "nochmal: wieder zurück")
         pause(6)
 
@@ -155,12 +152,10 @@ final class AppTest: XCTestCase {
         event("anruf-vorbei")
         pause(3)
         check(held(), "ein Anruf danach startet es nicht von selbst")
-        controls()
-        tap("Weiter")
+        press("Weiter")
         check(until(15) { !self.held() && self.moving(self.whole) }, "mit „Weiter“ läuft es wieder")
 
-        controls()
-        tap("Zu Favoriten")
+        press("Zu Favoriten")
         pause(1.5)
         shot("zu-favoriten")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
@@ -173,8 +168,7 @@ final class AppTest: XCTestCase {
         pause(2)
 
         say("== Einschlaf-Timer")
-        controls()
-        tap("Ton & Bild")
+        press("Ton & Bild")
         pause(1)
         let timer = element("Nach 30 Minuten")
         for _ in 0..<4 where !(timer.exists && timer.isHittable) {
@@ -221,8 +215,7 @@ final class AppTest: XCTestCase {
         let at = clock()
         check(at > 90, "ziehen am Balken springt weiter (\(at) s)")
         check(until(8) { self.moving(self.whole) }, "Film läuft nach dem Spulen")
-        controls()
-        tap("Schließen")
+        press("Schließen")
         pause(3)
         start("movies")
         pause(4)
@@ -246,8 +239,7 @@ final class AppTest: XCTestCase {
         let now = clock()
         check(now > 60 && now < at + 60, "Film geht dort weiter (\(now) s)")
         shot("film-weiter")
-        controls()
-        tap("Schließen")
+        press("Schließen")
         pause(2)
     }
 
@@ -345,6 +337,19 @@ final class AppTest: XCTestCase {
         if app.buttons["Schließen"].exists { return }
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
         _ = app.buttons["Schließen"].waitForExistence(timeout: 2)
+    }
+    /// Knopf der Steuerung im Bild: Sie blendet sich manchmal genau zwischen Suchen und Tippen aus – dann noch einmal.
+    private func press(_ label: String) {
+        for i in 0..<3 {
+            controls()
+            let b = app.buttons[label]
+            if b.waitForExistence(timeout: 2) && (b.isHittable || i == 2) {
+                if b.isHittable { b.tap() } else { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                pause(0.6)
+                return
+            }
+        }
+        bad("nicht gefunden: \(label)")
     }
     private func controlsShow(_ text: String) -> Bool { controls(); return element(text, contains: true).exists }
     private func title(_ n: Int) -> Bool { controls(); return element("\(n)  ").exists }
