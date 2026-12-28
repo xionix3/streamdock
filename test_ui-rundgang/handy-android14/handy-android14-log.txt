@@ -9,54 +9,55 @@ installiert · 1080x2400 · TV 0
 08 sender-menue
 09 auswahl
 10 auswahl-alle
-   nicht gefunden: ^Zu Favoriten$
-   nicht gefunden: Neue Gruppe
-11 favoriten
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: Andere Quelle
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: verschieben
-   nicht gefunden: ^Testgruppe
-   nicht gefunden: samt Favoriten
-   nicht gefunden: : .*(HD|4K|SD)
-   nicht gefunden: Programm & Er
-12 programm
-13 sendung
-14 filme
-15 film-steuerung
-16 filme-angefangen
-17 film-menue
-18 serien
-19 folgen
-20 folgen-gesehen
-21 suche
-22 suche-ohne-tastatur
-23 einstellungen-1
-24 anbieter-menue
-   nicht gefunden: Bearbeiten
-   nicht gefunden: ^Testanbieter
-   nicht gefunden: ^Testanbieter
-25 einstellungen-2
-   nicht gefunden: Sprachen bei Live
-26 einstellungen-3
+11 gruppe-waehlen
+12 neue-gruppe
+13 live-mit-sternen
+14 favoriten
+15 favorit-menue
+16 andere-quelle
+17 verschieben
+18 gruppen-menue
+19 gruppe-loeschen
+20 sender-programm
+21 erinnern-waehlen
+22 programm
+23 sendung
+24 programm-abend
+25 filme
+26 film-steuerung
+27 filme-angefangen
+28 film-menue
+29 serien
+30 folgen
+31 folgen-gesehen
+32 suche
+33 suche-ohne-tastatur
+34 einstellungen-1
+35 anbieter-menue
+36 anbieter-bearbeiten
+37 abo-datum
+38 anbieter-loeschen
+39 einstellungen-2
+40 sprachen
+41 einstellungen-3
    nicht gefunden: Jugendschutz-PIN
-27 einstellungen-4
-   nicht gefunden: Alle Daten
-28 player-info
-29 player-steuerung
-30 player-favoriten
-31 player-senderliste
-32 kleines-bild
-33 favoriten-kleines-bild
-34 quer-LIVE
-35 quer-FAVORITES
-36 quer-GUIDE
-37 quer-SETTINGS
-38 quer-SEARCH
-39 gross-LIVE
-40 gross-FAVORITES
-41 gross-GUIDE
-42 gross-SETTINGS
-43 gross-MOVIES
-44 gross-menue
-fertig: 44 Bilder
+42 einstellungen-4
+43 alles-loeschen
+44 player-info
+45 player-steuerung
+46 player-favoriten
+47 player-senderliste
+48 kleines-bild
+49 favoriten-kleines-bild
+50 quer-LIVE
+51 quer-FAVORITES
+52 quer-GUIDE
+53 quer-SETTINGS
+54 quer-SEARCH
+55 gross-LIVE
+56 gross-FAVORITES
+57 gross-GUIDE
+58 gross-SETTINGS
+59 gross-MOVIES
+60 gross-menue
+fertig: 60 Bilder
