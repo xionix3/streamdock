@@ -1,4 +1,4 @@
-System: Linux 7.0.0-1024-azure · Java 17.0.21.1 · Schirm 1920×1080 · Fenster 1360×860 bei 280,110 · libmpv (Client-API 2.5)
+System: Linux 7.0.0-1021-aws · Java 17.0.21.1 · Schirm 1920×1080 · Fenster 1352×855 bei 280,110 · libmpv (Client-API 2.5)
 == Anbieter eintragen, Listen laden
 OK     Senderlisten geladen (510 Einträge)
 == Bereiche
