@@ -52,7 +52,8 @@
   var S = {
     token: store('sd.token'), source: store('sd.source'), sources: [], section: 'live', focus: 'list',
     groups: [], gi: 0, nn: {}, nnAsked: {}, playing: null, playList: [], playIdx: 0, watching: false,
-    marked: {}, markOrder: [], cats: [], cat: null, chans: [], results: [], query: '', railIdx: 1
+    marked: {}, markOrder: [], cats: [], cat: null, chans: [], results: [], query: '', railIdx: 1,
+    seen: [], since: 0      // die letzten beiden Sender (▶ springt zurück); seit wann der laufende spielt
   };
   var L = {};            // Listen des aktuellen Bereichs
   var player = null;
@@ -982,13 +983,41 @@
   setInterval(watchdog, 3000);
   function play(ch, list, idx, auto) {
     if (S.playing && S.playing.i === ch.i && !S.watching) { watch(true); return; }
-    if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; S.lastDrop = 0; }
-    S.playGroup = S.section === 'live' ? S.groups[S.gi] : null;
+    begin(ch, list, idx, auto, S.section === 'live' ? S.groups[S.gi] : null);
+  }
+  function begin(ch, list, idx, auto, group) {
+    clearTimeout(zapTimer); zapTimer = null;
+    if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; S.lastDrop = 0; noteSeen(); S.since = 0; }
+    S.playGroup = group;
     S.playing = ch; S.playList = list || [ch]; S.playIdx = idx || 0;
     $('pvlabel').textContent = 'Läuft: ' + ch.n + '  ·  OK nochmal = Vollbild';
-    api('GET', '/api/v1/tv/playurl?' + qs({ s: S.source, i: ch.i })).then(function (r) { startStream(r); },
+    // Inzwischen schon ein anderer gewählt: dessen Antwort gilt
+    api('GET', '/api/v1/tv/playurl?' + qs({ s: S.source, i: ch.i })).then(function (r) { if (S.playing === ch) { startStream(r); } },
       function (e) { toast(e.message); });
     if (S.watching) { osd(); }
+  }
+  /** Umschalten im Vollbild: Name sofort, verbunden wird erst, wenn kurz keine Taste mehr kommt. Beim schnellen Durchblättern
+      entstünde sonst für jeden Sender eine Verbindung – viele Anbieter erlauben nur eine. */
+  var zapTimer = null;
+  function soon(ch, list, idx, group) {
+    noteSeen(); S.since = 0;
+    playGen++; W.on = false;                              // was der bisherige Sender jetzt noch meldet, zählt nicht mehr
+    S.playing = ch; S.playList = list; S.playIdx = idx; S.playGroup = group;
+    osd();
+    clearTimeout(zapTimer);
+    zapTimer = setTimeout(startNow, 450);
+  }
+  function startNow() { if (zapTimer) { begin(S.playing, S.playList, S.playIdx, false, S.playGroup); } }
+  /** Für den letzten Sender zählt, was länger als 10 s lief. */
+  function noteSeen() {
+    var ch = S.playing;
+    if (!ch || !S.since || Date.now() - S.since < 10000) { return; }
+    S.seen = [{ ch: ch, list: S.playList, idx: S.playIdx, group: S.playGroup, source: S.source }]
+      .concat(S.seen.filter(function (x) { return x.ch.i !== ch.i; })).slice(0, 2);
+  }
+  function lastSeen() {
+    noteSeen();
+    return S.seen.filter(function (x) { return x.source === S.source && S.playing && x.ch.i !== S.playing.i; })[0] || null;
   }
   function mseOk() {
     return !!(window.mpegts && window.mpegts.isSupported() && window.mpegts.getFeatureList().mseLivePlayback);
@@ -1095,6 +1124,7 @@
     v.onplaying = function () {
       if (gen !== playGen) { return; }
       settled = true;
+      if (!S.since) { S.since = Date.now(); }
       if (!W.on) { W = { on: true, pos: -1, at: Date.now(), moves: 0 }; }
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
       S.playMode = cand.proxy ? 'proxy' : cand.kind;
@@ -1150,6 +1180,7 @@
   var osdTimer = null;
   function watch(on) {
     S.watching = on;
+    if (!on) { startNow(); }                              // gerade umgeschaltet und gleich zurück
     document.body.className = on ? 'watching' : '';
     var v = $('video');
     if (S.playing) { v.className = on ? 'full' : 'preview'; }
@@ -1166,6 +1197,7 @@
     $('onow').textContent = p ? hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ' + p[2] : '';
     $('obar').firstChild.style.width = p ? pct(p) + '%' : '0';
     $('onext').textContent = x ? 'Danach  ' + hhmm(x[0]) + '  ' + x[2] : '';
+    $('ohint').textContent = '▲▼ Sender wechseln · ' + (lastSeen() ? '▶ letzter Sender · ' : '') + 'OK Senderliste · Zurück = Übersicht';
   }
   function osd() {
     osdFill();
@@ -1178,7 +1210,7 @@
     var n = S.playList.length;
     if (n < 2) { return; }
     var i = (S.playIdx + d + n) % n;
-    play(S.playList[i], S.playList, i);
+    soon(S.playList[i], S.playList, i, S.playGroup);
   }
   function watchKey(k) {
     if (visible('olist')) {
@@ -1191,6 +1223,7 @@
     if (k === 'menu') { if (S.playing) { channelMenu(S.playing, S.playList, S.playIdx, S.playGroup); } return; }
     if (k === 'up' || k === 'pgup') { zap(-1); }
     else if (k === 'down' || k === 'pgdn') { zap(1); }
+    else if (k === 'right' && lastSeen()) { var l = lastSeen(); soon(l.ch, l.list, l.idx, l.group); }
     else if (k === 'info' || k === 'right') { osd(); }
     else if (k === 'ok') {
       if (S.playList.length > 1) {
@@ -1212,6 +1245,7 @@
   // ---------------------------------------------------------------- Anmeldung
   var loginFocus = 0;
   function showLogin() {
+    clearTimeout(zapTimer); zapTimer = null; S.playing = null; S.seen = []; S.since = 0;
     stopPlayer();
     show('main', false); show('osd', false); show('video', false); show('login', true);
     $('lu').value = store('sd.user') || '';

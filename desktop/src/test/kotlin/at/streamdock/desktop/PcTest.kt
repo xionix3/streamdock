@@ -226,7 +226,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         streams().let { check(it.first == 1 && it.second == 1, "eine Verbindung zum Anbieter (offen: ${it.first}, insgesamt ${it.second})") }
 
         say("== Favoriten und Hinweis neben dem Bild")
-        click(-332, 31)                                                   // Stern = zu Favoriten
+        click(if (read { content.width } < 1_100) -332 else -382, 31)     // Stern = zu Favoriten
         check(until(3) { read { player.showList && player.panel == "fav" } }, "Stern öffnet die Auswahl der Gruppe neben dem Bild")
         // Von unten nach oben suchen (Höhe je nach Schrift und Programm im Kopf): darunter liegt nur ein Knopf, der leer nichts tut
         val typing = (430 downTo 330 step 20).any { y -> click(-165, y); until(1) { read { player.typing } } }

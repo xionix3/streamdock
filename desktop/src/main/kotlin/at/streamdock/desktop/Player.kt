@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -918,7 +919,8 @@ private fun FavoritePanel(p: PlayerController, vm: AppViewModel) {
 }
 
 @Composable
-private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?) {
+private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?) = BoxWithConstraints {
+    val tight = maxWidth < 1_100.dp                                       // sonst bliebe für den Titel kaum Platz
     Row(
         Modifier.fillMaxWidth().background(Palette.Panel).padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -959,7 +961,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
                     tint = if (p.muted) Palette.Warn else Palette.Text)
             }
             Slider(
-                value = p.volume, onValueChange = { p.applyVolume(it) }, valueRange = 0f..150f, modifier = Modifier.width(130.dp),
+                value = p.volume, onValueChange = { p.applyVolume(it) }, valueRange = 0f..150f, modifier = Modifier.width(if (tight) 90.dp else 130.dp),
                 colors = SliderDefaults.colors(thumbColor = Palette.Accent, activeTrackColor = Palette.Accent, inactiveTrackColor = Palette.Line),
             )
             Text("${p.volume.toInt()}%", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.width(40.dp))
@@ -967,7 +969,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
             if (live) IconButton(onClick = { p.toggleGuide() }) {
                 Icon(Icons.Rounded.ViewDay, "Programm unten ein/aus (E)", tint = if (p.showGuide) Palette.Accent else Palette.Text)
             }
-            IconButton(onClick = { p.showInfo() }) { Icon(Icons.Rounded.Info, "Info (I)", tint = Palette.Text) }
+            if (!tight) IconButton(onClick = { p.showInfo() }) { Icon(Icons.Rounded.Info, "Info (I)", tint = Palette.Text) }
             IconButton(onClick = { if (p.showList && p.panel == "av") p.showList = false else { p.panel = "av"; p.showList = true; p.refreshTracks() } }) {
                 Icon(Icons.Rounded.Tune, "Ton & Bild", tint = if (p.showList && p.panel == "av") Palette.Accent else Palette.Text)
             }
