@@ -5,11 +5,16 @@
 
 Antwortet auf player_api.php (Anmeldung, Kategorien, Listen, Kurz-EPG). Namen, Kategorien und
 Bild-Adressen wie bei echten großen Anbietern; Bilder gibt es nicht (404), Streams nur mit STREAM_FILE (Testbild).
+
+Steuerung im Test: /control?bad=1 (alle Streams gestört, bad=0 wieder gut), /control?next=<Datei> (die nächste
+Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?all=<Datei> (alle; all= wieder normal),
+/control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen).
 """
 import json
 import os
 import random
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -138,15 +143,27 @@ print("Größen:", {k: "%.1f MB" % (len(v) / 1e6) for k, v in BODY.items() if le
 
 
 BAD = False
+NEXT = None                                  # Datei für die nächste Live-Verbindung
+ALL = None                                   # Datei für alle Live-Verbindungen
+OPEN = set()                                 # gerade offene Stream-Verbindungen
+LOCK = threading.Lock()
 
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        global BAD
+        global BAD, NEXT, ALL
         u = urlparse(self.path)
-        if u.path == "/control":                     # Test: /control?bad=1 → alle Streams gestört (404), bad=0 → wieder gut
-            BAD = parse_qs(u.query).get("bad", ["0"])[0] == "1"
-            self.send_response(200); self.end_headers(); print("CONTROL bad=%s" % BAD, flush=True); return
+        if u.path == "/control":
+            q = parse_qs(u.query, keep_blank_values=True)
+            if "bad" in q:
+                BAD = q["bad"][0] == "1"
+            if "next" in q:
+                NEXT = q["next"][0] or None
+            if "all" in q:
+                ALL = q["all"][0] or None
+            self.send_response(200); self.end_headers()
+            self.wfile.write(str(len(OPEN)).encode())
+            print("CONTROL %s · offen: %d" % (u.query, len(OPEN)), flush=True); return
         if BAD and u.path.startswith("/live/"):
             print("STREAM-GESTOERT", self.path.rsplit("/", 1)[-1], flush=True)
             self.send_response(404); self.end_headers(); return
@@ -164,23 +181,34 @@ class H(BaseHTTPRequestHandler):
         print("GET", action, len(body), flush=True)
 
     def stream(self):
+        global NEXT
         # Testbild mit Ton (STREAM_FILE, MPEG-TS) für jeden Sender und Film
-        size = os.path.getsize(STREAM)
+        file = STREAM
+        if self.path.startswith("/live/"):
+            file, NEXT = NEXT or ALL or STREAM, None
+        size = os.path.getsize(file)
         self.send_response(200)
         self.send_header("Content-Type", "video/mp2t")
         if not self.path.startswith("/live/"):       # Live hat wie beim echten Anbieter keine Länge (sonst sucht der Player das Ende)
             self.send_header("Content-Length", str(size))
         self.end_headers()
-        print("STREAM", self.path.rsplit("/", 1)[-1], flush=True)
+        print("STREAM", self.path.rsplit("/", 1)[-1], os.path.basename(file), flush=True)
+        me = object()
+        with LOCK:
+            OPEN.add(me)
         try:
-            with open(STREAM, "rb") as f:
+            with open(file, "rb") as f:
                 while True:
                     b = f.read(188 * 700)
                     if not b:
                         break
-                    self.wfile.write(b)
+                    self.wfile.write(b)              # wartet, solange der Player nichts abnimmt; bricht ab, wenn er zumacht
         except (BrokenPipeError, ConnectionResetError):
             pass
+        finally:
+            with LOCK:
+                OPEN.discard(me)
+            print("STREAM-ZU", self.path.rsplit("/", 1)[-1], flush=True)
 
     def log_message(self, *a):
         pass

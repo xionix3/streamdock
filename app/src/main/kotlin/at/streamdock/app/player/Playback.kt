@@ -10,8 +10,10 @@ import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -85,6 +87,15 @@ object Playback {
     private const val FROZEN_LIMIT_MS = 12_000L
     private const val STABLE_MS = 30_000L
 
+    // Steht nur das Bild, läuft die Uhr des Players mit dem Ton weiter – deshalb zählen hier die gezeigten Bilder
+    private var lastFrames = -1
+    private var lastFrameAt = 0L
+    private var pictureTries = 0
+    /** Ab so vielen gezeigten Bildern (~2 s) gilt das Bild als bewegt; Radiosender mit Standbild kommen nie dorthin. */
+    private const val MOVING_FRAMES = 50
+    /** Beim Verlassen war gerade ein anderer Sender gewählt, aber noch nicht gestartet. */
+    private var freshOnReturn = false
+
     /** Läuft gerade im kleinen Bild in der App (nach Zurück aus dem Player, während man einen anderen Sender sucht). */
     var mini by mutableStateOf(false)
         private set
@@ -95,6 +106,9 @@ object Playback {
     var nowPlaying by mutableStateOf("")
         private set
     var trouble by mutableStateOf<String?>(null)
+        private set
+    /** Was dieses Gerät am laufenden Sender/Film nicht kann (z. B. Dolby-Ton) – null = alles in Ordnung. */
+    var limit by mutableStateOf<String?>(null)
         private set
     /** Die App öffnet gerade den Player – beim Verlassen des Hauptfensters deshalb nicht anhalten. */
     @Volatile var opening = false
@@ -157,6 +171,7 @@ object Playback {
             .build()
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = handleError(error)
+            override fun onTracksChanged(tracks: Tracks) = checkTracks(tracks)
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY) trouble = null
                 // Live-Stream „zu Ende“ heißt: Anbieter hat die Verbindung geschlossen
@@ -184,8 +199,11 @@ object Playback {
         altIndex = 0
         urlRetries = 0
         rounds = 0
+        pictureTries = 0
+        freshOnReturn = false
         nowPlaying = item.title
         trouble = null
+        limit = null
         start(item, item.url)
         onChannelChanged?.invoke()
         loadEpg()
@@ -221,7 +239,7 @@ object Playback {
         val p = player ?: return
         val now = SystemClock.elapsedRealtime()
         if (current()?.live != true || !p.playWhenReady || switching() || retryJob?.isActive == true) {
-            bufferingSince = 0; lastProgressAt = now; stableSince = 0
+            bufferingSince = 0; lastProgressAt = now; stableSince = 0; lastFrameAt = now
             return
         }
         when (p.playbackState) {
@@ -233,15 +251,85 @@ object Playback {
             Player.STATE_READY -> {
                 bufferingSince = 0
                 val pos = p.currentPosition
-                if (!p.isPlaying) { lastProgressAt = now; return }       // z. B. Ton kurz an andere App abgegeben
+                if (!p.isPlaying) { lastProgressAt = now; lastFrameAt = now; return }       // z. B. Ton kurz an andere App abgegeben
                 if (pos != lastPos) {
                     lastPos = pos
                     lastProgressAt = now
                     if (stableSince == 0L) stableSince = now
+                    if (pictureStuck(p, now)) { pictureTries++; recover("Bild steht"); return }
                     if (now - stableSince > STABLE_MS) { urlRetries = 0; rounds = 0 }
                 } else if (now - lastProgressAt > FROZEN_LIMIT_MS) recover("Bild steht")
             }
             else -> bufferingSince = 0
+        }
+    }
+
+    /**
+     * Steht das Bild, während der Ton weiterläuft (z. B. springt beim Anbieter nur die Zeit der Bildspur)? Ohne Bildspur oder
+     * wenn gerade kein Fenster das Bild zeigt (Bildschirm gesperrt), gibt es nichts zu prüfen. Neu verbunden wird, wenn vorher
+     * ein bewegtes Bild da war, höchstens zweimal hintereinander, bzw. einmal, wenn gar keins kam: Hilft es nicht, soll
+     * wenigstens der Ton ungestört weiterlaufen.
+     */
+    private fun pictureStuck(p: ExoPlayer, now: Long): Boolean {
+        val frames = if (p.videoFormat == null || p.surfaceSize.width <= 0) -1
+        else p.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount } ?: -1
+        if (frames < 0 || frames != lastFrames) {
+            if (frames > MOVING_FRAMES && now - stableSince > STABLE_MS) pictureTries = 0
+            lastFrames = frames
+            lastFrameAt = now
+            return false
+        }
+        if (now - lastFrameAt <= FROZEN_LIMIT_MS) return false
+        return if (frames >= MOVING_FRAMES) pictureTries < 2 else frames == 0 && pictureTries == 0
+    }
+
+    /** Ton- oder Bildformat, das dieses Gerät nicht wiedergeben kann: sagen, statt einfach stumm bzw. schwarz zu bleiben. */
+    private fun checkTracks(tracks: Tracks) {
+        fun missing(type: Int): String? {
+            if (!tracks.containsType(type) || tracks.isTypeSupported(type, true)) return null
+            return when (tracks.groups.first { it.type == type }.getTrackFormat(0).sampleMimeType) {
+                MimeTypes.AUDIO_AC3 -> "Dolby Digital"
+                MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC -> "Dolby Digital Plus"
+                MimeTypes.AUDIO_AC4 -> "Dolby AC-4"
+                MimeTypes.AUDIO_TRUEHD -> "Dolby TrueHD"
+                MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_DTS_EXPRESS -> "DTS"
+                MimeTypes.AUDIO_MPEG_L2 -> "MPEG-2-Ton"
+                MimeTypes.VIDEO_H265 -> "HEVC"
+                MimeTypes.VIDEO_AV1 -> "AV1"
+                MimeTypes.VIDEO_MPEG2 -> "MPEG-2"
+                else -> "dieses Format"
+            }
+        }
+        val text = missing(C.TRACK_TYPE_VIDEO)?.let { "Kein Bild: Dieses Gerät kann $it nicht abspielen" }
+            ?: missing(C.TRACK_TYPE_AUDIO)?.let { "Kein Ton: Dieses Gerät kann $it nicht abspielen" }
+        if (text == limit) return
+        limit = text
+        if (text != null) current()?.let { onMessage?.invoke(it.title, 8_000) }
+    }
+
+    /**
+     * Player nicht mehr zu sehen und kein Ton im Hintergrund (Home-Taste oder Standby am Fernseher): anhalten. Live gibt dabei
+     * auch die Verbindung frei: Viele Anbieter erlauben nur eine, und der Fernseher hielte sie sonst besetzt, während man am
+     * Handy weiterschauen will. Beim Zurückkommen wird ohnehin frisch verbunden ([comeBack]).
+     */
+    fun leave() {
+        val p = player ?: return
+        freshOnReturn = switching()
+        zapJob?.cancel()
+        p.playWhenReady = false
+        if (current()?.live != true) return
+        retryJob?.cancel()
+        p.stop()
+    }
+
+    /** Wieder zu sehen: dort weiter, wo man war – Live neu verbunden, ein Film an derselben Stelle. */
+    fun comeBack() {
+        val p = player ?: return
+        val item = current() ?: return
+        when {
+            freshOnReturn -> playCurrent()
+            item.live && p.playbackState == Player.STATE_IDLE -> start(item, currentUrl ?: item.url)
+            else -> p.playWhenReady = true
         }
     }
 
@@ -250,7 +338,7 @@ object Playback {
         val item = current() ?: return
         if (!item.live || switching()) return
         retryJob?.cancel()
-        bufferingSince = 0; stableSince = 0; lastPos = -1; lastProgressAt = SystemClock.elapsedRealtime()
+        bufferingSince = 0; stableSince = 0; lastPos = -1; lastProgressAt = SystemClock.elapsedRealtime(); lastFrameAt = lastProgressAt
         val url: String
         val wait: Long
         when {
@@ -296,6 +384,7 @@ object Playback {
         currentUrl = url
         pausedAt = 0
         bufferingSince = 0; lastPos = -1; stableSince = 0; lastProgressAt = SystemClock.elapsedRealtime()
+        lastFrames = -1; lastFrameAt = lastProgressAt
         p.setMediaItem(MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null)).build())
         p.prepare()
         p.playWhenReady = true
@@ -351,6 +440,7 @@ object Playback {
     fun stop(ctx: Context) {
         mini = false
         trouble = null
+        limit = null
         opening = false
         epgJob?.cancel()
         watchJob?.cancel()

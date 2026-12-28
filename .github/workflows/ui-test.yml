@@ -42,7 +42,11 @@ jobs:
           python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packages pillow
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
             -t 300 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -b:a 96k -f mpegts "$RUNNER_TEMP/stream.ts"
-          ls -l "$RUNNER_TEMP/stream.ts"
+          # Bild steht ab Sekunde 12, der Ton läuft weiter; und derselbe Sender mit Dolby-Ton
+          python3 scripts/freeze-ts.py "$RUNNER_TEMP/stream.ts" "$RUNNER_TEMP/steht.ts" 12
+          ffmpeg -loglevel error -i "$RUNNER_TEMP/stream.ts" -t 120 -c:v copy -c:a ac3 -b:a 192k -f mpegts "$RUNNER_TEMP/dolby.ts"
+          echo "STEHT=$RUNNER_TEMP/steht.ts" >> "$GITHUB_ENV"; echo "DOLBY=$RUNNER_TEMP/dolby.ts" >> "$GITHUB_ENV"
+          ls -l "$RUNNER_TEMP"/*.ts
           # 10 Live-Sender (Kategorie „Alle“ = 10 Einträge), 6000 Filme mit arabischen/breiten Ziffern
           STREAM_FILE="$RUNNER_TEMP/stream.ts" nohup python3 scripts/fake-xtream.py 8080 10 6000 50 > fake-xtream.log 2>&1 &
           for i in $(seq 1 60); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done

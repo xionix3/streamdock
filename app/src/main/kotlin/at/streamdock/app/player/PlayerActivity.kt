@@ -212,7 +212,7 @@ class PlayerActivity : ComponentActivity() {
 
     private fun showInfo(text: String, ms: Long = 4000) {
         if (inPip()) return
-        info.text = if (current().live) "${Playback.index + 1}  $text" else text
+        info.text = (if (current().live) "${Playback.index + 1}  $text" else text) + Playback.limit?.let { "\n$it" }.orEmpty()
         info.visibility = View.VISIBLE
         handler.removeCallbacks(hideInfo)
         handler.postDelayed(hideInfo, ms)
@@ -308,7 +308,9 @@ class PlayerActivity : ComponentActivity() {
         super.onStart()
         if (!::player.isInitialized) return
         attachCallbacks()
-        if (pausedByStop) { player.playWhenReady = true; pausedByStop = false }
+        // Bringt ein neuer Sender das Fenster nach vorne (onNewIntent), startet der – nicht noch einmal der alte
+        if (pausedByStop && !Playback.opening) Playback.comeBack()
+        pausedByStop = false
         // Hintergrund-Dienst (Benachrichtigung/Sperrbildschirm) starten, solange das Fenster vorne ist – das erlaubt Android
         if (PlayerPrefs.backgroundAllowed(this)) runCatching { startService(Intent(this, PlaybackService::class.java)) }
     }
@@ -317,10 +319,10 @@ class PlayerActivity : ComponentActivity() {
         super.onStop()
         if (!isChangingConfigurations) overApp = false
         if (!::player.isInitialized || isChangingConfigurations || toMini || Playback.window !== this) return
-        // Gesperrter Bildschirm bzw. andere App: mit „Ton bei gesperrtem Bildschirm“ weiterspielen, sonst Pause
-        if (!PlayerPrefs.backgroundAllowed(this) && player.playWhenReady) {
-            player.playWhenReady = false
-            pausedByStop = true
+        // Gesperrter Bildschirm bzw. andere App: mit „Ton bei gesperrtem Bildschirm“ weiterspielen, sonst anhalten
+        if (!PlayerPrefs.backgroundAllowed(this)) {
+            pausedByStop = player.playWhenReady
+            Playback.leave()
         }
     }
 

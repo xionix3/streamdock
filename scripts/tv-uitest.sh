@@ -7,6 +7,9 @@
 #   4. denselben Sender wählen → groß ohne neue Verbindung; anderer Sender → groß; schnell umschalten
 #   5. gestörter Sender + Zurück → kein kleines Bild; Favoriten + Zurück → beendet, App läuft weiter
 #   6. Handy: Player nach Verlassen der App wieder geöffnet + Zurück → App mit kleinem Bild; App weggewischt → Ton aus
+#   7. Fernseher: Home-Taste und Standby geben die Verbindung zum Anbieter frei, danach läuft der Sender weiter
+#   8. Bild steht, Ton läuft weiter → verbindet neu, aber nicht endlos; Ton in einem Format, das das Gerät nicht kann → Hinweis
+#      (Teststreams: $STEHT und $DOLBY, siehe ui-test.yml)
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -37,6 +40,13 @@ focus() { tree focus; }                                # Texte des fokussierten 
 BAR='OK: groß|Tippen: groß'                            # Hinweis in der Leiste mit dem kleinen Bild
 streams() { grep -c "^STREAM " fake-xtream.log; }      # Verbindungen zum Test-Anbieter
 control() { curl -s -o /dev/null "http://127.0.0.1:8080/control?$1"; }
+offen() { curl -s "http://127.0.0.1:8080/control?open=1"; }                 # gerade offene Stream-Verbindungen
+# Bewegt sich das Bild im Vollbild? $1 = Name des Fotos (das zweite kommt gut 2 s später)
+bewegt() {
+  shot "$1"; sleep 2; adb exec-out screencap -p > "$OUT-spaeter.png"
+  local r=0 m; m="$(python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png")" || r=1
+  rm -f "$OUT-spaeter.png"; say "  Bild: $m"; return $r
+}
 # Kleines Bild prüfen: Leiste da, Bild läuft (nicht schwarz), Fokus vollständig darüber. $1 = Name des Fotos
 mini_ok() {
   local bar f pic; shot "$1"
@@ -210,6 +220,56 @@ if [ $TV = 0 ]; then
   adb shell am stack remove "${sid:-$tid}" >/dev/null 2>&1; sleep 5
   say "Aufgabe $tid (Stapel ${sid:-?}) entfernt, Ton: $(sound)"
   [ "$(sound)" -eq 0 ] && ok "App weggewischt: Ton aus" || bad "Ton läuft nach dem Wegwischen weiter"
+fi
+
+if [ $TV = 1 ]; then
+  say "== 11. Fernseher: Home-Taste und Standby geben die Verbindung frei"
+  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+  start --es sd_screen LIVE; sleep 4; enter_list >/dev/null
+  key KEYCODE_DPAD_CENTER; sleep 12
+  say "läuft: Ton $(sound) · offene Verbindungen $(offen)"
+  for weg in HOME SLEEP; do
+    key KEYCODE_$weg; sleep 6; s=$(sound); o=$(offen)
+    say "nach $weg: Ton $s · offene Verbindungen $o"
+    [ "$s" -eq 0 ] && [ "$o" = 0 ] && ok "$weg: still und Verbindung frei" || bad "$weg: Verbindung bleibt offen"
+    if [ $weg = HOME ]; then adb shell am start -n $P/.player.PlayerActivity --ez resume true >/dev/null 2>&1; else key KEYCODE_WAKEUP; fi
+    sleep 10; say "zurück: vorne $(top) · Ton $(sound) · offene Verbindungen $(offen)"
+    [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && [ "$(offen)" = 1 ] && bewegt "15-nach-$weg" \
+      && ok "nach $weg läuft der Sender weiter" || bad "nach $weg läuft der Sender nicht weiter"
+  done
+  key KEYCODE_BACK; sleep 5
+fi
+
+if [ -n "${STEHT:-}" ]; then
+  say "== 12. Bild steht, Ton läuft weiter"
+  start --es sd_screen LIVE; sleep 4; enter_list >/dev/null
+  control "next=$STEHT"; n1=$(streams)
+  key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 17
+  if bewegt 16-steht; then bad "Teststream: Bild steht gar nicht"; else say "  Bild steht wie gewollt · Ton $(sound)"; fi
+  sleep 20; n2=$(streams); say "Verbindungen vorher/nachher: $n1/$n2 · Ton $(sound)"
+  bewegt 16-laeuft-wieder && [ "$(sound)" -ge 1 ] && [ "$n2" = $((n1 + 2)) ] && ok "stehendes Bild: einmal neu verbunden, läuft wieder" || bad "stehendes Bild"
+  key KEYCODE_BACK; sleep 5
+  if [ $TV = 1 ]; then
+    # Hilft neu verbinden nicht, soll der Ton weiterlaufen statt endlos zu unterbrechen: höchstens zwei Versuche
+    control "all=$STEHT"; n1=$(streams)
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 115; n2=$(streams)
+    say "dauerhaft gestörtes Bild: Verbindungen vorher/nachher: $n1/$n2 · Ton $(sound)"
+    [ "$n2" = $((n1 + 3)) ] && [ "$(sound)" -ge 1 ] && ok "dauerhaft stehendes Bild: nach zwei Versuchen Ruhe, Ton läuft" || bad "dauerhaft stehendes Bild"
+    control "all="; key KEYCODE_BACK; sleep 4
+  fi
+fi
+
+if [ -n "${DOLBY:-}" ]; then
+  say "== 13. Ton in einem Format, das dieses Gerät nicht kann"
+  control "all=$DOLBY"
+  start --es sd_screen LIVE; sleep 4; enter_list >/dev/null
+  key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 5; shot 17-dolby; x="$(ui)"
+  if [ "$(sound)" -ge 1 ]; then ok "dieses Gerät spielt Dolby-Ton"
+  elif echo "$x" | grep -q "Kein Ton: Dieses Ger"; then ok "Hinweis „Kein Ton“ im Player"
+  else bad "kein Hinweis im Player"; fi
+  sleep 8; key KEYCODE_BACK; sleep 5; shot 17-dolby-klein
+  [ "$(sound)" -ge 1 ] || { tree has "Kein Ton: Dieses" && ok "Hinweis auch beim kleinen Bild" || bad "kein Hinweis beim kleinen Bild"; }
+  control "all="
 fi
 
 crashed && bad "Absturz/abgefangener Fehler"
