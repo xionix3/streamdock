@@ -12,12 +12,13 @@ OK     Feld „Neue Gruppe“ nimmt den Klick an
 OK     Tippen im Feld löst keine Player-Tasten aus
 OK     Esc schließt nur die Auswahl
 OK     fällige Erinnerung fragt neben dem Bild
+OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
 == Umschalten
 OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-OK     dabei nur 1 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
@@ -25,6 +26,7 @@ OK     nach dem Abbruch: Bild ist zu sehen und läuft
 OK     Vollbild: Bild ist zu sehen und läuft
   neue Verbindungen durch das Vollbild: 1
 OK     Erinnerung im Vollbild
+OK     Frage ist zu sehen
 OK     Vollbild mit Frage: Bild ist zu sehen und läuft
 OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
@@ -55,12 +57,12 @@ OK     Film zu: Verbindung ist frei
 OK     Serie zeigt ihre Folgen
 OK     3 Folgen geladen
 OK     Folge 1 läuft
-FEHLER danach von selbst Folge 2
-FEHLER Folge 1 gilt als gesehen
-FEHLER Folgenliste beginnt bei Folge 2
-FEHLER dann Folge 3
-FEHLER nach der letzten zurück in die App
+OK     danach von selbst Folge 2
+OK     Folge 1 gilt als gesehen
+OK     Folgenliste beginnt bei Folge 2
+OK     dann Folge 3
+OK     nach der letzten zurück in die App
 OK     alles gesehen: nicht mehr unter „Weiterschauen“
 OK     keine Verbindung mehr offen
 Maus: java.awt.Point[x=1021,y=717] · Schirme: java.awt.Dimension[width=1024,height=768]
-== Ergebnis: FEHLER
+== Ergebnis: OK
