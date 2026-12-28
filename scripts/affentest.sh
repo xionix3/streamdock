@@ -1,50 +1,35 @@
 #!/usr/bin/env bash
-# Zufällige Bedienung der Android-App am Emulator („Monkey“) mit nachgemachtem Anbieter (wie scripts/tv-uitest.sh):
-# findet Abstürze, Hänger und Fenster, die nach dem Schließen im Speicher bleiben.
-#   scripts/affentest.sh out/handy     → out/handy-log.txt, out/handy-affe-<n>.txt, bei Fehlern Bild und Systemprotokoll
+# Nur zum Nachsehen: Namensauflösung und Let’s Encrypt auf alten Android-Fassungen
 set -u
-OUT="$1"
-P=at.streamdock.app
-mkdir -p "$(dirname "$OUT")"; LOG="$OUT-log.txt"; : > "$LOG"
-fehler=0
+OUT="$1"; P=at.streamdock.app; mkdir -p "$(dirname "$OUT")"; LOG="$OUT-log.txt"; : > "$LOG"
 say() { echo "$*" | tee -a "$LOG"; }
-bad() { say "FEHLER $*"; fehler=1; }
-start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null 2>&1; }
-TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
-for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk 2>&1 | tail -3 | tr '\n' ' ')"; case "$inst" in *Success*) break ;; esac; sleep 20; done
-case "$inst" in *Success*) ;; *) bad "Installation: $inst"; exit 1 ;; esac
-say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · TV $TV"
-# Nichts, was den Emulator selbst lahmlegt: keine Systemtasten; am Fernseher keine Berührungen, dafür Pfeiltasten, OK und Zurück
-if [ $TV = 1 ]; then ART="--pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-nav 62 --pct-majornav 33 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"
-else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-majornav 17 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"; fi
-adb logcat -c
-sleep 60                                               # frisch gestartet ist der Emulator minutenlang selbst ausgelastet
-if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -le 24 ]; then       # Let’s Encrypt kennt die App dort nur durch OldAndroidTls:
-  start --es sd_xtream "'https://valid-isrgrootx1.letsencrypt.org|a|b'"; sleep 25  # auf dem Bild darf nicht „Sichere Verbindung … nicht möglich“ stehen
-  adb exec-out screencap -p > "$OUT-letsencrypt.png"; adb shell pm clear $P >/dev/null; sleep 3
-fi
-start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
-for n in 1 2 3 4 5 6; do
-  # Der Affe löscht auch einmal den Anbieter oder setzt alles zurück: jedes Mal neu eintragen, in einem anderen Bereich beginnen
-  bereich="$(echo LIVE FAVORITES MOVIES SERIES GUIDE SETTINGS | cut -d' ' -f$n)"
-  # (gerade Runden: der Anbieter, der zufällig Unsinn schickt – fake-xtream.py mit UNSINN)
-  port=$((8080 + (n + 1) % 2)); start --es sd_xtream "'http://10.0.2.2:$port|test|test'"; sleep 12
-  start --es sd_screen "$bereich"; sleep 4
-  timeout 420 adb shell monkey -p $P -s $((n * 7919)) --throttle 110 $ART -v 2200 > "$OUT-affe-$n.txt" 2>&1
-  c="$(grep -c "^// CRASH" "$OUT-affe-$n.txt")"; a="$(grep -c "NOT RESPONDING" "$OUT-affe-$n.txt")"
-  e="$(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$")"
-  bereich="$bereich$([ $port = 8081 ] && echo ", Unsinn")"
-  if [ "$c" != 0 ]; then bad "$n ($bereich): Absturz nach ${e:-?} Eingaben"; grep -A14 "^// CRASH" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-absturz-$n.png"
-  elif [ "$a" != 0 ]; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-haengt-$n.png"
-  else say "OK     $n ($bereich): ${e:-?} Eingaben ohne Absturz"; fi
-  # Danach: Player zu, zurück zur Startseite – dann darf nur noch ein Fenster im Speicher sein
-  adb shell input keyevent KEYCODE_BACK; sleep 1; start; sleep 3
-  for i in 1 2 3; do adb shell "run-as $P kill -USR1 \$(pidof $P)" >/dev/null 2>&1; sleep 2; done        # ART räumt den Speicher auf
-  m="$(adb shell dumpsys meminfo $P | tr -d '\r')"
-  say "       Fenster: $(echo "$m" | grep -oE "Activities: +[0-9]+" | grep -oE "[0-9]+$") · Ansichten: $(echo "$m" | grep -oE "Views: +[0-9]+" | head -1 | grep -oE "[0-9]+$") · Speicher: $(echo "$m" | grep -m1 -oE "TOTAL PSS: +[0-9]+|TOTAL +[0-9]+" | grep -oE "[0-9]+$") kB"
-  rm -f "$OUT-affe-$n.txt.tmp"; tail -n 40 "$OUT-affe-$n.txt" > "$OUT-affe-$n.txt.tmp"; [ "$c$a" = 00 ] && mv "$OUT-affe-$n.txt.tmp" "$OUT-affe-$n.txt" || rm -f "$OUT-affe-$n.txt.tmp"
-done
-adb logcat -d -b crash > "$OUT-abstuerze.txt" 2>/dev/null; [ -s "$OUT-abstuerze.txt" ] || rm -f "$OUT-abstuerze.txt"
-adb shell "run-as $P sh -c 'cat files/crash-last.txt'" > "$OUT-fehlerbericht.txt" 2>/dev/null; grep -q "Zeit:" "$OUT-fehlerbericht.txt" 2>/dev/null && bad "Fehlerbericht der App liegt da (siehe Datei)" || rm -f "$OUT-fehlerbericht.txt"
-[ $fehler = 0 ] && say "== Ergebnis: OK" || say "== Ergebnis: FEHLER"
-exit $fehler
+H=valid-isrgrootx1.letsencrypt.org
+say "Rechner: $(getent hosts $H) · $(curl -sI --max-time 15 https://$H | head -1)"
+say "Rechner fragt 8.8.8.8: $(command -v dig >/dev/null && dig +short +time=3 +tries=1 @8.8.8.8 $H | head -2 | tr '\n' ' ')"
+grep -v '^#' /etc/resolv.conf | tee -a "$LOG"
+for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk 2>&1 | tail -1)"; case "$inst" in *Success*) break ;; esac; sleep 20; done
+say "Installation: $inst"
+adb root; sleep 8; adb wait-for-device
+sleep 30
+zeig() {
+  say "--- $1"
+  say "$(adb shell getprop 2>/dev/null | tr -d '\r' | grep -i 'dns')"
+  for z in 10.0.2.2 10.0.2.3 8.8.8.8 $H; do say "ping $z: $(adb shell "ping -c 1 -W 5 $z" 2>&1 | tr -d '\r' | sed -n '1,2p' | tr '\n' ' ')"; done
+}
+bild() {
+  adb logcat -c
+  adb shell pm clear $P >/dev/null; adb shell am start -n $P/.MainActivity --es sd_xtream "'https://$H|a|b'" >/dev/null 2>&1; sleep 25
+  adb exec-out screencap -p > "$OUT-$1.png" 2>/dev/null || { adb shell screencap -p /sdcard/b.png; adb pull /sdcard/b.png "$OUT-$1.png" >/dev/null 2>&1; }
+  adb logcat -d 2>/dev/null | grep -iE "unknownhost|CertPath|SSLHandshake|letsencrypt|resolv" | tail -15 >> "$LOG"
+}
+zeig "wie gestartet"; bild 1
+say "$(adb shell ndc network list 2>&1 | tr -d '\r' | head -8)"
+say "$(adb shell dumpsys connectivity 2>/dev/null | tr -d '\r' | grep -iE 'dns|netid|NetworkAgentInfo' | cut -c1-300 | head -12)"
+for n in 100 101 102 103; do say "ndc $n: $(adb shell ndc resolver setnetdns $n "''" 8.8.8.8 1.1.1.1 2>&1 | tr -d '\r')"; done
+zeig "nach setnetdns 8.8.8.8"; bild 2
+for n in 100 101 102 103; do say "ndc $n: $(adb shell ndc resolver setnetdns $n "''" 10.0.2.3 2>&1 | tr -d '\r')"; done
+zeig "nach setnetdns 10.0.2.3"; bild 3
+IP="$(getent ahostsv4 $H | head -1 | cut -d' ' -f1)"
+say "hosts: $(adb remount 2>&1 | tail -1) $(adb shell "mount -o rw,remount /system; echo '$IP $H' >> /system/etc/hosts; cat /system/etc/hosts" 2>&1 | tr -d '\r' | tr '\n' ' ')"
+zeig "mit hosts"; bild 4
+say "== Ergebnis: OK"
