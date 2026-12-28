@@ -1,6 +1,7 @@
 package at.streamdock.app.data
 
 import at.streamdock.app.net.HttpClient
+import at.streamdock.app.net.NetworkException
 import at.streamdock.app.net.createHttpClient
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.fileSystem
@@ -59,6 +60,9 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
 
     fun xtream(p: PlaylistConfig) = XtreamClient(http, p)
 
+    /** Anbieter, bei denen das letzte Laden mittendrin abriss. */
+    private val tornBefore = HashSet<String>()
+
     /**
      * Lädt die Senderliste neu vom Anbieter (nur die eingeschalteten Inhalte) und speichert sie lokal.
      * [warn]: Hinweis, wenn ein Teil nicht zu bekommen war · [account]: Angaben des Anbieters zum Zugang (Abo-Ende).
@@ -67,6 +71,7 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
         p: PlaylistConfig, progress: (String) -> Unit, reuse: (Channel) -> Channel = { it },
         warn: (String) -> Unit = {}, account: (XtreamClient.Account) -> Unit = {},
     ): List<Channel> {
+        var torn = false
         val list: List<Channel> = when (p.type) {
             PlaylistConfig.Type.XTREAM -> {
                 val x = xtream(p)
@@ -81,11 +86,11 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
                 } else emptyList()
                 val movies = if (settings.loadMovies) {
                     progress("${p.name}: Filme …")
-                    orOld(p, MediaKind.MOVIE, "Filme", warn) { x.vodStreams(x.categories("get_vod_categories")) }
+                    orOld(p, MediaKind.MOVIE, "Filme", warn, { torn = true }) { x.vodStreams(x.categories("get_vod_categories")) }
                 } else emptyList()
                 val series = if (settings.loadSeries) {
                     progress("${p.name}: Serien …")
-                    orOld(p, MediaKind.SERIES, "Serien", warn) { x.series(x.categories("get_series_categories")) }
+                    orOld(p, MediaKind.SERIES, "Serien", warn, { torn = true }) { x.series(x.categories("get_series_categories")) }
                 } else emptyList()
                 live + movies + series
             }
@@ -100,7 +105,11 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
         if (list.isEmpty()) throw IOException("leere Senderliste")
         try {
             catalogs.save(p.id, list)
+            // Mittendrin abgerissen: nicht bis morgen warten, sondern in einer halben Stunde noch einmal – aber nur einmal hintereinander,
+            // manche Anbieter schaffen ihre Filmliste nie
+            val soon = if (torn) tornBefore.add(p.id) else { tornBefore.remove(p.id); false }
             settings.setLastRefresh(p.id, currentTimeMillis())
+            settings.setRetryAt(p.id, if (soon) currentTimeMillis() + 30 * 60_000L else 0L)
         } catch (e: IOException) {
             // Voller Speicher (TV-Sticks haben wenig): Bis zum Beenden ist die neue Liste trotzdem da
             warn("${p.name}: Senderliste nicht gespeichert, ist am Gerät noch Platz frei? (${e.message ?: "Fehler"})")
@@ -114,14 +123,17 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
      * nächsten Aktualisierung einfach weg. Speichermangel weiterreichen: Dann bleibt die ganze bisherige Liste.
      */
     private inline fun orOld(
-        p: PlaylistConfig, kind: MediaKind, what: String, warn: (String) -> Unit, block: () -> List<Channel>,
+        p: PlaylistConfig, kind: MediaKind, what: String, warn: (String) -> Unit, torn: () -> Unit, block: () -> List<Channel>,
     ): List<Channel> = try {
         block().also { if (vanished(p, kind, it)) throw IOException("leere Liste vom Anbieter") }
     } catch (e: OutOfMemoryError) {
         throw e
     } catch (e: Throwable) {
         val old = cached(p)?.filter { it.kind == kind }.orEmpty()
+        if (e is NetworkException) torn()
+        // Noch gar keine: nur bei Netzproblemen etwas sagen – mancher Anbieter hat keine Filme und meldet dafür einen Fehler
         if (old.isNotEmpty()) warn("${p.name}: $what gerade nicht zu laden – die bisherigen bleiben (${e.message ?: "Fehler"})")
+        else if (e is NetworkException) warn("${p.name}: $what gerade nicht zu laden (${e.message ?: "Fehler"})")
         old
     }
 

@@ -246,6 +246,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     /** Wie oft das Netz schon gekommen ist ([onNetwork]) – und wie oft, als das gescheiterte Laden begann. */
     private var networkCount = 0
     private var networkAtFailure = 0
+    /** Anbieter, von denen beim letzten Laden etwas fehlte. */
+    private var failedSources = emptySet<String>()
     private var syncFailed = false
     /** Plant das Wieder-Sperren nach zeitweiser Freischaltung (vor init deklariert, init plant schon). */
     private var relockJob: Job? = null
@@ -325,7 +327,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     // ================================================================ Laden (mehrere Anbieter)
 
-    private fun stale(p: PlaylistConfig): Boolean = currentTimeMillis() - settings.lastRefresh(p.id) > settings.refreshHours * 3_600_000L
+    private fun stale(p: PlaylistConfig): Boolean = currentTimeMillis().let { now ->
+        now - settings.lastRefresh(p.id) > settings.refreshHours * 3_600_000L || settings.retryAt(p.id) in 1..now
+    }
 
     private var lastAutoLoad = 0L
 
@@ -344,7 +348,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val s = _state.value
         if (loadError == null || networkCount == networkAtFailure || s.active.isEmpty() || loadJob?.isActive == true || !platform.canRefresh) return
         lastAutoLoad = currentTimeMillis()
-        load(force = false, auto = s.catalog != null)
+        load(force = false, auto = s.catalog != null, again = failedSources)
     }
 
     /**
@@ -363,8 +367,11 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         load(force = false, auto = !first)
     }
 
-    /** [auto]: von selbst, während die App offen ist – nur Veraltetes holen, Fehler nicht anzeigen (die Liste ist ja da). */
-    fun load(force: Boolean, auto: Boolean = false) {
+    /**
+     * [auto]: von selbst, während die App offen ist – nur Veraltetes holen, Fehler nicht anzeigen (die Liste ist ja da).
+     * [again]: Diese Anbieter auf jeden Fall noch einmal.
+     */
+    fun load(force: Boolean, auto: Boolean = false, again: Set<String> = emptySet()) {
         val active = _state.value.active
         loadJob?.cancel()
         if (active.isEmpty()) {
@@ -377,6 +384,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             _state.update { it.copy(busy = true, error = if (auto) it.error else null, status = "Lade Senderliste …") }
             val lists = LinkedHashMap<String, List<Channel>>()
             val errors = ArrayList<String>()
+            val failed = HashSet<String>()
             val expiry = HashMap<PlaylistConfig, Long>()
             try {
                 if (auto) {
@@ -389,14 +397,14 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 var changed = false
                 var tried = false
                 for (p in active) {
-                    if (!force && p.id in lists && !stale(p)) continue
+                    if (!force && p.id in lists && !stale(p) && p.id !in again) continue
                     tried = true
                     try {
                         val prev = _state.value.catalog
                         lists[p.id] = withContext(ioDispatcher) {
                             repo.download(p, progress = { msg -> _state.update { s -> s.copy(status = msg) } },
                                 reuse = { c -> prev?.byId(c.kind, c.streamId, c.source)?.channel?.takeIf { it == c } ?: c },
-                                warn = { errors += it }, account = { a -> a.expires?.takeIf { it > 0 }?.let { expiry[p] = it } })
+                                warn = { errors += it; failed += p.id }, account = { a -> a.expires?.takeIf { it > 0 }?.let { expiry[p] = it } })
                         }
                         changed = true
                     } catch (e: CancellationException) {
@@ -408,6 +416,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                             runCatching { platform.writeCrash("Abgefangener Fehler beim Laden (${p.name})", e) }
                             sendCaughtNow()
                         }
+                        failed += p.id
                         errors += "${p.name}: ${e.message ?: (e::class.simpleName ?: "Fehler")}"
                     }
                 }
@@ -418,6 +427,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 val before = loadError
                 if (tried || !auto) loadError = if (errors.isEmpty()) null else if (auto && before != null) before else errors.joinToString("\n")
                 networkAtFailure = network
+                if (tried || !auto) failedSources = failed
                 _state.update {
                     // Von selbst nachgeholt: Die Meldung vom missglückten Laden vorher ist damit überholt
                     val old = if (auto && !(loadError == null && it.error == before)) it.error else null

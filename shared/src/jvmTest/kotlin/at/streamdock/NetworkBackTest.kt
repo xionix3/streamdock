@@ -31,6 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Die App startet, bevor das WLAN da ist (Fernseher): Sobald es kommt, lädt sie von selbst, und die Fehlermeldung verschwindet. */
 class NetworkBackTest {
@@ -43,6 +44,9 @@ class NetworkBackTest {
     /** So lange wartet der Anbieter mit der Antwort und schickt dann diesen Code. */
     @Volatile private var slow = 0L
     @Volatile private var code = 200
+    /** Bei den Filmen reißt die Verbindung ab. */
+    @Volatile private var torn = false
+    private lateinit var settings: Settings
 
     private val platform = object : Platform {
         override val versionName = "test"
@@ -63,10 +67,12 @@ class NetworkBackTest {
                 if (action == null) logins.incrementAndGet()
                 val c = code
                 Thread.sleep(slow)
+                if (torn && action == "get_vod_streams") { ex.sendResponseHeaders(200, 5_000); ex.responseBody.write("[{\"name\":\"Film 1\",".encodeToByteArray()); ex.close(); return@createContext }
                 val body = when (action) {
                     null -> """{"user_info":{"auth":1,"status":"Active"}}"""
                     "get_live_categories" -> """[{"category_id":"1","category_name":"AT"}]"""
                     "get_live_streams" -> (1..3).joinToString(",", "[", "]") { """{"name":"Sender $it","stream_id":$it,"category_id":"1"}""" }
+                    "get_vod_streams" -> (1..2).joinToString(",", "[", "]") { """{"name":"Film $it","stream_id":${it + 50},"category_id":"1","container_extension":"mkv"}""" }
                     else -> "[]"
                 }.encodeToByteArray()
                 ex.sendResponseHeaders(c, body.size.toLong())
@@ -79,7 +85,7 @@ class NetworkBackTest {
 
     private fun app(list: List<Channel> = emptyList()): AppViewModel {
         if (list.isNotEmpty()) CatalogStore(dir.toPath()).save("p1", list)
-        val s = Settings(MemoryKv(), "Test")
+        val s = Settings(MemoryKv(), "Test").also { settings = it }
         s.playlists = listOf(PlaylistConfig("p1", "Test", PlaylistConfig.Type.XTREAM, server = "http://127.0.0.1:$port", username = "u", password = "p"))
         s.activeIds = setOf("p1")
         return runBlocking(main) { AppViewModel(scope, Repository(dir, s), platform) }
@@ -97,7 +103,7 @@ class NetworkBackTest {
         online()
         runBlocking(main) { vm.onNetwork() }
         val s = vm.wait("mit Netz: Liste") { !it.busy && it.catalog != null }
-        assertEquals(3, s.catalog!!.items.size)
+        assertEquals(5, s.catalog!!.items.size)
         assertNull(s.error)
         // Alles gut: Kommt das Netz noch einmal (WLAN ↔ Mobilfunk), wird nichts geladen
         val n = logins.get()
@@ -112,7 +118,7 @@ class NetworkBackTest {
         assertEquals("Alter Sender", s.catalog!!.items.single().channel.name)
         online()
         runBlocking(main) { vm.onNetwork() }
-        assertNull(vm.wait("mit Netz: neue Liste") { !it.busy && it.catalog?.items?.size == 3 }.error)
+        assertNull(vm.wait("mit Netz: neue Liste") { !it.busy && it.catalog?.items?.size == 5 }.error)
     }
 
     @Test
@@ -122,5 +128,22 @@ class NetworkBackTest {
         val vm = app()
         runBlocking { delay(300); withContext(main) { vm.onNetwork() }; code = 200; slow = 0 }
         assertNotNull(vm.wait("zweiter Versuch von selbst") { !it.busy && it.catalog != null }.catalog)
+    }
+
+    /** Erstes Laden, bei den Filmen bricht die Verbindung ab: sagen, dass sie fehlen, und nicht erst morgen wieder versuchen. */
+    @Test
+    fun filmsTornOff() {
+        torn = true
+        online()
+        val vm = app()
+        val s = vm.wait("Sender da, Hinweis auf Filme") { !it.busy && it.error != null }
+        assertEquals(3, s.catalog!!.items.size)
+        assertTrue("Filme gerade nicht zu laden" in s.error!!, s.error)
+        assertTrue(settings.retryAt("p1") - System.currentTimeMillis() in 25 * 60_000L..31 * 60_000L)
+        // Netz ist wieder in Ordnung: Der Anbieter wird noch einmal geladen, obwohl seine Liste ganz frisch ist
+        torn = false
+        runBlocking(main) { vm.onNetwork() }
+        assertNull(vm.wait("Filme kommen nach") { !it.busy && it.catalog?.items?.size == 5 }.error)
+        assertEquals(0L, settings.retryAt("p1"))
     }
 }

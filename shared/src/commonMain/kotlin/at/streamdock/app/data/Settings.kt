@@ -297,6 +297,9 @@ class Settings(private val p: KeyValueStore, val deviceName: String) {
 
     fun lastRefresh(playlistId: String): Long = p.getLong("lastRefresh_$playlistId", 0L)
     fun setLastRefresh(playlistId: String, time: Long) = p.putLong("lastRefresh_$playlistId", time)
+    /** Schon vorher wieder laden, weil etwas fehlt (0 = nein). */
+    fun retryAt(playlistId: String): Long = p.getLong("retryAt_$playlistId", 0L)
+    fun setRetryAt(playlistId: String, time: Long) = p.putLong("retryAt_$playlistId", time)
 
     /** Wann der Anbieter zuletzt überhaupt Sender, Filme bzw. Serien geliefert hat (siehe [Repository]). */
     fun lastFilled(playlistId: String, kind: MediaKind): Long = p.getLong("lastFilled_${playlistId}_$kind", 0L)

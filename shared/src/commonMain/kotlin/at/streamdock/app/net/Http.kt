@@ -2,6 +2,7 @@ package at.streamdock.app.net
 
 import okio.Buffer
 import okio.BufferedSource
+import okio.IOException
 
 /** Antwort eines HTTP-Aufrufs; [body] wird gestreamt gelesen. Nach Gebrauch schließen. */
 class HttpResponse(
@@ -23,6 +24,9 @@ class HttpResponse(
         onClose()
     }
 }
+
+/** Keine Verbindung zustande gekommen oder mittendrin abgerissen – nicht: Der Server lehnt ab oder schickt Unsinn. */
+class NetworkException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
 /** Blockierender HTTP-Client (JVM: OkHttp, iOS: NSURLSession) – nur aus [at.streamdock.app.sys.ioDispatcher] aufrufen. */
 interface HttpClient {

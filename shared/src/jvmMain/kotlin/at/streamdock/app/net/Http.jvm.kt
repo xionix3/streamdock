@@ -88,7 +88,7 @@ class OkHttpHttpClient(val okhttp: OkHttpClient) : HttpClient {
                     "Verbindung zum Server abgebrochen"
                 else -> return e
             }
-            return IOException(text, e)
+            return NetworkException(text, e)
         }
     }
 }
