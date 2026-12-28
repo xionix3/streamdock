@@ -7,65 +7,53 @@ OK     Klick auf einen Sender öffnet den Player
 OK     Player im Fenster: Bild ist zu sehen und läuft
 OK     eine Verbindung zum Anbieter (offen: 1, insgesamt 1)
 == Favoriten und Hinweis neben dem Bild
-FEHLER Stern öffnet die Auswahl der Gruppe neben dem Bild
-FEHLER Feld „Neue Gruppe“ nimmt den Klick an
+OK     Stern öffnet die Auswahl der Gruppe neben dem Bild
+OK     Feld „Neue Gruppe“ nimmt den Klick an
+OK     Tippen im Feld löst keine Player-Tasten aus
 OK     Esc schließt nur die Auswahl
-FEHLER fällige Erinnerung fragt neben dem Bild
-FEHLER Frage ist zu sehen
+OK     fällige Erinnerung fragt neben dem Bild
+OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
 == Umschalten
-FEHLER 3× ▼ geht drei Sender weiter
+OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-FEHLER dabei nur 0 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 == Letzter Sender
-FEHLER → springt zum letzten Sender
+OK     → springt zum letzten Sender
 OK     letzter Sender: Bild ist zu sehen und läuft
-FEHLER dabei nur eine neue Verbindung (0)
+OK     dabei nur eine neue Verbindung (1)
 OK     nochmal → wieder zurück
 OK     beide stehen unter „Zuletzt gesehen“
 OK     wieder zurück: Bild ist zu sehen und läuft
 == Kleines Fenster im Vordergrund
-FEHLER kleines Fenster, bleibt vorne (1352×855 bei 280,110)
-OK     kleines Fenster: Bild ist zu sehen und läuft
-OK     Esc: Fenster wieder wie vorher (1352×855 bei 280,110, vorher 1352×855 bei 280,110)
-OK     wieder normal: Bild ist zu sehen und läuft
+OK     kleines Fenster, bleibt vorne (480×340 bei 1424,724)
+FEHLER kleines Fenster: Bild ist zu sehen und läuft – kein Bild
+FEHLER Esc: Fenster wieder wie vorher (960×620 bei 280,110, vorher 1352×855 bei 280,110)
+FEHLER wieder normal: Bild ist zu sehen und läuft – kein Bild
 OK     ohne neue Verbindung (0)
 == Vollbild
-FEHLER Taste F: kein Vollbild
-OK     Vollbild: Bild ist zu sehen und läuft
+FEHLER Vollbild: Bild ist zu sehen und läuft – kein Bild
 OK     über den ganzen Bildschirm (1920×1080 bei 0,0)
-FEHLER Erinnerung im Vollbild
-FEHLER Frage ist zu sehen
-OK     Vollbild mit Frage: Bild ist zu sehen und läuft
-FEHLER Esc beendet das Vollbild
-OK     nach dem Vollbild: Bild ist zu sehen und läuft
-OK     Fenster wieder wie vorher (1352×855 bei 280,110, vorher 1352×855 bei 280,110)
+OK     Erinnerung im Vollbild
+OK     Frage ist zu sehen
+FEHLER Vollbild mit Frage: Bild ist zu sehen und läuft – kein Bild
+OK     Esc beendet das Vollbild
+FEHLER nach dem Vollbild: Bild ist zu sehen und läuft – kein Bild
+OK     Fenster wieder wie vorher (960×620 bei 280,110, vorher 960×620 bei 280,110)
 OK     ohne neue Verbindung (0)
 == Vollbild aus einem maximierten Fenster
-FEHLER Taste F: kein Vollbild
-OK     Vollbild: Bild ist zu sehen und läuft
+FEHLER Vollbild: Bild ist zu sehen und läuft – kein Bild
 OK     über den ganzen Bildschirm (1920×1080 bei 0,0)
-FEHLER Esc beendet das Vollbild
-OK     nach dem Vollbild: Bild ist zu sehen und läuft
+OK     Esc beendet das Vollbild
+FEHLER nach dem Vollbild: Bild ist zu sehen und läuft – kein Bild
 OK     Fenster wieder wie vorher (1922×1086 bei -1,-1, vorher 1922×1086 bei -1,-1)
 OK     ohne neue Verbindung (0)
 == Zurück: klein weiter
-OK     Esc: läuft klein weiter
-OK     kleines Bild: Bild ist zu sehen und läuft
-OK     ohne neue Verbindung (0)
-OK     darüber dieselbe Gruppe wie vorher (0.0 % anders)
-OK     Suchen, während das kleine Bild läuft: Tasten gehen ins Suchfeld
-OK     kleines Bild beim Suchen: Bild ist zu sehen und läuft
-OK     Klick auf das kleine Bild macht es wieder groß
-OK     wieder groß: Bild ist zu sehen und läuft
-OK     alles mit derselben Verbindung (0 neue)
-OK     ✕ beendet das kleine Bild
-OK     geschlossen: Verbindung zum Anbieter ist frei (offen: 0)
-OK     danach steht wieder dieselbe Gruppe da (0.0 % anders)
+FEHLER Esc: läuft klein weiter
 == Film: weiterschauen
 OK     Film läuft
 OK     ▼ springt je 1 Minute vor (187 s)
@@ -74,23 +62,4 @@ OK     Esc beendet einen Film (kein kleines Bild)
 OK     Stelle gemerkt (188 von 600 s)
 OK     steht unter „Weiterschauen“
 OK     geht dort weiter (184 s)
-OK     Pos1: von vorn (2 s)
-OK     Film zu: Verbindung ist frei
-== Serie: Folgen hintereinander
-OK     Serie zeigt ihre Folgen
-OK     3 Folgen geladen
-OK     Folge 1 läuft
-OK     danach von selbst Folge 2
-OK     Folge 1 gilt als gesehen
-OK     Folgenliste beginnt bei Folge 2
-OK     dann Folge 3
-OK     nach der letzten zurück in die App
-OK     alles gesehen: nicht mehr unter „Weiterschauen“
-OK     keine Verbindung mehr offen
-== Erinnerung, während das Fenster verkleinert ist
-OK     Fenster kommt von selbst wieder
-== Noch einmal starten
-OK     zweiter Start beendet sich von selbst
-OK     stattdessen kommt das offene Fenster wieder
-Maus: java.awt.Point[x=1628,y=957] · Schirme: java.awt.Dimension[width=1920,height=1080]
-== Ergebnis: FEHLER
+OK     Pos1: von vorn (0 s)
