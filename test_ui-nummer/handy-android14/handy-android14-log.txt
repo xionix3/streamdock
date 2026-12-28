@@ -1,0 +1,255 @@
+Gerät: sdk_gphone64_x86_64 · Android 14
+installiert
+Benutzer-Nummer der App: 10192
+== 1. Start, Anbieter eintragen, laden
+== 2. Filme (fremde Ziffern in den Namen)
+OK     Filme ohne Sortierfehler
+== 3. Live-Liste rundherum
+Fokus am Anfang: 
+  Fokus: 
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Senderliste erreicht: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 1: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 2: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 4: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 6: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▲ 7: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
+  ▲ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
+  ▲ 9: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▲ 10: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 11: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 12: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 14: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 15: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 16: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach oben (oben → unten)
+  ▼ 1: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 2: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 4: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 5: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 6: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▼ 7: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▼ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
+  ▼ 9: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
+  ▼ 10: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▼ 11: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 12: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 14: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 15: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 16: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach unten (unten → oben)
+== 4. Abspielen und kleines Bild
+vorne: .PlayerActivity · Ton: 1
+OK     Sender läuft im Vollbild mit Ton
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
+OK     Zurück: Liste vorne, kleines Bild mit Ton
+  ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
+  ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 961–1128 (Leiste ab 1897)
+  ▼ 3: EN: Sterrichia Star Neheit Nederia Ionst · 1134–1301 (Leiste ab 1897)
+  ▼ 4: ES: A Dream SD|Nr. 7 · ES| Waldellion Ho · 1307–1474 (Leiste ab 1897)
+  ▼ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman W · 1480–1647 (Leiste ab 1897)
+  ▼ 6: IT: Berwald Linorung Road Burgder Star|N · 1653–1820 (Leiste ab 1897)
+  ▼ 7: NL: Nederia Mister Time Toachexsu In SD| · 1711–1878 (Leiste ab 1897)
+  ▼ 8: PL: War Linrichder World Story SD|Nr. 9  · 1711–1878 (Leiste ab 1897)
+  ▼ 9: TR: Richion Love Ellsu HEVC|Nr. 8 · TR|  · 1711–1878 (Leiste ab 1897)
+  ▼ 10: AT: Water Waldrich Steinburgkaung Sport  · 615–782 (Leiste ab 1897)
+  ▼ 11: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
+OK     ausgewählter Sender nie verdeckt
+== 5. Anderen Sender wählen, denselben wieder groß
+vorne: .PlayerActivity · Ton: 1
+OK     anderer Sender groß mit Ton
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
+OK     wieder klein mit Bild und Ton
+vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
+OK     gleicher Sender: groß ohne neue Verbindung
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
+OK     nochmal klein mit Bild und Ton
+== 6. Schnell: Zurück und sofort den nächsten Sender
+vorne: .PlayerActivity · Ton: 1
+OK     nächster Sender läuft
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 40 Farben · bewegt sich · eigene Videofläche
+OK     danach wieder klein
+== 7. Gestörter Sender
+vorne: .PlayerActivity · Ton: 0
+vorne: .MainActivity · Ton: 0
+OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
+== 8. Beenden über Zurück auf den Favoriten
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 23 Farben · bewegt sich · eigene Videofläche
+vorne: .MainActivity · Ton: 1
+OK     läuft auf der Favoriten-Seite weiter
+vorne: .MainActivity · Ton: 0
+OK     kleines Bild beendet, App bleibt offen
+== 9. Handy: App verlassen, Player wieder öffnen, Zurück
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+vorne: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · Ton: 1
+vorne: .PlayerActivity · Ton: 1
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
+OK     Zurück landet in der App mit kleinem Bild
+== 10. Handy: App aus den letzten Apps wischen
+Startbildschirm, Ton: 1
+Aufgabe 8 (Stapel 8) entfernt, Ton: 0
+OK     App weggewischt: Ton aus
+== 12. Bild steht, Ton läuft weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  Bild beim 2. Versuch: verändert 0.0 %
+  Bild steht wie gewollt · Ton 1
+Verbindungen vorher/nachher: 6/8 · Ton 1
+  Bild: verändert 5.6 %
+OK     stehendes Bild: einmal neu verbunden, läuft wieder
+== 13. Ton in einem Format, das dieses Gerät nicht kann
+  Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+OK     Hinweis „Kein Ton“ im Player
+OK     Hinweis auch beim kleinen Bild
+== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten
+im Programm: Erst 100002 · Dann 100001
+nach „Erinnern“ vorne: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+OK     fragt nach der Erlaubnis für Benachrichtigungen
+vorgemerkt: Erst 100002 Dann 100001 
+  Fokus: 
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  19:44 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 200 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 60 s vor Beginn
+OK     Benachrichtigung ist auch da
+OK     Erinnerung fragt im Vollbild
+danach: Sender 100002 · vorne .PlayerActivity · Ton 1
+OK     „Jetzt ansehen“ wechselt zum Sender
+Umschalten: Sender 100001 · 56 s vor Beginn
+OK     schaltet im Vollbild von selbst um
+OK     Benachrichtigung ist nach der Antwort weg
+== 15. Handy quer
+Einstellungen in der Seitenleiste: 149 883 286 1009
+OK     quer: Einstellungen erreichbar
+== 17. Senderliste im Vollbild
+  Fokus: 
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  19:44 Dann 100001
+OK     Senderliste offen
+vorher Sender 100001, jetzt 100003 · vorne .PlayerActivity · Ton 1
+OK     anderer Sender aus der Liste
+OK     Zurück schließt nur die Liste
+gewischt: 100003 → 100006 → 100003 · Ton 1
+OK     Wischen schaltet um
+== 17b. Letzter Sender
+Sender 100003 → 100006, letzter: 100003, nochmal: 100006 · vorne .PlayerActivity · Ton 1
+OK     hin und her zum letzten Sender
+OK     „Zuletzt gesehen“ ist da
+== 17c. Sendernummer mit den Zifferntasten
+  Fokus: 
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+3: 100000, ▼: 100003 · 10: 100007, ▼: 100001 · 4: 100003 · 1 OK: 100001 · 11: 100001 · vorne .PlayerActivity · Ton 1
+OK     Zifferntasten schalten zur Nummer in der Liste
+== 17d. Einschlaf-Timer
+  nicht gefunden: ^Einschlaf-Timer
+  nicht gefunden: ^Einschlaf-Timer
+  nicht gefunden: ^Einschlaf-Timer
+FEHLER Knopf „Einschlaf-Timer“ nicht erreichbar
+  Fokus: 
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+vorher: vorne .PlayerActivity, Ton 1 · danach: vorne .MainActivity, Ton 0, offene Verbindungen 0
+OK     Zeit um: Player zu, Ton aus, Verbindung frei
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+klein, vorher: vorne .MainActivity, Ton 1 · danach: vorne .MainActivity, Ton 0
+OK     Zeit um: auch das kleine Bild ist aus
+== 18. Film: später dort weiter
+vorne .PlayerActivity · Ton 1
+vorne .MainActivity · Ton 0 · gemerkt: 136 s
+OK     Film zu, Stelle gemerkt
+OK     „Weiterschauen“ ist da
+Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
+OK     Film läuft dort weiter
+== 19. Serie: Folgen nacheinander
+läuft: 9000341 · vorne .PlayerActivity · Ton 1
+danach: 9000342, 9000343 · vorne .MainActivity · Ton 0
+OK     nächste Folge startet von selbst
+OK     nach der letzten Folge zurück in der App
+== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
+  Fokus: 
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+vorher: vorne .MainActivity · Ton 1
+Bericht: 5532 Zeichen
+Absturz im System-Code (nativ)
+Zeit: 2026-12-28 19:54:27
+App: 1.1.1 (1, direct)
+Gerät: Google sdk_gphone64_x86_64, Android 14 (API 34)
+Speicher der App beim Beenden: PSS 165 MB, RSS 262 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+
+Signal: SIGABRT (SI_USER)
+App lief seit 16 min 46 s
+
+Abgestürzt in: .streamdock.app (8728)
+  #00 __epoll_pwait (libc.so)
+  #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
+  #03 art_quick_generic_jni_trampoline (libart.so)
+  #04 android.os.MessageQueue.next (memfd:jit-cache (deleted))
+  #05 art_quick_invoke_stub (libart.so)
+  #06 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #07 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #08 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #09 ExecuteSwitchImplAsm (libart.so)
+  #10 android.os.Looper.loopOnce (framework.jar)
+  #11 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #12 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #13 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #14 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #15 ExecuteSwitchImplAsm (libart.so)
+  #16 android.os.Looper.loop (framework.jar)
+  #17 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #18 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #19 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #20 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #21 ExecuteSwitchImplAsm (libart.so)
+  #22 android.app.ActivityThread.main (framework.jar)
+  #23 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #24 artQuickToInterpreterBridge (libart.so)
+  #25 art_quick_to_interpreter_bridge (libart.so)
+  #26 art_quick_invoke_static_stub (libart.so)
+  #27 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+OK     Bericht ist da
+OK     Bericht sagt, was lief
+OK     Bericht nennt Signal, Stelle und offene Dateien
+OK     nur lesbare Zeichen
+== Ergebnis: FEHLER

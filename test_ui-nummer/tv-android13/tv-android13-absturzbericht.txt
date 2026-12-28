@@ -1,0 +1,56 @@
+Absturz im System-Code (nativ)
+Zeit: 2026-12-28 19:59:42
+App: 1.1.1 (1, direct)
+Gerät: Google AOSP TV on x86, Android 13 (API 33)
+Speicher der App beim Beenden: PSS 129 MB, RSS 219 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+
+Signal: SIGABRT (SI_USER)
+App lief seit 16 min 12 s
+
+Abgestürzt in: .streamdock.app (8045)
+  #00 __kernel_vsyscall ([vdso])
+  #01 __epoll_pwait (libc.so)
+  #02 epoll_wait (libc.so)
+  #03 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #04 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long long, int) (libandroid_runtime.so)
+  #05 art_jni_trampoline (boot-framework.oat)
+  #06 android.os.MessageQueue.next (memfd:jit-cache (deleted))
+  #07 android.os.Looper.loopOnce (memfd:jit-cache (deleted))
+  #08 nterp_helper (libart.so)
+  #09 android.os.Looper.loop (framework.jar)
+  #10 nterp_helper (libart.so)
+  #11 android.app.ActivityThread.main (framework.jar)
+  #12 art_quick_invoke_static_stub (libart.so)
+  #13 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #14 _jobject* art::InvokeMethod<(art::PointerSize)4>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int) (libart.so)
+  #15 art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (libart.so)
+  #16 art_jni_trampoline (boot.oat)
+  #17 nterp_helper (libart.so)
+  #18 com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run (framework.jar)
+  #19 com.android.internal.os.ZygoteInit.main (boot-framework.oat)
+  #20 art_quick_invoke_static_stub (libart.so)
+  #21 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #22 art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, char*) (libart.so)
+  #23 art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*) (libart.so)
+  #24 art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, char*) (libart.so)
+  #25 _JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...) (libandroid_runtime.so)
+  #26 android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool) (libandroid_runtime.so)
+  #27 main (app_process32)
+  #28 __libc_init (libc.so)
+
+Grafik: RenderThread (8064)
+  #00 __kernel_vsyscall ([vdso])
+  #01 __epoll_pwait (libc.so)
+  #02 epoll_wait (libc.so)
+  #03 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #04 android::uirenderer::renderthread::RenderThread::threadLoop() (libhwui.so)
+  #05 android::Thread::_threadLoop(void*) (libutils.so)
+  #06 thread_data_t::trampoline(thread_data_t const*) (libutils.so)
+  #07 __pthread_start(void*) (libc.so)
+  #08 __start_thread (libc.so)
+
+Threads: 56 – binder:#_# ×10, DefaultDispatch ×4, ExoPlayer:Media ×4, CodecLooper ×3, OkHttp Dispatch ×3, MediaCodec_loop ×2, OkHttp TaskRunn ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
+Offene Dateien: 280 – /dev/goldfish_pipe ×55, /dev/goldfish_address_space ×49, anon_inode:sync_file ×29, /dmabuf: ×26, /dev/ashmem#c#ed-#a#c-#e#-b#f-d#da#d# ×17, anon_inode:[eventfd] ×15, socket:[#] ×15, anon_inode:[eventpoll] ×13, /dev/null ×10, ??? ×2
+Adressraum: 2102 MB von höchstens 4096 MB (32 Bit), größte Lücke 943 MB – dalvik-main space (region space) 1024 MB, libwebview reservation 190 MB, /dev/goldfish_address_space 65 MB (35×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), dalvik-non moving space 56 MB (4×), stack_and_tls:# 55 MB (105×), icudt70l.dat 50 MB (2×), dalvik-classes.dex extracted in memory from /data/app/~~OHmi 41 MB, framework-res.apk 40 MB (2×)
