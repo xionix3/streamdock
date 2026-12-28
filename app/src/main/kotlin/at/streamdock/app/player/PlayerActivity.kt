@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Rational
-import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -210,28 +209,32 @@ class PlayerActivity : ComponentActivity() {
     }
 
     // ------------------------------------------------ Handy: nach oben/unten wischen schaltet um (wie am iPhone)
-    private val swipes by lazy {
-        GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
-                val d = resources.displayMetrics.density
-                val y = e1?.y ?: return false
-                val dy = e2.y - y
-                // Vom Rand aus gehört die Geste Android (Benachrichtigungen, Startbildschirm)
-                if (y < 40 * d || y > root.height - 40 * d) return false
-                if (abs(dy) < 70 * d || abs(dy) < 1.7f * abs(e2.x - e1.x)) return false
-                playerView.hideController()
-                return Playback.zapDeferred(if (dy < 0) +1 else -1)
-            }
-        })
-    }
     private var touchAt = 0f to 0f
     private var swiping = false
+    private var fingers = 1
+
+    /**
+     * Losgelassen: +1 = nach oben gewischt (nächster Sender), -1 = nach unten, 0 = kein Wischen. Es zählen Weg und Dauer, nicht
+     * das Tempo am Schluss – wer den Finger vor dem Loslassen abbremst, hat trotzdem gewischt.
+     */
+    private fun swiped(ev: MotionEvent): Int {
+        val d = resources.displayMetrics.density
+        val (x, y) = touchAt
+        val dy = ev.y - y
+        return when {
+            fingers > 1 || ev.eventTime - ev.downTime > 1_200 -> 0
+            // Vom Rand aus gehört die Geste Android (Benachrichtigungen, Startbildschirm)
+            y < 40 * d || y > root.height - 40 * d -> 0
+            abs(dy) < 70 * d || abs(dy) < 1.7f * abs(ev.x - x) -> 0
+            else -> if (dy < 0) +1 else -1
+        }
+    }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (!::player.isInitialized || list != null || !Playback.canZap() || inPip()) return super.dispatchTouchEvent(ev)
-        swipes.onTouchEvent(ev)
+        fingers = maxOf(fingers, ev.pointerCount)
         when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { touchAt = ev.x to ev.y; swiping = false }
+            MotionEvent.ACTION_DOWN -> { touchAt = ev.x to ev.y; swiping = false; fingers = 1 }
             MotionEvent.ACTION_MOVE -> if (!swiping && hypot(ev.x - touchAt.first, ev.y - touchAt.second) > 24 * resources.displayMetrics.density) {
                 // Wischen ist kein Tippen: sonst ginge zusätzlich die Steuerung auf bzw. nach kurzem Halten die Favoriten-Auswahl
                 swiping = true
@@ -239,6 +242,7 @@ class PlayerActivity : ComponentActivity() {
                 super.dispatchTouchEvent(cancel)
                 cancel.recycle()
             }
+            MotionEvent.ACTION_UP -> if (swiping) swiped(ev).let { if (it != 0) { playerView.hideController(); Playback.zapDeferred(it) } }
         }
         return if (swiping) true else super.dispatchTouchEvent(ev)
     }
