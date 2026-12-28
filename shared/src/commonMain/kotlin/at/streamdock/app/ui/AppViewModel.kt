@@ -228,7 +228,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
      * Listen – in einer lange offenen Liste (Fernseher, PC) stünde sonst noch die Sendung von vorhin.
      */
     val clock: StateFlow<Long> = _clock
-    private val epgFetched = HashMap<String, Long>()
+    /** Ab wann (ms) die Sendungen eines Senders wieder beim Anbieter geholt werden dürfen. */
+    private val epgNext = HashMap<String, Long>()
     private val epgLock = SyncLock()
     private val epgSem = Semaphore(4)
 
@@ -339,7 +340,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
      */
     fun onNetwork() {
         networkCount++
+        val known = _epg.value
+        epgLock.locked { epgNext.keys.retainAll { it in known } }           // Jetzt/Danach, das ohne Netz nicht zu holen war
         if (!foreground) return
+        _clock.value = currentTimeMillis() / 1000
         retryLoad()
         if (syncFailed && settings.account != null && !syncLock.isLocked) syncNow(quiet = true)
     }
@@ -1732,7 +1736,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 _guide.value = g
                 settings.epgGeneratedAt = g.generatedAt
                 _epg.value = emptyMap()
-                epgLock.locked { epgFetched.clear() }
+                epgLock.locked { epgNext.clear() }
             }
         } catch (e: CancellationException) {
             throw e
@@ -1833,18 +1837,19 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     private fun epgKey(c: IndexedChannel) = c.channel.uid
 
-    /** Jetzt/Danach für einen sichtbaren Sender holen (max. 4 gleichzeitig, 20 min zwischengespeichert). */
+    /**
+     * Jetzt/Danach für einen sichtbaren Sender holen (max. 4 gleichzeitig). Darf beliebig oft gerufen werden: Beim Anbieter
+     * nachgefragt wird erst wieder, wenn die laufende Sendung zu Ende ist.
+     */
     fun requestEpg(c: IndexedChannel) {
         if (c.channel.kind != MediaKind.LIVE) return
         val key = epgKey(c)
         val now = currentTimeMillis()
-        // Programm vom Server vorhanden? Dann keine Einzelabfrage beim Anbieter nötig.
-        _guide.value?.forChannel(c.channel.uid)?.takeIf { it.isNotEmpty() }?.let { list ->
-            val nowS = now / 1000
+        // Programm vom Server vorhanden (und nicht schon abgelaufen)? Dann keine Einzelabfrage beim Anbieter nötig.
+        val nowS = now / 1000
+        _guide.value?.forChannel(c.channel.uid)?.filter { it.end == 0L || it.end > nowS }?.takeIf { it.isNotEmpty() }?.let { list ->
             val cur = _epg.value[key]
-            if (cur == null || cur.firstOrNull()?.let { it.end in 1..nowS } == true) {
-                _epg.update { it + (key to list.filter { e -> e.end == 0L || e.end > nowS }.take(4)) }
-            }
+            if (cur.isNullOrEmpty() || cur.first().end in 1..nowS) _epg.update { it + (key to list.take(4)) }
             return
         }
         val p = _state.value.playlist(c.channel.source) ?: return
@@ -1854,19 +1859,19 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
             return
         }
         if (p.type != PlaylistConfig.Type.XTREAM) return
-        val cached = _epg.value[key]
-        val stillValid = cached != null && (cached.isEmpty() || cached.first().end * 1000 > now)
         epgLock.locked {
-            if (stillValid && now - (epgFetched[key] ?: 0) < 20 * 60_000L) return
-            if (now - (epgFetched[key] ?: 0) < 60_000L) return      // läuft gerade / eben versucht
-            epgFetched[key] = now
+            if (now < (epgNext[key] ?: 0L)) return
+            epgNext[key] = now + 5 * 60_000L            // läuft gerade; klappt es nicht, erst in fünf Minuten wieder
         }
         viewModelScope.launch(safe) {
             val list = epgSem.withPermit {
                 withContext(ioDispatcher) { runCatching { repo.xtream(p).shortEpg(c.channel.streamId, 4) }.getOrNull() }
             } ?: return@launch
-            val nowS = currentTimeMillis() / 1000
-            _epg.update { it + (key to list.filter { e -> e.end == 0L || e.end > nowS }) }
+            val t = currentTimeMillis()
+            val coming = list.filter { it.end == 0L || it.end * 1000 > t }
+            val until = coming.firstOrNull()?.let { it.end * 1000 } ?: 0L
+            epgLock.locked { epgNext[key] = if (until > 0) until.coerceIn(t + 60_000L, t + 60 * 60_000L) else t + 20 * 60_000L }
+            _epg.update { it + (key to coming) }
         }
     }
 

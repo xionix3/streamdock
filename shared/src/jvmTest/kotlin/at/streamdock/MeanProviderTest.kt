@@ -117,8 +117,12 @@ class MeanProviderTest {
         else -> v
     }
 
+    /** Wie oft welche Aktion verlangt wurde. */
+    private val asked = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
     private fun answer(ex: HttpExchange) {
         val q = ex.requestURI.query.orEmpty().split('&').filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
+        asked.merge(q["action"].orEmpty(), 1, Int::plus)
         val r = dice?.let { synchronized(it) { Random(it.nextInt()) } }
         var body = (fixed[q["action"].orEmpty()] ?: json(if (r != null) spoil(good(q), r) else good(q)).toString()).encodeToByteArray()
         var code = 200
@@ -204,6 +208,31 @@ class MeanProviderTest {
         var plot = ""
         assertEquals(6, runBlocking(main) { vm.loadEpisodes(s.catalog!!.items.first { it.channel.kind == MediaKind.SERIES }.channel) { plot = it.plot } }.size)
         assertEquals("Worum es geht", plot)
+    }
+
+    /** „Jetzt/Danach“: Offene Listen fragen jede halbe Minute – beim Anbieter kommt trotzdem nur an, was nötig ist. */
+    @Test
+    fun programmeIsNotAskedAgainAndAgain() {
+        refresh()
+        val live = vm.state.value.catalog!!.items.filter { it.channel.kind == MediaKind.LIVE }
+        fun ask(times: Int) = runBlocking { repeat(times) { withContext(main) { live.take(5).forEach(vm::requestEpg) }; kotlinx.coroutines.delay(150) } }
+        ask(6)
+        assertEquals(5, asked["get_short_epg"])
+        assertEquals("Sendung 0", runBlocking(main) { vm.nowOn(PlayItem("", "", true, live[0].channel.streamId, live[0].channel.source)) })
+        // Ohne Ende-Angabe bzw. ganz ohne Programm genauso
+        fixed["get_short_epg"] = """{"epg_listings":[{"title":"${"Irgendwas".encodeUtf8().base64()}","start_timestamp":"${System.currentTimeMillis() / 1000 - 60}","stop_timestamp":"0"}]}"""
+        runBlocking { repeat(4) { withContext(main) { vm.requestEpg(live[6]) }; kotlinx.coroutines.delay(150) } }
+        fixed["get_short_epg"] = "[]"
+        runBlocking { repeat(4) { withContext(main) { vm.requestEpg(live[7]) }; kotlinx.coroutines.delay(150) } }
+        assertEquals(7, asked["get_short_epg"])
+        // Antwort reißt ab: nicht gleich wieder – aber sobald das Netz wieder kommt
+        fixed["get_short_epg"] = """{"epg_listings":[{"title":"""
+        runBlocking { repeat(4) { withContext(main) { vm.requestEpg(live[8]) }; kotlinx.coroutines.delay(150) } }
+        assertEquals(8, asked["get_short_epg"])
+        fixed.remove("get_short_epg")
+        runBlocking { withContext(main) { vm.onNetwork(); vm.requestEpg(live[8]); vm.requestEpg(live[0]) }; kotlinx.coroutines.delay(300) }
+        assertEquals(9, asked["get_short_epg"])
+        assertEquals(5, vm.epg.value[live[8].channel.uid]?.size)
     }
 
     /** Antwort an jeder erdenklichen Stelle abgerissen oder verfälscht: ein sauberer Fehler, nie eine Endlosschleife. */

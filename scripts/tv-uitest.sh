@@ -598,7 +598,7 @@ LC_ALL=C grep -qP '[\x00-\x08\x0b-\x1f]|\xef\xbf\xbd' "$R" && bad "Zeichensalat 
 say "== 20. Laufende Sendung bleibt aktuell"             # Sendungen von je einer Minute
 jetzt() { local i t; for i in 1 2 3 4; do t="$(ui | grep -oE 'Jetzt: Sendung [0-9]+' | head -1)"; [ -n "$t" ] && break; sleep 3; done; echo "$t"; }
 schirm() { adb shell dumpsys media_session 2>/dev/null | grep -A40 "$P" | grep -m1 -oE 'description=.*' | tr -d '\r'; }
-control epg=60; adb shell am force-stop $P; hoch; start; sleep 8; start --es sd_screen LIVE; sleep 12
+control epg=60; adb shell am force-stop $P; adb shell run-as $P rm -f files/epg.json; hoch; start; sleep 8; start --es sd_screen LIVE; sleep 12
 a="$(jetzt)"; shot 25-jetzt; sleep 95; b="$(jetzt)"; shot 25-jetzt-spaeter; say "Liste: „$a“ → „$b“"
 [ -n "$a" ] && [ -n "$b" ] && [ "$a" != "$b" ] && ok "„Jetzt“ in der offenen Liste geht weiter" || bad "„Jetzt“ in der offenen Liste bleibt stehen"
 if [ $TV = 0 ]; then
