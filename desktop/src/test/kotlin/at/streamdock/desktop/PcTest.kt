@@ -4,6 +4,7 @@ import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.XtreamClient
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.core.MediaKind
+import kotlinx.coroutines.runBlocking
 import java.awt.MouseInfo
 import java.awt.Rectangle
 import java.awt.Robot
@@ -33,7 +34,7 @@ object PcTest {
         PcHook.ready = { vm, player, window ->
             Thread({
                 val run = PcRun(out, vm, player, window)
-                Thread({ Thread.sleep(8 * 60_000L); run.bad("Zeit abgelaufen"); exitProcess(2) }, "pc-test-zeit").apply { isDaemon = true }.start()
+                Thread({ Thread.sleep(15 * 60_000L); run.stuck(); exitProcess(2) }, "pc-test-zeit").apply { isDaemon = true }.start()
                 try { run.all() } catch (e: Throwable) { run.bad("Test abgebrochen: " + e.stackTraceToString().take(3000)) }
                 exitProcess(if (run.failed) 1 else 0)
             }, "pc-test").start()
@@ -54,6 +55,13 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
     fun bad(s: String) { failed = true; say("FEHLER $s") }
     fun check(ok: Boolean, s: String) = if (ok) ok(s) else bad(s)
 
+    /** Zeit abgelaufen: Woran hängt die Oberfläche? */
+    fun stuck() {
+        bad("Zeit abgelaufen")
+        Thread.getAllStackTraces().filterKeys { it.name.startsWith("AWT-EventQueue") || it.name.startsWith("mpv") || it.name == "pc-test" }
+            .forEach { (t, st) -> say("  ${t.name} (${t.state})\n" + st.take(25).joinToString("\n") { "      $it" }) }
+    }
+
     private fun ui(f: () -> Unit) = SwingUtilities.invokeAndWait(f)
     private fun <T> read(f: () -> T): T { var r: Any? = null; ui { r = f() }; @Suppress("UNCHECKED_CAST") return r as T }
     private fun pause(ms: Long) = Thread.sleep(ms)
@@ -65,21 +73,25 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
     private fun control(q: String): String = URI("$server/control?$q").toURL().openStream().bufferedReader().use { it.readText() }
     /** offen, insgesamt, höchstens gleichzeitig (seit reset) */
     private fun streams(): Triple<Int, Int, Int> = control("stats=1").trim().split(" ").map { it.toInt() }.let { Triple(it[0], it[1], it[2]) }
+    private fun remind(c: Int, title: String) = ui {
+        val now = System.currentTimeMillis() / 1000
+        vm.addReminder(vm.state.value.categories[MediaKind.LIVE].orEmpty().first().items[c], XtreamClient.EpgEntry(title, now + 45, now + 1800), "Testsender")
+    }
+    private fun forgetReminders() = ui { vm.state.value.reminders.forEach { vm.removeReminder(it.id) } }
 
     // ------------------------------------------------ Bildschirm, Maus, Tasten
     private val screen: Rectangle get() = window.graphicsConfiguration.bounds
+    /** Inhalt des Hauptfensters (ohne Titelleiste) am Bildschirm. */
+    private val content: Rectangle get() = (window as RootPaneContainer).contentPane.let { Rectangle(it.locationOnScreen, it.size) }
     private fun grab(r: Rectangle = screen): BufferedImage = robot.createScreenCapture(r)
     private fun shot(name: String): BufferedImage = grab().also { ImageIO.write(it, "png", File(out, "$name.png")) }
-    /** Bereich im Fenster (Koordinaten ab der linken oberen Ecke des Inhalts, negativ = von rechts bzw. unten). */
-    private fun at(x: Int, y: Int): Pair<Int, Int> {
-        val c = (window as RootPaneContainer).contentPane
-        val o = c.locationOnScreen
-        return (o.x + if (x < 0) c.width + x else x) to (o.y + if (y < 0) c.height + y else y)
-    }
-    private fun click(x: Int, y: Int, button: Int = InputEvent.BUTTON1_DOWN_MASK) {
+    /** Stelle im Fenster ab der linken oberen Ecke des Inhalts, negativ = von rechts bzw. unten. */
+    private fun at(x: Int, y: Int): Pair<Int, Int> = content.let { c -> (c.x + if (x < 0) c.width + x else x) to (c.y + if (y < 0) c.height + y else y) }
+    private fun click(x: Int, y: Int, times: Int = 1) {
         val (sx, sy) = at(x, y)
-        robot.mouseMove(sx, sy); pause(150)
-        robot.mousePress(button); pause(60); robot.mouseRelease(button); pause(500)
+        robot.mouseMove(sx, sy); pause(200)
+        repeat(times) { robot.mousePress(InputEvent.BUTTON1_DOWN_MASK); pause(50); robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK); pause(90) }
+        pause(450)
     }
     private fun key(code: Int, times: Int = 1, gap: Long = 120) = repeat(times) {
         robot.keyPress(code); pause(40); robot.keyRelease(code); pause(gap)
@@ -89,7 +101,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
     private fun picture(i: BufferedImage): Boolean {
         val colors = HashSet<Int>()
         var bright = 0; var n = 0
-        for (y in 0 until i.height step 6) for (x in 0 until i.width step 6) {
+        for (y in 0 until i.height step 4) for (x in 0 until i.width step 4) {
             val p = i.getRGB(x, y); val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255
             colors += (r shr 6 shl 4) or (g shr 6 shl 2) or (b shr 6); n++
             if (maxOf(r, g, b) > 90) bright++
@@ -104,24 +116,26 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         }
         return d.toDouble() / n
     }
-    /** Mitte des Videobereichs (eingebettet neben der Seitenleiste bzw. Vollbild). */
-    private fun videoArea(full: Boolean): Rectangle {
-        if (full) return Rectangle(screen.x + screen.width / 2 - 200, screen.y + screen.height / 2 - 110, 400, 220)
+    /** Mitte des Bildes: im Fenster neben der Seitenleiste, im Vollbild, klein unten links. */
+    private fun videoArea(): Rectangle {
+        if (read { player.fullscreen }) return Rectangle(screen.x + screen.width / 2 - 200, screen.y + screen.height / 2 - 110, 400, 220)
+        if (read { player.mini }) return at(20, -108).let { (x, y) -> Rectangle(x, y, 168, 92) }
         val side = if (read { player.showList }) 330 else 0
         val (x, y) = at(0, 64); val (r, b) = at(-1, -1)
         return Rectangle((x + r - side) / 2 - 200, (y + b) / 2 - 110, 400, 220)
     }
-    private fun plays(what: String, full: Boolean = false, seconds: Int = 25) {
-        val area = videoArea(full)
+    private fun plays(what: String, seconds: Int = 25): Boolean {
+        val area = videoArea()
         val seen = until(seconds) { picture(grab(area)) }
         val moving = seen && until(8) { val a = grab(area); pause(900); changed(a, grab(area)) > 0.002 }
         check(moving, "$what: Bild ist zu sehen und läuft" + if (seen && !moving) " – Bild steht" else if (!seen) " – kein Bild" else "")
+        return moving
     }
 
     // ------------------------------------------------ Ablauf
     fun all() {
         say("System: ${System.getProperty("os.name")} ${System.getProperty("os.version")} · Java ${System.getProperty("java.version")} · Schirm ${screen.width}×${screen.height}" +
-            " · Fenster ${window.width}×${window.height} · ${MpvLib.versionText}")
+            " · Fenster ${window.bounds.let { "${it.width}×${it.height} bei ${it.x},${it.y}" }} · ${MpvLib.versionText}")
         pause(3_000)
         shot("01-willkommen")
         say("== Anbieter eintragen, Listen laden")
@@ -136,7 +150,20 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
             vm.addFavorites(live.takeLast(2), "Kinder")
         }
         pause(1_500)
+        areas()
+        val before = group(live)
+        if (inWindow()) {
+            zapping()
+            fullscreen()
+            small(before)
+        }
+        films()
+        episodes()
+        say("Maus: ${MouseInfo.getPointerInfo()?.location} · Schirme: ${Toolkit.getDefaultToolkit().screenSize}")
+        say(if (failed) "== Ergebnis: FEHLER" else "== Ergebnis: OK")
+    }
 
+    private fun areas() {
         say("== Bereiche")
         for ((s, name) in listOf(Screen.LIVE to "03-live", Screen.GUIDE to "04-programm", Screen.MOVIES to "05-filme", Screen.SERIES to "06-serien",
             Screen.SEARCH to "07-suche", Screen.SETTINGS to "08-einstellungen", Screen.FAVORITES to "09-favoriten")) {
@@ -145,76 +172,195 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
             pause(2_500)
             shot(name)
         }
+        ui { vm.dismissNotice() }
+    }
 
+    private fun group(live: List<at.streamdock.core.IndexedChannel>): BufferedImage {
         say("== Gruppe wählen, Sender abspielen")
         click(200, 151)                                                   // zweite Gruppe in der Seitenliste
         pause(800)
-        val before = grab(window.bounds)
+        robot.mouseMove(at(-3, -3).first, at(-3, -3).second)
+        pause(500)
+        val before = grab(content)
         ImageIO.write(before, "png", File(out, "10-gruppe.png"))
         control("reset=1")
         click(600, 151)                                                   // erster oder zweiter Sender der Gruppe
         check(until(5) { read { player.session != null } }, "Klick auf einen Sender öffnet den Player")
         if (read { player.session == null }) ui { vm.play(live.take(4), 0) }
-        plays("Player im Fenster")
-        shot("11-player")
-        check(streams().first == 1, "eine Verbindung zum Anbieter (offen: ${streams().first})")
+        return before
+    }
 
-        say("== Menü und Hinweis über dem Bild")
-        ui { player.showList = false }
-        pause(1_500)
-        click(-282, 31)                                                   // Stern = zu Favoriten
-        pause(800)
+    private fun inWindow(): Boolean {
+        val good = plays("Player im Fenster")
+        shot("11-player")
+        if (!good) return false
+        streams().let { check(it.first == 1 && it.second == 1, "eine Verbindung zum Anbieter (offen: ${it.first}, insgesamt ${it.second})") }
+
+        say("== Favoriten und Hinweis neben dem Bild")
+        click(-332, 31)                                                   // Stern = zu Favoriten
+        check(until(3) { read { player.showList && player.panel == "fav" } }, "Stern öffnet die Auswahl der Gruppe neben dem Bild")
+        click(-165, 344)
+        val typing = until(2) { read { player.typing } }
+        check(typing, "Feld „Neue Gruppe“ nimmt den Klick an")
+        if (typing) {
+            key(KeyEvent.VK_F); key(KeyEvent.VK_M)
+            pause(400)
+            check(read { !player.fullscreen && !player.muted }, "Tippen im Feld löst keine Player-Tasten aus")
+        }
         shot("12-player-favoriten")
         key(KeyEvent.VK_ESCAPE)
-        pause(500)
-        if (read { player.session == null }) { ui { vm.play(live.take(4), 0) }; plays("Player nach dem Menü") }
-        val now = System.currentTimeMillis() / 1000
-        ui { vm.addReminder(live[5], XtreamClient.EpgEntry("Testsendung", now + 50, now + 1800), "Testsender") }
-        pause(18_000)
+        check(until(3) { read { player.panel == "channels" && player.session != null } }, "Esc schließt nur die Auswahl")
+        remind(5, "Testsendung")
+        check(until(25) { read { player.question != null } }, "fällige Erinnerung fragt neben dem Bild")
+        pause(800)
         shot("13-player-erinnerung")
-        ui { vm.state.value.reminders.forEach { vm.removeReminder(it.id) } }
+        plays("neben der Frage")
+        click(-78, 92)
+        check(until(3) { read { player.question == null } }, "„Hier bleiben“ schließt die Frage")
+        ui { player.question = null }
+        forgetReminders()
+        return true
+    }
 
+    private fun zapping() {
         say("== Umschalten")
         control("reset=1")
+        val start = read { player.index }
         key(KeyEvent.VK_DOWN, times = 3, gap = 150)
+        check(until(3) { read { player.index } == (start + 3) % 4 }, "3× ▼ geht drei Sender weiter")
         pause(3_000)
         plays("nach schnellem Umschalten")
-        streams().let { (open, total, most) -> check(total <= 2 && most <= 2, "3× ▼ schnell hintereinander: $total neue Verbindung(en), höchstens $most gleichzeitig, offen $open") }
+        streams().let { (open, total, most) -> check(total == 1 && most <= 2, "dabei nur $total neue Verbindung(en), höchstens $most gleichzeitig, offen $open") }
 
         say("== Anbieter trennt die Verbindung")
         control("reset=1"); control("cut=1")
         check(until(20) { streams().second >= 1 }, "verbindet nach einem Abbruch von selbst neu")
         plays("nach dem Abbruch")
+    }
 
+    private fun fullscreen() {
         say("== Vollbild")
-        ui { player.toggleFullscreen() }
-        plays("Vollbild", full = true)
+        control("reset=1")
+        if (mac) ui { player.toggleFullscreen() } else { key(KeyEvent.VK_F); if (!until(3) { read { player.fullscreen } }) { bad("Taste F: kein Vollbild"); ui { player.toggleFullscreen() } } }
+        pause(3_000)
+        plays("Vollbild")
         robot.mouseMove(screen.x + screen.width - 3, screen.y + screen.height / 2)
         pause(4_000)
         shot("14-vollbild")
-        ui { vm.addReminder(live[6], XtreamClient.EpgEntry("Zweite Sendung", now + 60, now + 1800), "Testsender") }
-        ui { vm.addReminder(live[7], XtreamClient.EpgEntry("Dritte Sendung", System.currentTimeMillis() / 1000 + 50, now + 1800), "Testsender") }
-        pause(18_000)
+        say("  neue Verbindungen durch das Vollbild: ${streams().second}")
+        if (mac) check(streams().second == 0, "Vollbild ohne neue Verbindung")
+        remind(6, "Zweite Sendung")
+        check(until(25) { read { player.question != null } }, "Erinnerung im Vollbild")
+        pause(800)
         shot("15-vollbild-erinnerung")
-        ui { vm.state.value.reminders.forEach { vm.removeReminder(it.id) } }
+        plays("Vollbild mit Frage")
+        ui { player.question = null }
+        forgetReminders()
         key(KeyEvent.VK_ESCAPE)
         check(until(5) { read { !player.fullscreen } }, "Esc beendet das Vollbild")
         if (read { player.fullscreen }) ui { player.fullscreen = false }
-        plays("nach dem Vollbild")
-
-        say("== Zurück")
-        key(KeyEvent.VK_ESCAPE)
         pause(2_500)
-        shot("16-zurueck")
-        say("  Player offen: ${read { player.session != null }} · Verbindungen offen: ${streams().first}")
+        plays("nach dem Vollbild")
+    }
+
+    private fun small(before: BufferedImage) {
+        say("== Zurück: klein weiter")
+        control("reset=1")
+        key(KeyEvent.VK_ESCAPE)
+        check(until(3) { read { player.mini } }, "Esc: läuft klein weiter")
+        if (read { player.session == null }) return
+        if (read { !player.mini }) ui { player.back() }
+        pause(1_000)
+        robot.mouseMove(at(-3, 3).first, at(-3, 3).second)
+        plays("kleines Bild")
+        shot("16-klein")
+        check(streams().second == 0, "ohne neue Verbindung (${streams().second})")
+        val top = { i: BufferedImage -> i.getSubimage(0, 0, i.width, i.height - 140) }
+        changed(top(before), top(grab(content))).let { check(it < 0.02, "darüber dieselbe Gruppe wie vorher (%.1f %% anders)".format(it * 100)) }
+
+        Shots.screen.value = Screen.SEARCH
+        pause(1_500)
+        click(400, 100)                                                   // Suchfeld
+        key(KeyEvent.VK_F); key(KeyEvent.VK_M); key(KeyEvent.VK_A)
+        pause(1_500)
+        check(read { !player.fullscreen && !player.muted && player.mini }, "Suchen, während das kleine Bild läuft: Tasten gehen ins Suchfeld")
+        plays("kleines Bild beim Suchen")
+        shot("17-klein-suche")
+        click(100, -60)
+        check(until(3) { read { !player.mini && player.session != null } }, "Klick auf das kleine Bild macht es wieder groß")
+        if (read { player.mini }) ui { player.enlarge() }
+        pause(1_000)
+        plays("wieder groß")
+        shot("18-wieder-gross")
+        check(streams().second == 0, "alles mit derselben Verbindung (${streams().second} neue)")
+
+        Shots.screen.value = Screen.FAVORITES
+        key(KeyEvent.VK_ESCAPE)
+        until(3) { read { player.mini } }
+        pause(800)
+        click(-36, -62)                                                   // ✕ beim kleinen Bild
+        check(until(3) { read { player.session == null } }, "✕ beendet das kleine Bild")
         ui { player.close() }
         check(until(8) { streams().first == 0 }, "geschlossen: Verbindung zum Anbieter ist frei (offen: ${streams().first})")
-        robot.mouseMove(at(600, 151).first, at(600, 151).second)
-        pause(1_000)
-        val diff = changed(before, grab(window.bounds))
-        check(diff < 0.03, "danach steht wieder dieselbe Gruppe da (%.1f %% anders)".format(diff * 100))
-        shot("17-wieder-da")
-        say("Maus: ${MouseInfo.getPointerInfo()?.location} · Schirme: ${Toolkit.getDefaultToolkit().screenSize}")
-        say(if (failed) "== Ergebnis: FEHLER" else "== Ergebnis: OK")
+        robot.mouseMove(at(-3, -3).first, at(-3, -3).second)
+        pause(1_500)
+        changed(before, grab(content)).let { check(it < 0.03, "danach steht wieder dieselbe Gruppe da (%.1f %% anders)".format(it * 100)) }
+        shot("19-wieder-da")
+    }
+
+    private fun films() {
+        say("== Film: weiterschauen")
+        val film = vm.state.value.categories[MediaKind.MOVIE].orEmpty().first().items.first()
+        ui { vm.play(listOf(film), 0) }
+        check(until(20) { (read { player.position } ?: 0.0) > 1 }, "Film läuft")
+        repeat(3) { key(KeyEvent.VK_DOWN); pause(1_200) }                 // je 1 min vor
+        check(until(10) { (read { player.position } ?: 0.0) > 175 }, "▼ springt je 1 Minute vor (${read { player.position }?.toInt()} s)")
+        plays("Film nach dem Spulen")
+        shot("20-film")
+        key(KeyEvent.VK_ESCAPE)
+        check(until(5) { read { player.session == null } }, "Esc beendet einen Film (kein kleines Bild)")
+        ui { player.close() }
+        val noted = vm.positions.value[vm.resumeKey(film)]
+        check((noted?.pos ?: 0L) > 170L && noted?.done == false, "Stelle gemerkt (${noted?.pos} von ${noted?.dur} s)")
+        Shots.screen.value = Screen.MOVIES
+        pause(2_500)
+        check(vm.resumeItems(MediaKind.MOVIE).map { it.channel.uid } == listOf(film.channel.uid), "steht unter „Weiterschauen“")
+        shot("21-filme-weiterschauen")
+        control("reset=1")
+        ui { vm.play(listOf(film), 0) }
+        check(until(20) { (read { player.position } ?: 0.0) > 165 }, "geht dort weiter (${read { player.position }?.toInt()} s)")
+        pause(1_500)
+        shot("22-film-weiter")
+        key(KeyEvent.VK_HOME)
+        check(until(10) { (read { player.position } ?: 999.0) < 30 }, "Pos1: von vorn (${read { player.position }?.toInt()} s)")
+        ui { player.close() }
+        check(until(8) { streams().first == 0 }, "Film zu: Verbindung ist frei")
+    }
+
+    private fun episodes() {
+        say("== Serie: Folgen hintereinander")
+        val series = vm.state.value.categories[MediaKind.SERIES].orEmpty().first().items.first()
+        ui { vm.play(listOf(series), 0) }
+        pause(2_500)
+        shot("23-folgen")
+        check(read { vm.state.value.openSeries != null && player.session == null }, "Serie zeigt ihre Folgen")
+        ui { vm.closeSeries() }
+        val list = runBlocking { vm.loadEpisodes(series.channel) }
+        check(list.size == 3, "${list.size} Folgen geladen")
+        ui { vm.playEpisodes(series.channel, list, 0) }
+        check(until(20) { (read { player.position } ?: 0.0) > 1 }, "Folge 1 läuft")
+        shot("24-folge")
+        check(until(40) { read { player.index } == 1 && (read { player.position } ?: 0.0) > 1 }, "danach von selbst Folge 2")
+        check(vm.positions.value[vm.episodeKey(series.channel, list[0])]?.done == true, "Folge 1 gilt als gesehen")
+        check(vm.nextEpisode(series.channel, list) == 1, "Folgenliste beginnt bei Folge 2")
+        check(until(40) { read { player.index } == 2 && (read { player.position } ?: 0.0) > 1 }, "dann Folge 3")
+        check(until(40) { read { player.session == null } }, "nach der letzten zurück in die App")
+        ui { player.close() }
+        check(vm.resumeItems(MediaKind.SERIES).isEmpty(), "alles gesehen: nicht mehr unter „Weiterschauen“")
+        ui { vm.play(listOf(series), 0) }
+        pause(2_500)
+        shot("25-folgen-gesehen")
+        ui { vm.closeSeries() }
+        check(until(8) { streams().first == 0 }, "keine Verbindung mehr offen")
     }
 }

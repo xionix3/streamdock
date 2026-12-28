@@ -1,5 +1,7 @@
 package at.streamdock.desktop
 
+import androidx.compose.foundation.ContextMenuArea
+import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -71,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import at.streamdock.app.data.XtreamClient
 import at.streamdock.app.ui.AppViewModel
+import at.streamdock.app.ui.CategoryGroup
 import at.streamdock.app.ui.UiState
 import at.streamdock.app.ui.groupDeleteText
 import at.streamdock.app.ui.groupFavorites
@@ -431,7 +434,11 @@ fun SelectMark(sel: Selection, c: IndexedChannel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
+    // Angefangene Filme/Serien als eigene Kategorie gleich nach „Alle“
+    val known by vm.positions.collectAsState()
+    val resume = remember(known, s.catalog, s.adultHidden, kind) { if (kind == MediaKind.LIVE) emptyList() else vm.resumeItems(kind, known) }
     val all = s.categories[kind].orEmpty().filter { s.sourceFilter == null || it.source == null || it.source == s.sourceFilter }
+        .let { if (resume.isEmpty() || it.isEmpty()) it else it.take(1) + CategoryGroup("~weiter", "Weiterschauen", null, resume) + it.drop(1) }
     var catKey by remember(kind) { mutableStateOf<String?>(null) }
     var catFilter by remember(kind) { mutableStateOf("") }
     var favFor by remember { mutableStateOf<IndexedChannel?>(null) }
@@ -525,6 +532,15 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                     LazyVerticalGrid(GridCells.Adaptive(160.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         itemsIndexed(items) { i, c ->
+                            val seen = if (kind == MediaKind.MOVIE) known[vm.resumeKey(c)] else null
+                            ContextMenuArea(items = {
+                                buildList {
+                                    add(ContextMenuItem(if (kind == MediaKind.SERIES) "Folgen anzeigen" else "Abspielen") { open(i, c) })
+                                    if (seen?.done == false) add(ContextMenuItem("Von vorn abspielen") { vm.forgetPosition(c); vm.play(listOf(c), 0) })
+                                    add(ContextMenuItem("Zu Favoriten …") { favFor = c })
+                                    if (vm.hasPosition(c, known)) add(ContextMenuItem("Als nicht angesehen markieren") { vm.forgetPosition(c) })
+                                }
+                            }) {
                             Column(Modifier.clip(RoundedCornerShape(10.dp))
                                 .background(if (sel.active && c in sel) Palette.Accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
                                 .clickable { open(i, c) }) {
@@ -532,6 +548,12 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                                     Poster(c.channel.logo, c.channel.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
                                     if (vm.isFavorite(c)) Icon(Icons.Rounded.Star, null, Modifier.padding(6.dp).size(20.dp).align(Alignment.TopEnd), tint = Palette.Warn)
                                     if (sel.active) Box(Modifier.padding(6.dp).align(Alignment.TopStart)) { SelectMark(sel, c) }
+                                    else if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, "Angesehen", Modifier.padding(6.dp).size(20.dp).align(Alignment.TopStart), tint = Palette.Ok)
+                                    if (seen != null && !seen.done && seen.share > 0f) {
+                                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(androidx.compose.ui.graphics.Color(0xAA000000))) {
+                                            Box(Modifier.fillMaxWidth(seen.share).fillMaxHeight().background(Palette.Accent))
+                                        }
+                                    }
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(c.channel.name, color = Palette.Text, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -540,6 +562,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                                         Icon(Icons.Rounded.StarBorder, "Zu Favoriten", tint = Palette.Muted, modifier = Modifier.size(18.dp))
                                     }
                                 }
+                            }
                             }
                         }
                     }
@@ -738,6 +761,7 @@ fun AlternativesDialog(s: UiState, vm: AppViewModel, f: Favorite, onDismiss: () 
 fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Unit) {
     var list by remember { mutableStateOf<List<XtreamClient.Episode>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    val known by vm.positions.collectAsState()
     LaunchedEffect(series.channel.uid) {
         try { list = vm.loadEpisodes(series.channel) } catch (e: Exception) { error = e.message ?: "Folgen nicht verfügbar" }
     }
@@ -747,11 +771,18 @@ fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Un
             error != null -> Hint(error!!, color = Palette.Error)
             l == null -> Hint("Folgen werden geladen …")
             l.isEmpty() -> Hint("Keine Folgen gefunden.")
-            else -> LazyColumn(Modifier.heightIn(max = 480.dp)) {
-                itemsIndexed(l) { i, e ->
-                    ListRow(onClick = { onDismiss(); vm.playEpisodes(series.channel, l, i) }) {
-                        Text("S${e.season} E${e.number}", color = Palette.Accent, fontSize = 13.sp, modifier = Modifier.width(80.dp))
-                        Text(e.title, color = Palette.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            else -> {
+                // Dort anfangen, wo man aufgehört hat: letzte Folge bzw. (ist die fertig) die nächste
+                val next = remember(l) { vm.nextEpisode(series.channel, l) }
+                LazyColumn(Modifier.heightIn(max = 480.dp), state = rememberLazyListState((next - 2).coerceAtLeast(0))) {
+                    itemsIndexed(l) { i, e ->
+                        val seen = known[vm.episodeKey(series.channel, e)]
+                        ListRow(onClick = { onDismiss(); vm.playEpisodes(series.channel, l, i) }, selected = i == next && vm.hasPosition(series, known)) {
+                            Text("S${e.season} E${e.number}", color = Palette.Accent, fontSize = 13.sp, modifier = Modifier.width(80.dp))
+                            Text(e.title, color = Palette.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, "Angesehen", Modifier.size(18.dp), tint = Palette.Ok)
+                            else seen?.left?.let { Text(it, color = Palette.Muted, fontSize = 13.sp) }
+                        }
                     }
                 }
             }

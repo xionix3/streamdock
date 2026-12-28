@@ -173,15 +173,19 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
         val file = File(path)
         val exe = appPath ?: return "Unbekannter Programmpfad"
         return if (os.contains("win")) {
-            // Kleines Skript: kurz warten (App beendet sich), MSI installieren, App neu starten
+            // Kleines Skript: kurz warten (App beendet sich), MSI installieren, App neu starten. Die Pfade kommen als
+            // Umgebungsvariablen: Ins Skript geschrieben, läse die Eingabeaufforderung Umlaute (C:\Users\Jürgen\…) falsch.
             val cmd = File(file.parentFile, "update.cmd")
             cmd.writeText(
                 "@echo off\r\n" +
                     "ping -n 3 127.0.0.1 >nul\r\n" +
-                    "msiexec /i \"${file.absolutePath}\" /passive /norestart\r\n" +
-                    "start \"\" \"$exe\"\r\n",
+                    "msiexec /i \"%SD_MSI%\" /passive /norestart\r\n" +
+                    "start \"\" \"%SD_EXE%\"\r\n",
             )
-            ProcessBuilder("cmd", "/c", cmd.absolutePath).start()
+            ProcessBuilder("cmd", "/c", cmd.name).directory(cmd.parentFile).apply {
+                environment()["SD_MSI"] = file.absolutePath
+                environment()["SD_EXE"] = exe
+            }.start()
             exitSoon()
             null
         } else {
@@ -237,7 +241,7 @@ fun main() {
     val kv = FileKv(File(dir, "settings.json"))
     val settings = Settings(kv, deviceName())
     val repo = Repository(dir.path, settings)
-    val player = PlayerController(dir, kv) { settings.userAgent.takeIf { it.isNotBlank() } }
+    val player = PlayerController(dir, kv, repo.positions) { settings.userAgent.takeIf { it.isNotBlank() } }
     val platform = DesktopPlatform(dir, player)
 
     // Tasten für den Player an einer Stelle abfangen – egal ob Oberfläche oder Videofenster den Fokus hat
@@ -252,10 +256,35 @@ fun main() {
         }
         val vm = remember { AppViewModel(CoroutineScope(SupervisorJob() + Dispatchers.Main), repo, platform) }
         remember { player.epgFetcher = { item -> vm.epgFor(item, 12) } }
+        // Größe wie beim letzten Mal, sonst 1360 × 860. Ist der Bildschirm (ohne Taskleiste) dafür zu klein, gleich maximiert –
+        // sonst läge die Titelleiste oberhalb des Bildschirms.
+        val usable = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
+        val last = remember { kv.getString("window", null)?.split(' ')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 3 } ?: listOf(1360, 860, 0) }
+        val fits = usable.width >= last[0] && usable.height >= last[1]
         val ws = rememberWindowState(
-            size = if (Shots.active) DpSize(Shots.size.first.dp, Shots.size.second.dp) else DpSize(1360.dp, 860.dp),
+            placement = if (!Shots.active && (!fits || last[2] == 1)) WindowPlacement.Maximized else WindowPlacement.Floating,
+            size = if (Shots.active) DpSize(Shots.size.first.dp, Shots.size.second.dp)
+            else DpSize(minOf(last[0], usable.width - 60).dp, minOf(last[1], usable.height - 60).dp),
             position = if (Shots.active) WindowPosition(0.dp, 0.dp) else WindowPosition(Alignment.Center),
         )
+        LaunchedEffect(ws.size, ws.placement) {
+            kotlinx.coroutines.delay(1_000)
+            val max = ws.placement == WindowPlacement.Maximized
+            val size = if (max) last.take(2) else listOf(ws.size.width.value.toInt(), ws.size.height.value.toInt())
+            if (!Shots.active && !ws.isMinimized && ws.placement != WindowPlacement.Fullscreen)
+                kv.putString("window", (size + if (max) 1 else 0).joinToString(" "))
+        }
+        // macOS: Vollbild des Systems – ein eigenes randloses Fenster läge hinter Menüleiste und Dock. Das Bild zeichnet dort
+        // die App selbst, deshalb läuft es beim Umschalten ohne neue Verbindung weiter.
+        if (!player.embedded) {
+            var before by remember { mutableStateOf(WindowPlacement.Floating) }
+            LaunchedEffect(player.fullscreen) {
+                if (player.fullscreen) { before = ws.placement; ws.placement = WindowPlacement.Fullscreen }
+                else if (ws.placement == WindowPlacement.Fullscreen) ws.placement = before
+            }
+            // Über den grünen Knopf bzw. die Menüleiste verlassen
+            LaunchedEffect(ws.placement) { if (ws.placement != WindowPlacement.Fullscreen) { kotlinx.coroutines.delay(1_500); player.fullscreen = false } }
+        }
         var mainWindow by remember { mutableStateOf<java.awt.Window?>(null) }
 
         Window(
@@ -267,7 +296,7 @@ fun main() {
             if (Shots.active) LaunchedEffect(Unit) { Shots.run(vm, window) { player.close(); exitApplication() } }
             LaunchedEffect(Unit) {
                 mainWindow = window
-                window.minimumSize = java.awt.Dimension(960, 620)
+                window.minimumSize = java.awt.Dimension(minOf(960, usable.width), minOf(620, usable.height))
                 // Fenster wieder aktiv: Favoriten anderer Geräte holen bzw. offene hochladen
                 window.addWindowFocusListener(object : java.awt.event.WindowFocusListener {
                     override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = vm.onForeground()
@@ -276,12 +305,14 @@ fun main() {
                 PcHook.ready?.invoke(vm, player, window)
             }
             StreamDockTheme {
+                // Kleines Bild: Tasten wieder an die App, nicht ans Videofenster (sonst tippt man beim Suchen in den Player)
+                LaunchedEffect(player.mini) { if (player.mini) { window.requestFocus(); window.contentPane.requestFocusInWindow() } }
                 DesktopRoot(vm, player, dir, onAttention = { window.toFront(); window.requestFocus() })
             }
         }
 
-        // Echtes Vollbild: eigenes randloses Fenster über den ganzen Bildschirm (ohne Titelleiste und Taskleiste)
-        if (player.session != null && player.fullscreen) {
+        // Windows/Linux: eigenes randloses Fenster über den ganzen Bildschirm (ohne Titelleiste und Taskleiste)
+        if (player.session != null && player.fullscreen && player.embedded) {
             val b = remember {
                 (mainWindow?.graphicsConfiguration ?: GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration).bounds
             }

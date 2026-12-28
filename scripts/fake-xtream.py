@@ -10,7 +10,8 @@ Steuerung im Test: /control?bad=1 (alle Streams gestört, bad=0 wieder gut), /co
 Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?all=<Datei> (alle; all= wieder normal),
 /control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen), /control?cut=1 (alle offenen Streams abbrechen),
 /control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1).
-Mit STREAM_SECONDS=<Länge des Testbilds> kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
+STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
+Jede Serie hat drei kurze Folgen (EPISODE_SECONDS, sonst 15 s – nur wenn STREAM_SECONDS bekannt ist, sonst volle Länge).
 """
 import json
 import os
@@ -25,6 +26,8 @@ PORT, LIVE, MOVIES, SERIES = (int(a) for a in (sys.argv[1:5] + ["8080", "20000",
 EPG_FILE = sys.argv[5] if len(sys.argv) > 5 else None
 STREAM = os.environ.get("STREAM_FILE")
 SECONDS = float(os.environ.get("STREAM_SECONDS") or 0)
+REALTIME = os.environ.get("REALTIME") == "1"
+EPISODE = float(os.environ.get("EPISODE_SECONDS") or 15)
 rnd = random.Random(7)
 WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
          "light last first secret story world life death city road girl boy home time dead lost black white red blue star "
@@ -109,6 +112,11 @@ def series():
     return out
 
 
+def episodes(series_id):
+    e = lambda season, n, i: {"id": "%s%d" % (series_id, i), "episode_num": n, "season": season, "title": "Folge %d" % i, "container_extension": "ts"}
+    return {"seasons": [], "info": {"name": "Serie " + series_id}, "episodes": {"1": [e(1, 1, 1), e(1, 2, 2)], "2": [e(2, 1, 3)]}}
+
+
 def epg_file(path, streams):
     """Programm wie vom Sync-Server (/api/v1/epg): je Stream eine Liste, HD/FHD/4K-Varianten (je 3 Streams) mit
     gleichem Programm, 70 % der Sender mit Programm, -3 h bis +36 h."""
@@ -176,12 +184,13 @@ class H(BaseHTTPRequestHandler):
         if BAD and u.path.startswith("/live/"):
             print("STREAM-GESTOERT", self.path.rsplit("/", 1)[-1], flush=True)
             self.send_response(404); self.end_headers(); return
-        if STREAM and (u.path.startswith("/live/") or u.path.startswith("/movie/")):
+        if STREAM and u.path.startswith(("/live/", "/movie/", "/series/")):
             self.stream(); return
         if not u.path.endswith("player_api.php"):
             self.send_response(404); self.end_headers(); return
-        action = parse_qs(u.query).get("action", [None])[0]
-        body = BODY.get(action, b"[]")
+        q = parse_qs(u.query)
+        action = q.get("action", [None])[0]
+        body = json.dumps(episodes(q.get("series_id", ["0"])[0])).encode() if action == "get_series_info" else BODY.get(action, b"[]")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -192,26 +201,36 @@ class H(BaseHTTPRequestHandler):
     def stream(self):
         global NEXT, TOTAL, MOST
         # Testbild mit Ton (STREAM_FILE, MPEG-TS) für jeden Sender und Film
-        file = STREAM
-        if self.path.startswith("/live/"):
+        file, is_live, start = STREAM, self.path.startswith("/live/"), 0
+        if is_live:
             file, NEXT = NEXT or ALL or STREAM, None
         size = os.path.getsize(file)
-        self.send_response(200)
+        if self.path.startswith("/series/") and SECONDS:
+            size = int(size * min(1, EPISODE / SECONDS)) // 188 * 188
+        if is_live:                                  # hat wie beim echten Anbieter keine Länge (sonst sucht der Player das Ende)
+            self.send_response(200)
+        else:                                        # Film: Spulen über „Range“
+            r = (self.headers.get("Range") or "").replace("bytes=", "").split("-")[0]
+            start = min(int(r), size) if r.isdigit() else 0
+            self.send_response(206 if r.isdigit() else 200)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(size - start))
+            if r.isdigit():
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (start, size - 1, size))
         self.send_header("Content-Type", "video/mp2t")
-        if not self.path.startswith("/live/"):       # Live hat wie beim echten Anbieter keine Länge (sonst sucht der Player das Ende)
-            self.send_header("Content-Length", str(size))
         self.end_headers()
-        print("STREAM", self.path.rsplit("/", 1)[-1], os.path.basename(file), flush=True)
+        print("STREAM" if not start else "STREAM-AB-%d%%" % (100 * start // size), self.path.rsplit("/", 1)[-1], os.path.basename(file), flush=True)
         me, cut, t0, sent = object(), CUT, time.time(), 0
-        rate = size / SECONDS if SECONDS and self.path.startswith("/live/") else 0
+        rate = size / SECONDS if SECONDS and REALTIME and is_live else 0
         with LOCK:
             OPEN.add(me)
             TOTAL += 1
             MOST = max(MOST, len(OPEN))
         try:
             with open(file, "rb") as f:
+                f.seek(start)
                 while True:
-                    b = f.read(188 * (70 if rate else 700))
+                    b = f.read(min(188 * (70 if rate else 700), size - start - sent))
                     if not b or cut != CUT:
                         break
                     self.wfile.write(b)              # wartet, solange der Player nichts abnimmt; bricht ab, wenn er zumacht

@@ -55,7 +55,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> Unit) {
+fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerController, onReminders: () -> Unit) {
     var login by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<PlaylistConfig?>(null) }
     var expiryFor by remember { mutableStateOf<PlaylistConfig?>(null) }
@@ -251,6 +251,10 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
             FlowRow {
                 listOf(6, 12, 24, 48).forEach { h -> Chip("alle $h h", p.refreshHours == h) { vm.setRefreshHours(h) } }
             }
+            SwitchRow(
+                "Kleines Bild beim Zurückgehen", player.miniOnBack,
+                "Live-TV läuft nach Zurück aus dem Player unten klein mit Ton weiter, während du einen anderen Sender suchst",
+            ) { player.changeMiniOnBack(it) }
             Spacer(Modifier.height(6.dp))
             Hint("Engine: ${MpvLib.versionText}" + (MpvLib.error?.let { " – $it" } ?: ""))
         }

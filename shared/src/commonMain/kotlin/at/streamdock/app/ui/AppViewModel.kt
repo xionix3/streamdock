@@ -229,6 +229,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     val guide: StateFlow<Guide?> = _guide
     private val _guideLoading = MutableStateFlow(false)
     val guideLoading: StateFlow<Boolean> = _guideLoading
+    // Erwachsenen-Kategorien (vor init deklariert, init lädt schon die Listen)
+    private val adultCache = HashMap<String, Boolean>()
+    private val adultLock = at.streamdock.app.sys.SyncLock()
+    private var lowMemoryNote: String? = null
     /** Plant das Wieder-Sperren nach zeitweiser Freischaltung (vor init deklariert, init plant schon). */
     private var relockJob: Job? = null
     /** Dieser Hinweis bleibt stehen, bis man ihn wegdrückt (Abo läuft ab). */
@@ -472,8 +476,6 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         pendingPlayCheck()
     }
 
-    private var lowMemoryNote: String? = null
-
     private fun lowMemory(refresh: Boolean) {
         val tip = " Unter Einstellungen → Inhalte Filme/Serien abwählen oder Sprachen einschränken."
         val cat = _state.value.catalog
@@ -526,9 +528,6 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         adultLock.locked { if (adultCache.size < 50_000) adultCache[n] = v }
         return v
     }
-    private val adultCache = HashMap<String, Boolean>()
-    private val adultLock = at.streamdock.app.sys.SyncLock()
-
     fun setSourceFilter(id: String?) = _state.update { it.copy(sourceFilter = id) }
 
     // ================================================================ Favoriten

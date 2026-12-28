@@ -49,13 +49,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ matrix.name }}" = linux ]; then sudo apt-get update -q && sudo apt-get install -y -q xvfb libmpv2 fonts-inter
+          if [ "${{ matrix.name }}" = linux ]; then sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox libmpv2 fonts-inter
           else bash scripts/libmpv.sh ${{ matrix.mpv }}; fi
       - name: Nachgemachter Anbieter
         env: { PYTHONUTF8: '1' }
         run: |
           PY=$(command -v python3 || command -v python)
-          STREAM_FILE="$PWD/stream.ts" STREAM_SECONDS=600 nohup "$PY" scripts/fake-xtream.py 8080 60 400 50 > anbieter.txt 2>&1 &
+          STREAM_FILE="$PWD/stream.ts" STREAM_SECONDS=600 REALTIME=1 nohup "$PY" scripts/fake-xtream.py 8080 60 400 50 > anbieter.txt 2>&1 &
           for i in $(seq 1 30); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
           curl -s "http://127.0.0.1:8080/control?stats=1"
       - name: App bauen
@@ -66,7 +66,7 @@ jobs:
         run: |
           RUN="./gradlew --no-daemon :desktop:pcTest -Pout=$PWD/out/${{ matrix.name }} -PmpvDir=${{ matrix.mpv }}"
           mkdir -p "out/${{ matrix.name }}"
-          if [ "${{ matrix.name }}" = linux ]; then xvfb-run -a -s "-screen 0 1920x1080x24" $RUN
+          if [ "${{ matrix.name }}" = linux ]; then xvfb-run -a -s "-screen 0 1920x1080x24" bash -c "openbox & sleep 2; $RUN"
           elif [ "${{ matrix.name }}" = windows ]; then ./gradlew --no-daemon :desktop:pcTest "-Pout=$(cygpath -m "$PWD")/out/windows" -PmpvDir=windows
           else $RUN; fi
       - name: Anbieter-Protokoll

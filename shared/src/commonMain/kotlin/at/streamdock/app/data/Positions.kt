@@ -51,7 +51,7 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
         val key = item.key ?: return
         if (item.live || pos < 0) return
         val old = get(key)
-        if (pos < MIN && old == null) return
+        if (pos < MIN && old == null && (dur <= 0 || pos < dur)) return        // nur hineingeschaut (kurze Folge ganz gesehen: merken)
         val e = Entry(key, if (dur > 0) minOf(pos, dur) else pos, maxOf(dur, 0), currentTimeMillis(), item.parent, last)
         if (old == null || old.pos != e.pos || old.dur != e.dur) _all.update { trim(it + (key to e)) }
         if (now || currentTimeMillis() - written > 30_000) save()

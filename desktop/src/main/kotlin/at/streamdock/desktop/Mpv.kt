@@ -6,6 +6,7 @@ import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Platform as JnaPlatform
 import com.sun.jna.Pointer
+import at.streamdock.json.JSONArray
 import java.awt.Canvas
 import java.awt.Color
 import java.io.File
@@ -25,7 +26,7 @@ interface LibMpv : Library {
     fun mpv_set_property_string(ctx: Pointer, name: String, data: String): Int
     fun mpv_get_property_string(ctx: Pointer, name: String): Pointer?
     fun mpv_free(data: Pointer)
-    fun mpv_command(ctx: Pointer, args: Array<String>): Int
+    fun mpv_command_async(ctx: Pointer, userdata: Long, args: Array<String>): Int
     fun mpv_observe_property(ctx: Pointer, userdata: Long, name: String, format: Int): Int
     fun mpv_wait_event(ctx: Pointer, timeout: Double): Pointer
     fun mpv_wakeup(ctx: Pointer)
@@ -121,17 +122,19 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
     @Volatile private var closing = false
     private val thread = Thread({ loop() }, "mpv-events").apply { isDaemon = true }
 
+    /** Zuletzt gemeldete Werte der beobachteten Eigenschaften ([WATCHED]). */
+    private val seen = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    // Befehle nur einreihen, nicht auf das Ergebnis warten: Hängt mpv (Grafiktreiber, Netz), fröre sonst die ganze App mit ein
     fun command(vararg args: String) {
         if (!alive) return
-        synchronized(this) { if (alive) lib.mpv_command(h, arrayOf(*args)) }
+        synchronized(this) { if (alive) lib.mpv_command_async(h, 0, arrayOf(*args)) }
     }
 
-    fun set(name: String, value: String) {
-        if (!alive) return
-        synchronized(this) { if (alive) lib.mpv_set_property_string(h, name, value) }
-    }
+    fun set(name: String, value: String) = command("set", name, value)
 
     fun get(name: String): String? {
+        if (name in WATCHED) return seen[name]
         if (!alive) return null
         synchronized(this) {
             if (!alive) return null
@@ -145,15 +148,12 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
     /** Ton- und Untertitelspuren der aktuellen Datei. */
     data class Track(val id: Int, val type: String, val title: String, val lang: String, val codec: String, val selected: Boolean)
 
-    fun tracks(): List<Track> {
-        val n = get("track-list/count")?.toIntOrNull() ?: return emptyList()
-        return (0 until n).mapNotNull { i ->
-            val type = get("track-list/$i/type") ?: return@mapNotNull null
-            val id = get("track-list/$i/id")?.toIntOrNull() ?: return@mapNotNull null
-            Track(id, type, get("track-list/$i/title").orEmpty(), get("track-list/$i/lang").orEmpty(),
-                get("track-list/$i/codec").orEmpty(), get("track-list/$i/selected") == "yes")
+    fun tracks(): List<Track> = runCatching {
+        val a = JSONArray(get("track-list") ?: "[]")
+        (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { t ->
+            Track(t.optInt("id"), t.optString("type"), t.optString("title"), t.optString("lang"), t.optString("codec"), t.optBoolean("selected"))
         }
-    }
+    }.getOrDefault(emptyList())
     fun osd(text: String, ms: Int = 4000) = command("show-text", text, ms.toString())
 
     /** Beenden (blockiert kurz, bis mpv nicht mehr ins Fenster zeichnet). */
@@ -190,10 +190,20 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
                     post { listener.onMessage(args) }
                 }
                 EV_PROPERTY_CHANGE -> if (data != null) {
-                    val name = data.getPointer(0)?.getString(0, "UTF-8")
                     val format = data.getInt(8)
                     val value = data.getPointer(16)
-                    if (format == FORMAT_FLAG && value != null) {
+                    val watched = WATCHED.getOrNull(ev.getLong(8).toInt() - FIRST_WATCHED)
+                    val name = watched ?: data.getPointer(0)?.getString(0, "UTF-8")
+                    if (watched != null) {
+                        val v = if (value == null) null else when (format) {
+                            FORMAT_DOUBLE -> value.getDouble(0).toString()
+                            FORMAT_FLAG -> if (value.getInt(0) != 0) "yes" else "no"
+                            FORMAT_STRING -> value.getPointer(0)?.getString(0, "UTF-8")
+                            else -> null                     // gibt es gerade nicht (lädt noch)
+                        }
+                        if (v == null) seen.remove(watched) else seen[watched] = v
+                        if (watched == "track-list") post { listener.onTracksChanged() }
+                    } else if (format == FORMAT_FLAG && value != null) {
                         val on = value.getInt(0) != 0
                         when (name) {
                             "fullscreen" -> post { listener.onFullscreen(on) }
@@ -203,8 +213,6 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
                     } else if (format == FORMAT_DOUBLE && value != null && name == "volume") {
                         val v = value.getDouble(0)
                         post { listener.onVolume(v) }
-                    } else if (name == "track-list") {
-                        post { listener.onTracksChanged() }
                     }
                 }
             }
@@ -223,8 +231,13 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
         private const val EV_FILE_LOADED = 8
         private const val EV_CLIENT_MESSAGE = 16
         private const val EV_PROPERTY_CHANGE = 22
+        private const val FORMAT_STRING = 1
         private const val FORMAT_FLAG = 3
         private const val FORMAT_DOUBLE = 5
+
+        /** Eigenschaften, die mpv von selbst meldet – abfragen müsste auf mpv warten. */
+        private val WATCHED = listOf("time-pos", "duration", "paused-for-cache", "idle-active", "track-list")
+        private const val FIRST_WATCHED = 10
 
         /** Tastenbelegung im Video: Senderwechsel, Liste, Vollbild … (sendet "script-message sd …") */
         private val INPUT_CONF = """
@@ -270,7 +283,8 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             fun opt(k: String, v: String) = lib.mpv_set_option_string(h, k, v)
             if (wid != 0L) {
                 opt("wid", wid.toString())
-                opt("vo", "gpu")
+                // Ohne brauchbare Grafikkarte (alter PC, virtueller Rechner, Fernzugriff) wenigstens einfach zeichnen
+                opt("vo", if (JnaPlatform.isWindows()) "gpu,direct3d" else "gpu,x11")
                 opt("hwdec", if (hwdec) "auto-safe" else "no")
             } else {
                 opt("vo", "libmpv")
@@ -306,7 +320,8 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             lib.mpv_observe_property(h, 2, "pause", FORMAT_FLAG)
             lib.mpv_observe_property(h, 3, "volume", FORMAT_DOUBLE)
             lib.mpv_observe_property(h, 4, "mute", FORMAT_FLAG)
-            lib.mpv_observe_property(h, 5, "track-list", 0)
+            val formats = listOf(FORMAT_DOUBLE, FORMAT_DOUBLE, FORMAT_FLAG, FORMAT_FLAG, FORMAT_STRING)
+            WATCHED.forEachIndexed { i, p -> lib.mpv_observe_property(h, FIRST_WATCHED + i.toLong(), p, formats[i]) }
             val player = MpvPlayer(lib, h, listener)
             if (wid == 0L) player.frames = MpvSwRenderer.create(lib, h)
             return player.also { it.thread.start() }
@@ -321,6 +336,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
 class MpvCanvas(
     private val onReady: (Long, Any) -> Unit,
     private val onGone: (Any) -> Unit,
+    onClick: () -> Unit = {},
     onDoubleClick: () -> Unit = {},
 ) : Canvas() {
     init {
@@ -328,7 +344,8 @@ class MpvCanvas(
         // Falls Mausereignisse nicht bei mpv, sondern beim Fenster ankommen (je nach System)
         addMouseListener(object : java.awt.event.MouseAdapter() {
             override fun mouseClicked(e: java.awt.event.MouseEvent) {
-                if (e.clickCount == 2 && javax.swing.SwingUtilities.isLeftMouseButton(e)) onDoubleClick()
+                if (!javax.swing.SwingUtilities.isLeftMouseButton(e)) return
+                if (e.clickCount == 2) onDoubleClick() else if (e.clickCount == 1) onClick()
             }
         })
     }

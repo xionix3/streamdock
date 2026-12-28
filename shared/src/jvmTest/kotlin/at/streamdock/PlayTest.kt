@@ -15,7 +15,7 @@ import at.streamdock.core.Channel
 import at.streamdock.core.IndexedChannel
 import at.streamdock.core.MediaKind
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -23,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okio.Path.Companion.toPath
 import java.nio.file.Files
+import java.util.concurrent.Executors
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,7 +33,9 @@ import kotlin.test.assertTrue
 /** Was startet, wenn man etwas auswählt – und wo Filme und Serien weitergehen. */
 class PlayTest {
     private val dir = Files.createTempDirectory("sd-play").toString()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // Ein einzelner Faden wie der Oberflächen-Faden der Apps – darauf verlässt sich die App-Logik
+    private val main = Executors.newSingleThreadExecutor { r -> Thread(r, "main-test").apply { isDaemon = true } }.asCoroutineDispatcher()
+    private val scope = CoroutineScope(SupervisorJob() + main)
     private var started: Pair<List<PlayItem>, Int>? = null
 
     private class Kv : KeyValueStore {
@@ -75,11 +78,11 @@ class PlayTest {
         s.activeIds = setOf("p1")
         s.setLastRefresh("p1", System.currentTimeMillis())
         repo = Repository(dir, s)
-        vm = AppViewModel(scope, repo, platform)
+        vm = runBlocking(main) { AppViewModel(scope, repo, platform) }
         runBlocking { withTimeout(20_000) { vm.state.first { it.catalog != null && !it.busy } } }
     }
 
-    @AfterTest fun close() = scope.cancel()
+    @AfterTest fun close() { scope.cancel(); main.close() }
 
     private fun item(id: String, kind: MediaKind): IndexedChannel = vm.state.value.catalog!!.byId(kind, id, "p1")!!
     private val mixed get() = listOf(item("1", MediaKind.LIVE), item("10", MediaKind.MOVIE), item("20", MediaKind.SERIES), item("2", MediaKind.LIVE))
@@ -121,6 +124,13 @@ class PlayTest {
 
         repo.positions.note(film, 30, 6000)
         assertEquals(0, repo.positions.startAt(film), "nur kurz hineingeschaut")
+        assertNull(repo.positions[film.key])
+        val clip = film.copy(key = "m|p1|kurz")
+        repo.positions.note(clip, 20, 40)
+        assertNull(repo.positions[clip.key])
+        repo.positions.note(clip, 40, 40)
+        assertTrue(repo.positions[clip.key]!!.done, "kurz, aber ganz angesehen")
+        repo.positions.forget(clip.key!!)
         repo.positions.note(film, 2592, 6000)
         assertEquals(2587, repo.positions.startAt(film))
         assertEquals(listOf("Film A"), vm.resumeItems(MediaKind.MOVIE).map { it.channel.name })

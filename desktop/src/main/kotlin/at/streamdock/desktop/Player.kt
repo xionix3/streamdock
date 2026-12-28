@@ -1,5 +1,11 @@
 package at.streamdock.desktop
 
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import at.streamdock.app.ui.editableGroups
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,9 +44,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
@@ -70,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.data.Positions
 import at.streamdock.app.data.XtreamClient.EpgEntry
 import at.streamdock.app.player.LiveRecovery
 import at.streamdock.app.player.StallDetector
@@ -85,8 +89,13 @@ import java.awt.event.KeyEvent
 import java.io.File
 import kotlin.math.abs
 
-/** Zustand der Wiedergabe (Senderliste, Vollbild, Lautstärke, Spuren, Ausfallsicherung). */
-class PlayerController(private val dataDir: File, private val kv: KeyValueStore, private val userAgent: () -> String?) : MpvListener {
+/** Zustand der Wiedergabe (Senderliste, Vollbild, kleines Bild, Lautstärke, Spuren, Ausfallsicherung). */
+class PlayerController(
+    private val dataDir: File, private val kv: KeyValueStore, private val positions: Positions, private val userAgent: () -> String?,
+) : MpvListener {
+
+    /** Frage über dem Bild (fällige Erinnerung) – ein Dialog der App läge am PC hinter dem Videofenster. */
+    class Question(val title: String, val text: String, val confirm: String, val onConfirm: () -> Unit)
 
     data class Session(val items: List<PlayItem>, val playlists: Map<String, PlaylistConfig>)
 
@@ -95,8 +104,17 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     var index by mutableStateOf(0)
         private set
     var fullscreen by mutableStateOf(false)
+    /** Läuft klein unten im Hauptfenster weiter, während man einen anderen Sender sucht. */
+    var mini by mutableStateOf(false)
+        private set
+    /** Zurück aus einem laufenden Live-Sender: klein weiterlaufen lassen (Einstellungen → Wiedergabe). */
+    var miniOnBack by mutableStateOf(kv.getBoolean("playerMini", true))
+        private set
+    var question by mutableStateOf<Question?>(null)
+    /** Gerade wird in ein Feld im Player getippt – dann gehören die Tasten dem Feld. */
+    var typing = false
     var showList by mutableStateOf(true)
-    /** Seitenleiste: "channels" = Senderliste, "av" = Ton & Bild */
+    /** Seitenleiste: "channels" = Senderliste, "av" = Ton & Bild, "fav" = zu Favoriten */
     var panel by mutableStateOf("channels")
     var paused by mutableStateOf(false)
         private set
@@ -132,13 +150,24 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     private var recovery: LiveRecovery? = null
     private val stall = StallDetector()
     private var retryJob: Job? = null
+    private var zapJob: Job? = null
     private var pausedAt = 0L
 
     init {
-        scope.launch { while (isActive) { delay(2_000); watch(); StayAwake.set(session != null && mpv != null && !paused) } }
+        scope.launch {
+            var n = 0
+            while (isActive) {
+                delay(2_000)
+                watch()
+                StayAwake.set(session != null && mpv != null && !paused)
+                if (++n % 5 == 0 && !paused) notePosition()
+            }
+        }
     }
 
     val current: PlayItem? get() = session?.items?.getOrNull(index)
+    /** Stelle im Film (Sekunden), null = lädt noch. */
+    val position: Double? get() = mpv?.get("time-pos")?.toDoubleOrNull()
     val available: Boolean get() = MpvLib.lib != null
 
     /** macOS: mpv lässt sich nicht ins Fenster einbetten – das Bild kommt über die Render-API und Compose zeichnet es. */
@@ -163,22 +192,52 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     fun wheel(up: Boolean) = mpv?.command("keypress", if (up) "WHEEL_UP" else "WHEEL_DOWN")
 
     fun open(items: List<PlayItem>, start: Int, playlists: Map<String, PlaylistConfig>) {
+        notePosition(now = true)
+        resumeAt = 0.0
+        // Läuft genau dieser Sender schon klein: nur groß machen, nicht neu verbinden (außer er ist gestört)
+        val same = mini && healthy() && items.getOrNull(start)?.let { it.live && it.url == current?.url } == true
         session = Session(items, playlists)
         index = start.coerceIn(0, (items.size - 1).coerceAtLeast(0))
         showList = items.size > 1 && items.first().live
         panel = if (items.size > 1) "channels" else "av"
-        if (mpv != null) startCurrent()
+        changeSize(small = false)
+        zapJob?.cancel()
+        if (mpv != null && !same) startCurrent()
+    }
+
+    /** Klein bzw. groß. Die Bedienleiste, die mpv ins Bild zeichnet, stört im kleinen nur. */
+    private fun changeSize(small: Boolean) {
+        mini = small
+        mpv?.command("script-message", "osc-visibility", if (small) "never" else "auto", "no-osd")
     }
 
     fun close() {
+        notePosition(now = true)
         StayAwake.set(false)
         retryJob?.cancel()
+        zapJob?.cancel()
         recovery = null
         session = null
         fullscreen = false
+        mini = false
+        question = null
+        typing = false
         epg = emptyList()
         message = null
         tracks = emptyList()
+    }
+
+    /** Läuft normal: kein Neuverbinden, keine Störung. */
+    fun healthy(): Boolean = mpv != null && message == null && retryJob?.isActive != true
+    fun enlarge() = changeSize(small = false)
+    fun changeMiniOnBack(on: Boolean) { miniOnBack = on; kv.putBoolean("playerMini", on) }
+
+    /** Stand von Film bzw. Folge merken (für „Weiterschauen“). */
+    private fun notePosition(now: Boolean = false) {
+        val item = current ?: return
+        val pos = position?.toLong() ?: return
+        if (item.live) return
+        positions.note(item, pos, mpv?.get("duration")?.toDoubleOrNull()?.toLong() ?: 0, last = index == session?.items?.lastIndex, now = now)
     }
 
     /**
@@ -212,6 +271,7 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     /** Videofenster verschwindet -> mpv beenden (vorher, nicht nachher). Nur wenn es noch "seins" ist. */
     fun detach(canvas: Any) {
         if (owner !== canvas) return
+        notePosition(now = true)
         mpv?.let { if (current?.live == false) resumeAt = it.get("time-pos")?.toDoubleOrNull() ?: resumeAt }
         mpv?.destroy()
         mpv = null
@@ -222,18 +282,30 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     fun select(i: Int) {
         val s = session ?: return
         if (i !in s.items.indices) return
+        notePosition(now = true)
+        zapJob?.cancel()
         index = i
         startCurrent()
     }
 
-    fun next() {
-        val s = session ?: return
-        if (current?.live == true) select((index + 1) % s.items.size) else mpv?.command("seek", "60")
-    }
+    fun next() = step(+1)
+    fun prev() = step(-1)
 
-    fun prev() {
+    /**
+     * Anderer Sender (Film: 1 min vor/zurück). Name sofort zeigen, den Sender erst starten, wenn ~½ s keine Taste mehr kommt:
+     * Beim schnellen Durchblättern entstünde sonst für jeden eine Verbindung – viele Anbieter erlauben nur eine.
+     */
+    private fun step(delta: Int) {
         val s = session ?: return
-        if (current?.live == true) select((index - 1 + s.items.size) % s.items.size) else mpv?.command("seek", "-60")
+        if (current?.live != true) { mpv?.command("seek", (delta * 60).toString()); return }
+        if (s.items.size < 2) return
+        index = (index + delta).mod(s.items.size)
+        retryJob?.cancel()
+        zapJob?.cancel()
+        message = null
+        epg = emptyList()
+        mpv?.osd("${index + 1}  ${current?.title.orEmpty()}", 2_000)
+        zapJob = scope.launch { delay(450); zapJob = null; startCurrent() }
     }
 
     fun seek(seconds: Int) { if (current?.live == false) mpv?.command("seek", seconds.toString()) }
@@ -256,11 +328,19 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     }
 
     /** Einzelklicks aus mpv: zwei kurz hintereinander = Doppelklick = Vollbild an/aus. */
-    private fun click() {
+    fun click() {
+        if (mini) { enlarge(); return }
         val now = System.currentTimeMillis()
         if (now - lastClick < 450) { lastClick = 0; toggleFullscreen() } else lastClick = now
     }
-    fun back() { if (fullscreen) fullscreen = false else close() }
+    /** Esc/Zurück: Vollbild → Fenster → Live-TV klein weiter (nicht, wenn es gestört oder angehalten ist) → zu. */
+    fun back() {
+        when {
+            fullscreen -> fullscreen = false
+            current?.live == true && miniOnBack && healthy() && !paused -> { question = null; changeSize(small = true) }
+            else -> close()
+        }
+    }
 
     // ------------------------------------------------ Lautstärke, Spuren, Bild
     fun applyVolume(v: Float) {
@@ -324,7 +404,10 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
         pausedAt = 0
         message = null
         tracks = emptyList()
-        if (!keepPosition) { epg = emptyList(); resumeAt = 0.0 }
+        if (!keepPosition) { epg = emptyList(); resumeAt = 0.0; filmTries = 0; seenPos = 0.0; seenDur = 0.0 }
+        // Film bzw. Folge: dort weiter, wo man aufgehört hat
+        resumedAt = 0
+        if (!item.live && resumeAt <= 5) positions.startAt(item).takeIf { it > 0 }?.let { resumeAt = it.toDouble(); resumedAt = it }
         val m = mpv ?: return
         m.set("start", if (resumeAt > 5 && !item.live) "+%.1f".format(java.util.Locale.ROOT, resumeAt) else "none")
         m.load(item.url)
@@ -342,11 +425,22 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
         }
     }
 
-    /** Tastatur – greift immer, auch wenn das Videofenster den Fokus hat. */
+    private var resumedAt = 0L
+    /** Film: zuletzt gesehene Stelle und Länge (Sekunden), Versuche nach einem Abbruch mittendrin. */
+    private var seenPos = 0.0
+    private var seenDur = 0.0
+    private var filmTries = 0
+
+    /** Tastatur – greift immer, auch wenn das Videofenster den Fokus hat (nicht beim kleinen Bild: da wird in der App getippt). */
     fun onKey(e: KeyEvent): Boolean {
-        if (session == null || e.id != KeyEvent.KEY_PRESSED) return false
+        if (session == null || mini || e.id != KeyEvent.KEY_PRESSED) return false
+        if (typing) {
+            if (e.keyCode == KeyEvent.VK_ESCAPE) { panel = "channels"; typing = false; return true }
+            return false
+        }
         when (e.keyCode) {
-            KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE -> back()
+            KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE ->
+                if (showList && panel == "fav" && !fullscreen) { panel = "channels"; showList = (session?.items?.size ?: 0) > 1 } else back()
             KeyEvent.VK_F, KeyEvent.VK_F11 -> toggleFullscreen()
             KeyEvent.VK_UP, KeyEvent.VK_PAGE_UP -> prev()
             KeyEvent.VK_DOWN, KeyEvent.VK_PAGE_DOWN -> next()
@@ -359,6 +453,7 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
             KeyEvent.VK_A -> cycleAudio()
             KeyEvent.VK_U -> cycleSubtitles()
             KeyEvent.VK_I -> showInfo()
+            KeyEvent.VK_HOME -> if (current?.live == false) mpv?.command("seek", "0", "absolute") else return false
             KeyEvent.VK_E, KeyEvent.VK_G -> toggleGuide()
             KeyEvent.VK_L, KeyEvent.VK_ENTER -> if ((session?.items?.size ?: 0) > 1 || showList) { panel = "channels"; showList = !showList }
             else -> return false
@@ -371,7 +466,13 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
         message = null
         if (resumeAt > 0) { mpv?.set("start", "none"); resumeAt = 0.0 }
         refreshTracks()
-        current?.let { item -> scope.launch { delay(700); if (current == item) mpv?.osd(infoText(item), 4000) } }
+        val from = resumedAt
+        current?.let { item ->
+            scope.launch {
+                delay(700)
+                if (current == item) mpv?.osd(if (from > 0) "${item.title}\nWeiter ab ${Positions.clock(from)}  ·  Pos1: von vorn" else infoText(item), if (from > 0) 6000 else 4000)
+            }
+        }
     }
 
     override fun onEndFile(reason: Int, error: Int) {
@@ -381,7 +482,18 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
             recover(if (reason == 4) "Verbindung unterbrochen" else "Stream unterbrochen")
         } else if (reason == 0) {
             val s = session ?: return
-            if (index < s.items.lastIndex) select(index + 1) else message = "Zu Ende"
+            // Mitten im Film „zu Ende“ heißt: Anbieter hat die Verbindung getrennt – dort weiter, wo es abriss
+            if (seenDur - seenPos > maxOf(60.0, seenDur / 10) && filmTries < 3) {
+                filmTries++
+                resumeAt = seenPos
+                startCurrent(keepPosition = true)
+                message = "Verbindung unterbrochen – weiter ab ${Positions.clock(seenPos.toLong())}"
+                return
+            }
+            // Folge zu Ende: gleich die nächste. Film bzw. letzte Folge: zurück in die App
+            val dur = maxOf(seenDur.toLong(), positions[item.key]?.dur ?: 0L)
+            if (dur > 0) positions.note(item, dur, dur, last = index == s.items.lastIndex, now = true)
+            if (index < s.items.lastIndex) { index++; startCurrent() } else close()
         } else {
             message = "Wiedergabe fehlgeschlagen"
             mpv?.osd("Wiedergabe fehlgeschlagen", 6000)
@@ -393,7 +505,11 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
         val now = System.currentTimeMillis()
         val item = current
         val m = mpv
-        if (item == null || !item.live || m == null || paused || retryJob?.isActive == true) {
+        if (item != null && !item.live && m != null) {
+            position?.let { seenPos = it }
+            m.get("duration")?.toDoubleOrNull()?.let { seenDur = it }
+        }
+        if (item == null || !item.live || m == null || paused || retryJob?.isActive == true || zapJob?.isActive == true) {
             stall.reset(now)
             return
         }
@@ -470,39 +586,133 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     }
 }
 
+/** Höhe der Leiste mit dem kleinen Bild unten im Hauptfenster. */
+val MINI_HEIGHT = 124.dp
+
+/**
+ * Player im Fenster bzw. Vollbild – oder klein als Leiste unten ([PlayerController.mini]). Das Bild bleibt dabei immer an
+ * derselben Stelle im Aufbau und bekommt nur einen anderen Platz: Sonst würde das Videofenster abgebaut und der Sender neu
+ * verbunden. Unter Windows und Linux liegt das Video als eigenes Fenster über allem, was die App dort zeichnet – deshalb
+ * stehen Fragen und Auswahl daneben statt darüber.
+ */
 @Composable
 fun PlayerScreen(p: PlayerController, vm: AppViewModel) {
     val s = p.session ?: return
     val item = p.current
+    val mini = p.mini && !p.fullscreen
     LaunchedEffect(item) {
         while (true) { delay(60_000); p.refreshEpg() }
     }
-    Column(Modifier.fillMaxSize().background(Color.Black)) {
-        if (!p.fullscreen) PlayerHeader(p, vm, item)
-        Row(Modifier.fillMaxWidth().weight(1f)) {
-            Box(Modifier.weight(1f).fillMaxHeight().background(Color.Black), contentAlignment = Alignment.Center) {
-                if (p.available && !p.embedded) {
-                    SoftwareVideo(p)
-                } else if (p.available) {
-                    SwingPanel(
-                        background = Color.Black,
-                        modifier = Modifier.fillMaxSize(),
-                        factory = {
-                            MpvCanvas(onReady = { wid, c -> p.attach(wid, c) }, onGone = { c -> p.detach(c) },
-                                onDoubleClick = { p.toggleFullscreen() })
-                        },
-                    )
-                } else {
-                    Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Wiedergabe nicht verfügbar", color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(8.dp))
-                        Text(MpvLib.error ?: "libmpv fehlt", color = Palette.Muted, fontSize = 14.sp)
-                    }
-                }
+    // Im großen Player kommt kein Klick zur Liste darunter durch
+    val cover = if (mini) Modifier else Modifier.background(Color.Black).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+    Layout(
+        modifier = Modifier.fillMaxSize().then(cover),
+        content = {
+            Box { if (mini) Box(Modifier.fillMaxSize().background(Palette.Panel)) }
+            Column { if (!mini) { if (!p.fullscreen) PlayerHeader(p, vm, item); p.question?.let { QuestionBar(p, it) } } }
+            Box(Modifier.background(Color.Black), contentAlignment = Alignment.Center) { VideoSurface(p) }
+            Box { if (mini) MiniInfo(p, item) else if (!p.fullscreen && p.showList) SidePanel(p, s, vm) }
+            Box { if (!mini && p.showGuide && item?.live == true) GuideStrip(p, vm, item) }
+        },
+    ) { parts, c ->
+        val w = c.maxWidth
+        val h = c.maxHeight
+        fun fixed(width: Int, height: Int) = Constraints.fixed(width.coerceAtLeast(0), height.coerceAtLeast(0))
+        if (mini) {
+            val bar = MINI_HEIGHT.roundToPx()
+            val gap = 8.dp.roundToPx()
+            val vh = bar - 2 * gap
+            val vw = vh * 16 / 9
+            val back = parts[0].measure(fixed(w, bar))
+            val video = parts[2].measure(fixed(vw, vh))
+            val info = parts[3].measure(fixed(w - vw - 2 * gap, bar))
+            val rest = listOf(parts[1], parts[4]).map { it.measure(fixed(0, 0)) }
+            layout(w, h) {
+                back.place(0, h - bar)
+                video.place(gap, h - bar + gap)
+                info.place(gap + vw, h - bar)
+                rest.forEach { it.place(0, h) }
             }
-            if (!p.fullscreen && p.showList) SidePanel(p, s)
+        } else {
+            val back = parts[0].measure(fixed(0, 0))
+            val top = parts[1].measure(Constraints(minWidth = w, maxWidth = w, maxHeight = h))
+            val guide = parts[4].measure(Constraints(minWidth = w, maxWidth = w, maxHeight = h / 2))
+            val rest = (h - top.height - guide.height).coerceAtLeast(0)
+            val side = parts[3].measure(Constraints(maxWidth = w, minHeight = rest, maxHeight = rest))
+            val video = parts[2].measure(fixed(w - side.width, rest))
+            layout(w, h) {
+                back.place(0, 0)
+                top.place(0, 0)
+                video.place(0, top.height)
+                side.place(w - side.width, top.height)
+                guide.place(0, h - guide.height)
+            }
         }
-        if (p.showGuide && item?.live == true) GuideStrip(p, vm, item)
+    }
+}
+
+@Composable
+private fun VideoSurface(p: PlayerController) {
+    if (p.available && !p.embedded) {
+        SoftwareVideo(p)
+    } else if (p.available) {
+        SwingPanel(
+            background = Color.Black,
+            modifier = Modifier.fillMaxSize(),
+            factory = {
+                MpvCanvas(onReady = { wid, c -> p.attach(wid, c) }, onGone = { c -> p.detach(c) },
+                    onClick = { if (p.mini) p.enlarge() }, onDoubleClick = { p.toggleFullscreen() })
+            },
+        )
+    } else {
+        Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Wiedergabe nicht verfügbar", color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Text(MpvLib.error ?: "libmpv fehlt", color = Palette.Muted, fontSize = 14.sp)
+        }
+    }
+}
+
+/** Neben dem kleinen Bild: Sender, Sendung, wieder groß, beenden. */
+@Composable
+private fun MiniInfo(p: PlayerController, item: PlayItem?) {
+    Row(
+        Modifier.fillMaxSize().clickable { p.enlarge() }.padding(start = 16.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(item?.title.orEmpty(), color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val nowS = System.currentTimeMillis() / 1000
+            val now = p.epg.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }
+            (p.message ?: now?.let { "Jetzt: ${it.title}" })?.let {
+                Text(it, color = if (p.message != null) Palette.Warn else Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.height(4.dp))
+            Hint("Läuft weiter, während du einen anderen Sender suchst")
+        }
+        IconButton(onClick = { p.toggleMute() }) {
+            Icon(if (p.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, "Ton aus/an",
+                tint = if (p.muted) Palette.Warn else Palette.Text)
+        }
+        IconButton(onClick = { p.enlarge() }) { Icon(Icons.Rounded.Fullscreen, "Wieder groß", tint = Palette.Text) }
+        IconButton(onClick = { p.close() }) { Icon(Icons.Rounded.Close, "Beenden", tint = Palette.Text) }
+    }
+}
+
+/** Frage zwischen Kopfzeile und Bild (auch im Vollbild): fällige Erinnerung. Verschwindet nach einer Minute von selbst. */
+@Composable
+private fun QuestionBar(p: PlayerController, q: PlayerController.Question) {
+    LaunchedEffect(q) { delay(60_000); if (p.question === q) p.question = null }
+    Row(Modifier.fillMaxWidth().background(Palette.PanelHigh).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.Notifications, null, tint = Palette.Warn)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(q.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(q.text, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        PrimaryButton(q.confirm) { p.question = null; q.onConfirm() }
+        Spacer(Modifier.width(10.dp))
+        SecondaryButton("Hier bleiben") { p.question = null }
     }
 }
 
@@ -560,7 +770,7 @@ private fun GuideStrip(p: PlayerController, vm: AppViewModel, item: PlayItem) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Programm · ${item.title}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            FavoriteButton(vm, item)
+            FavoriteButton(p, vm, item)
             IconButton(onClick = { p.toggleGuide() }) { Icon(Icons.Rounded.Close, "Programm ausblenden (E)", tint = Palette.Muted) }
         }
         if (list.isEmpty()) Hint("Für diesen Sender gibt es kein Programm.")
@@ -592,37 +802,54 @@ private fun GuideStrip(p: PlayerController, vm: AppViewModel, item: PlayItem) {
     }
 }
 
-/** Stern: laufenden Sender zu einer Favoriten-Gruppe (oder einer neuen) hinzufügen. */
+/** Stern: laufenden Sender zu einer Favoriten-Gruppe (oder einer neuen) hinzufügen – Auswahl in der Seitenleiste. */
 @Composable
-private fun FavoriteButton(vm: AppViewModel, item: PlayItem) {
+private fun FavoriteButton(p: PlayerController, vm: AppViewModel, item: PlayItem) {
     val st by vm.state.collectAsState()
-    var open by remember { mutableStateOf(false) }
-    var newGroup by remember { mutableStateOf(false) }
     val c = remember(item, st.catalog) { vm.channelFor(item.sourceId, item.streamId) }
     if (!item.live || c == null) return
     val fav = remember(st.favorites, c) { vm.isFavorite(c) }
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, "Zu Favoriten", tint = if (fav) Palette.Warn else Palette.Text)
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Text("„${item.title}“ zu …", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-            st.editableGroups().forEach { g ->
-                DropdownMenuItem(text = { Text(g) }, onClick = { open = false; vm.addFavorites(listOf(c), g) })
-            }
-            HorizontalDivider()
-            DropdownMenuItem(text = { Text("Neue Gruppe …") }, onClick = { open = false; newGroup = true })
-        }
+    val open = p.showList && p.panel == "fav" && !p.fullscreen
+    IconButton(onClick = {
+        if (open) { p.panel = "channels"; p.showList = (p.session?.items?.size ?: 0) > 1 } else { p.fullscreen = false; p.panel = "fav"; p.showList = true }
+    }) {
+        Icon(if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, "Zu Favoriten", tint = if (fav) Palette.Warn else if (open) Palette.Accent else Palette.Text)
     }
-    if (newGroup) TextInputDialog("Neue Gruppe", "Name der Gruppe", onDismiss = { newGroup = false }) { name ->
-        if (name.isNotBlank()) vm.addFavorites(listOf(c), name.trim())
+}
+
+/** Seitenleiste: Gruppe für den laufenden Sender wählen oder neu anlegen. */
+@Composable
+private fun FavoritePanel(p: PlayerController, vm: AppViewModel) {
+    val st by vm.state.collectAsState()
+    val item = p.current ?: return
+    val c = remember(item, st.catalog) { vm.channelFor(item.sourceId, item.streamId) } ?: return
+    val inside = remember(st.favorites, c) { st.favorites.filter { st.resolutions[it.id]?.channel?.channel?.uid == c.channel.uid }.map { it.group }.toSet() }
+    var name by remember { mutableStateOf("") }
+    val done = { g: String -> vm.addFavorites(listOf(c), g); p.typing = false; p.panel = "channels"; p.showList = (p.session?.items?.size ?: 0) > 1 }
+    DisposableEffect(Unit) { onDispose { p.typing = false } }
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        Text("„${item.title}“ zu Favoriten", color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(vertical = 8.dp))
+        LazyColumn(Modifier.weight(1f, fill = false)) {
+            items(st.editableGroups()) { g -> Option(g + if (g in inside) "  · schon drin" else "", g in inside) { done(g) } }
+        }
+        OutlinedTextField(
+            name, { name = it }, singleLine = true, label = { Text("Neue Gruppe") },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).onFocusChanged { p.typing = it.isFocused },
+        )
+        Spacer(Modifier.height(8.dp))
+        PrimaryButton("Neue Gruppe anlegen", enabled = name.isNotBlank()) { done(name.trim()) }
+        Spacer(Modifier.height(12.dp))
     }
 }
 
 /** Platzhalter im Hauptfenster, während das Video im Vollbild-Fenster läuft. */
 @Composable
 fun FullscreenPlaceholder(p: PlayerController) {
-    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
+        contentAlignment = Alignment.Center,
+    ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(p.current?.title.orEmpty(), color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
@@ -639,7 +866,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
         Modifier.fillMaxWidth().background(Palette.Panel).padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = { p.close() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Zurück (Esc)", tint = Palette.Text) }
+        IconButton(onClick = { p.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Zurück (Esc)", tint = Palette.Text) }
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f)) {
             Text(item?.title.orEmpty(), color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -674,7 +901,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
                 colors = SliderDefaults.colors(thumbColor = Palette.Accent, activeTrackColor = Palette.Accent, inactiveTrackColor = Palette.Line),
             )
             Text("${p.volume.toInt()}%", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.width(40.dp))
-            if (item != null) FavoriteButton(vm, item)
+            if (item != null) FavoriteButton(p, vm, item)
             if (live) IconButton(onClick = { p.toggleGuide() }) {
                 Icon(Icons.Rounded.ViewDay, "Programm unten ein/aus (E)", tint = if (p.showGuide) Palette.Accent else Palette.Text)
             }
@@ -692,18 +919,23 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
                     tint = when { !many -> Palette.Muted.copy(alpha = 0.4f); p.showList && p.panel == "channels" -> Palette.Accent; else -> Palette.Text })
             }
             IconButton(onClick = { p.toggleFullscreen() }) { Icon(Icons.Rounded.Fullscreen, "Vollbild (F)", tint = Palette.Text) }
+            IconButton(onClick = { p.close() }) { Icon(Icons.Rounded.Close, "Beenden", tint = Palette.Text) }
         }
     }
 }
 
 @Composable
-private fun SidePanel(p: PlayerController, s: PlayerController.Session) {
+private fun SidePanel(p: PlayerController, s: PlayerController.Session, vm: AppViewModel) {
     Column(Modifier.width(330.dp).fillMaxHeight().background(Palette.Panel)) {
         Row(Modifier.padding(start = 12.dp, top = 10.dp, bottom = 6.dp)) {
             if (s.items.size > 1) Chip(if (s.items.first().live) "Sender (${s.items.size})" else "Folgen (${s.items.size})", p.panel == "channels") { p.panel = "channels" }
             Chip("Ton & Bild", p.panel == "av") { p.panel = "av"; p.refreshTracks() }
         }
-        if (p.panel == "channels" && s.items.size > 1) ChannelList(p, s) else AvSettings(p)
+        when {
+            p.panel == "fav" && p.current?.live == true -> FavoritePanel(p, vm)
+            p.panel == "channels" && s.items.size > 1 -> ChannelList(p, s)
+            else -> AvSettings(p)
+        }
     }
 }
 

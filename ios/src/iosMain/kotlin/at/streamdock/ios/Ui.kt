@@ -253,7 +253,8 @@ internal fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Bo
 @Composable
 internal fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composable ColumnScope.() -> Unit = {}) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 520.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // iPhone quer: höher als der Platz – dann scrollen statt die Knöpfe abzuschneiden
+        Column(Modifier.widthIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, Modifier.size(56.dp), tint = Palette.Accent)
             Spacer(Modifier.height(16.dp))
             Text(title, color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
