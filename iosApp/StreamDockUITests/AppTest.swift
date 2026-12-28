@@ -284,7 +284,7 @@ final class AppTest: XCTestCase {
         pause(0.6)
         return there
     }
-    /// Steuerung des Players einblenden (verschwindet nach 4,5 s von selbst).
+    /// Steuerung des Players einblenden (verschwindet von selbst: sonst nach 4,5 s, im Test nach 15 s).
     private func controls() {
         if app.buttons["Schließen"].exists { return }
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()

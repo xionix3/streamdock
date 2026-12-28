@@ -264,7 +264,7 @@ internal object IosPlayer {
     fun showControls() {
         controls = true
         hideJob?.cancel()
-        hideJob = scope.launch { delay(4_500); if (panel == null) controls = false }
+        hideJob = scope.launch { delay(if (IosShots.uiTest) 15_000 else 4_500); if (panel == null) controls = false }     // Test: Knöpfe erst suchen
     }
 
     // ------------------------------------------------------------------ intern

@@ -582,8 +582,10 @@
     allFocus('cats');
     drawMarked();
     busy('Lade Kategorien …');
-    api('GET', '/api/v1/tv/categories?' + qs({ s: S.source })).then(function (cats) {
+    var src = S.source;
+    api('GET', '/api/v1/tv/categories?' + qs({ s: src })).then(function (cats) {
       busy(false);
+      if (S.section !== 'all' || S.source !== src) { return; }        // inzwischen woanders
       S.cats = cats;
       var want = store('sd.cat'), idx = 0;
       for (var i = 0; i < cats.length; i++) { if (cats[i].n === want) { idx = i; } }
@@ -596,6 +598,7 @@
   }
   function loadCat() {
     clearTimeout(catTimer);
+    if (S.section !== 'all') { return; }
     var c = L.cats.cur();
     if (!c) { return; }
     $('ctitle').innerHTML = 'Kategorien <span class="dim">(' + S.cats.length + ')</span>';
@@ -732,7 +735,9 @@
     busy('Suche …');
     api('GET', '/api/v1/tv/search?' + qs({ s: S.source, q: text })).then(function (r) {
       busy(false);
+      if (S.query !== text) { return; }                               // schon etwas Neues gesucht
       S.results = r;
+      if (S.section !== 'search') { return; }                         // beim Zurückkommen stehen die Treffer da
       L.res.set(r);
       needNN(r);
       $('brand').textContent = 'STREAMDOCK  ·  SUCHE  ·  „' + text + '“  ·  ' + r.length + ' Treffer';

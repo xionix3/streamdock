@@ -240,7 +240,10 @@ internal fun IosRoot(vm: AppViewModel) {
                                             }
                                         }
                                     },
-                                    label = { Text(if (current in more) current.shortLabel else "Mehr", fontSize = 11.sp, maxLines = 1) },
+                                    label = {
+                                        val name = if (current in more) current.shortLabel else "Mehr"
+                                        Text(name, fontSize = if (name.length > 10) 9.sp else 11.sp, maxLines = 1, softWrap = false)      // „Einstellungen“
+                                    },
                                     colors = colors,
                                 )
                             }

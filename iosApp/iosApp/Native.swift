@@ -232,6 +232,9 @@ final class VLCEngine: NSObject, VideoEngine {
     private let player = VLCMediaPlayer()
     private let box = VLCBox()
     private var fill = false
+    /// Seit dem Laden gelaufen bzw. bis zum Ende gelaufen (siehe hasEnded)
+    private var running = false
+    private var ended = false
 
     override init() {
         super.init()
@@ -244,6 +247,8 @@ final class VLCEngine: NSObject, VideoEngine {
 
     func load(url: String, userAgent: String?, startAt: Double) {
         guard let u = URL(string: url) else { return }
+        running = false
+        ended = false
         let media = VLCMedia(url: u)
         if startAt > 0 { media.addOption(":start-time=\(Int(startAt))") }
         if let ua = userAgent, !ua.isEmpty { media.addOption(":http-user-agent=\(ua)") }
@@ -253,7 +258,7 @@ final class VLCEngine: NSObject, VideoEngine {
 
     func play() { player.play() }
     func pause() { player.pause() }
-    func stop() { player.stop() }
+    func stop() { running = false; player.stop() }
 
     func position() -> Double {
         let st = player.state
@@ -277,7 +282,13 @@ final class VLCEngine: NSObject, VideoEngine {
     func isBuffering() -> Bool { player.state == .opening }
     func isPaused() -> Bool { player.state == .paused }
     func errorText() -> String? { player.state == .error ? "Stream lässt sich nicht öffnen" : nil }
-    func hasEnded() -> Bool { player.state == .ended }
+    /// Am Ende steht VLC nur einen Augenblick auf „zu Ende“ und gleich danach auf „gestoppt“. Wer nur einmal je Sekunde nachsieht,
+    /// erwischt meist das zweite – dann blieb der Player nach einer Folge mit dem Ladekreis stehen.
+    func hasEnded() -> Bool {
+        if player.isPlaying { running = true }
+        if player.state == .ended || (running && player.state == .stopped) { ended = true }
+        return ended
+    }
     func canPip() -> Bool { false }
     func startPip() {}
 
