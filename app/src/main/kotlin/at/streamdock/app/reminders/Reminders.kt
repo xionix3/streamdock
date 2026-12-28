@@ -139,7 +139,7 @@ object Reminders {
         NotificationManagerCompat.from(ctx).cancel(r.id.hashCode())
     }
 
-    fun format(r: Reminder): String = "${time.format(Date(r.start * 1000))} · ${r.channel}" + if (r.switch) " · Umschalten" else ""
+    fun format(r: Reminder): String = r.label + if (r.switch) " · Umschalten" else ""
 }
 
 class ReminderReceiver : BroadcastReceiver() {

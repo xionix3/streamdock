@@ -262,7 +262,7 @@ class PlayerActivity : ComponentActivity() {
         question?.dismiss()
         if (r.switch) { go(); return true }
         val d = AlertDialog.Builder(this)
-            .setTitle("Gleich: ${r.title}")
+            .setTitle(r.headline())
             .setMessage(r.label)
             .setPositiveButton("Jetzt ansehen") { _, _ -> go() }
             .setNegativeButton("Hier bleiben", null)

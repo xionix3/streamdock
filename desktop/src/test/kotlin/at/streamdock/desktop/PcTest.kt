@@ -182,6 +182,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         }
         films()
         episodes()
+        whileMinimized()
         secondStart()
         say("Maus: ${MouseInfo.getPointerInfo()?.location} · Schirme: ${Toolkit.getDefaultToolkit().screenSize}")
         say(if (failed) "== Ergebnis: FEHLER" else "== Ergebnis: OK")
@@ -353,18 +354,31 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         shot("19-wieder-da")
     }
 
+    // Am Mac bleibt Java hängen, wenn ein Programm sein maximiertes Fenster selbst verkleinert (der gelbe Knopf geht)
+    private fun minimize() = !mac && true.also { val f = window as java.awt.Frame; ui { f.extendedState = f.extendedState or java.awt.Frame.ICONIFIED }; pause(1_000) }
+    private fun restored(seconds: Int) = until(seconds) { read { (window as java.awt.Frame).extendedState and java.awt.Frame.ICONIFIED == 0 } }
+
+    private fun whileMinimized() {
+        if (!minimize()) return
+        say("== Erinnerung, während das Fenster verkleinert ist")
+        remind(0, "Abendfilm")
+        check(restored(25), "Fenster kommt von selbst wieder")
+        pause(1_500)
+        shot("25b-erinnerung-verkleinert")
+        key(KeyEvent.VK_ESCAPE)
+        forgetReminders()
+    }
+
     private fun secondStart() {
         say("== Noch einmal starten")
-        val frame = window as java.awt.Frame
-        ui { frame.extendedState = frame.extendedState or java.awt.Frame.ICONIFIED }
-        pause(1_000)
+        val small = minimize()
         val p = ProcessBuilder(ProcessHandle.current().info().command().orElse("java"), "at.streamdock.desktop.MainKt").apply {
             environment()["CLASSPATH"] = System.getProperty("java.class.path")
             redirectErrorStream(true); redirectOutput(File(out, "zweiter-start.txt"))
         }.start()
         check(p.waitFor(20, java.util.concurrent.TimeUnit.SECONDS) && p.exitValue() == 0, "zweiter Start beendet sich von selbst")
         p.destroyForcibly()
-        check(until(5) { read { frame.extendedState and java.awt.Frame.ICONIFIED == 0 } }, "stattdessen kommt das offene Fenster wieder")
+        if (small) check(restored(5), "stattdessen kommt das offene Fenster wieder")
         pause(1_000)
         shot("26-zweiter-start")
     }

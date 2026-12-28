@@ -59,10 +59,10 @@ bereich FAVORITES; foto favoriten
 lang ": .*(HD|4K|SD)" && foto favorit-menue; tippe "Andere Quelle" && { sleep 2; foto andere-quelle; zurueck; }
 bereich FAVORITES 2; lang ": .*(HD|4K|SD)"; tippe "verschieben" && { foto verschieben; zurueck; }
 bereich FAVORITES 2; lang "^Testgruppe" && foto gruppen-menue; tippe "samt Favoriten" && { foto gruppe-loeschen; tippe "Abbrechen"; }
-bereich FAVORITES 2; lang ": .*(HD|4K|SD)"; tippe "Programm & Er" && { sleep 2; foto sender-programm; tippe "tippen f|^(Tatort|Wetter|Kulturmontag)$" && foto erinnern-waehlen; zurueck; zurueck; }
+bereich FAVORITES 2; lang ": .*(HD|4K|SD)"; tippe "Programm & Er" && { sleep 2; foto sender-programm; tippe "tippen f.r Erinnerung" && foto erinnern-waehlen; zurueck; zurueck; }
 bereich GUIDE 6; foto programm; tippe "Universum" && { foto sendung; zurueck; }
 bereich GUIDE 4; tippe "^20:15$|^Morgen$" && { sleep 2; foto programm-abend; }; tippe "^Jetzt$"
-bereich MOVIES 6; foto filme; plakat; sleep 7; adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; done'; sleep 5; foto film-steuerung
+bereich MOVIES 6; foto filme; plakat; sleep 10; adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 0.5; done'; sleep 5; foto film-steuerung
 zurueck; [ "$(vorne)" = 1 ] || zurueck; sleep 2; foto filme-angefangen; bereich MOVIES 2; lang "^[A-Z][A-Z] - " && { foto film-menue; zurueck; }
 bereich SERIES 6; foto serien; plakat; sleep 5; foto folgen; tippe "Folge 2"; sleep 32; bereich SERIES 3; plakat; sleep 4; foto folgen-gesehen; zurueck
 start --es sd_screen SEARCH --es sd_query Moon; sleep 6; foto suche; adb shell input keyevent KEYCODE_BACK; sleep 1; foto suche-ohne-tastatur

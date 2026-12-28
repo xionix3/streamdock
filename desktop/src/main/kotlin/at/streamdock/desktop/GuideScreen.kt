@@ -64,6 +64,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -290,7 +291,7 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
                                 ) {
                                     Text(e.title, color = if (past) Palette.Muted else Palette.Text, fontSize = 13.sp, maxLines = 1,
                                         overflow = TextOverflow.Ellipsis, fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal)
-                                    Text(hm(e.start), color = Palette.Muted, fontSize = 11.sp, maxLines = 1)
+                                    Text(hm(e.start), color = Palette.Muted, fontSize = 11.sp, maxLines = 1, modifier = Modifier.onlyWhole())
                                 } }
                             }
                             Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent.copy(alpha = 0.8f)))
@@ -311,6 +312,12 @@ private fun Modifier.keepVisible(h: ScrollState, x: Int, width: Int): Modifier {
         val p = content.measure(c.copy(minWidth = 0, maxWidth = c.maxWidth - shift))
         layout(c.maxWidth, p.height) { p.place(shift, 0) }
     }
+}
+
+/** Uhrzeit nur zeigen, wenn sie ganz in die Zelle passt (der rechte Rand zählt mit) – „10:3“ statt „10:30“ wäre falsch. */
+private fun Modifier.onlyWhole() = layout { content, c ->
+    val p = content.measure(Constraints())
+    layout(minOf(p.width, c.maxWidth), p.height) { if (p.width <= c.maxWidth + 6.dp.roundToPx()) p.place(0, 0) }
 }
 
 @Composable
@@ -415,6 +422,10 @@ fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: EpgEntry
                 Text(desc, color = Palette.Text, fontSize = 14.sp, lineHeight = 21.sp,
                     modifier = Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()))
             }
+        }
+        if (!has && e.start > now) {
+            Spacer(Modifier.height(12.dp))
+            Hint(REMINDERS_NEED_APP)
         }
     }
 }

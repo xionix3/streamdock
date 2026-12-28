@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -272,7 +273,7 @@ private fun GuideGrid(
                                     Column(Modifier.fillMaxSize().then(visible).padding(horizontal = 8.dp, vertical = 5.dp)) {
                                         Text(e.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal)
-                                        Text(hm(e.start), fontSize = 11.sp, maxLines = 1, color = LocalMuted())
+                                        Text(hm(e.start), fontSize = 11.sp, maxLines = 1, color = LocalMuted(), modifier = Modifier.onlyWhole())
                                     }
                                 } }
                             }
@@ -294,6 +295,12 @@ private fun Modifier.keepVisible(h: ScrollState, x: Int, width: Int): Modifier {
         val p = content.measure(c.copy(minWidth = 0, maxWidth = c.maxWidth - shift))
         layout(c.maxWidth, p.height) { p.place(shift, 0) }
     }
+}
+
+/** Uhrzeit nur zeigen, wenn sie ganz in die Zelle passt (der rechte Rand zählt mit) – „10:3“ statt „10:30“ wäre falsch. */
+private fun Modifier.onlyWhole() = layout { content, c ->
+    val p = content.measure(Constraints())
+    layout(minOf(p.width, c.maxWidth), p.height) { if (p.width <= c.maxWidth + 6.dp.roundToPx()) p.place(0, 0) }
 }
 
 @Composable

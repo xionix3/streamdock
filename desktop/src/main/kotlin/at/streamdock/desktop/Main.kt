@@ -229,6 +229,24 @@ object PcHook {
     var ready: ((AppViewModel, PlayerController, java.awt.Window) -> Unit)? = null
 }
 
+/** Fenster zeigen, auch ein verkleinertes (fällige Erinnerung, zweiter Start). */
+private fun bringUp(w: java.awt.Frame) {
+    val small = w.extendedState and java.awt.Frame.ICONIFIED != 0
+    if (com.sun.jna.Platform.isMac()) {
+        // Verkleinerte Fenster holt der Klick aufs hüpfende Symbol zurück – Java kann beim Wiederherstellen hängen bleiben
+        runCatching {
+            if (small) java.awt.Taskbar.getTaskbar().requestUserAttention(true, true)
+            else java.awt.Desktop.getDesktop().requestForeground(false)
+        }
+    } else {
+        if (small) w.extendedState = w.extendedState and java.awt.Frame.ICONIFIED.inv()
+        // Windows ließe ein Programm im Hintergrund sonst nur in der Taskleiste blinken
+        if (com.sun.jna.Platform.isWindows()) { w.isAlwaysOnTop = true; w.isAlwaysOnTop = false }
+    }
+    w.toFront()
+    w.requestFocus()
+}
+
 fun main() {
     System.setProperty("jna.encoding", "UTF-8")
     val dir = appDir()
@@ -316,13 +334,14 @@ fun main() {
                     override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = vm.onForeground()
                     override fun windowLostFocus(e: java.awt.event.WindowEvent?) {}
                 })
-                OneInstance.onShow = { java.awt.EventQueue.invokeLater { ws.isMinimized = false; window.toFront(); window.requestFocus() } }
+                OneInstance.onShow = { java.awt.EventQueue.invokeLater { bringUp(window) } }
                 PcHook.ready?.invoke(vm, player, window)
             }
             StreamDockTheme {
                 // Kleines Bild: Tasten wieder an die App, nicht ans Videofenster (sonst tippt man beim Suchen in den Player)
                 LaunchedEffect(player.mini) { if (player.mini) { window.requestFocus(); window.contentPane.requestFocusInWindow() } }
-                DesktopRoot(vm, player, dir, onAttention = { window.toFront(); window.requestFocus() })
+                // Im Vollbild ist die Frage ohnehin zu sehen
+                DesktopRoot(vm, player, dir, onAttention = { if (!player.fullscreen || window.isMinimized) bringUp(window) })
             }
         }
     }

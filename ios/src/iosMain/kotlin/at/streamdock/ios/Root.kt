@@ -249,9 +249,9 @@ internal fun IosRoot(vm: AppViewModel) {
             s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
             due?.let { r ->
                 SimpleDialog(
-                    "Gleich: ${r.title}", onDismiss = { due = null },
+                    r.headline(), onDismiss = { due = null },
                     confirm = { TextButton(onClick = { due = null; vm.requestPlay(r.source, r.streamId) }) { Text("Jetzt ansehen") } },
-                ) { Hint("${r.label} – beginnt in Kürze.") }
+                ) { Hint(r.label) }
             }
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
@@ -395,12 +395,13 @@ internal fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit
     LaunchedEffect(Unit) { vm.refreshReminders() }
     SimpleDialog("Erinnerungen", onDismiss) {
         if (s.reminders.isEmpty()) {
-            Hint("Keine Erinnerungen. Im Programm eines Senders (lange drücken → Programm) kannst du dich an Sendungen erinnern lassen.")
+            Hint("Keine Erinnerungen. Im TV-Programm oder im Programm eines Senders (lange drücken → Programm) kannst du dich an Sendungen erinnern lassen.")
         } else {
             LazyColumn(Modifier.heightIn(max = 420.dp)) {
                 items(s.reminders, key = { it.id }) { r ->
                     ListRow(onClick = {}, menu = listOf("Entfernen" to { vm.removeReminder(r.id) })) {
                         TwoLines(r.title, r.label + if (r.switch) " · Umschalten" else "", Modifier.weight(1f))
+                        TextButton(onClick = { vm.removeReminder(r.id) }) { Text("Entfernen") }
                     }
                 }
             }

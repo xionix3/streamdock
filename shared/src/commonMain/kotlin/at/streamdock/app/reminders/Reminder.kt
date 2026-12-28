@@ -1,5 +1,7 @@
 package at.streamdock.app.reminders
 
+import at.streamdock.app.data.Guide
+import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.hhmm
 import at.streamdock.json.JSONObject
 
@@ -20,8 +22,11 @@ data class Reminder(
     fun toJson(): JSONObject = JSONObject().put("id", id).put("title", title).put("channel", channel)
         .put("source", source).put("streamId", streamId).put("start", start).put("end", end).put("switch", switch)
 
-    /** "20:15 · ORF 1" */
-    val label: String get() = hhmm(start * 1000) + " · " + channel
+    /** „20:15 · ORF 1“, an anderen Tagen „Morgen 20:15 · ORF 1“ */
+    val label: String get() = (Guide.dayLabel(start).takeIf { it != "Heute" }?.let { "$it " } ?: "") + hhmm(start * 1000) + " · " + channel
+
+    /** „Gleich: Tatort“ – bzw. „Läuft schon: …“, wenn die App erst danach geöffnet wurde */
+    fun headline(now: Long = currentTimeMillis() / 1000): String = (if (now < start + 60) "Gleich: " else "Läuft schon: ") + title
 
     companion object {
         /** Eine Minute vor Beginn erinnern. */

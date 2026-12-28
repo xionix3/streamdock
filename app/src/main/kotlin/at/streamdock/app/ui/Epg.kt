@@ -210,7 +210,7 @@ fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
     val nowS = System.currentTimeMillis() / 1000
     due?.takeIf { nowS < maxOf(it.end, it.start + 120) }?.let { r ->        // App erst nach der Sendung wieder geöffnet: nichts mehr
         ConfirmDialog(
-            (if (nowS < r.start + 60) "Gleich: " else "Läuft schon: ") + r.title, Reminders.format(r), "Jetzt ansehen", danger = false,
+            r.headline(), Reminders.format(r), "Jetzt ansehen", danger = false,
             onDismiss = { due = null },
         ) { Reminders.clear(ctx, r); vm.requestPlay(r.source, r.streamId) }
     }
