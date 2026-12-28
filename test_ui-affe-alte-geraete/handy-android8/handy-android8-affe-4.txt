@@ -1,9 +1,9 @@
+:Sending Touch (ACTION_DOWN): 0:(816.0,17.0)
+:Sending Touch (ACTION_UP): 0:(816.4896,9.654591)
 :Sending Touch (ACTION_DOWN): 0:(1417.0,20.0)
 :Sending Touch (ACTION_UP): 0:(1436.0017,4.684011)
 :Sending Touch (ACTION_DOWN): 0:(1637.0,445.0)
-    // Injection Failed
 :Sending Touch (ACTION_UP): 0:(1697.9338,475.44162)
-    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(603.0,1014.0)
 :Sending Touch (ACTION_UP): 0:(588.2007,1012.15326)
 :Sending Touch (ACTION_DOWN): 0:(1420.0,199.0)
@@ -35,6 +35,6 @@
 :Sending Touch (ACTION_DOWN): 0:(1255.0,373.0)
 Events injected: 2200
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=30 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=98937ms (0ms mobile, 0ms wifi, 98937ms not connected)
+:Dropped: keys=0 pointers=18 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=107903ms (0ms mobile, 0ms wifi, 107903ms not connected)
 // Monkey finished
