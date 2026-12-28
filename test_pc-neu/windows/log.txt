@@ -7,49 +7,48 @@ OK     Klick auf einen Sender öffnet den Player
 OK     Player im Fenster: Bild ist zu sehen und läuft
 OK     eine Verbindung zum Anbieter (offen: 1, insgesamt 1)
 == Favoriten und Hinweis neben dem Bild
-FEHLER Stern öffnet die Auswahl der Gruppe neben dem Bild
-FEHLER Feld „Neue Gruppe“ nimmt den Klick an
+OK     Stern öffnet die Auswahl der Gruppe neben dem Bild
+OK     Feld „Neue Gruppe“ nimmt den Klick an
+OK     Tippen im Feld löst keine Player-Tasten aus
 OK     Esc schließt nur die Auswahl
-FEHLER fällige Erinnerung fragt neben dem Bild
-FEHLER Frage ist zu sehen
+OK     fällige Erinnerung fragt neben dem Bild
+OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
 == Umschalten
-FEHLER 3× ▼ geht drei Sender weiter
+OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-FEHLER dabei nur 0 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 == Letzter Sender
-FEHLER → springt zum letzten Sender
+OK     → springt zum letzten Sender
 OK     letzter Sender: Bild ist zu sehen und läuft
-FEHLER dabei nur eine neue Verbindung (0)
+OK     dabei nur eine neue Verbindung (1)
 OK     nochmal → wieder zurück
 OK     beide stehen unter „Zuletzt gesehen“
 OK     wieder zurück: Bild ist zu sehen und läuft
 == Kleines Fenster im Vordergrund
-FEHLER kleines Fenster, bleibt vorne (1040×736 bei -8,-8)
+OK     kleines Fenster, bleibt vorne (480×340 bei 528,364)
 OK     kleines Fenster: Bild ist zu sehen und läuft
 OK     Esc: Fenster wieder wie vorher (1040×736 bei -8,-8, vorher 1040×736 bei -8,-8)
 OK     wieder normal: Bild ist zu sehen und läuft
 OK     ohne neue Verbindung (0)
 == Vollbild
-FEHLER Taste F: kein Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
 OK     über den ganzen Bildschirm (1024×768 bei 0,0)
-FEHLER Erinnerung im Vollbild
-FEHLER Frage ist zu sehen
+OK     Erinnerung im Vollbild
+OK     Frage ist zu sehen
 OK     Vollbild mit Frage: Bild ist zu sehen und läuft
-FEHLER Esc beendet das Vollbild
+OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (1040×736 bei -8,-8, vorher 1040×736 bei -8,-8)
 OK     ohne neue Verbindung (0)
 == Vollbild aus einem nicht maximierten Fenster
-FEHLER Taste F: kein Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
 OK     über den ganzen Bildschirm (1024×768 bei 0,0)
-FEHLER Esc beendet das Vollbild
+OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (964×660 bei 30,30, vorher 964×660 bei 30,30)
 OK     ohne neue Verbindung (0)
@@ -93,4 +92,4 @@ OK     Fenster kommt von selbst wieder
 OK     zweiter Start beendet sich von selbst
 OK     stattdessen kommt das offene Fenster wieder
 Maus: java.awt.Point[x=1021,y=717] · Schirme: java.awt.Dimension[width=1024,height=768]
-== Ergebnis: FEHLER
+== Ergebnis: OK
