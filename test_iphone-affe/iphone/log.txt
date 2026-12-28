@@ -1,2 +1,26 @@
-OK     live: 122 Schritte ohne Absturz
-OK     favorites: 150 Schritte ohne Absturz
+OK     live: 147 Schritte ohne Absturz
+OK     favorites: 135 Schritte ohne Absturz
+FEHLER steht seit 95 s still: tippen 63,34
+FEHLER steht seit 111 s still: tippen 63,34
+FEHLER steht seit 123 s still: tippen 63,34
+FEHLER steht seit 134 s still: tippen 63,34
+FEHLER steht seit 146 s still: tippen 63,34
+FEHLER steht seit 160 s still: tippen 63,34
+FEHLER steht seit 171 s still: tippen 63,34
+FEHLER steht seit 186 s still: tippen 63,34
+FEHLER steht seit 197 s still: tippen 63,34
+FEHLER steht seit 209 s still: tippen 63,34
+FEHLER steht seit 221 s still: tippen 63,34
+FEHLER steht seit 235 s still: tippen 63,34
+FEHLER steht seit 248 s still: tippen 63,34
+FEHLER steht seit 259 s still: tippen 63,34
+FEHLER steht seit 270 s still: tippen 63,34
+FEHLER steht seit 281 s still: tippen 63,34
+FEHLER steht seit 292 s still: tippen 63,34
+FEHLER steht seit 303 s still: tippen 63,34
+FEHLER steht seit 314 s still: tippen 63,34
+FEHLER steht seit 325 s still: tippen 63,34
+FEHLER steht seit 336 s still: tippen 63,34
+FEHLER steht seit 347 s still: tippen 63,34
+FEHLER steht seit 358 s still: tippen 63,34
+FEHLER steht seit 370 s still: tippen 63,34

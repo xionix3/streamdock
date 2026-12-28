@@ -1,0 +1,25 @@
+wischen 62,60 → 30
+tippen 50,84
+tippen 31,58
+tippen 72,57
+tippen 29,16
+wischen 25,84 → 64
+tippen 85,25
+wischen 31,41 → 82
+lang 72,21
+tippen 59,59
+lang 43,43
+tippen 83,62
+tippen 16,37
+drehen 3
+tippen 5,28
+tippen 2,8
+tippen 83,7
+tippen 95,33
+tippen 54,20
+tippen 41,44
+verlassen
+tippen 10,59
+wischen 74,51 → 89
+wischen 46,7 → 11
+tippen 63,34
