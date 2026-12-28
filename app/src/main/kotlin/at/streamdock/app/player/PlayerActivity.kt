@@ -329,7 +329,9 @@ class PlayerActivity : ComponentActivity() {
                         val name = input.text.toString().trim()
                         if (name.isNotEmpty()) showInfo(actions.addToFavorites(item, name))
                     }
-                    val d = AlertDialog.Builder(this).setTitle("Neue Gruppe").setView(input)
+                    val edge = (20 * resources.displayMetrics.density).toInt()
+                    val box = FrameLayout(this).apply { setPadding(edge, 0, edge, 0); addView(input) }
+                    val d = AlertDialog.Builder(this).setTitle("Neue Gruppe").setView(box)
                         .setPositiveButton("Hinzufügen") { _, _ -> add() }
                         .setNegativeButton("Abbrechen", null)
                         .show()
