@@ -64,6 +64,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -143,6 +146,7 @@ internal fun ListRow(
                 )
                 .hoverable(hover)
                 .combinedClickable(onClick = onClick, onLongClick = if (menu.isNotEmpty()) ({ open = true }) else null)
+                .semantics { if (selected) this.selected = true }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -271,7 +275,7 @@ internal fun EmptyState(icon: ImageVector, title: String, text: String, actions:
 internal fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = { Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis) },
         text = { Column(Modifier.widthIn(max = 560.dp)) { content() } },
         confirmButton = { confirm?.invoke() ?: TextButton(onClick = onDismiss) { Text("Schließen") } },
         dismissButton = if (confirm != null) ({ TextButton(onClick = onDismiss) { Text("Abbrechen") } }) else null,
@@ -369,14 +373,14 @@ internal fun SplitPane(
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(10.dp)).background(Palette.PanelHigh)
-                .clickable { open = !open }.padding(horizontal = 14.dp, vertical = 10.dp),
+                .clickable { open = !open }.semantics { stateDescription = if (open) "offen" else "zu" }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.AutoMirrored.Rounded.List, null, Modifier.size(18.dp), tint = Palette.Accent)
             Spacer(Modifier.width(10.dp))
             Text(label.ifBlank { "Auswählen" }, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (open) "Zuklappen" else "Aufklappen", tint = Palette.Muted)
+            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = Palette.Muted)
         }
         if (open) Column(Modifier.fillMaxWidth().weight(1f), content = side)
         else Box(Modifier.fillMaxWidth().weight(1f)) { main() }

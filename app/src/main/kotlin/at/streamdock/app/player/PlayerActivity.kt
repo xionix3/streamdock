@@ -17,11 +17,13 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewParent
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.annotation.OptIn
@@ -265,8 +267,12 @@ class PlayerActivity : ComponentActivity() {
             .setPositiveButton("Jetzt ansehen") { _, _ -> go() }
             .setNegativeButton("Hier bleiben", null)
             .show()
-        // Android 14 fokussiert sonst die ganze Knopfleiste – der erste Druck auf OK ginge ins Leere
-        d.getButton(AlertDialog.BUTTON_POSITIVE)?.requestFocus()
+        // Android 14 gibt sonst der ganzen Knopfleiste den Fokus – der erste Druck auf OK ginge ins Leere
+        d.getButton(AlertDialog.BUTTON_POSITIVE)?.let { b ->
+            var bar: ViewParent? = b.parent
+            while (bar != null) { (bar as? ScrollView)?.isFocusable = false; bar = bar.parent }
+            b.requestFocus()
+        }
         question = d
         handler.postDelayed({ d.dismiss() }, 60_000)
         return true

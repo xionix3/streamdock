@@ -8,6 +8,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.text.input.ImeAction
@@ -56,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -276,8 +278,8 @@ private fun Items(
         val known by vm.positions.collectAsStateWithLifecycle()
         LaunchedEffect(cat.key) { state.scrollToItem(0) }
         val wrap = rememberWrapNav(state)
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(ui.posterMin), state = state, contentPadding = ContentPadding,
+        BoxWithConstraints { LazyVerticalGrid(
+            columns = GridCells.Fixed(posterColumns(maxWidth, maxHeight, ui.posterMin)), state = state, contentPadding = ContentPadding,
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             itemsIndexed(cat.items) { i, c ->
@@ -286,8 +288,14 @@ private fun Items(
                     modifier = Modifier.wrapNav(if (marks == null) wrap else null, i, cat.items.size),
                     seen = if (kind == MediaKind.MOVIE) known[vm.resumeKey(c)] else null)
             }
-        }
+        } }
     }
+}
+
+/** Spalten für Plakate: [min] breit oder breiter, aber so schmal, dass eines samt Titel ganz in die Höhe passt (kleines Bild, Handy quer). */
+private fun posterColumns(width: Dp, height: Dp, min: Dp): Int {
+    val fits = ((height - 56.dp) / 1.5f).coerceAtLeast(96.dp)
+    return maxOf(((width + 8.dp) / (min + 8.dp)).toInt(), ceil(width / fits).toInt(), 1)
 }
 
 /** Kategorie wählen (Handy) – mit Filterfeld, weil Anbieter oft hunderte Kategorien haben. */

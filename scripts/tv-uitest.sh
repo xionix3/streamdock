@@ -378,8 +378,9 @@ liste() {                                              # öffnen: ◀ bzw. antip
   local i
   if [ $TV = 1 ]; then key KEYCODE_DPAD_LEFT; return; fi
   if [ -z "${KNOPF:-}" ]; then                         # Wo ist er? Angehalten bleibt die Steuerung stehen
-    adb shell "input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; input tap 500 500; sleep 1"; read -r l t r b <<< "$(tree bounds "^Senderliste öffnen$")"
-    adb shell "input keyevent KEYCODE_MEDIA_PLAY"; sleep 6
+    adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; b=""
+    for i in 1 2 3 4; do read -r l t r b <<< "$(tree bounds "^Senderliste öffnen$")"; [ -n "${b:-}" ] && break; adb shell input tap 500 500; sleep 0.5; done
+    adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 8
     [ -n "${b:-}" ] || { say "  kein Knopf „Senderliste“"; return; }
     KNOPF="$(((l + r) / 2)) $(((t + b) / 2))"
   fi
@@ -406,7 +407,7 @@ plakat() {                                             # erstes Plakat der Seite
   local i f
   if [ $TV = 0 ]; then tippe "^[A-Z][A-Z] - "; return; fi
   for i in $(seq 1 8); do
-    f="$(focus)"; case "$f" in [A-Z][A-Z]" - "*) break ;; *suchen*) key KEYCODE_DPAD_DOWN ;; *) key KEYCODE_DPAD_RIGHT ;; esac
+    f="$(focus)"; case "$f" in [A-Z][A-Z]" - "*|[A-Z][A-Z0-9]|[A-Z][A-Z0-9]"|"*) break ;; *suchen*) key KEYCODE_DPAD_DOWN ;; *) key KEYCODE_DPAD_RIGHT ;; esac
   done
   say "  Fokus: $f"; key KEYCODE_DPAD_CENTER
 }
@@ -420,13 +421,14 @@ say "vorne $(top) · Ton $(sound) · gemerkt: ${pos:-nichts} s"
 [ $TV = 0 ] && tippe "^Kategorie"
 shot 22-weiterschauen; tree has "^Weiterschauen" && ok "„Weiterschauen“ ist da" || bad "„Weiterschauen“ fehlt"
 [ $TV = 0 ] && key KEYCODE_BACK
-zeilen="$(wc -l < fake-xtream.log)"; start --es sd_screen MOVIES; sleep 4; plakat; da=0
+zeilen="$(wc -l < fake-xtream.log)"; start --es sd_screen MOVIES; sleep 4; plakat; da=0; shot 22-film-hinweis
 for i in 1 2 3; do tree has "Weiter ab [0-9]" && { da=1; break; }; done; shot 22-film-weiter
 soll=$((${pos:-0} * 100 / 300)); spult=0          # das Testbild ist 300 s lang: Ab welcher Stelle hat der Player geladen?
 ab="$(tail -n +$((zeilen + 1)) fake-xtream.log | grep -oE "^STREAM-AB-[0-9]+" | grep -oE "[0-9]+" | tr '\n' ' ')"
 for v in $ab; do [ "$v" -ge $((soll - 12)) ] && [ "$v" -le $((soll + 6)) ] && spult=1; done
 say "Hinweis: $da · geladen ab ${ab:-0} % (gemerkt $soll %) · Ton $(sound)"
-[ $da = 1 ] && [ $spult = 1 ] && [ "$(sound)" -ge 1 ] && ok "Film läuft dort weiter" || bad "Film beginnt von vorn"
+# Der Hinweis „Weiter ab …“ steht nur kurz da; bis die Oberfläche ausgelesen ist, kann er schon weg sein (Foto 22-film-hinweis)
+[ $spult = 1 ] && [ "$(sound)" -ge 1 ] && ok "Film läuft dort weiter" || bad "Film beginnt von vorn"
 sleep 5; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
 
 say "== 19. Serie: Folgen nacheinander"

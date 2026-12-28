@@ -117,7 +117,7 @@ data class UiInfo(val kind: UiKind) {
     val tv get() = kind == UiKind.TV
     /** Abstand vom Bildschirmrand (TV: Overscan-Sicherheitszone). */
     val edge: Dp get() = when (kind) { UiKind.PHONE -> 12.dp; UiKind.TABLET -> 20.dp; UiKind.TV -> 32.dp }
-    val posterMin: Dp get() = when (kind) { UiKind.PHONE -> 104.dp; UiKind.TABLET -> 136.dp; UiKind.TV -> 150.dp }
+    val posterMin: Dp get() = when (kind) { UiKind.PHONE -> 104.dp; UiKind.TABLET -> 136.dp; UiKind.TV -> 118.dp }
 }
 
 val LocalUi = staticCompositionLocalOf { UiInfo(UiKind.PHONE) }

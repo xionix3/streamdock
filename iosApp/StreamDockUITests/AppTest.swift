@@ -135,7 +135,7 @@ final class AppTest: XCTestCase {
     private func films() {
         say("== Film: spulen, später dort weiter")
         start("movies")
-        let poster = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[A-Z]{2} - .*")).firstMatch
+        let poster = app.buttons.matching(film).firstMatch
         check(poster.waitForExistence(timeout: 30), "Filme da")
         shot("filme")
         poster.tap()
@@ -164,7 +164,7 @@ final class AppTest: XCTestCase {
         shot("weiterschauen")
         element("Weiterschauen").tap()
         pause(1.5)
-        let again = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[A-Z]{2} - .*")).firstMatch
+        let again = app.buttons.matching(film).firstMatch
         again.press(forDuration: 1.2)
         pause(1.5)
         shot("film-menue")
@@ -185,7 +185,7 @@ final class AppTest: XCTestCase {
     private func series() {
         say("== Serie: Folgen nacheinander")
         start("series")
-        let poster = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[A-Z]{2} - .*")).firstMatch
+        let poster = app.buttons.matching(film).firstMatch
         check(poster.waitForExistence(timeout: 30), "Serien da")
         shot("serien")
         poster.tap()
@@ -215,7 +215,9 @@ final class AppTest: XCTestCase {
 
     // MARK: - Hilfen
 
-    private var channel: NSPredicate { NSPredicate(format: "label MATCHES %@", "[A-Z]{2}: .*") }
+    // Die Beschriftung einer Zeile enthält alle ihre Texte untereinander
+    private var channel: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)[A-Z]{2}: .*") }
+    private var film: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)([A-Z][A-Z0-9]\\n)?[A-Z]{2} - .*") }
     private var middle: CGRect { CGRect(x: app.frame.midX - 90, y: app.frame.midY - 40, width: 180, height: 80) }
 
     private func start(_ screen: String, _ more: [String] = []) {
@@ -267,7 +269,7 @@ final class AppTest: XCTestCase {
     private func title(_ n: Int) -> Bool { controls(); return element("\(n)  ").exists }
     /// Erste Zeitangabe („2:31“) in Sekunden – die Stelle im Film.
     private func clock() -> Int {
-        let t = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "([0-9]+:)?[0-9]+:[0-9]{2}")).firstMatch
+        let t = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "([0-9]+:)?[0-9]+:[0-9]{2}")).firstMatch
         guard t.waitForExistence(timeout: 2) else { return -1 }
         return t.label.split(separator: ":").reduce(0) { $0 * 60 + (Int($1) ?? 0) }
     }

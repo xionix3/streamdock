@@ -192,6 +192,7 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
             val p = ProcessBuilder("pkexec", "dpkg", "-i", file.absolutePath).redirectErrorStream(true).start()
             val out = p.inputStream.bufferedReader().readText()
             if (p.waitFor() != 0) return "Installation abgebrochen: " + out.lines().lastOrNull { it.isNotBlank() }.orEmpty()
+            OneInstance.release()
             ProcessBuilder(exe).start()
             exitSoon()
             null
@@ -231,6 +232,7 @@ object PcHook {
 fun main() {
     System.setProperty("jna.encoding", "UTF-8")
     val dir = appDir()
+    if (!Shots.active && !OneInstance.claim(dir)) return
     val crashFile = File(dir, "crash-last.txt")
     val previous = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { t, e ->
@@ -314,6 +316,7 @@ fun main() {
                     override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = vm.onForeground()
                     override fun windowLostFocus(e: java.awt.event.WindowEvent?) {}
                 })
+                OneInstance.onShow = { java.awt.EventQueue.invokeLater { ws.isMinimized = false; window.toFront(); window.requestFocus() } }
                 PcHook.ready?.invoke(vm, player, window)
             }
             StreamDockTheme {

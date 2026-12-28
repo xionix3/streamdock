@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -63,12 +64,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -95,6 +99,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
 
 // ====================================================================== Gemeinsame Zeilen
 
@@ -341,7 +346,7 @@ private fun GroupContent(s: UiState, vm: AppViewModel, group: String, menuFor: (
                 menu = menuFor(f),
                 leading = {
                     Icon(
-                        Icons.Rounded.DragIndicator, "Ziehen zum Sortieren", tint = Palette.Muted.copy(alpha = 0.7f),
+                        Icons.Rounded.DragIndicator, null, tint = Palette.Muted.copy(alpha = 0.7f),
                         modifier = with(item) {
                             Modifier.draggableHandle(
                                 onDragStarted = { dragging = true },
@@ -538,19 +543,21 @@ internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                             ) { LiveRowContent(vm, c, c.channel.name, c.channel.categoryName, favorite = vm.isFavorite(c)) }
                         }
                     }
-                } else {
-                    LazyVerticalGrid(GridCells.Adaptive(160.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                } else BoxWithConstraints {
+                    LazyVerticalGrid(GridCells.Fixed(posterColumns(maxWidth, maxHeight)), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         itemsIndexed(items) { i, c ->
                             val seen = if (kind == MediaKind.MOVIE) known[vm.resumeKey(c)] else null
                             Column(Modifier.clip(RoundedCornerShape(10.dp))
                                 .background(if (sel.active && c in sel) Palette.Accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
-                                .combinedClickable(onClick = { open(i, c) }, onLongClick = { menuFor = c })) {
+                                .combinedClickable(onClick = { open(i, c) }, onLongClick = { menuFor = c })
+                                // Eigene Beschreibungen im Bild würden statt des Titels vorgelesen
+                                .semantics { if (seen?.done == true) stateDescription = "angesehen" }) {
                                 Box {
                                     Poster(c.channel.logo, c.channel.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
                                     if (vm.isFavorite(c)) Icon(Icons.Rounded.Star, null, Modifier.padding(6.dp).size(20.dp).align(Alignment.TopEnd), tint = Palette.Warn)
                                     if (sel.active) Box(Modifier.padding(6.dp).align(Alignment.TopStart)) { SelectMark(sel, c) }
-                                    else if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, "Angesehen", Modifier.padding(6.dp).size(20.dp).align(Alignment.TopStart), tint = Palette.Ok)
+                                    else if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, null, Modifier.padding(6.dp).size(20.dp).align(Alignment.TopStart), tint = Palette.Ok)
                                     if (seen != null && !seen.done && seen.share > 0f) {
                                         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(androidx.compose.ui.graphics.Color(0xAA000000))) {
                                             Box(Modifier.fillMaxWidth(seen.share).fillMaxHeight().background(Palette.Accent))
@@ -589,6 +596,12 @@ internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
     programmeFor?.let { c -> ProgrammeDialog(vm, c, c.channel.name) { programmeFor = null } }
+}
+
+/** Spalten für Plakate: mindestens 160 dp breit, aber so schmal, dass eines samt Titel ganz in die Höhe passt (kleines Bild, iPhone quer). */
+private fun posterColumns(width: Dp, height: Dp): Int {
+    val fits = ((height - 50.dp) / 1.5f).coerceAtLeast(110.dp)
+    return maxOf(((width + 14.dp) / 174.dp).toInt(), ceil(width / fits).toInt(), 1)
 }
 
 // ====================================================================== Suche
@@ -790,10 +803,11 @@ internal fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss:
                 LazyColumn(Modifier.heightIn(max = 480.dp), state = rememberLazyListState((next - 2).coerceAtLeast(0))) {
                     itemsIndexed(l) { i, e ->
                         val seen = known[vm.episodeKey(series.channel, e)]
-                        ListRow(onClick = { onDismiss(); vm.playEpisodes(series.channel, l, i) }, selected = i == next && vm.hasPosition(series, known)) {
+                        ListRow(onClick = { onDismiss(); vm.playEpisodes(series.channel, l, i) }, selected = i == next && vm.hasPosition(series, known),
+                            modifier = Modifier.semantics { if (seen?.done == true) stateDescription = "angesehen" }) {
                             Text("S${e.season} E${e.number}", color = Palette.Accent, fontSize = 13.sp, modifier = Modifier.width(66.dp))
                             Text(e.title, color = Palette.Text, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, "Angesehen", Modifier.size(18.dp), tint = Palette.Ok)
+                            if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp), tint = Palette.Ok)
                             else seen?.left?.let { Text(it, color = Palette.Muted, fontSize = 13.sp) }
                         }
                     }

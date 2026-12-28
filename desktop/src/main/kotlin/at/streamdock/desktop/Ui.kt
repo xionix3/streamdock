@@ -259,7 +259,7 @@ fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composa
 fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = { Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis) },
         text = { Column(Modifier.widthIn(min = 360.dp, max = 560.dp)) { content() } },
         confirmButton = { confirm?.invoke() ?: TextButton(onClick = onDismiss) { Text("Schließen") } },
         dismissButton = if (confirm != null) ({ TextButton(onClick = onDismiss) { Text("Abbrechen") } }) else null,

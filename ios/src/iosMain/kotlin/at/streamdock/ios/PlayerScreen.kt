@@ -63,6 +63,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -305,9 +307,9 @@ private fun Head(text: String) = Text(text, color = Palette.Accent, fontSize = 1
 
 @Composable
 private fun Choice(text: String, on: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).semantics { selected = on }.padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, color = if (on) Palette.Accent else Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-        if (on) Icon(Icons.Rounded.CheckCircle, "gewählt", tint = Palette.Accent, modifier = Modifier.size(20.dp))
+        if (on) Icon(Icons.Rounded.CheckCircle, null, tint = Palette.Accent, modifier = Modifier.size(20.dp))
     }
 }
 

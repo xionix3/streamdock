@@ -19,6 +19,7 @@ interface User32 : Library {
     fun SetWindowPos(window: Pointer, after: Pointer?, x: Int, y: Int, width: Int, height: Int, flags: Int): Boolean
     fun MonitorFromWindow(window: Pointer, flags: Int): Pointer?
     fun GetMonitorInfoW(monitor: Pointer, info: Pointer): Boolean
+    fun AllowSetForegroundWindow(process: Int): Boolean
 }
 
 /**

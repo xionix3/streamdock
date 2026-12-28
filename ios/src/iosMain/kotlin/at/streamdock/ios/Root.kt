@@ -362,7 +362,7 @@ private fun WelcomeScreen(s: UiState, vm: AppViewModel) {
         "Melde dich an deinem StreamDock-Server an – dann sind Anbieter und Favoriten sofort da. " +
             "Oder trag deinen IPTV-Anbieter direkt ein. StreamDock enthält keine Sender – du brauchst einen eigenen Zugang.",
     ) {
-        Column(Modifier.widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.widthIn(max = 360.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
             PrimaryButton("Am Server anmelden", Icons.Rounded.Cloud) { login = true }
             SecondaryButton("Anbieter eintragen", Icons.Rounded.Dns) { provider = true }
             SecondaryButton("Demo ansehen", Icons.Rounded.PlayCircle) { vm.startDemo() }

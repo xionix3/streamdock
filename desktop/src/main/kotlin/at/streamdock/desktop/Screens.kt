@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -68,6 +69,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -96,6 +98,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
 
 // ====================================================================== Gemeinsame Zeilen
 
@@ -344,7 +347,7 @@ private fun GroupContent(s: UiState, vm: AppViewModel, group: String, menuFor: (
                 menu = menuFor(f),
                 leading = {
                     Icon(
-                        Icons.Rounded.DragIndicator, "Ziehen zum Sortieren", tint = Palette.Muted.copy(alpha = 0.7f),
+                        Icons.Rounded.DragIndicator, null, tint = Palette.Muted.copy(alpha = 0.7f),
                         modifier = with(item) {
                             Modifier.draggableHandle(
                                 onDragStarted = { dragging = true },
@@ -531,8 +534,8 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                             ) { LiveRowContent(vm, c, c.channel.name, c.channel.categoryName, favorite = vm.isFavorite(c)) }
                         }
                     }
-                } else {
-                    LazyVerticalGrid(GridCells.Adaptive(160.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                } else BoxWithConstraints {
+                    LazyVerticalGrid(GridCells.Fixed(posterColumns(maxWidth, maxHeight)), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         itemsIndexed(items) { i, c ->
                             val seen = if (kind == MediaKind.MOVIE) known[vm.resumeKey(c)] else null
@@ -581,6 +584,12 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
     programmeFor?.let { c -> ProgrammeDialog(vm, c, c.channel.name) { programmeFor = null } }
+}
+
+/** Spalten für Plakate: mindestens 160 dp breit, aber so schmal, dass eines samt Titel ganz in die Höhe passt (kleines Bild, iPhone quer). */
+private fun posterColumns(width: Dp, height: Dp): Int {
+    val fits = ((height - 50.dp) / 1.5f).coerceAtLeast(110.dp)
+    return maxOf(((width + 14.dp) / 174.dp).toInt(), ceil(width / fits).toInt(), 1)
 }
 
 // ====================================================================== Suche
