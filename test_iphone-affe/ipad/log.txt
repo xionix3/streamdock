@@ -1,0 +1,6 @@
+OK     live: 71 Schritte ohne Absturz
+OK     favorites: 103 Schritte ohne Absturz
+OK     movies: 129 Schritte ohne Absturz
+OK     series: 101 Schritte ohne Absturz
+OK     settings: 142 Schritte ohne Absturz
+== Ergebnis: bestanden

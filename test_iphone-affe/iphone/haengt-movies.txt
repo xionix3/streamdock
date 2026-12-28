@@ -1,0 +1,31 @@
+steht seit 100 s, letzte Schritte:
+starten: movies
+26032   12:58 Ss   /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SpringBoard.app/Sprin
+41465   02:17 S<   /Applications/Xcode_26.6.0.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug -destination id=0516BB85-371A
+42220   01:52 Ss   /Users/runner/Library/Developer/CoreSimulator/Devices/0516BB85-371A-47B4-8328-8FA409DD46CA/data/Containers/Bundle/Application/BF290641-C5FA-4A68-9E71-B89B25DC4CB2/StreamDockUITests-Runner.app/StreamDoc
+
+42220	0	UIKitApplication:at.streamdock.app.uitests.xctrunner[0151][rb-legacy]
+
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug -destination id=0516BB85-371A-47B4-8328-8FA409DD46CA -derivedDataPath /Users/runner/work/_temp/dd CODE_SIGNING_ALLOWED=NO "-only-testing:StreamDockUITests/AffeTest"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:0516BB85-371A-47B4-8328-8FA409DD46CA, OS:26.5, name:Test iPhone-SE-3rd-generation }
+{ platform:iOS Simulator, arch:x86_64, id:0516BB85-371A-47B4-8328-8FA409DD46CA, OS:26.5, name:Test iPhone-SE-3rd-generation }
+2026-12-28 22:54:09.484319+0000 StreamDockUITests-Runner[42220:116825] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-28 22:54:13.575.
+Test Suite 'StreamDockUITests.xctest' started at 2026-12-28 22:54:13.576.
+Test Suite 'AffeTest' started at 2026-12-28 22:54:13.576.
+Test Case '-[StreamDockUITests.AffeTest testAffe]' started.
+    t =     0.00s Start Test at 2026-12-28 22:54:13.577
+    t =     0.20s Set Up
+    t =     0.21s Terminate at.streamdock.app:0
+    t =     0.21s Open at.streamdock.app
+    t =     0.21s     Launch at.streamdock.app
+2026-12-28 22:54:14.339 xcodebuild[41465:114714] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-28 22:54:14.339 xcodebuild[41465:114714] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[42220]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106548310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1065d0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.

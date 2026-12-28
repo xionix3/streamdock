@@ -1,0 +1,25 @@
+tippen 92,63
+tippen 21,64
+tippen 38,61
+tippen 44,59
+lang 58,14
+tippen 6,57
+tippen 44,22
+tippen 33,23
+tippen 11,32
+tippen 26,82
+wischen 16,54 → 65
+tippen 68,24
+wischen 97,23 → 53
+tippen 66,90
+tippen 51,11
+tippen 78,69
+tippen 47,34
+tippen 48,63
+lang 44,19
+tippen 85,86
+tippen 70,28
+tippen 76,53
+wischen 15,68 → 54
+tippen 47,13
+lang 20,11
