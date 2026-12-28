@@ -886,6 +886,7 @@ class _LogoRows(object):
         self._lr_widget = widget
         self._lr_window = (0, -1)
         self._lr_pending = set()
+        self._lr_asked = {}
         self._lr_timer = _timer(self._lr_flush)
 
     def lr_in_window(self, i):
@@ -912,6 +913,14 @@ class _LogoRows(object):
         urls, self._lr_pending = self._lr_pending, set()
         lo, hi = self._lr_window
         self.lr_update([i for i in range(lo, min(hi + 1, self.lr_count())) if self.lr_url(i) in urls])
+
+    def lr_over(self, shown):
+        """[(Sender, Sendungen)] der sichtbaren Zeilen -> Sender, deren Sendung vorbei ist. Höchstens alle 5 Minuten derselbe:
+        Manche Anbieter schicken nur altes Programm."""
+        now = time.time()
+        over = [c for c, progs in shown if progs and progs[0].get("stop", 0) <= now and now - self._lr_asked.get(c.stream_id, 0) > 300]
+        self._lr_asked.update((c.stream_id, now) for c in over)
+        return over
 
     def lr_moved(self, idx):
         lo, hi = self._lr_window
@@ -985,6 +994,8 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
         self.desc_timer = _timer(self.load_desc)
         self.prefetch_timer = _timer(self.prefetch_neighbours)
         self.status_timer = _timer(self._pending_status_show)
+        self.clock_timer = _timer(self.renew)
+        self.clock_timer.start(60000, False)
         self._pending_status = ""
         self.init_logo_rows("list")
 
@@ -1470,9 +1481,22 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
         if note:
             self.toast(note)
         self.prefetch_timer.start(1500, True)     # Nachbar-Gruppen vorbereiten, damit ◀▶ gleich sitzt
-        if not missing:
-            return
+        if missing:
+            self._fetch_progs(missing, req)
 
+    def renew(self):
+        """Jede Minute: Fortschritt neu zeichnen, abgelaufene Sendungen nachladen – auch wenn die Liste lange offen bleibt."""
+        if self._closed or self.box is None or self.section != "live":
+            return
+        lo, hi = self._lr_window
+        self.lr_update(range(lo, min(hi + 1, len(self.rows))))
+        self.hero(self["list"].data())
+        over = self.lr_over([(d["c"], d.get("progs")) for d in self.rows[lo:hi + 1] if d.get("t") == "ch"])
+        if over:
+            self._fetch_progs(over, self._req)
+
+    def _fetch_progs(self, chans, req):
+        """Jetzt/Danach im Hintergrund holen und nur die betroffenen Zeilen ersetzen."""
         def got(more):
             if self._late(req):
                 return
@@ -1488,7 +1512,7 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
                 if self["list"].getSelectionIndex() in changed:
                     self.hero(self["list"].data())
 
-        threads.deferToThread(box.nownext, missing).addCallbacks(got, lambda e: None)
+        threads.deferToThread(self.box.nownext, chans).addCallbacks(got, lambda e: None)
 
     def prefetch_neighbours(self):
         if self._closed or self.section != "live" or self.box is None or len(self.groups) < 2:
@@ -2069,6 +2093,8 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
         self["cats"].onSelectionChanged.append(self.catChanged)
         self["list"].onSelectionChanged.append(self.chanChanged)
         self.cat_timer = _timer(self._cat_settled)
+        self.clock_timer = _timer(self.renew)
+        self.clock_timer.start(60000, False)
         self.init_logo_rows("list")
         self.onLayoutFinish.append(self.start)
 
@@ -2221,11 +2247,24 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
         self["list_title"].setText(d["name"])
         self["list_count"].setText("%d Sender" % len(self.chans))
 
-    def fetch_nownext(self):
-        chans = [c for c in self.chans[:300] if c.stream_id not in self.nn]
+    def renew(self):
+        """Jede Minute: abgelaufene Sendungen nachladen – auch wenn die Liste lange offen bleibt."""
+        if self._closed or not self.chans:
+            return
+        lo, hi = self._lr_window
+        self.lr_update(range(lo, min(hi + 1, len(self.chans))))
+        self.chanChanged()
+        over = self.lr_over([(c, self.nn.get(c.stream_id)) for c in self.chans[lo:hi + 1]])
+        if over:
+            self.fetch_nownext(over)
+
+    def fetch_nownext(self, again=None):
+        chans = again or [c for c in self.chans[:300] if c.stream_id not in self.nn]
         if not chans:
             return
-        token = self.nn_token = object()
+        if again is None:
+            self.nn_token = object()
+        token = self.nn_token
 
         def ok(nn):
             if self._closed or self.nn_token is not token:

@@ -345,6 +345,26 @@ assert "LIVE-TV" in main["brand"].getText() and main.tabs == main.groups and "sl
 assert not main["status"].visible
 box.programmes_many = slow
 
+# Liste lange offen: Jede Minute kommt für vorbeie Sendungen die nächste nach – beim selben Sender höchstens alle fünf Minuten
+settle(lambda: all(d.get("progs") for d in main.rows if d.get("t") == "ch"))
+assert main.clock_timer.isActive()
+asked, holen = [], box.nownext
+box.nownext = lambda chans: asked.append([c.stream_id for c in chans]) or holen(chans)
+vorhin = [{"start": time.time() - 3600, "stop": time.time() - 5, "title": "Vorhin"}]
+main["list"].moveToIndex(0)
+main.rows[0]["progs"] = vorhin
+main.renew()
+settle(lambda: main.rows[0]["progs"] is not vorhin)
+assert asked == [[main.rows[0]["c"].stream_id]] and main["hero_when"].getText().startswith("JETZT"), asked
+assert main.rows[0]["progs"][0]["title"] in texts(main["list"].list[0]), texts(main["list"].list[0])
+main.rows[0]["progs"] = vorhin
+main.renew()
+pump(timeout=0.3)
+assert len(asked) == 1 and main.rows[0]["progs"] is vorhin, "altes Programm vom Anbieter: nicht jede Minute fragen"
+box.nownext = holen
+main.show_live(main.group)
+settle(lambda: main.rows and main.rows[0].get("progs") and main.rows[0]["progs"] is not vorhin)
+
 # Umschalten: 1× OK Live-Bild, 2× OK Vollbild
 main["list"].moveToIndex(1)
 pump(timeout=0.1)
@@ -560,6 +580,11 @@ br["list"].setList = orig_set
 press(br, "down")
 settle(lambda: br.cur_cid == "DE| Deutschland HD")
 assert [c.stream_id for c in br.chans] == ["203", "201", "202"] and plugin.cfg.last_cat.value == "DE| Deutschland HD"
+settle(lambda: all(br.nn.get(c.stream_id) for c in br.chans))
+br.nn["203"] = vorhin
+br.renew()
+settle(lambda: br.nn["203"] is not vorhin)
+assert br.nn["203"][0]["title"] in texts(br["list"].list[0]) and br.clock_timer.isActive(), texts(br["list"].list[0])
 assert br["list_title"].getText() == "DE| Deutschland HD" and br["list_count"].getText() == "3 Sender"
 press(br, "right")
 assert br.focus == "list" and br["list"].sel_enabled and not br["cats"].sel_enabled

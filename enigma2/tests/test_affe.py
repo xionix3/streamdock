@@ -156,6 +156,18 @@ try:
             top = oeffnen()
             spur.append("öffnen " + type(top).__name__)
         schirme[type(top).__name__] += 1
+        if R.random() < 0.05:                             # Minutentakt: läuft auch in Bildschirmen, die gerade verdeckt sind
+            for scr in list(s.stack):
+                if hasattr(scr, "renew"):
+                    spur.append("Minute " + type(scr).__name__)
+                    vorbei = [{"start": time.time() - 3600, "stop": time.time() - R.choice([1, 3000]), "title": "Vorhin"}]
+                    for d in getattr(scr, "rows", [])[:R.choice([1, 9])]:
+                        if "progs" in d:
+                            d["progs"] = vorbei
+                    for c in getattr(scr, "chans", [])[:R.choice([1, 9])]:
+                        scr.nn[c.stream_id] = vorbei
+                    scr._lr_asked.clear()
+                    scr.renew()
         if isinstance(top, ChoiceBox):
             e = R.choice(list(top.list) + [None])
             spur.append("Auswahl %r" % (e[0] if e else None))
