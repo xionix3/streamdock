@@ -20,6 +20,7 @@
 #  13. Fernseher: Die Tastatur geht erst mit OK auf, nicht schon, wenn man über das Suchfeld fährt
 #  14. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #  15. „Jetzt: …“ in einer offenen Liste geht mit der Zeit weiter, am Handy auch der Name der Sendung am Sperrbildschirm
+#  16. Netz eine Weile weg: Sobald es wieder da ist, läuft der Sender gleich weiter; App ohne Netz gestartet: Liste kommt nach
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -590,5 +591,24 @@ if [ $TV = 0 ]; then
   key KEYCODE_BACK
 fi
 control epg=0
+
+say "== 21. Netz weg und wieder da"
+anschluss() { adb shell "echo | nc -w 2 10.0.2.2 8080 >/dev/null 2>&1 && echo ja" 2>/dev/null | tr -d '\r'; }
+netz() { adb shell "svc wifi $1; svc data $1" >/dev/null 2>&1; }
+warte_netz() { local i; for i in $(seq 1 40); do [ "$(anschluss)" = ja ] && return 0; sleep 0.5; done; say "  Netz kommt nicht wieder"; return 1; }
+key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 2
+hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; s="$(sound)"
+netz disable; sleep 5
+if [ "$(anschluss)" = ja ]; then netz enable; say "HINWEIS Netz lässt sich an diesem Gerät nicht abschalten"
+else
+  sleep 85; n="$(streams)"; v="$(sound)"; shot 26-ohne-netz        # Puffer leer, die Pausen zwischen den Versuchen sind jetzt lang
+  netz enable; warte_netz; t0=$(date +%s); for i in $(seq 1 80); do [ "$(streams)" -gt "$n" ] && break; sleep 0.4; done; t=$(($(date +%s) - t0))
+  sleep 6; shot 26-netz-wieder-da; say "vorher Ton $s, ohne Netz Ton $v · nach $t s wieder verbunden, Ton $(sound)"
+  [ "$s" -ge 1 ] && [ "$v" -eq 0 ] && [ $t -le 5 ] && [ "$(sound)" -ge 1 ] && ok "Netz wieder da: Sender läuft gleich weiter" || bad "Sender kommt nach dem Ausfall nicht gleich wieder"
+  key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 1
+  netz disable; adb shell am force-stop $P; adb shell run-as $P sh -c "'rm -f files/catalog_*'"; sleep 3; start; sleep 20; shot 27-start-ohne-netz
+  ui > /tmp/ui-ohne.xml; netz enable; warte_netz; sleep 20; start --es sd_screen LIVE; sleep 4; shot 27-start-netz-da
+  if enter_list >/dev/null; then ok "ohne Netz gestartet: Senderliste kommt von selbst nach"; else bad "ohne Netz gestartet: Senderliste fehlt weiterhin"; fi
+fi
 say "== Ergebnis: $([ $fail = 0 ] && echo bestanden || echo FEHLER)"
 exit $fail

@@ -3,8 +3,14 @@ package at.streamdock.app
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.memory.MemoryCache
@@ -13,6 +19,7 @@ import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlayerActions
 import at.streamdock.app.data.Repository
+import at.streamdock.app.player.Playback
 import at.streamdock.app.reminders.Reminders
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.editableGroups
@@ -32,7 +39,8 @@ class StreamDockApp : Application(), ImageLoaderFactory {
      * während der Player läuft. Mit ihm war bisher auch die Logik weg – „zu Favoriten“ im Vollbild meldete dann Erfolg,
      * gespeichert wurde nichts, und beim Zurückgehen lud die ganze Senderliste neu.
      */
-    val vm: AppViewModel by lazy(LazyThreadSafetyMode.NONE) {
+    val vm: AppViewModel get() = logic.value
+    private val logic = lazy(LazyThreadSafetyMode.NONE) {
         AppViewModel(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), repo, AndroidPlatform(this)).also { vm ->
             // Der Player (eigenes Fenster) kann so Sender zu Favoriten hinzufügen
             PlaybackQueue.actions = object : PlayerActions {
@@ -57,6 +65,24 @@ class StreamDockApp : Application(), ImageLoaderFactory {
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
             override fun onActivityDestroyed(a: Activity) {}
         })
+        watchNetwork()
+    }
+
+    /** WLAN wieder da (am TV-Stick kommt es oft erst nach der App oder setzt kurz aus): gleich weiter statt erst beim nächsten Versuch. */
+    private fun watchNetwork() {
+        val main = Handler(Looper.getMainLooper())
+        val back = Runnable {
+            Playback.networkBack()
+            if (logic.isInitialized()) vm.onNetwork()
+        }
+        runCatching {
+            (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).registerNetworkCallback(
+                NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(),
+                object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: Network) { main.removeCallbacks(back); main.postDelayed(back, 300) }
+                },
+            )
+        }
     }
 
     /**

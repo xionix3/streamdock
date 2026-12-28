@@ -241,6 +241,12 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     private val adultCache = HashMap<String, Boolean>()
     private val adultLock = at.streamdock.app.sys.SyncLock()
     private var lowMemoryNote: String? = null
+    /** Zuletzt gescheitertes Laden (Meldung, null = alles gut): Klappt es später von selbst, verschwindet sie wieder. */
+    private var loadError: String? = null
+    /** Wie oft das Netz schon gekommen ist ([onNetwork]) – und wie oft, als das gescheiterte Laden begann. */
+    private var networkCount = 0
+    private var networkAtFailure = 0
+    private var syncFailed = false
     /** Plant das Wieder-Sperren nach zeitweiser Freischaltung (vor init deklariert, init plant schon). */
     private var relockJob: Job? = null
     /** Dieser Hinweis bleibt stehen, bis man ihn wegdrückt (Abo läuft ab). */
@@ -324,6 +330,24 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     private var lastAutoLoad = 0L
 
     /**
+     * Netz (wieder) da: Was ohne gescheitert ist, gleich nachholen statt erst in ein paar Minuten – am Fernseher kommt das WLAN
+     * nach dem Einschalten oft später als die App.
+     */
+    fun onNetwork() {
+        networkCount++
+        if (!foreground) return
+        retryLoad()
+        if (syncFailed && settings.account != null && !syncLock.isLocked) syncNow(quiet = true)
+    }
+
+    private fun retryLoad() {
+        val s = _state.value
+        if (loadError == null || networkCount == networkAtFailure || s.active.isEmpty() || loadJob?.isActive == true || !platform.canRefresh) return
+        lastAutoLoad = currentTimeMillis()
+        load(force = false, auto = s.catalog != null)
+    }
+
+    /**
      * „Automatisch aktualisieren alle … h“ gilt auch, wenn die App tagelang offen bleibt (Fernseher, PC). Nur beim Start
      * geprüft, blieben dort z. B. die Namen der NFL- und Dart-Sender von letzter Woche stehen. Hat beim Start das Laden nicht
      * geklappt (WLAN des Fernsehers noch nicht da), wird es ebenfalls nachgeholt.
@@ -349,6 +373,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         }
         loadJob = viewModelScope.launch(safe) {
             lowMemoryNote = null
+            val network = networkCount
             _state.update { it.copy(busy = true, error = if (auto) it.error else null, status = "Lade Senderliste …") }
             val lists = LinkedHashMap<String, List<Channel>>()
             val errors = ArrayList<String>()
@@ -362,8 +387,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     if (lists.isNotEmpty()) applyCatalog(active.mapNotNull { lists[it.id] }.flatten(), announce = false)
                 }
                 var changed = false
+                var tried = false
                 for (p in active) {
                     if (!force && p.id in lists && !stale(p)) continue
+                    tried = true
                     try {
                         val prev = _state.value.catalog
                         lists[p.id] = withContext(ioDispatcher) {
@@ -388,7 +415,16 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                 noteExpiry(expiry)
                 // Hinweis „zu wenig Speicher“ aus applyCatalog nicht gleich wieder überschreiben
                 val notes = (if (auto) emptyList() else errors) + listOfNotNull(lowMemoryNote)
-                _state.update { it.copy(busy = false, status = null, error = notes.joinToString("\n").ifEmpty { if (auto) it.error else null }) }
+                val before = loadError
+                if (tried || !auto) loadError = if (errors.isEmpty()) null else if (auto && before != null) before else errors.joinToString("\n")
+                networkAtFailure = network
+                _state.update {
+                    // Von selbst nachgeholt: Die Meldung vom missglückten Laden vorher ist damit überholt
+                    val old = if (auto && !(loadError == null && it.error == before)) it.error else null
+                    it.copy(busy = false, status = null, error = notes.joinToString("\n").ifEmpty { old })
+                }
+                // Das Netz kam, während noch geladen wurde – zu spät für diesen Versuch
+                if (loadError != null && network != networkCount) viewModelScope.launch(safe) { delay(1_000); retryLoad() }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: OutOfMemoryError) {
@@ -400,7 +436,9 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
                     runCatching { platform.writeCrash("Abgefangener Fehler beim Laden", e) }
                     sendCaughtNow()
                 }
-                _state.update { it.copy(busy = false, status = null, error = e.message ?: (e::class.simpleName ?: "Fehler")) }
+                loadError = e.message ?: (e::class.simpleName ?: "Fehler")
+                networkAtFailure = network
+                _state.update { it.copy(busy = false, status = null, error = loadError) }
             }
         }
     }
@@ -972,6 +1010,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     fun onForeground() {
         foreground = true
         _clock.value = currentTimeMillis() / 1000
+        retryLoad()
         refreshIfStale()
         if (settings.account == null || syncLock.isLocked) return
         if (currentTimeMillis() - settings.lastSyncAt > 60_000L || settings.favoritesDirty || repo.positions.changed) syncNow(quiet = true)
@@ -982,6 +1021,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     }
 
     private fun noteSync(error: Throwable?) {
+        syncFailed = error != null
         val time = hhmm(currentTimeMillis())
         val text = when {
             error == null && settings.favoritesDirty -> "Favoriten noch nicht hochgeladen ($time) – wird wiederholt"

@@ -425,6 +425,18 @@ object Playback {
         }
     }
 
+    /** Netz wieder da: gleich neu verbinden statt die Pause bis zum nächsten Versuch abzuwarten; ein Film geht an derselben Stelle weiter. */
+    fun networkBack() {
+        val p = player ?: return
+        val item = current() ?: return
+        if (!p.playWhenReady || switching() || (retryJob?.isActive != true && p.playerError == null)) return
+        val at = if (item.live) 0 else maxOf(p.currentPosition, 0) / 1000
+        retryJob?.cancel()
+        retryJob = null
+        urlRetries = 0; rounds = 0; altIndex = 0; filmTries = 0
+        start(item, if (item.live) item.url else currentUrl ?: item.url, at)
+    }
+
     /** Neu verbinden: dieselbe Adresse (2×), dann Alternativen, dann immer wieder mit wachsender Pause (max. 30 s). */
     private fun recover(reason: String) {
         val item = current() ?: return
