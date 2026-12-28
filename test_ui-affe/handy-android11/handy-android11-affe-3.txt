@@ -1,13 +1,13 @@
-:Sending Touch (ACTION_UP): 0:(2225.7715,751.9291)
-:Sending Touch (ACTION_DOWN): 0:(1470.0,21.0)
-:Sending Touch (ACTION_UP): 0:(1460.8229,25.9783)
-:Sending Touch (ACTION_DOWN): 0:(2255.0,958.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
 :Sending Touch (ACTION_UP): 0:(2208.246,904.67084)
+    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(1696.0,609.0)
 :Sending Touch (ACTION_UP): 0:(1698.8855,609.2653)
 :Sending Touch (ACTION_DOWN): 0:(1769.0,430.0)
 :Sending Touch (ACTION_UP): 0:(1740.6484,415.23975)
-    // Rejecting start of Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.opa.OpaActivity } in package com.google.android.googlequicksearchbox
 :Sending Touch (ACTION_DOWN): 0:(679.0,645.0)
 :Sending Touch (ACTION_UP): 0:(665.6568,662.5767)
 :Sending Touch (ACTION_DOWN): 0:(910.0,630.0)
@@ -35,6 +35,6 @@
 :Sending Touch (ACTION_DOWN): 0:(28.0,170.0)
 Events injected: 2200
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=70 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=114253ms (0ms mobile, 0ms wifi, 114253ms not connected)
+:Dropped: keys=0 pointers=65 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=124678ms (0ms mobile, 0ms wifi, 124678ms not connected)
 // Monkey finished

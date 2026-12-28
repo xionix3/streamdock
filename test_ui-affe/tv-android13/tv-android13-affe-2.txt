@@ -1,40 +1,40 @@
-    //[calendar_time:2026-12-28 14:09:46.062  system_uptime:333519]
-    // Sending event #1500
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 14:09:51.822  system_uptime:339279]
+    //[calendar_time:2026-12-28 14:44:16.793  system_uptime:436416]
     // Sending event #1600
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 14:10:02.381  system_uptime:349837]
+    //[calendar_time:2026-12-28 14:44:22.482  system_uptime:442105]
     // Sending event #1700
-    //[calendar_time:2026-12-28 14:10:02.491  system_uptime:349948]
+    //[calendar_time:2026-12-28 14:44:22.592  system_uptime:442215]
     // Sending event #1700
-    //[calendar_time:2026-12-28 14:10:09.598  system_uptime:357055]
+    //[calendar_time:2026-12-28 14:44:28.173  system_uptime:447796]
     // Sending event #1800
-    //[calendar_time:2026-12-28 14:10:09.708  system_uptime:357165]
+    //[calendar_time:2026-12-28 14:44:28.283  system_uptime:447907]
     // Sending event #1800
-    //[calendar_time:2026-12-28 14:10:16.192  system_uptime:363649]
+    //[calendar_time:2026-12-28 14:44:33.816  system_uptime:453439]
     // Sending event #1900
-    //[calendar_time:2026-12-28 14:10:16.302  system_uptime:363759]
+    //[calendar_time:2026-12-28 14:44:33.926  system_uptime:453550]
     // Sending event #1900
     // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.brightness.BrightnessDialog } in package com.android.systemui
     // Rejecting start of Intent { cmp=com.google.android.katniss/com.google.android.apps.tvsearch.setup.AssistantSetupActivity } in package com.google.android.katniss
-    //[calendar_time:2026-12-28 14:10:23.292  system_uptime:370748]
+    //[calendar_time:2026-12-28 14:44:39.465  system_uptime:459088]
     // Sending event #2000
-    //[calendar_time:2026-12-28 14:10:23.402  system_uptime:370859]
+    //[calendar_time:2026-12-28 14:44:39.575  system_uptime:459199]
     // Sending event #2000
     // Rejecting start of Intent { act=android.intent.action.ALL_APPS pkg=com.google.android.tvlauncher cmp=com.google.android.tvlauncher/.appsview.AppsViewActivity } in package com.google.android.tvlauncher
-    //[calendar_time:2026-12-28 14:10:29.836  system_uptime:377292]
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-28 14:44:45.084  system_uptime:464707]
     // Sending event #2100
-    //[calendar_time:2026-12-28 14:10:29.946  system_uptime:377403]
+    //[calendar_time:2026-12-28 14:44:45.194  system_uptime:464818]
     // Sending event #2100
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=136970ms (0ms mobile, 0ms wifi, 136970ms not connected)
+## Network stats: elapsed time=143979ms (0ms mobile, 0ms wifi, 143979ms not connected)
 // Monkey finished

@@ -1,14 +1,14 @@
 Gerät: sdk_gphone_x86_64 · Android 11 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 988 · Speicher: 186014 kB
+       Fenster: 2 · Ansichten: 77 · Speicher: 120521 kB
 OK     2 (FAVORITES): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 73 · Speicher: 185983 kB
+       Fenster: 1 · Ansichten: 14 · Speicher: 106424 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 3 · Ansichten: 751 · Speicher: 192382 kB
+       Fenster: 1 · Ansichten: 9 · Speicher: 105540 kB
 OK     4 (SERIES): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 957 · Speicher: 219235 kB
+       Fenster: 1 · Ansichten: 9 · Speicher: 109415 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 852 · Speicher: 190285 kB
+       Fenster: 2 · Ansichten: 82 · Speicher: 129775 kB
 OK     6 (SETTINGS): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 74 · Speicher: 189190 kB
+       Fenster: 2 · Ansichten: 72 · Speicher: 132508 kB
 == Ergebnis: OK

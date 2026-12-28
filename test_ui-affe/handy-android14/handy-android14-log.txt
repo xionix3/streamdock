@@ -1,21 +1,14 @@
 Gerät: sdk_gphone64_x86_64 · Android 14 · TV 0
-FEHLER 1 (LIVE): reagiert nicht mehr nach 404 Eingaben
-// NOT RESPONDING: at.streamdock.app (pid 2746)
-ANR in at.streamdock.app (at.streamdock.app/.MainActivity)
-PID: 2746
-Reason: Input dispatching timed out (Application does not have a focused window)
-Parent: at.streamdock.app/.MainActivity
-ErrorId: 5155ab70-fa00-4b2e-b076-c499308448f3
-Frozen: false
-       Fenster: 2 · Ansichten: 96 · Speicher: 159287 kB
+OK     1 (LIVE): 2200 Eingaben ohne Absturz
+       Fenster: 5 · Ansichten: 201 · Speicher: 159071 kB
 OK     2 (FAVORITES): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 947 · Speicher: 185501 kB
+       Fenster: 7 · Ansichten: 273 · Speicher: 153964 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 5 · Ansichten: 215 · Speicher: 163099 kB
+       Fenster: 8 · Ansichten: 353 · Speicher: 178220 kB
 OK     4 (SERIES): 2200 Eingaben ohne Absturz
-       Fenster: 5 · Ansichten: 210 · Speicher: 183004 kB
+       Fenster: 8 · Ansichten: 348 · Speicher: 166328 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 7 · Ansichten: 331 · Speicher: 174137 kB
+       Fenster: 10 · Ansichten: 534 · Speicher: 186276 kB
 OK     6 (SETTINGS): 2200 Eingaben ohne Absturz
-       Fenster: 11 · Ansichten: 567 · Speicher: 178427 kB
-== Ergebnis: FEHLER
+       Fenster: 14 · Ansichten: 714 · Speicher: 170106 kB
+== Ergebnis: OK

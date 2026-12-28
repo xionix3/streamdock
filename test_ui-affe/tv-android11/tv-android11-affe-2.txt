@@ -1,40 +1,40 @@
+    //[calendar_time:2026-12-28 14:42:36.366  system_uptime:390616]
     // Sending event #1400
-    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
-    //[calendar_time:2026-12-28 14:11:33.546  system_uptime:389015]
+    //[calendar_time:2026-12-28 14:42:36.476  system_uptime:390726]
+    // Sending event #1400
+    //[calendar_time:2026-12-28 14:42:41.942  system_uptime:396192]
     // Sending event #1500
-    //[calendar_time:2026-12-28 14:11:33.656  system_uptime:389125]
+    //[calendar_time:2026-12-28 14:42:42.052  system_uptime:396303]
     // Sending event #1500
-    //[calendar_time:2026-12-28 14:11:39.193  system_uptime:394662]
+    //[calendar_time:2026-12-28 14:42:47.543  system_uptime:401793]
     // Sending event #1600
-    //[calendar_time:2026-12-28 14:11:39.304  system_uptime:394773]
+    //[calendar_time:2026-12-28 14:42:47.654  system_uptime:401904]
     // Sending event #1600
-    //[calendar_time:2026-12-28 14:11:45.243  system_uptime:400712]
+    //[calendar_time:2026-12-28 14:42:53.291  system_uptime:407542]
     // Sending event #1700
-    //[calendar_time:2026-12-28 14:11:45.354  system_uptime:400822]
+    //[calendar_time:2026-12-28 14:42:53.402  system_uptime:407652]
     // Sending event #1700
-    //[calendar_time:2026-12-28 14:11:51.148  system_uptime:406617]
+    //[calendar_time:2026-12-28 14:42:59.094  system_uptime:413344]
     // Sending event #1800
-    //[calendar_time:2026-12-28 14:11:51.259  system_uptime:406727]
+    //[calendar_time:2026-12-28 14:42:59.204  system_uptime:413454]
     // Sending event #1800
     // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
-    //[calendar_time:2026-12-28 14:11:56.834  system_uptime:412303]
+    //[calendar_time:2026-12-28 14:43:04.675  system_uptime:418925]
     // Sending event #1900
-    //[calendar_time:2026-12-28 14:11:56.945  system_uptime:412413]
+    //[calendar_time:2026-12-28 14:43:04.785  system_uptime:419035]
     // Sending event #1900
-    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
-    //[calendar_time:2026-12-28 14:12:02.495  system_uptime:417963]
+    //[calendar_time:2026-12-28 14:43:10.331  system_uptime:424581]
     // Sending event #2000
-    //[calendar_time:2026-12-28 14:12:02.605  system_uptime:418074]
+    //[calendar_time:2026-12-28 14:43:10.441  system_uptime:424691]
     // Sending event #2000
-    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 14:12:08.284  system_uptime:423753]
+    //[calendar_time:2026-12-28 14:43:16.138  system_uptime:430388]
     // Sending event #2100
     // Rejecting start of Intent { cmp=com.google.android.tv/com.android.tv.dvr.ui.browse.DvrBrowseActivity } in package com.google.android.tv
     // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.results.activity.keyboard.KeyboardSearchActivity } in package com.google.android.katniss
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=132119ms (0ms mobile, 0ms wifi, 132119ms not connected)
+## Network stats: elapsed time=129392ms (0ms mobile, 0ms wifi, 129392ms not connected)
 // Monkey finished
