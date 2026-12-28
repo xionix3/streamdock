@@ -10,6 +10,8 @@
 #   7. Fernseher: Home-Taste und Standby geben die Verbindung zum Anbieter frei, danach läuft der Sender weiter
 #   8. Bild steht, Ton läuft weiter → verbindet neu, aber nicht endlos; Ton in einem Format, das das Gerät nicht kann → Hinweis
 #      (Teststreams: $STEHT und $DOLBY, siehe ui-test.yml)
+#   9. Sendungen im TV-Programm vormerken (ab Android 13 mit Frage nach der Erlaubnis für Benachrichtigungen): Im Vollbild
+#      wird rechtzeitig gefragt bzw. von selbst umgeschaltet
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -34,7 +36,12 @@ adb logcat -c
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null; }
 shot() { adb exec-out screencap -p > "$OUT-$1.png"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 1.5; done; }
-ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
+ui() {                                                 # vorher löschen, sonst käme bei Problemen der alte Stand
+  local m; adb shell rm -f /sdcard/ui.xml
+  m="$(adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r')"
+  case "$m" in *ERROR*) say "  (Oberfläche nicht lesbar: ${m:0:80})" >&2 ;; esac
+  adb shell cat /sdcard/ui.xml 2>/dev/null
+}
 tree() { ui | python3 scripts/ui_tree.py "$@"; }
 focus() { tree focus; }                                # Texte des fokussierten Eintrags
 BAR='OK: groß|Tippen: groß'                            # Hinweis in der Leiste mit dem kleinen Bild
@@ -80,7 +87,12 @@ enter_list() {
   done
   return 1
 }
-top() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "mResumedActivity|topResumedActivity" | grep -o "\.[A-Za-z]*Activity" | head -1; }
+# Fenster ganz vorne: „.PlayerActivity“ bzw. „.MainActivity“ für diese App, sonst mit Paketnamen (der Startbildschirm am
+# Fernseher heißt auch MainActivity)
+top() {
+  local z; z="$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "mResumedActivity|topResumedActivity" | grep -oE "[A-Za-z0-9_.]+/[A-Za-z0-9_.]+" | head -1)"
+  case "$z" in "$P"/*) echo ".${z##*.}" ;; *) echo "${z:-?}" ;; esac
+}
 # Spielt die App gerade Ton ab? (AudioTrack dieser App im Zustand „started“)
 sound() { adb shell dumpsys audio 2>/dev/null | grep -E "u/pid:$UID_APP/" | grep -c "state:started"; }
 crashed() {
@@ -224,18 +236,21 @@ fi
 
 if [ $TV = 1 ]; then
   say "== 11. Fernseher: Home-Taste und Standby geben die Verbindung frei"
-  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
   start --es sd_screen LIVE; sleep 4; enter_list >/dev/null
   key KEYCODE_DPAD_CENTER; sleep 12
-  say "läuft: Ton $(sound) · offene Verbindungen $(offen)"
+  say "läuft: vorne $(top) · Ton $(sound) · offene Verbindungen $(offen)"
   for weg in HOME SLEEP; do
     key KEYCODE_$weg; sleep 6; s=$(sound); o=$(offen)
-    say "nach $weg: Ton $s · offene Verbindungen $o"
+    say "nach $weg: vorne $(top) · Ton $s · offene Verbindungen $o"
     [ "$s" -eq 0 ] && [ "$o" = 0 ] && ok "$weg: still und Verbindung frei" || bad "$weg: Verbindung bleibt offen"
-    if [ $weg = HOME ]; then adb shell am start -n $P/.player.PlayerActivity --ez resume true >/dev/null 2>&1; else key KEYCODE_WAKEUP; fi
-    sleep 10; say "zurück: vorne $(top) · Ton $(sound) · offene Verbindungen $(offen)"
+    if [ $weg = HOME ]; then
+      # Vom Startbildschirm landet man in der Senderliste; der Sender startet auf Knopfdruck
+      start; sleep 5; say "App wieder geöffnet: vorne $(top) · Ton $(sound) · Fokus: $(focus)"
+      enter_list >/dev/null; key KEYCODE_DPAD_CENTER
+    else key KEYCODE_WAKEUP; fi             # aus dem Standby läuft er von selbst weiter
+    sleep 12; say "zurück: vorne $(top) · Ton $(sound) · offene Verbindungen $(offen)"
     [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && [ "$(offen)" = 1 ] && bewegt "15-nach-$weg" \
-      && ok "nach $weg läuft der Sender weiter" || bad "nach $weg läuft der Sender nicht weiter"
+      && ok "nach $weg läuft der Sender wieder" || bad "nach $weg läuft der Sender nicht"
   done
   key KEYCODE_BACK; sleep 5
 fi
@@ -263,14 +278,66 @@ if [ -n "${DOLBY:-}" ]; then
   say "== 13. Ton in einem Format, das dieses Gerät nicht kann"
   control "all=$DOLBY"
   start --es sd_screen LIVE; sleep 4; enter_list >/dev/null
-  key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; sleep 5; shot 17-dolby; x="$(ui)"
+  key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER; da=0
+  for i in 1 2 3 4; do shot 17-dolby; tree has "Kein Ton: Dieses" && { da=1; break; }; done       # steht 8 s da
   if [ "$(sound)" -ge 1 ]; then ok "dieses Gerät spielt Dolby-Ton"
-  elif echo "$x" | grep -q "Kein Ton: Dieses Ger"; then ok "Hinweis „Kein Ton“ im Player"
+  elif [ $da = 1 ]; then ok "Hinweis „Kein Ton“ im Player"
   else bad "kein Hinweis im Player"; fi
   sleep 8; key KEYCODE_BACK; sleep 5; shot 17-dolby-klein
   [ "$(sound)" -ge 1 ] || { tree has "Kein Ton: Dieses" && ok "Hinweis auch beim kleinen Bild" || bad "kein Hinweis beim kleinen Bild"; }
   control "all="
 fi
+
+say "== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten"
+SDK="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+letzter() { grep -oE "^STREAM [0-9]+" fake-xtream.log | tail -1 | grep -oE "[0-9]+$"; }      # Sender der letzten Verbindung
+uhr() { adb shell date +%s | tr -d '\r'; }
+tippe() {                                              # auf das Element mit diesem Text tippen
+  local l t r b; read -r l t r b <<< "$(tree bounds "$1")"
+  [ -n "${b:-}" ] || { say "  nicht gefunden: $1"; return 1; }
+  adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 3
+}
+# Wie frisch installiert: Erlaubnis noch nicht erteilt (beendet die App); Programm mit Sendungen, die in wenigen Minuten beginnen
+adb shell pm revoke $P android.permission.POST_NOTIFICATIONS 2>/dev/null
+adb shell pm clear-permission-flags $P android.permission.POST_NOTIFICATIONS user-set user-fixed 2>/dev/null
+adb shell am force-stop $P; sleep 2; T="$(uhr)"
+python3 - "$T" > epg-test.json <<'PY'
+import json, sys
+t = int(sys.argv[1])
+items = []
+for n in range(10):
+    a = t + (290 if n % 2 == 0 else 400)
+    name = ("Erst %d" if n % 2 == 0 else "Dann %d") % (100000 + n)
+    items.append({"s": "testanbieter", "i": str(100000 + n), "p": [[t - 3600, a, "Vorher"], [a, a + 3600, name]]})
+print(json.dumps({"generatedAt": t, "items": items}))
+PY
+adb shell "run-as $P sh -c 'cat > files/epg.json'" < epg-test.json
+start; sleep 12; start --es sd_screen GUIDE; sleep 6; shot 18-programm; x="$(ui)"
+A="$(grep -oE "Erst [0-9]+" <<< "$x" | head -1)"; B="$(grep -oE "Dann [0-9]+" <<< "$x" | head -1)"
+say "im Programm: $A · $B"
+tippe "${A:-Erst}"; shot 18-sendung; tippe "^Erinnern$"; v="$(top)"; say "nach „Erinnern“ vorne: $v"
+if [ "$SDK" -ge 33 ]; then
+  if [[ "$v" == *GrantPermissionsActivity ]]; then shot 18-erlaubnis; tippe "^(Allow|Zulassen)$"; ok "fragt nach der Erlaubnis für Benachrichtigungen"
+  else bad "fragt nicht nach der Erlaubnis für Benachrichtigungen"; fi
+fi
+tippe "${B:-Dann}"; tippe "^Umschalten$"; shot 18-vorgemerkt
+say "vorgemerkt: $(adb shell run-as $P cat shared_prefs/reminders.xml 2>/dev/null | grep -oE "(Erst|Dann) [0-9]+" | tr '\n' ' ')"
+start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 6
+for i in 1 2 3; do case "$(letzter)" in "${A#* }"|"${B#* }") key KEYCODE_DPAD_DOWN; sleep 5 ;; *) break ;; esac; done
+say "läuft: Sender $(letzter) · vorne $(top) · Ton $(sound) · noch $((T + 290 - $(uhr))) s bis zur ersten Sendung"
+da=0
+while [ "$(uhr)" -lt $((T + 330)) ]; do tree has "Gleich: ${A:-Erst}" && { da=1; break; }; sleep 2; done
+shot 18-frage; say "Frage zu sehen: $da · vorne $(top) · $((T + 290 - $(uhr))) s vor Beginn"
+if [ $da = 1 ] && [ "$(top)" = ".PlayerActivity" ]; then
+  ok "Erinnerung fragt im Vollbild"
+  key KEYCODE_DPAD_CENTER; sleep 6; shot 18-angenommen; say "danach: Sender $(letzter) · vorne $(top) · Ton $(sound)"
+  [ "$(letzter)" = "${A#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "„Jetzt ansehen“ wechselt zum Sender" || bad "„Jetzt ansehen“ wechselt nicht"
+else bad "Erinnerung im Vollbild nicht zu sehen"; fi
+while [ "$(uhr)" -lt $((T + 430)) ] && [ "$(letzter)" != "${B#* }" ]; do sleep 2; done
+say "Umschalten: Sender $(letzter) · $((T + 400 - $(uhr))) s vor Beginn"; sleep 3; shot 18-umgeschaltet
+[ "$(letzter)" = "${B#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "schaltet im Vollbild von selbst um" || bad "schaltet nicht von selbst um"
+adb shell dumpsys notification --noredact 2>/dev/null | grep -q "Gleich: ${A:-Erst}" && ok "Benachrichtigung ist auch da" || bad "keine Benachrichtigung"
+key KEYCODE_BACK; sleep 4
 
 crashed && bad "Absturz/abgefangener Fehler"
 adb logcat -d -t 400 2>/dev/null | grep -E "AndroidRuntime|ExoPlayer|StreamDock" | tail -40 > "$OUT-logcat.txt"

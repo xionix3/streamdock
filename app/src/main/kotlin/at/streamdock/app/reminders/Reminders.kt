@@ -29,6 +29,9 @@ object Reminders {
 
     private val time = SimpleDateFormat("HH:mm", Locale.GERMANY)
 
+    /** Hauptfenster, die selbst auf fällige Erinnerungen achten (auch unter dem Player); 0 = Android hat es abgebaut. */
+    @Volatile var watchers = 0
+
     // ------------------------------------------------------------ Speicher
 
     fun all(ctx: Context): List<Reminder> {
@@ -110,7 +113,7 @@ object Reminders {
         if (r.switch) {
             // Ist die App offen, schaltet sie selbst um. Sonst versuchen, sie direkt zu öffnen;
             // geht das nicht (System-Sperre), bringt die Benachrichtigung (Vollbild-Hinweis) sie nach vorne.
-            if (at.streamdock.app.StreamDockApp.visibleActivities > 0) return
+            if (watchers > 0 && at.streamdock.app.StreamDockApp.visibleActivities > 0) return
             runCatching { ctx.startActivity(playIntent(ctx, r)) }
         }
         val n = NotificationCompat.Builder(ctx, CHANNEL_ID)

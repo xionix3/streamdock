@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -306,6 +307,9 @@ private fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: 
     val has = s.reminders.any { it.id == id }
     var desc by remember(e) { mutableStateOf(e.desc) }
     LaunchedEffect(e) { if (desc.isBlank()) desc = vm.programmeDescription(c, e) }
+    val remind = rememberReminderSetter(vm, c, c.channel.name, onDismiss)
+    val ctx = LocalContext.current
+    val tv = remember { isTvDevice(ctx) }
     DialogFrame(e.title, onDismiss) {
         Text(
             "${c.channel.name} · ${Guide.dayLabel(e.start)}, ${hm(e.start)}–${hm(e.end)}" + if (running) " · läuft" else "",
@@ -322,15 +326,19 @@ private fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: 
             Spacer(Modifier.height(12.dp))
             Text(desc, fontSize = 14.sp, color = Palette.Text, lineHeight = 21.sp)
         }
+        if (tv && !has && e.start > now) {
+            Spacer(Modifier.height(12.dp))
+            Hint("Erinnern und Umschalten funktionieren am Fernseher, solange StreamDock offen ist.")
+        }
         Spacer(Modifier.height(18.dp))
         Row {
             when {
                 running -> ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
                 e.start > now && has -> ActionButton("Erinnerung entfernen") { vm.removeReminder(id); onDismiss() }
                 e.start > now -> {
-                    ActionButton("Erinnern") { vm.addReminder(c, e, c.channel.name); onDismiss() }
+                    ActionButton("Erinnern") { remind(e, false) }
                     Spacer(Modifier.width(10.dp))
-                    ActionButton("Umschalten", primary = false) { vm.addReminder(c, e, c.channel.name, switch = true); onDismiss() }
+                    ActionButton("Umschalten", primary = false) { remind(e, true) }
                 }
                 else -> {}
             }

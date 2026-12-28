@@ -32,6 +32,7 @@ import androidx.media3.ui.PlayerView
 import at.streamdock.app.R
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
+import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.isTvDevice
 
 /**
@@ -66,6 +67,8 @@ class PlayerActivity : ComponentActivity() {
     private var toMini = false
     /** Aus der App geöffnet und seither nicht verlassen: Dann liegt sie direkt unter dem Player. */
     private var overApp = false
+    /** Offene Frage zu einer fälligen Erinnerung. */
+    private var question: AlertDialog? = null
 
     private val listener = object : Player.Listener {
         override fun onVideoSizeChanged(videoSize: VideoSize) = updatePip()
@@ -161,6 +164,36 @@ class PlayerActivity : ComponentActivity() {
         Playback.onEpg = { item, lines ->
             if (item === Playback.current()) showInfo(item.title + "\n" + lines.joinToString("\n") + "\nLange OK / lange tippen: zu Favoriten", 6000)
         }
+        Playback.onReminder = ::remind
+    }
+
+    /**
+     * Fällige Erinnerung, während das Vollbild vorne ist. Die Rückfrage der App läge dahinter, und Benachrichtigungen
+     * blendet ein Fernseher nicht ein – deshalb hier. Nach einer Minute verschwindet die Frage von selbst.
+     */
+    private fun remind(r: Reminder, watch: () -> Unit): Boolean {
+        if (inPip() || isFinishing || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return false
+        fun running() = current().let { it.live && it.streamId == r.streamId && (r.source == null || it.sourceId == r.source) }
+        if (running()) return true
+        // Umschalten und kurz sagen, warum (bzw. dass es den Sender nicht mehr gibt)
+        val go = {
+            watch()
+            handler.postDelayed({
+                showInfo(if (running()) "${current().title}\n${r.title}" else "${r.channel} ist derzeit nicht in der Senderliste", 8000)
+            }, 1500)
+            Unit
+        }
+        question?.dismiss()
+        if (r.switch) { go(); return true }
+        val d = AlertDialog.Builder(this)
+            .setTitle("Gleich: ${r.title}")
+            .setMessage(r.label)
+            .setPositiveButton("Jetzt ansehen") { _, _ -> go() }
+            .setNegativeButton("Hier bleiben", null)
+            .show()
+        question = d
+        handler.postDelayed({ d.dismiss() }, 60_000)
+        return true
     }
 
     /** Neuer Sender aus der App (z. B. Umschalt-Erinnerung), während der Player schon läuft. */
@@ -328,6 +361,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        question?.dismiss()
         if (::player.isInitialized) {
             player.removeListener(listener)
             playerView.player = null
@@ -337,6 +371,7 @@ class PlayerActivity : ComponentActivity() {
                 Playback.onMessage = null
                 Playback.onChannelChanged = null
                 Playback.onEpg = null
+                Playback.onReminder = null
                 // Fenster wirklich zu (Zurück, kleines Fenster weggewischt) bzw. ohne Hintergrund-Wiedergabe: Schluss.
                 // Hat Android nur das Fenster im Hintergrund abgebaut, läuft der Ton über den Dienst weiter.
                 // Mit Zurück ins kleine Bild: läuft in der App weiter (die beendet es selbst, wenn man sie verlässt).

@@ -24,6 +24,7 @@ import at.streamdock.app.StreamDockApp
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.isTvDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -140,6 +141,8 @@ object Playback {
     var onChannelChanged: (() -> Unit)? = null
     /** Jetzt/Danach des laufenden Senders. */
     var onEpg: ((PlayItem, List<String>) -> Unit)? = null
+    /** Fällige Erinnerung samt Aktion zum Umschalten; true = das Vollbild ist vorne und kümmert sich darum. */
+    var onReminder: ((Reminder, () -> Unit) -> Boolean)? = null
 
     val items: List<PlayItem> get() = PlaybackQueue.items
     val index: Int get() = PlaybackQueue.index.coerceIn(0, (items.size - 1).coerceAtLeast(0))

@@ -1751,8 +1751,13 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     /** Fällige Umschalt-Erinnerung ausführen: Sender starten und kurz Bescheid geben. */
     fun switchFor(r: Reminder) {
-        requestPlay(r.source, r.streamId)
         _state.update { it.copy(notice = "Umgeschaltet auf ${r.channel}: ${r.title}") }
+        watch(r)
+    }
+
+    /** Sender einer Erinnerung starten – auch, wenn die Oberfläche gerade verdeckt ist und nicht selbst nachsieht. */
+    fun watch(r: Reminder) {
+        requestPlay(r.source, r.streamId)
         if (_state.value.catalog != null) consumePendingPlay()
     }
 
