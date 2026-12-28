@@ -78,6 +78,9 @@ class PlayerActivity : ComponentActivity() {
     private var isTv = false
     /** Steuerung per OK geöffnet: ▲/▼ bewegen dann den Fokus darin statt umzuschalten. */
     private var controllerByUser = false
+    private var controllerOpen = false
+    /** Taste, deren Drücken hier schon erledigt ist – ihr Loslassen blendete sonst noch die Steuerung ein. */
+    private var taken = 0
     /** Mit Zurück verlassen, Live-TV läuft im kleinen Bild in der App weiter. */
     private var toMini = false
     /** Aus der App geöffnet und seither nicht verlassen: Dann liegt sie direkt unter dem Player. */
@@ -115,7 +118,7 @@ class PlayerActivity : ComponentActivity() {
         playerView = PlayerView(this).apply {
             useController = true
             controllerAutoShow = Playback.current()?.live != true     // Live: nicht von selbst einblenden
-            controllerShowTimeoutMs = 4000
+            controllerShowTimeoutMs = if (isTv) 7000 else 4000        // mit Pfeiltasten dauert der Weg zu einem Knopf länger
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
             keepScreenOn = true
         }
@@ -168,6 +171,11 @@ class PlayerActivity : ComponentActivity() {
             listButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.canZap()) View.VISIBLE else View.GONE
             lastButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.hasLast()) View.VISIBLE else View.GONE
             if (v != View.VISIBLE) controllerByUser = false else showSleep()
+            // Geht sie auf, während sie gerade erst verschwindet, stünde der Fokus sonst auf irgendeinem Knopf unten: OK hieße dann
+            // „Einschlaf-Timer“ statt Pause
+            val open = playerView.isControllerFullyVisible
+            if (open && !controllerOpen) playerView.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus()
+            controllerOpen = open
         })
         addSleepButton()
         player.addListener(listener)
@@ -442,7 +450,7 @@ class PlayerActivity : ComponentActivity() {
         playerView.setShowPreviousButton(!live || Playback.canZap())
         playerView.setShowNextButton(Playback.items.size > 1)
         playerView.findViewById<View>(androidx.media3.ui.R.id.exo_time)?.visibility = if (live) View.INVISIBLE else View.VISIBLE
-        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.alpha = if (live) 0f else 1f
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.apply { alpha = if (live) 0f else 1f; isFocusable = !live }
     }
 
     private fun showInfo(text: String, ms: Long = 4000) =
@@ -514,12 +522,20 @@ class PlayerActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_UP && event.keyCode == taken) { taken = 0; return true }
+        if (!handleKey(event)) return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN) taken = event.keyCode
+        return true
+    }
+
+    /** true = erledigt, sonst geht die Taste an die Steuerung im Bild bzw. an Android. */
+    private fun handleKey(event: KeyEvent): Boolean {
         val figure = digitOf(event.keyCode)
         if (figure != null && ::player.isInitialized && Playback.canZap()) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) digit(figure)
             return true
         }
-        list?.let { return if (it.key(event) { closeList() }) true else super.dispatchKeyEvent(event) }
+        list?.let { return it.key(event) { closeList() } }
         if (number.typed.isNotEmpty() && event.action == KeyEvent.ACTION_DOWN) when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { goToNumber(); return true }                     // OK: gleich hin
             KeyEvent.KEYCODE_BACK -> { dropNumber(); showInfo(current().title); return true }
@@ -561,7 +577,7 @@ class PlayerActivity : ComponentActivity() {
                 return true
             }
         }
-        return super.dispatchKeyEvent(event)
+        return false
     }
 
     override fun onStart() {

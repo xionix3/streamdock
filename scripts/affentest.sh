@@ -18,6 +18,8 @@ spur() {
   adb exec-out cat "/data/anr/$f" > "$OUT-spur-$1.txt"
   awk '/^"main"/{p=1} p&&/^$/{exit} p' "$OUT-spur-$1.txt" | head -45 | tee -a "$LOG"
 }
+# Stand der Hauptthread der App dabei im Leerlauf, hing nicht sie, sondern der Fensterwechsel im Emulator
+ruhig() { awk '/^"main"/{p=1} p&&/^$/{exit} p' "$OUT-spur-$1.txt" 2>/dev/null | grep -m1 "#00" | grep -q "epoll_pwait"; }
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
 for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk 2>&1 | tail -3 | tr '\n' ' ')"; case "$inst" in *Success*) break ;; esac; sleep 20; done
 case "$inst" in *Success*) ;; *) bad "Installation: $inst"; exit 1 ;; esac
@@ -48,7 +50,10 @@ for n in 1 2 3 4 5 6; do
   e="$(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$")"
   bereich="$bereich$([ $port = 8081 ] && echo ", Unsinn")"
   if [ "$c" != 0 ]; then bad "$n ($bereich): Absturz nach ${e:-?} Eingaben"; grep -A14 "^// CRASH" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-absturz-$n.png"
-  elif [ "$a" != 0 ]; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-haengt-$n.png"; spur "$n"
+  elif [ "$a" != 0 ]; then
+    adb exec-out screencap -p > "$OUT-haengt-$n.png"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; spur "$n"
+    if grep "NOT RESPONDING" "$OUT-affe-$n.txt" | grep -q "$P" && ! ruhig "$n"; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"
+    else say "HINWEIS $n ($bereich): Der überlastete Emulator kam nicht nach (nach ${e:-?} Eingaben) – die App selbst wartete nur auf Arbeit"; fi
   else say "OK     $n ($bereich): ${e:-?} Eingaben ohne Absturz"; fi
   # Danach: Player zu, zurück zur Startseite – dann darf nur noch ein Fenster im Speicher sein
   adb shell input keyevent KEYCODE_BACK; sleep 1; start; sleep 3

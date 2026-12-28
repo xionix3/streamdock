@@ -443,14 +443,19 @@ say "3: $z3, ▼: $z4 · 10: $z10, ▼: $z1 · 4: $w4 · 1 OK: $w1 · 11: $w · 
   && ok "Zifferntasten schalten zur Nummer in der Liste" || bad "Zifferntasten"
 
 say "== 17d. Einschlaf-Timer"
-mond() {                                               # Knopf in der Leiste unten; angehalten bleibt sie stehen
-  local i f
-  if [ $TV = 1 ]; then
-    f="$(focus)"; case "$f" in Einschlaf-Timer*) ;; *) key KEYCODE_DPAD_CENTER KEYCODE_DPAD_CENTER ;; esac
-    for i in 1 2 3 4 5 6 7 8; do f="$(focus)"; case "$f" in Einschlaf-Timer*) key KEYCODE_DPAD_CENTER; return 0 ;; esac; [ $i -le 3 ] && key KEYCODE_DPAD_DOWN || key KEYCODE_DPAD_LEFT; done
-    say "  Fokus zuletzt: $f"; return 1
+mond() {                                               # Mond in der Leiste unten. Ohne Taste verschwindet sie nach 7 bzw. 4 s
+  local i
+  if [ $TV = 1 ]; then                                 # OK, OK (Fokus auf Pause), ▼
+    for i in 1 2 3; do
+      sleep 5; adb shell "input keyevent KEYCODE_DPAD_CENTER; sleep 1.5; input keyevent KEYCODE_DPAD_CENTER; sleep 1"
+      FOKUS="$(focus)"; adb shell input keyevent KEYCODE_DPAD_DOWN; case "$(focus)" in Einschlaf-Timer*) key KEYCODE_DPAD_CENTER; return 0 ;; esac
+      say "  Fokus nach OK, OK: $FOKUS, nach ▼: $(focus)"; sleep 5
+    done
+    return 1
   fi
-  for i in 1 2 3; do tippe "^Einschlaf-Timer" && return 0; adb shell input tap 500 500; sleep 1; done; return 1
+  [ -n "${MOND:-}" ] || { knopf "^Einschlaf-Timer" && MOND="$POS"; } || return 1
+  for i in 1 2 3; do adb shell "input tap 500 500; sleep 1; input tap $MOND"; sleep 2; tree has "^Einschlaf-Timer: (noch|Wiedergabe)" && return 0; sleep 6; done
+  return 1
 }
 waehle() {                                             # Eintrag einer Auswahl: am Fernseher mit ▼ hin, am Handy antippen
   local i
@@ -458,15 +463,15 @@ waehle() {                                             # Eintrag einer Auswahl: 
   for i in 1 2 3 4 5 6 7 8; do tree selected | grep -qE "$1" && { key KEYCODE_DPAD_CENTER; return 0; }; key KEYCODE_DPAD_DOWN; done
   say "  nicht gefunden: $1"; key KEYCODE_BACK; return 1
 }
-key KEYCODE_MEDIA_PAUSE
 if mond; then
+  if [ $TV = 1 ]; then [[ "$FOKUS" =~ ^(Pau|Play|Wieder) ]] && ok "OK, OK: Steuerung offen, Fokus auf Pause" || bad "OK, OK: Fokus auf „$FOKUS“ statt auf Pause"; fi
   sleep 1; shot 21-einschlaf-timer; waehle "^30 Minuten"
   sleep 1; shot 21-einschlaf-timer-an; mond; sleep 1; shot 21-einschlaf-timer-laeuft
   tree has "noch (29|30) Min" && ok "Einschlaf-Timer eingestellt" || bad "Einschlaf-Timer läuft nicht"
   waehle "^Ausschalten"
   mond; sleep 1; shot 21-einschlaf-timer-aus; tree has "noch [0-9]+ Min" && bad "Einschlaf-Timer lässt sich nicht ausschalten" || ok "und wieder ausgeschaltet"; key KEYCODE_BACK
 else bad "Knopf „Einschlaf-Timer“ nicht erreichbar"; shot 21-einschlaf-timer; fi
-key KEYCODE_MEDIA_PLAY; sleep 3; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
+sleep 8; key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
 hoch; start --es sd_screen LIVE --ei sd_sleep 50; t0=$(date +%s); sleep 3; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; shot 21-gleich-schluss
 v="$(top)"; s="$(sound)"; while [ $(($(date +%s) - t0)) -lt 60 ]; do sleep 1; done
 say "vorher: vorne $v, Ton $s · danach: vorne $(top), Ton $(sound), offene Verbindungen $(offen)"
