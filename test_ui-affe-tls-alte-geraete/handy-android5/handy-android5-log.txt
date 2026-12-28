@@ -1,0 +1,64 @@
+Rechner:  · 
+Rechner fragt 8.8.8.8: 
+
+nameserver 127.0.0.53
+options edns0 trust-ad
+search fpm4exgk5jiuxkg2vqbgfuetdf.xx.internal.cloudapp.net
+Installation: Success
+--- wie gestartet
+[net.change]: [net.dns2]
+[net.dns1]: [10.0.2.3]
+[net.dns2]: [10.0.2.4]
+[net.eth0.dns1]: [10.0.2.3]
+[net.eth0.dns2]: [10.0.2.4]
+[ro.kernel.ndns]: [2]
+ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.309 ms 
+ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.306 ms 
+ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
+ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
+500 0 Unknown argument
+  NetworkAgentInfo{ ni{[type: MOBILE[LTE], state: CONNECTED/CONNECTED, reason: connected, extra: epc.tmobile.com, roaming: false, failover: false, isAvailable: true, isConnectedToProvisioningNetwork: false]}  network{100}  lp{{InterfaceName: eth0 LinkAddresses: [10.0.2.15/24,]  Routes: [0.0.0.0/0 ->
+  0 NetworkAgentInfo [MOBILE (LTE) - 100] CONNECTED/CONNECTED
+ndc 100: 200 0 Resolver command succeeded
+ndc 101: 200 0 Resolver command succeeded
+ndc 102: 200 0 Resolver command succeeded
+ndc 103: 200 0 Resolver command succeeded
+--- nach setnetdns 8.8.8.8
+[net.change]: [net.dns2]
+[net.dns1]: [10.0.2.3]
+[net.dns2]: [10.0.2.4]
+[net.eth0.dns1]: [10.0.2.3]
+[net.eth0.dns2]: [10.0.2.4]
+[ro.kernel.ndns]: [2]
+ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.340 ms 
+ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.341 ms 
+ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
+ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
+ndc 100: 200 0 Resolver command succeeded
+ndc 101: 200 0 Resolver command succeeded
+ndc 102: 200 0 Resolver command succeeded
+ndc 103: 200 0 Resolver command succeeded
+--- nach setnetdns 10.0.2.3
+[net.change]: [net.dns2]
+[net.dns1]: [10.0.2.3]
+[net.dns2]: [10.0.2.4]
+[net.eth0.dns1]: [10.0.2.3]
+[net.eth0.dns2]: [10.0.2.4]
+[ro.kernel.ndns]: [2]
+ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.337 ms 
+ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.354 ms 
+ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
+ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
+hosts: remount succeeded 127.0.0.1		    localhost 
+--- mit hosts
+[net.change]: [net.dns2]
+[net.dns1]: [10.0.2.3]
+[net.dns2]: [10.0.2.4]
+[net.eth0.dns1]: [10.0.2.3]
+[net.eth0.dns2]: [10.0.2.4]
+[ro.kernel.ndns]: [2]
+ping 10.0.2.2: PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data. 64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.344 ms 
+ping 10.0.2.3: PING 10.0.2.3 (10.0.2.3) 56(84) bytes of data. 64 bytes from 10.0.2.3: icmp_seq=1 ttl=255 time=0.340 ms 
+ping 8.8.8.8: PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  
+ping valid-isrgrootx1.letsencrypt.org: ping: unknown host valid-isrgrootx1.letsencrypt.org 
+== Ergebnis: OK
