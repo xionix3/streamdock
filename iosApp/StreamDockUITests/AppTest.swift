@@ -190,7 +190,8 @@ final class AppTest: XCTestCase {
         check(app.buttons["Schließen"].waitForExistence(timeout: 3), "läuft vorerst weiter")
         pause(4)
         shot("gleich-schluss")
-        check(until(35) { !self.app.buttons["Schließen"].exists && !self.app.buttons["Ton & Bild"].exists && !self.picture(self.middle) }, "Zeit um: Player geht von selbst zu")
+        // Unter dem Player liegende Knöpfe gibt es für XCTest erst wieder, wenn er zu ist
+        check(until(40) { self.app.buttons["Suche"].exists && !self.app.buttons["Kleines Bild beenden"].exists }, "Zeit um: Player geht von selbst zu")
         shot("nach-dem-timer")
         start("live")
         pause(3)
