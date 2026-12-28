@@ -51,7 +51,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 28 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 399–517 (Leiste ab 804)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 426–544 (Leiste ab 804)
@@ -78,7 +78,7 @@ OK     kleines Bild per Fernbedienung groß gemacht
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 22 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
@@ -95,7 +95,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 520 804 1856 1040 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
+  Leiste 520 804 1856 1040 · Bild: hell 100 % · 44 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -111,7 +111,7 @@ OK     HOME: still und Verbindung frei
 App wieder geöffnet: vorne .MainActivity · Ton 0 · Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 5.1 %
+  Bild: verändert 1.3 %
 OK     nach HOME läuft der Sender wieder
 nach SLEEP: vorne ? · Ton 0 · offene Verbindungen 0
 OK     SLEEP: still und Verbindung frei
@@ -120,11 +120,11 @@ zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
 OK     nach SLEEP läuft der Sender wieder
 == 12. Bild steht, Ton läuft weiter
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-  Bild: verändert 0.0 %
-  Bild steht wie gewollt · Ton 1
+  Bild: verändert 3.8 %
+FEHLER Teststream: Bild steht gar nicht
 Verbindungen vorher/nachher: 8/10 · Ton 1
-  Bild: verändert 0.2 %
-FEHLER stehendes Bild
+  Bild: verändert 7.0 %
+OK     stehendes Bild: einmal neu verbunden, läuft wieder
 dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 10/13 · Ton 1
 OK     dauerhaft stehendes Bild: nach zwei Versuchen Ruhe, Ton läuft
 == 13. Ton in einem Format, das dieses Gerät nicht kann
@@ -140,13 +140,61 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:01 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 200 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 59 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:31 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 201 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 63 s vor Beginn
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
 Umschalten: Sender 100001 · 56 s vor Beginn
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist auch da
+== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:31 Dann 100001
+vorher: vorne .MainActivity · Ton 1
+Bericht: 3906 Zeichen
+Absturz im System-Code (nativ)
+Zeit: 2026-12-28 08:30:43
+App: 1.1.1 (1, direct)
+Gerät: Google AOSP TV on x86, Android 13 (API 33)
+Speicher der App beim Beenden: PSS 143 MB, RSS 233 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+
+Signal: SIGABRT (SI_USER)
+App lief seit 6 min 19 s
+
+Abgestürzt in: .streamdock.app (7918)
+  #00 __kernel_vsyscall ([vdso])
+  #01 __epoll_pwait (libc.so)
+  #02 epoll_wait (libc.so)
+  #03 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #04 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long long, int) (libandroid_runtime.so)
+  #05 art_jni_trampoline (boot-framework.oat)
+  #06 android.os.MessageQueue.next (memfd:jit-cache (deleted))
+  #07 android.os.Looper.loopOnce (memfd:jit-cache (deleted))
+  #08 nterp_helper (libart.so)
+  #09 android.os.Looper.loop (framework.jar)
+  #10 nterp_helper (libart.so)
+  #11 android.app.ActivityThread.main (framework.jar)
+  #12 art_quick_invoke_static_stub (libart.so)
+  #13 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #14 _jobject* art::InvokeMethod<(art::PointerSize)4>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int) (libart.so)
+  #15 art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (libart.so)
+  #16 art_jni_trampoline (boot.oat)
+  #17 nterp_helper (libart.so)
+  #18 com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run (framework.jar)
+  #19 com.android.internal.os.ZygoteInit.main (boot-framework.oat)
+  #20 art_quick_invoke_static_stub (libart.so)
+  #21 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #22 art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, char*) (libart.so)
+  #23 art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*) (libart.so)
+  #24 art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, char*) (libart.so)
+  #25 _JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...) (libandroid_runtime.so)
+  #26 android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool) (libandroid_runtime.so)
+  #27 main (app_process32)
+OK     Bericht ist da
+OK     Bericht sagt, was lief
+OK     Bericht nennt Signal, Stelle und offene Dateien
+OK     nur lesbare Zeichen
 == Ergebnis: FEHLER

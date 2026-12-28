@@ -1,0 +1,1 @@
+12-28 08:28:29.016   690   690 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="AT: Water Waldrich Steinburgkaung Sport Light HD" artist="Live-TV · StreamDock" album="" duration=0 trackPosition=1/1 }

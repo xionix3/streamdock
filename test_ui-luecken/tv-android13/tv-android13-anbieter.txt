@@ -22,8 +22,8 @@ GET get_short_epg 19
 GET get_short_epg 19
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
-STREAM 100002.ts stream.ts
 STREAM-ZU 100001.ts
+STREAM 100002.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100002.ts
 STREAM 100000.ts stream.ts
@@ -80,8 +80,6 @@ STREAM 100000.ts steht.ts
 CONTROL all= · offen: 1
 CONTROL all=/home/runner/work/_temp/dolby.ts · offen: 1
 STREAM-ZU 100000.ts
-STREAM 100000.ts dolby.ts
-STREAM-ZU 100000.ts
 STREAM 100003.ts dolby.ts
 GET get_short_epg 19
 CONTROL all= · offen: 1
@@ -97,7 +95,7 @@ STREAM 100000.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100000.ts
 STREAM 100002.ts stream.ts
-GET get_short_epg 19
 STREAM-ZU 100002.ts
+GET get_short_epg 19
 STREAM 100001.ts stream.ts
 STREAM-ZU 100001.ts

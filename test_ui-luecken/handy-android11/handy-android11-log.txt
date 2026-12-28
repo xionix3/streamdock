@@ -68,7 +68,7 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 22 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 27 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
@@ -77,7 +77,7 @@ OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 35 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -98,7 +98,7 @@ OK     kleines Bild beendet, App bleibt offen
 vorne: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · Ton: 1
 vorne: .PlayerActivity · Ton: 1
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
 OK     Zurück landet in der App mit kleinem Bild
 == 10. Handy: App aus den letzten Apps wischen
 Startbildschirm, Ton: 1
@@ -109,10 +109,10 @@ OK     App weggewischt: Ton aus
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-  Bild: verändert 0.0 %
-  Bild steht wie gewollt · Ton 1
+  Bild: verändert 100.0 %
+FEHLER Teststream: Bild steht gar nicht
 Verbindungen vorher/nachher: 6/8 · Ton 1
-  Bild: verändert 6.4 %
+  Bild: verändert 3.5 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
@@ -126,13 +126,34 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: 
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  07:58 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 205 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 49 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:28 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 204 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 48 s vor Beginn
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-Umschalten: Sender 100001 · 62 s vor Beginn
+Umschalten: Sender 100001 · 60 s vor Beginn
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist auch da
-== Ergebnis: bestanden
+== 15. Handy quer
+Einstellungen in der Seitenleiste: 21 946 158 1072
+OK     quer: Einstellungen erreichbar
+== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
+  Fokus: 
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:28 Dann 100001
+vorher: vorne .MainActivity · Ton 1
+Bericht: 330 Zeichen
+Absturz im System-Code (nativ)
+Zeit: 2026-12-28 08:29:18
+App: 1.1.1 (1, direct)
+Gerät: Google sdk_gphone_x86_64, Android 11 (API 30)
+Speicher der App beim Beenden: PSS 125 MB, RSS 226 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+OK     Bericht ist da
+OK     Bericht sagt, was lief
+OK     nur lesbare Zeichen
+== Ergebnis: FEHLER
