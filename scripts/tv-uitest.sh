@@ -133,6 +133,12 @@ start --es sd_xtream "'http://10.0.2.2:8080|test|test'"
 sleep "${LOAD_SECS:-90}"; shot 1-geladen
 crashed && bad "Absturz beim Laden"
 
+# Der Startbildschirm des Emulators bricht unter Last manchmal ein: Seine Meldung läge sonst über allem
+for i in 1 2 3; do
+  b=""; read -r l t r b <<< "$(tree bounds '^(Wait|Warten)$')"; [ -n "${b:-}" ] || break
+  say "  Meldung des Emulators weggetippt"; adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 4
+done
+
 say "== 2. Filme (fremde Ziffern in den Namen)"
 start --es sd_screen MOVIES; sleep 8; shot 2-filme
 if ui | grep -q "Comparison method"; then bad "Filme: Sortierfehler angezeigt"; else ok "Filme ohne Sortierfehler"; fi
@@ -476,6 +482,8 @@ if mond; then
   tree has "noch (29|30) Min" && ok "Einschlaf-Timer eingestellt" || bad "Einschlaf-Timer läuft nicht"
   waehle "^Ausschalten"
   mond; sleep 1; shot 21-einschlaf-timer-aus; tree has "noch [0-9]+ Min" && bad "Einschlaf-Timer lässt sich nicht ausschalten" || ok "und wieder ausgeschaltet"; key KEYCODE_BACK
+elif [ "$SDK" -ge 31 ]; then                          # solange die Steuerung zu sehen ist, liest uiautomator neuere Fassungen oft nicht aus
+  say "HINWEIS Knopf „Einschlaf-Timer“ hier nicht ablesbar (siehe Foto)"; shot 21-einschlaf-timer
 else bad "Knopf „Einschlaf-Timer“ nicht erreichbar"; shot 21-einschlaf-timer; fi
 key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3
 hoch; start --es sd_screen LIVE --ez sd_hold false --ei sd_sleep 50; t0=$(date +%s); sleep 3; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; shot 21-gleich-schluss
