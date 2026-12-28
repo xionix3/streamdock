@@ -12,6 +12,7 @@ import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Repository
 import at.streamdock.app.data.Settings
+import at.streamdock.app.net.HttpClient
 import at.streamdock.app.player.PlayerActivity
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.reminders.Reminders
@@ -32,10 +33,10 @@ class AndroidKv(private val p: SharedPreferences) : KeyValueStore {
     override fun clear() = p.edit().clear().apply()
 }
 
-fun androidRepository(ctx: Context): Repository {
+fun androidRepository(ctx: Context, http: HttpClient): Repository {
     val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val device = listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" ").trim().take(60)
-    return Repository(ctx.filesDir.path, Settings(AndroidKv(prefs), device))
+    return Repository(ctx.filesDir.path, Settings(AndroidKv(prefs), device), http)
 }
 
 class AndroidPlatform(private val app: Application) : Platform {

@@ -19,6 +19,10 @@ if [ $TV = 1 ]; then ART="--pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-n
 else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-majornav 17 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"; fi
 adb logcat -c
 sleep 60                                               # frisch gestartet ist der Emulator minutenlang selbst ausgelastet
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -le 24 ]; then       # Let’s Encrypt kennt die App dort nur durch OldAndroidTls:
+  start --es sd_xtream "'https://valid-isrgrootx1.letsencrypt.org|a|b'"; sleep 25  # auf dem Bild darf nicht „Sichere Verbindung … nicht möglich“ stehen
+  adb exec-out screencap -p > "$OUT-letsencrypt.png"; adb shell pm clear $P >/dev/null; sleep 3
+fi
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
 for n in 1 2 3 4 5 6; do
   # Der Affe löscht auch einmal den Anbieter oder setzt alles zurück: jedes Mal neu eintragen, in einem anderen Bereich beginnen

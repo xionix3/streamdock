@@ -131,7 +131,7 @@ fun isTvDevice(ctx: Context): Boolean {
     // frei (Fehler im System, 3–4 MB je Öffnen des Players)
     val ui = ctx.applicationContext.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
     return ui?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
-        ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+        ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) || ctx.packageManager.hasSystemFeature("amazon.hardware.fire_tv")
 }
 
 @Composable

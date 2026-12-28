@@ -19,10 +19,13 @@ import at.streamdock.app.ui.editableGroups
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import okhttp3.OkHttpClient
 
 class StreamDockApp : Application(), ImageLoaderFactory {
     lateinit var repo: Repository
         private set
+    /** Nur bis Android 7.0, siehe [OldAndroidTls]. */
+    private var pictures: OkHttpClient? = null
 
     /**
      * Die App-Logik gehört zum Prozess, nicht zum Hauptfenster: Wird der Speicher knapp, baut Android das Hauptfenster ab,
@@ -43,7 +46,7 @@ class StreamDockApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         CrashLog.install(this)
-        repo = androidRepository(this)
+        repo = androidRepository(this, OldAndroidTls.http(this) { pictures = it })
         Reminders.createChannel(this)
         registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: Activity) { visibleActivities++ }
@@ -64,6 +67,7 @@ class StreamDockApp : Application(), ImageLoaderFactory {
      */
     override fun newImageLoader(): ImageLoader {
         val b = ImageLoader.Builder(this)
+        pictures?.let { b.okHttpClient(it) }
         val ram = ActivityManager.MemoryInfo().also { (getSystemService(ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(it) }.totalMem
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) b.memoryCache { MemoryCache.Builder(this).maxSizePercent(0.10).build() }
         else if (ram in 1 until 3_000_000_000L) b.memoryCache { MemoryCache.Builder(this).maxSizeBytes(32 * 1024 * 1024).build() }

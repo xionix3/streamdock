@@ -22,14 +22,13 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 
-actual fun createHttpClient(): HttpClient = OkHttpHttpClient(
-    OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .followSslRedirects(true)
-        .build()
-)
+fun okHttpBuilder(): OkHttpClient.Builder = OkHttpClient.Builder()
+    .connectTimeout(20, TimeUnit.SECONDS)
+    .readTimeout(120, TimeUnit.SECONDS)
+    .followRedirects(true)
+    .followSslRedirects(true)
+
+actual fun createHttpClient(): HttpClient = OkHttpHttpClient(okHttpBuilder().build())
 
 /** HTTP über OkHttp (Android, Desktop). [okhttp] lässt sich auch für Bilder o. Ä. mitbenutzen. */
 class OkHttpHttpClient(val okhttp: OkHttpClient) : HttpClient {
