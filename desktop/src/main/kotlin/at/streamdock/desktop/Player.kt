@@ -135,7 +135,7 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     private var pausedAt = 0L
 
     init {
-        scope.launch { while (isActive) { delay(2_000); watch() } }
+        scope.launch { while (isActive) { delay(2_000); watch(); StayAwake.set(session != null && mpv != null && !paused) } }
     }
 
     val current: PlayItem? get() = session?.items?.getOrNull(index)
@@ -171,6 +171,7 @@ class PlayerController(private val dataDir: File, private val kv: KeyValueStore,
     }
 
     fun close() {
+        StayAwake.set(false)
         retryJob?.cancel()
         recovery = null
         session = null

@@ -104,6 +104,7 @@ internal object IosPlayer {
     }
 
     fun close() {
+        keepAwake(false)
         retryJob?.cancel(); zapJob?.cancel(); watchJob?.cancel(); hideJob?.cancel(); messageJob?.cancel(); epgJob?.cancel()
         engine?.stop()
         engine?.view()?.removeFromSuperview()
@@ -230,6 +231,15 @@ internal object IosPlayer {
         e.play()
     }
 
+    private var awake = false
+
+    /** Bildschirm wach halten, solange etwas läuft. AVPlayer macht das selbst, VLC nicht – da sperrte sich das iPhone mitten im Bild. */
+    private fun keepAwake(on: Boolean) {
+        if (on == awake) return
+        awake = on
+        UIApplication.sharedApplication.setIdleTimerDisabled(on)
+    }
+
     /** Jede Sekunde: Zustand für die Anzeige, bei Live hängende Streams erkennen. */
     private fun tick() {
         val item = current ?: return
@@ -239,6 +249,7 @@ internal object IosPlayer {
         duration = e.duration().coerceAtLeast(0.0)
         buffering = e.isBuffering() || pos < 0
         paused = e.isPaused()
+        keepAwake(!paused)
         if (IosShots.uiTest && now() - startedAt < 16_000) log("t=${(now() - startedAt) / 1000}s engine=$engineKind pos=$pos buffering=$buffering error=${e.errorText()}")
         if (retryJob?.isActive == true || zapJob?.isActive == true) { stall.reset(now()); return }
         val err = e.errorText()
