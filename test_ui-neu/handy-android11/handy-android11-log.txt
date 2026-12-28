@@ -68,7 +68,7 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 28 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 27 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
@@ -85,7 +85,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 40 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -95,10 +95,10 @@ OK     kleines Bild beendet, App bleibt offen
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-vorne: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · Ton: 1
+vorne: com.android.systemui/.pip.phone.PipMenuActivity · Ton: 1
 vorne: .PlayerActivity · Ton: 1
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1834 1048 2070 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
 OK     Zurück landet in der App mit kleinem Bild
 == 10. Handy: App aus den letzten Apps wischen
 Startbildschirm, Ton: 1
@@ -112,7 +112,7 @@ OK     App weggewischt: Ton aus
   Bild beim 2. Versuch: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
 Verbindungen vorher/nachher: 6/8 · Ton 1
-  Bild: verändert 3.5 %
+  Bild: verändert 7.2 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
@@ -126,15 +126,16 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: 
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:14 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 206 s bis zur ersten Sendung
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:51 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 202 s bis zur ersten Sendung
 Frage zu sehen: 1 · vorne .PlayerActivity · 48 s vor Beginn
+OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
 Umschalten: Sender 100001 · 61 s vor Beginn
 OK     schaltet im Vollbild von selbst um
-OK     Benachrichtigung ist auch da
+OK     Benachrichtigung ist nach der Antwort weg
 == 15. Handy quer
 Einstellungen in der Seitenleiste: 21 946 158 1072
 OK     quer: Einstellungen erreichbar
@@ -143,21 +144,17 @@ OK     quer: Einstellungen erreichbar
   Fokus: 
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:14 Dann 100001
-OK     Senderliste offen
-vorher Sender 100001, jetzt 100001 · vorne .PlayerActivity · Ton 1
-FEHLER Auswahl aus der Senderliste
-FEHLER Zurück bei offener Senderliste
-gewischt: 100003 → 100003 → 100003 · Ton 1
-FEHLER Wischen schaltet nicht um
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:51 Dann 100001
+  kein Knopf „Senderliste“
+FEHLER Senderliste geht nicht auf
+gewischt: 100001 → 100002 → 100001 · Ton 1
+OK     Wischen schaltet um
 == 18. Film: später dort weiter
-  nicht gefunden: ^[A-Z][A-Z] - 
-vorne .MainActivity · Ton 1
-vorne .MainActivity · Ton 1 · gemerkt: nichts s
-FEHLER Stelle im Film nicht gemerkt
-  nicht gefunden: ^Kategorie
-FEHLER „Weiterschauen“ fehlt
-Hinweis: 0 · geladen ab 99  % (gemerkt 0 %) · Ton 1
+vorne .PlayerActivity · Ton 1
+vorne .MainActivity · Ton 0 · gemerkt: 145 s
+OK     Film zu, Stelle gemerkt
+OK     „Weiterschauen“ ist da
+Hinweis: 0 · geladen ab 99 44 46  % (gemerkt 48 %) · Ton 1
 FEHLER Film beginnt von vorn
 == 19. Serie: Folgen nacheinander
 läuft: 9000341 · vorne .PlayerActivity · Ton 1
@@ -166,25 +163,20 @@ OK     nächste Folge startet von selbst
 OK     nach der letzten Folge zurück in der App
 == 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
   Fokus: 
-  Fokus: Favoriten
-  Fokus: Live-TV
-  Fokus: TV-Programm
-  Fokus: Filme
-  Fokus: Serien
-  Fokus: Suche
-  Fokus: Einstellungen
-  Fokus: Einstellungen
-  Fokus: Einstellungen
-vorher: vorne .MainActivity · Ton 0
-Bericht: 312 Zeichen
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+vorher: vorne .MainActivity · Ton 1
+Bericht: 330 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 09:19:41
+Zeit: 2026-12-28 09:55:54
 App: 1.1.1 (1, direct)
 Gerät: Google sdk_gphone_x86_64, Android 11 (API 30)
-Speicher der App beim Beenden: PSS 126 MB, RSS 220 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
+Speicher der App beim Beenden: PSS 129 MB, RSS 233 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
 Grund: 5 · Wichtigkeit 100 · crash
-Lief gerade: 1.1.1 · kein Player
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 OK     Bericht ist da
-FEHLER Bericht sagt nicht, was lief
+OK     Bericht sagt, was lief
 OK     nur lesbare Zeichen
 == Ergebnis: FEHLER
