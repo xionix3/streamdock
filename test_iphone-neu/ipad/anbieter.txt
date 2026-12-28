@@ -14,6 +14,14 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
+HLS 100010/seg306.ts
+HLS 100010/seg307.ts
+HLS 100010/seg308.ts
+HLS 100010/seg309.ts
+HLS 100010/seg310.ts
+HLS 100010/seg311.ts
+STREAM 500250.mkv stream.ts
+STREAM-ZU 500250.mkv
 GET None 153
 GET get_live_categories 22778
 GET get_live_streams 12664
@@ -30,3 +38,14 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
+HLS 100010/seg429.ts
+HLS 100010/seg430.ts
+HLS 100010/seg431.ts
+HLS 100010/seg432.ts
+HLS 100010/seg433.ts
+HLS 100010/seg434.ts
+HLS 100010/seg435.ts
+HLS 100010/seg436.ts
+HLS 100010/seg437.ts
+STREAM 500250.mkv stream.ts
+STREAM-ZU 500250.mkv

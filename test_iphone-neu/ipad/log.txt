@@ -1,5 +1,17 @@
 == Startseite
 == Anmelden, Favoriten
-FEHLER angemeldet, Favoriten mit Sendern da
+OK     angemeldet, Favoriten mit Sendern da
 == Live-TV: abspielen
-FEHLER Senderliste da
+OK     Senderliste da
+OK     Player offen
+OK     Bild ist zu sehen
+OK     Bild läuft
+== klein weiter
+FEHLER nicht gefunden: Kleines Bild
+FEHLER läuft nicht klein weiter
+== Film: spulen, später dort weiter
+OK     Filme da
+OK     Film: Bild ist zu sehen
+FEHLER ziehen am Balken springt weiter (-1 s)
+OK     Film läuft nach dem Spulen
+FEHLER „Weiterschauen“ ist da

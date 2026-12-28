@@ -14,3 +14,11 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
+HLS 100010/seg306.ts
+HLS 100010/seg307.ts
+HLS 100010/seg308.ts
+HLS 100010/seg309.ts
+HLS 100010/seg310.ts
+HLS 100010/seg311.ts
+STREAM 500250.mkv stream.ts
+STREAM-ZU 500250.mkv
