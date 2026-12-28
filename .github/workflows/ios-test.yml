@@ -31,7 +31,8 @@ jobs:
 
   ios:
     needs: testbild
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    # Kein Mac frei (Abbruch nach 15 Min.)? Dann über den Branch test/iphone-macos-15 bzw. -macos-14 ein anderes Image nehmen
+    runs-on: ${{ inputs.runner || (contains(github.ref_name, 'macos-15') && 'macos-15') || (contains(github.ref_name, 'macos-14') && 'macos-14') || 'macos-latest' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
