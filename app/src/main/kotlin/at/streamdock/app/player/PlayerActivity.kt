@@ -298,13 +298,14 @@ class PlayerActivity : ComponentActivity() {
 
     private fun chooseSleep() {
         val left = Playback.sleep.left()
-        val labels = SleepTimer.CHOICES.map { SleepTimer.label(it) } + if (left != null) listOf("Ausschalten") else emptyList()
+        // „Ausschalten“ zuerst: Am Handy quer passt die Liste nicht ganz ins Bild, ganz unten sähe man es nicht
+        val choices = (if (left != null) listOf(0) else emptyList()) + SleepTimer.CHOICES
         dialog = AlertDialog.Builder(this)
             .setTitle(if (left != null) "Einschlaf-Timer: noch $left Min." else "Einschlaf-Timer: Wiedergabe endet nach")
-            .setItems(labels.toTypedArray()) { _, i ->
-                val minutes = SleepTimer.CHOICES.getOrNull(i)
-                if (minutes != null) Playback.sleep.start(minutes) else Playback.sleep.off()
-                showInfo("${current().title}\nEinschlaf-Timer" + if (minutes != null) ": Schluss in ${SleepTimer.label(minutes)}" else " aus")
+            .setItems(choices.map { if (it > 0) SleepTimer.label(it) else "Ausschalten" }.toTypedArray()) { _, i ->
+                val minutes = choices[i]
+                if (minutes > 0) Playback.sleep.start(minutes) else Playback.sleep.off()
+                showInfo("${current().title}\nEinschlaf-Timer" + if (minutes > 0) ": Schluss in ${SleepTimer.label(minutes)}" else " aus")
                 showSleep()
             }
             .setNegativeButton("Abbrechen", null)
