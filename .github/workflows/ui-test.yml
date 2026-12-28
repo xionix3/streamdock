@@ -91,7 +91,7 @@ jobs:
           profile: ${{ matrix.profile }}
           ram-size: 2048M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
           script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || startsWith(github.ref_name, 'test/ui-affe') && 'affentest.sh' || startsWith(github.ref_name, 'test/ui-leck') && 'lecktest.sh' || startsWith(github.ref_name, 'test/ui-fertig') && 'fertigtest.sh' || startsWith(github.ref_name, 'test/ui-neustart') && 'neustarttest.sh' || startsWith(github.ref_name, 'test/ui-update') && 'updatetest.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
       - name: Anbieter-Protokoll
         if: always()
