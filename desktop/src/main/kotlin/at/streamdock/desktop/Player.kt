@@ -160,6 +160,7 @@ class PlayerController(
             var n = 0
             while (isActive) {
                 delay(2_000)
+                X11Errors.restore()
                 watch()
                 StayAwake.set(session != null && mpv != null && !paused)
                 if (++n % 5 == 0 && !paused) notePosition()
@@ -242,10 +243,7 @@ class PlayerController(
         positions.note(item, pos, mpv?.get("duration")?.toDoubleOrNull()?.toLong() ?: 0, last = index == session?.items?.lastIndex, now = now)
     }
 
-    /**
-     * Natives Videofenster ist da -> mpv starten. Beim Wechsel ins Vollbild-Fenster entsteht ein neues
-     * Videofenster; laufende Filme machen an derselben Stelle weiter.
-     */
+    /** Natives Videofenster ist da -> mpv starten. Entsteht ein neues, machen laufende Filme an derselben Stelle weiter. */
     fun attach(wid: Long, canvas: Any) {
         try {
             mpv?.let { old ->
@@ -860,23 +858,6 @@ private fun FavoritePanel(p: PlayerController, vm: AppViewModel) {
         Spacer(Modifier.height(8.dp))
         PrimaryButton("Neue Gruppe anlegen", enabled = name.isNotBlank()) { done(name.trim()) }
         Spacer(Modifier.height(12.dp))
-    }
-}
-
-/** Platzhalter im Hauptfenster, während das Video im Vollbild-Fenster läuft. */
-@Composable
-fun FullscreenPlaceholder(p: PlayerController) {
-    Box(
-        Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(p.current?.title.orEmpty(), color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(8.dp))
-            Hint("Läuft im Vollbild – Doppelklick, Esc oder F zum Zurückkehren.")
-            Spacer(Modifier.height(16.dp))
-            PrimaryButton("Vollbild beenden") { p.fullscreen = false }
-        }
     }
 }
 

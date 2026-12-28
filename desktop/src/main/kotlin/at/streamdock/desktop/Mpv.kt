@@ -219,7 +219,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
         }
         synchronized(this) {
             alive = false
-            lib.mpv_terminate_destroy(h)
+            X11Errors.guard { lib.mpv_terminate_destroy(h) }
         }
     }
 
@@ -278,6 +278,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
          */
         fun create(wid: Long, dataDir: File, userAgent: String?, listener: MpvListener, volume: Int = 100, hwdec: Boolean = true): MpvPlayer {
             val lib = MpvLib.lib ?: throw IllegalStateException(MpvLib.error ?: "libmpv nicht verfügbar")
+            X11Errors.remember()
             val h = lib.mpv_create() ?: throw IllegalStateException("mpv konnte nicht gestartet werden")
             val conf = File(dataDir, "input.conf").apply { writeText(INPUT_CONF + "\n") }
             fun opt(k: String, v: String) = lib.mpv_set_option_string(h, k, v)

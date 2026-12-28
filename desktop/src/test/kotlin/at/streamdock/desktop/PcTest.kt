@@ -247,29 +247,49 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         plays("nach dem Abbruch")
     }
 
-    private fun fullscreen() {
-        say("== Vollbild")
+    /** Vollbild ein und aus; [inside] = was im Vollbild noch geprüft wird. */
+    private fun fullscreenRound(name: String, inside: () -> Unit) {
+        val old = read { window.bounds }
         control("reset=1")
         if (mac) ui { player.toggleFullscreen() } else { key(KeyEvent.VK_F); if (!until(3) { read { player.fullscreen } }) { bad("Taste F: kein Vollbild"); ui { player.toggleFullscreen() } } }
         pause(3_000)
         plays("Vollbild")
+        if (!mac) read { content }.let { check(it == screen, "über den ganzen Bildschirm (${it.width}×${it.height} bei ${it.x},${it.y})") }
         robot.mouseMove(screen.x + screen.width - 3, screen.y + screen.height / 2)
         pause(4_000)
-        shot("14-vollbild")
-        say("  neue Verbindungen durch das Vollbild: ${streams().second}")
-        if (mac) check(streams().second == 0, "Vollbild ohne neue Verbindung")
-        remind(6, "Zweite Sendung")
-        check(until(25) { read { player.question != null } }, "Erinnerung im Vollbild")
-        pause(800)
-        check(button(shot("15-vollbild-erinnerung"), screen.y), "Frage ist zu sehen")
-        plays("Vollbild mit Frage")
-        ui { player.question = null }
-        forgetReminders()
+        shot(name)
+        inside()
         key(KeyEvent.VK_ESCAPE)
         check(until(5) { read { !player.fullscreen } }, "Esc beendet das Vollbild")
         if (read { player.fullscreen }) ui { player.fullscreen = false }
         pause(2_500)
         plays("nach dem Vollbild")
+        val now = read { window.bounds }
+        check(abs(now.width - old.width) < 4 && abs(now.height - old.height) < 4 && (mac || read { window.insets.top > 0 }),
+            "Fenster wieder wie vorher (${now.width}×${now.height} bei ${now.x},${now.y}, vorher ${old.width}×${old.height} bei ${old.x},${old.y})")
+        check(streams().second == 0, "ohne neue Verbindung (${streams().second})")
+    }
+
+    private fun fullscreen() {
+        say("== Vollbild")
+        fullscreenRound("14-vollbild") {
+            remind(6, "Zweite Sendung")
+            check(until(25) { read { player.question != null } }, "Erinnerung im Vollbild")
+            pause(800)
+            check(button(shot("15-vollbild-erinnerung"), screen.y), "Frage ist zu sehen")
+            plays("Vollbild mit Frage")
+            ui { player.question = null }
+            forgetReminders()
+        }
+        if (mac) return
+        val frame = window as java.awt.Frame
+        val big = read { frame.extendedState and java.awt.Frame.MAXIMIZED_BOTH != 0 }
+        say("== Vollbild aus einem ${if (big) "nicht maximierten" else "maximierten"} Fenster")
+        ui { frame.extendedState = if (big) java.awt.Frame.NORMAL else java.awt.Frame.MAXIMIZED_BOTH }
+        pause(1_500)
+        fullscreenRound("15b-vollbild") {}
+        ui { frame.extendedState = if (big) java.awt.Frame.MAXIMIZED_BOTH else java.awt.Frame.NORMAL }
+        pause(1_500)
     }
 
     private fun small(before: BufferedImage) {

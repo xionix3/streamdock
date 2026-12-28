@@ -3,6 +3,7 @@ package at.streamdock.app.data
 import at.streamdock.app.sys.LocalTime
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.fileSystem
+import at.streamdock.app.sys.localMillis
 import at.streamdock.app.sys.localTime
 import at.streamdock.app.sys.pad2
 import at.streamdock.app.sys.utf8Chars
@@ -130,5 +131,19 @@ class Guide(val generatedAt: Long, val byUid: Map<String, List<XtreamClient.EpgE
         }
 
         private fun dayIndex(c: LocalTime): Int = c.year * 400 + c.dayOfYear
+
+        /** Beginn des Programmrasters: die letzte halbe Stunde vor der laufenden. */
+        fun gridStart(now: Long = currentTimeMillis()): Long = now / 1000 / 1800 * 1800 - 1800
+
+        /** Hauptabend, 20:15 Uhr heute bzw. [plusDays] Tage danach (Unix-Sekunden). */
+        fun evening(plusDays: Int = 0, now: Long = currentTimeMillis()): Long =
+            localTime(now + plusDays * 86_400_000L).let { localMillis(it.year, it.month, it.day, 20, 15) / 1000 }
+
+        /** Welche Sendungen aus [list] (nach Beginn sortiert) zwischen [from] und [to] laufen – dazu je eine davor und danach. */
+        fun window(list: List<XtreamClient.EpgEntry>, from: Long, to: Long): IntRange {
+            val first = list.indexOfFirst { (if (it.end > 0) it.end else it.start + 1800) > from }
+            val last = list.indexOfLast { it.start < to }
+            return maxOf((if (first < 0) list.size else first) - 1, 0)..minOf(last + 1, list.lastIndex)
+        }
     }
 }

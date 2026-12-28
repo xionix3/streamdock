@@ -119,7 +119,7 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
                 vm.switchFor(r)
                 if (!player.fullscreen) onAttention()
             } else if (r != null && inPlayer && player.question == null) {
-                // Im Player neben dem Bild fragen: Ein Dialog läge hinter dem Video, im Vollbild sogar in einem anderen Fenster
+                // Im Player neben dem Bild fragen: Ein Dialog läge hinter dem Video
                 shown += r.id
                 val item = player.current
                 if (item?.live != true || item.streamId != r.streamId || (r.source != null && item.sourceId != r.source))
@@ -189,8 +189,7 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
         }
 
         }
-        // Windows/Linux: Vollbild ist ein eigenes Fenster. macOS: dieses Fenster selbst wird zum Vollbild.
-        if (playing) { if (player.fullscreen && player.embedded) FullscreenPlaceholder(player) else PlayerScreen(player, vm) }
+        if (playing) PlayerScreen(player, vm)
 
         // Dialoge lägen hinter dem Video – sie warten, bis der große Player zu ist
         if (!big) {

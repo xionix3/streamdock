@@ -2,6 +2,7 @@
 
 package at.streamdock.app.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -33,7 +34,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -61,6 +65,7 @@ import at.streamdock.core.IndexedChannel
 import at.streamdock.core.MediaKind
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import androidx.compose.material3.Text as M3Text
 
 private const val HOURS = 36
@@ -162,31 +167,54 @@ private fun GuideGrid(
 ) {
     val ui = LocalUi.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis() / 1000) }
-    LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() / 1000 } }
-    val start = remember { (System.currentTimeMillis() / 1000 / 1800) * 1800 - 1800 }
+    var start by remember { mutableLongStateOf(Guide.gridStart()) }
     val end = start + HOURS * 3600L
     val h = rememberScrollState()
     val scope = rememberCoroutineScope()
     val pxPerSec = with(LocalDensity.current) { dpPerMin.dp.toPx() } / 60f
     fun xOf(t: Long): Dp = ((t - start) / 60f * dpPerMin).dp
+    /** So weit gescrollt steht [t] knapp nach dem linken Rand. */
+    fun scrollFor(t: Long): Int = ((t - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)
     val total = xOf(end)
-    LaunchedEffect(Unit) { h.scrollTo(((now - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)) }
+    LaunchedEffect(pxPerSec) {
+        h.scrollTo(scrollFor(now))
+        while (true) {
+            delay(30_000)
+            now = System.currentTimeMillis() / 1000
+            // Stundenlang offen geblieben (Fernseher im Standby): wieder bei jetzt beginnen
+            if (now - start > 4 * 3600) { start = Guide.gridStart(); h.scrollTo(scrollFor(now)) }
+        }
+    }
+    // Nur Sendungen rund um den Ausschnitt aufbauen – 36 Stunden wären über 50 Felder je Zeile, zäh auf schwachen TV-Sticks
+    val page by remember { derivedStateOf { if (h.viewportSize > 0) h.value / h.viewportSize else 0 } }
+    val pageSec = (if (h.viewportSize > 0) h.viewportSize else 2_000) / pxPerSec
+    val from = start + ((page - 0.5f) * pageSec).toLong()
+    val to = start + ((page + 2.5f) * pageSec).toLong()
 
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(nameWidth)) {
-                FocusChip("Jetzt", false) { scope.launch { h.animateScrollTo(((now - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)) } }
+            Row(Modifier.width(nameWidth)) {
+                val today = Guide.evening()
+                val evening = if (today > now) today else Guide.evening(1)
+                // Am Handy ist nur für einen Knopf Platz: bei jetzt zum Hauptabend, sonst zurück
+                val atNow by remember(pxPerSec) { derivedStateOf { abs(h.value - scrollFor(now)) < h.viewportSize / 3 } }
+                if (!ui.phone || !atNow) FocusChip("Jetzt", false) { scope.launch { h.animateScrollTo(scrollFor(now)) } }
+                if (!ui.phone || atNow) FocusChip(if (evening == today) "20:15" else "Morgen", false) { scope.launch { h.animateScrollTo(scrollFor(evening)) } }
             }
-            Box(Modifier.weight(1f).horizontalScroll(h)) {
-                Box(Modifier.width(total).height(26.dp)) {
-                    var t = start
-                    while (t < end) {
-                        val label = if (hm(t) == "00:00" || t == start) "${Guide.dayLabel(t)} ${hm(t)}" else hm(t)
-                        Text(label, color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.offset(x = xOf(t) + 4.dp).padding(top = 5.dp))
-                        t += 1800
+            Box(Modifier.weight(1f)) {
+                Box(Modifier.fillMaxWidth().horizontalScroll(h)) {
+                    Box(Modifier.width(total).height(26.dp)) {
+                        for (t in start until end step 1800) if (t in from..to) key(t) {
+                            Text(if (hm(t) == "00:00") Guide.dayLabel(t) else hm(t), color = Palette.Muted, fontSize = 12.sp, maxLines = 1,
+                                modifier = Modifier.offset(x = xOf(t) + 4.dp).padding(top = 5.dp))
+                        }
+                        Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent))
                     }
-                    Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent))
                 }
+                // Andere Tage: links steht, welcher
+                val day by remember(pxPerSec) { derivedStateOf { Guide.dayLabel(start + (h.value / pxPerSec).toLong()) } }
+                if (day != "Heute") Text(day, color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    modifier = Modifier.background(Palette.Background).padding(top = 5.dp, end = 8.dp))
             }
         }
         val guideState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -215,13 +243,14 @@ private fun GuideGrid(
                     }
                     Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(h)) {
                         Box(Modifier.width(total).fillMaxHeight()) {
-                            for (e in entries) {
+                            for (i in Guide.window(entries, from, to)) {
+                                val e = entries[i]
                                 val s0 = maxOf(e.start, start)
                                 val e0 = minOf(if (e.end > 0) e.end else e.start + 1800, end)
                                 if (e0 <= s0) continue
                                 val running = e.start <= now && now < e.end
                                 val past = e.end in 1..now
-                                Pressable(
+                                key(e.start) { Pressable(
                                     onClick = { onPick(c, e) },
                                     modifier = Modifier.offset(x = xOf(s0)).width(xOf(e0) - xOf(s0)).fillMaxHeight().padding(horizontal = 1.dp),
                                     shape = RoundedCornerShape(6.dp), focusScale = 1f,
@@ -232,12 +261,13 @@ private fun GuideGrid(
                                     },
                                     contentColor = if (past) Palette.Muted else Palette.Text,
                                 ) {
-                                    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 5.dp)) {
+                                    val visible = Modifier.keepVisible(h, ((s0 - start) * pxPerSec).toInt(), ((e0 - s0) * pxPerSec).toInt())
+                                    Column(Modifier.fillMaxSize().then(visible).padding(horizontal = 8.dp, vertical = 5.dp)) {
                                         Text(e.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal)
                                         Text(hm(e.start), fontSize = 11.sp, maxLines = 1, color = LocalMuted())
                                     }
-                                }
+                                } }
                             }
                             Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent.copy(alpha = 0.8f)))
                         }
@@ -245,6 +275,17 @@ private fun GuideGrid(
                 }
             }
         }
+    }
+}
+
+/** Titel lesbar halten, wenn der Anfang der Sendung ([x] Pixel ab Beginn des Rasters) schon links aus dem Bild gelaufen ist. */
+@Composable
+private fun Modifier.keepVisible(h: ScrollState, x: Int, width: Int): Modifier {
+    val cut by remember(h, x, width) { derivedStateOf { (h.value - x).coerceIn(0, width) } }
+    return layout { content, c ->
+        val shift = minOf(cut, c.maxWidth - 48.dp.roundToPx()).coerceAtLeast(0)
+        val p = content.measure(c.copy(minWidth = 0, maxWidth = c.maxWidth - shift))
+        layout(c.maxWidth, p.height) { p.place(shift, 0) }
     }
 }
 

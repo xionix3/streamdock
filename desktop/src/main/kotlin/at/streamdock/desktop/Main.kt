@@ -271,25 +271,29 @@ fun main() {
             kotlinx.coroutines.delay(1_000)
             val max = ws.placement == WindowPlacement.Maximized
             val size = if (max) last.take(2) else listOf(ws.size.width.value.toInt(), ws.size.height.value.toInt())
-            if (!Shots.active && !ws.isMinimized && ws.placement != WindowPlacement.Fullscreen)
+            if (!Shots.active && !ws.isMinimized && ws.placement != WindowPlacement.Fullscreen && !player.fullscreen)
                 kv.putString("window", (size + if (max) 1 else 0).joinToString(" "))
         }
-        // macOS: Vollbild des Systems – ein eigenes randloses Fenster läge hinter Menüleiste und Dock. Das Bild zeichnet dort
-        // die App selbst, deshalb läuft es beim Umschalten ohne neue Verbindung weiter.
-        if (!player.embedded) {
+        // Vollbild ist dieses Fenster selbst, kein eigenes: Das Videofenster bleibt bestehen, das Bild läuft ohne neue Verbindung weiter
+        var mainWindow by remember { mutableStateOf<java.awt.Window?>(null) }
+        if (com.sun.jna.Platform.isWindows()) {
+            // Das Vollbild von Java ließe Rahmen und Titelleiste stehen
+            val full = remember(mainWindow) { mainWindow?.let { WindowsFullscreen(it) } }
+            LaunchedEffect(player.fullscreen) { full?.set(player.fullscreen) }
+        } else {
+            val settle = if (com.sun.jna.Platform.isMac()) 1_500L else 300L          // so lange dauert der Übergang des Systems
             var before by remember { mutableStateOf(WindowPlacement.Floating) }
             LaunchedEffect(player.fullscreen) {
                 if (player.fullscreen) { before = ws.placement; ws.placement = WindowPlacement.Fullscreen }
                 else if (ws.placement == WindowPlacement.Fullscreen && before != WindowPlacement.Fullscreen) {
                     // Nur „Floating“ verlässt das Vollbild; ein vorher maximiertes Fenster danach wieder maximieren
                     ws.placement = WindowPlacement.Floating
-                    if (before == WindowPlacement.Maximized) { kotlinx.coroutines.delay(1_500); ws.placement = WindowPlacement.Maximized }
+                    if (before == WindowPlacement.Maximized) { kotlinx.coroutines.delay(settle); ws.placement = WindowPlacement.Maximized }
                 }
             }
-            // Über den grünen Knopf bzw. die Menüleiste verlassen
+            // Über den grünen Knopf bzw. die Menüleiste oder die Fensterverwaltung verlassen
             LaunchedEffect(ws.placement) { if (ws.placement != WindowPlacement.Fullscreen) { kotlinx.coroutines.delay(1_500); player.fullscreen = false } }
         }
-        var mainWindow by remember { mutableStateOf<java.awt.Window?>(null) }
 
         Window(
             onCloseRequest = { player.close(); exitApplication() },
@@ -313,28 +317,6 @@ fun main() {
                 // Kleines Bild: Tasten wieder an die App, nicht ans Videofenster (sonst tippt man beim Suchen in den Player)
                 LaunchedEffect(player.mini) { if (player.mini) { window.requestFocus(); window.contentPane.requestFocusInWindow() } }
                 DesktopRoot(vm, player, dir, onAttention = { window.toFront(); window.requestFocus() })
-            }
-        }
-
-        // Windows/Linux: eigenes randloses Fenster über den ganzen Bildschirm (ohne Titelleiste und Taskleiste)
-        if (player.session != null && player.fullscreen && player.embedded) {
-            val b = remember {
-                (mainWindow?.graphicsConfiguration ?: GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration).bounds
-            }
-            Window(
-                onCloseRequest = { player.fullscreen = false },
-                state = rememberWindowState(position = WindowPosition(b.x.dp, b.y.dp), size = DpSize(b.width.dp, b.height.dp)),
-                title = "StreamDock",
-                icon = painterResource("icon.png"),
-                undecorated = true,
-                resizable = false,
-            ) {
-                LaunchedEffect(Unit) {
-                    window.background = java.awt.Color.BLACK
-                    window.toFront()
-                    window.requestFocus()
-                }
-                StreamDockTheme { PlayerScreen(player, vm) }
             }
         }
     }

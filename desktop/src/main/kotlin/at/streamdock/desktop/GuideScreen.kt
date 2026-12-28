@@ -3,6 +3,7 @@ package at.streamdock.desktop
 import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.ScrollbarStyle
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -44,7 +45,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -167,8 +171,7 @@ private fun ChannelProgrammeDialog(vm: AppViewModel, guide: Guide, c: IndexedCha
 @Composable
 private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: Guide, onPick: (IndexedChannel, EpgEntry) -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis() / 1000) }
-    LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() / 1000 } }
-    val start = remember { (System.currentTimeMillis() / 1000 / 1800) * 1800 - 1800 }
+    var start by remember { mutableLongStateOf(Guide.gridStart()) }
     val end = start + HOURS * 3600L
     val h = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -177,7 +180,23 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
     fun xOf(t: Long): Dp = ((t - start) / 60f * DP_PER_MIN).dp
     val total = xOf(end)
     val nameWidth = 210.dp
-    LaunchedEffect(Unit) { h.scrollTo(((now - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)) }
+    /** So weit gescrollt steht [t] knapp nach dem linken Rand. */
+    fun scrollFor(t: Long): Int = ((t - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)
+    val go = { t: Long -> scope.launch { h.animateScrollTo(scrollFor(t)) }; Unit }
+    LaunchedEffect(Unit) {
+        h.scrollTo(scrollFor(now))
+        while (true) {
+            delay(30_000)
+            now = System.currentTimeMillis() / 1000
+            // Stundenlang offen geblieben: wieder bei jetzt beginnen
+            if (now - start > 4 * 3600) { start = Guide.gridStart(); h.scrollTo(scrollFor(now)) }
+        }
+    }
+    // Nur Sendungen rund um den Ausschnitt aufbauen – 36 Stunden wären über 50 Felder je Zeile
+    val page by remember { derivedStateOf { if (h.viewportSize > 0) h.value / h.viewportSize else 0 } }
+    val pageSec = (if (h.viewportSize > 0) h.viewportSize else 2_000) / pxPerSec
+    val from = start + ((page - 0.5f) * pageSec).toLong()
+    val to = start + ((page + 2.5f) * pageSec).toLong()
 
     Column(Modifier.fillMaxSize()) {
         // Bedienung (eigene Zeile, damit Zeitleiste und Raster exakt übereinander liegen)
@@ -185,18 +204,9 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
             IconButton(onClick = { scope.launch { h.animateScrollTo((h.value - (2 * 3600 * pxPerSec).toInt()).coerceAtLeast(0)) } }) {
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "2 Stunden zurück", tint = Palette.Text)
             }
-            TextButton(onClick = { scope.launch { h.animateScrollTo(((now - start - 1200) * pxPerSec).toInt().coerceAtLeast(0)) } }) { Text("Jetzt") }
-            TextButton(onClick = {
-                val c = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 20); set(java.util.Calendar.MINUTE, 0) }
-                val t = c.timeInMillis / 1000
-                scope.launch { h.animateScrollTo(((t - start) * pxPerSec).toInt().coerceAtLeast(0)) }
-            }) { Text("20:15") }
-            TextButton(onClick = {
-                val c = java.util.Calendar.getInstance().apply {
-                    add(java.util.Calendar.DAY_OF_YEAR, 1); set(java.util.Calendar.HOUR_OF_DAY, 20); set(java.util.Calendar.MINUTE, 0)
-                }
-                scope.launch { h.animateScrollTo(((c.timeInMillis / 1000 - start) * pxPerSec).toInt().coerceAtLeast(0)) }
-            }) { Text("Morgen 20:15") }
+            TextButton(onClick = { go(now) }) { Text("Jetzt") }
+            if (Guide.evening() > now) TextButton(onClick = { go(Guide.evening()) }) { Text("20:15") }
+            TextButton(onClick = { go(Guide.evening(1)) }) { Text("Morgen 20:15") }
             IconButton(onClick = { scope.launch { h.animateScrollTo(h.value + (2 * 3600 * pxPerSec).toInt()) } }) {
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "2 Stunden vor", tint = Palette.Text)
             }
@@ -205,16 +215,20 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
         // Zeitleiste – beginnt genau dort, wo das Raster beginnt
         Row(verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.width(nameWidth))
-            Box(Modifier.weight(1f).horizontalScroll(h)) {
-                Box(Modifier.width(total).height(28.dp)) {
-                    var t = start
-                    while (t < end) {
-                        val label = if (hm(t) == "00:00" || t == start) "${Guide.dayLabel(t)} ${hm(t)}" else hm(t)
-                        Text(label, color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.offset(x = xOf(t) + 4.dp).padding(top = 6.dp))
-                        t += 1800
+            Box(Modifier.weight(1f)) {
+                Box(Modifier.fillMaxWidth().horizontalScroll(h)) {
+                    Box(Modifier.width(total).height(28.dp)) {
+                        for (t in start until end step 1800) if (t in from..to) key(t) {
+                            Text(if (hm(t) == "00:00") Guide.dayLabel(t) else hm(t), color = Palette.Muted, fontSize = 12.sp, maxLines = 1,
+                                modifier = Modifier.offset(x = xOf(t) + 4.dp).padding(top = 6.dp))
+                        }
+                        Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent))
                     }
-                    Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent))
                 }
+                // Andere Tage: links steht, welcher
+                val day by remember { derivedStateOf { Guide.dayLabel(start + (h.value / pxPerSec).toLong()) } }
+                if (day != "Heute") Text(day, color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    modifier = Modifier.background(Palette.Background).padding(top = 6.dp, end = 8.dp))
             }
         }
         Row {
@@ -246,13 +260,14 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
                             .horizontalScroll(h),
                     ) {
                         Box(Modifier.width(total).fillMaxHeight()) {
-                            for (e in entries) {
+                            for (i in Guide.window(entries, from, to)) {
+                                val e = entries[i]
                                 val s0 = maxOf(e.start, start)
                                 val e0 = minOf(if (e.end > 0) e.end else e.start + 1800, end)
                                 if (e0 <= s0) continue
                                 val running = e.start <= now && now < e.end
                                 val past = e.end in 1..now
-                                Column(
+                                key(e.start) { Column(
                                     Modifier.offset(x = xOf(s0)).width(xOf(e0) - xOf(s0)).fillMaxHeight().padding(horizontal = 1.dp)
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(
@@ -263,12 +278,13 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
                                             },
                                         )
                                         .clickable { onPick(c, e) }
+                                        .keepVisible(h, ((s0 - start) * pxPerSec).toInt(), ((e0 - s0) * pxPerSec).toInt())
                                         .padding(horizontal = 8.dp, vertical = 5.dp),
                                 ) {
                                     Text(e.title, color = if (past) Palette.Muted else Palette.Text, fontSize = 13.sp, maxLines = 1,
                                         overflow = TextOverflow.Ellipsis, fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal)
                                     Text(hm(e.start), color = Palette.Muted, fontSize = 11.sp, maxLines = 1)
-                                }
+                                } }
                             }
                             Box(Modifier.offset(x = xOf(now)).width(2.dp).fillMaxHeight().background(Palette.Accent.copy(alpha = 0.8f)))
                         }
@@ -276,6 +292,17 @@ private fun GuideGrid(vm: AppViewModel, channels: List<IndexedChannel>, guide: G
                 }
             }
         }
+    }
+}
+
+/** Titel lesbar halten, wenn der Anfang der Sendung ([x] Pixel ab Beginn des Rasters) schon links aus dem Bild gelaufen ist. */
+@Composable
+private fun Modifier.keepVisible(h: ScrollState, x: Int, width: Int): Modifier {
+    val cut by remember(h, x, width) { derivedStateOf { (h.value - x).coerceIn(0, width) } }
+    return layout { content, c ->
+        val shift = minOf(cut, c.maxWidth - 48.dp.roundToPx()).coerceAtLeast(0)
+        val p = content.measure(c.copy(minWidth = 0, maxWidth = c.maxWidth - shift))
+        layout(c.maxWidth, p.height) { p.place(shift, 0) }
     }
 }
 

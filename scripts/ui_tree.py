@@ -2,7 +2,7 @@
 
   focus            Texte des fokussierten Eintrags und seiner Unterelemente
   focus-bounds     l t r b des fokussierten Eintrags
-  bounds <Regex>   l t r b des bedienbaren Elements, in dem der Text vorkommt
+  bounds <Regex>   l t r b des bedienbaren Elements, in dem der Text vorkommt (last = beim letzten statt beim ersten Treffer)
   has <Regex>      Exit-Code 0, wenn der Text irgendwo steht
 """
 import re
@@ -32,12 +32,16 @@ if cmd.startswith("focus"):
         sys.exit(1)
     show(hit[-1]) if cmd == "focus-bounds" else print("|".join(texts(hit[-1]))[:140])
 else:
-    for n in root.iter("node"):
-        if re.search(arg, (n.get("text") or "") + "\n" + (n.get("content-desc") or ""), re.M):
-            if cmd == "has":
-                sys.exit(0)
-            while n is not None and n.get("clickable") != "true" and parent.get(n) is not None and parent[n].tag == "node":
-                n = parent[n]
-            show(n)
-            sys.exit(0)
-    sys.exit(1)
+    hit = [n for n in root.iter("node") if re.search(arg, (n.get("text") or "") + "\n" + (n.get("content-desc") or ""), re.M)]
+    if not hit:
+        sys.exit(1)
+    if cmd == "has":
+        sys.exit(0)
+    # Steht der Text auch in einer Überschrift, zählt der Treffer, den man bedienen kann
+    usable = []
+    for n in hit:
+        while n is not None and n.get("clickable") != "true":
+            n = parent.get(n) if parent.get(n) is not None and parent[n].tag == "node" else None
+        if n is not None:
+            usable.append(n)
+    show((usable or hit)[-1 if cmd == "last" else 0])

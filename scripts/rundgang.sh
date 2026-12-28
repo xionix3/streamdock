@@ -12,8 +12,8 @@ foto() { nr=$((nr + 1)); adb exec-out screencap -p > "$OUT-$(printf %02d $nr)-$1
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null 2>&1; }
 ui() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
 tree() { ui | python3 scripts/ui_tree.py "$@"; }
-tippe() {                                              # $1 = Text (Regex), $2 = Dauer in ms (lang drücken)
-  local l t r b; read -r l t r b <<< "$(tree bounds "$1")"
+tippe() {                                              # $1 = Text (Regex), $2 = Dauer in ms (lang drücken), $3 = last: letzter Treffer
+  local l t r b; read -r l t r b <<< "$(tree "${3:-bounds}" "$1")"
   [ -n "${b:-}" ] || { say "   nicht gefunden: $1"; return 1; }
   local x=$(((l + r) / 2)) y=$(((t + b) / 2))
   if [ -n "${2:-}" ]; then adb shell input swipe $x $y $x $y "$2"; else adb shell input tap $x $y; fi
@@ -53,7 +53,7 @@ bereich LIVE; foto live
 [ $TV = 0 ] && tippe "^Kategorie" && { foto kategorie-waehlen; zurueck; }
 plakat() { if [ $TV = 0 ]; then tippe "^[A-Z][A-Z] - "; else adb shell input keyevent KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; sleep 1; tippe "^[A-Z][A-Z] - "; fi; }
 lang ": .*(HD|4K|SD)" && foto sender-menue
-tippe "Mehrere ausw" && foto auswahl; tippe "^Alle$" && foto auswahl-alle; tippe "^Zu Favoriten$" && foto gruppe-waehlen
+tippe "Mehrere ausw" && foto auswahl; tippe "^Alle$" "" last && foto auswahl-alle; tippe "^Zu Favoriten$" && foto gruppe-waehlen
 tippe "Neue Gruppe" && { foto neue-gruppe; adb shell input text "Testgruppe"; sleep 1; adb shell input keyevent KEYCODE_ENTER; sleep 1; tippe "^OK$|Anlegen|Hinzuf"; sleep 2; foto live-mit-sternen; }
 bereich FAVORITES; foto favoriten
 lang ": .*(HD|4K|SD)" && foto favorit-menue; tippe "Andere Quelle" && { sleep 2; foto andere-quelle; zurueck; }
@@ -61,6 +61,7 @@ bereich FAVORITES 2; lang ": .*(HD|4K|SD)"; tippe "verschieben" && { foto versch
 bereich FAVORITES 2; lang "^Testgruppe" && foto gruppen-menue; tippe "samt Favoriten" && { foto gruppe-loeschen; tippe "Abbrechen"; }
 bereich FAVORITES 2; lang ": .*(HD|4K|SD)"; tippe "Programm & Er" && { sleep 2; foto sender-programm; tippe "tippen f|^(Tatort|Wetter|Kulturmontag)$" && foto erinnern-waehlen; zurueck; zurueck; }
 bereich GUIDE 6; foto programm; tippe "Universum" && { foto sendung; zurueck; }
+bereich GUIDE 4; tippe "^20:15$|^Morgen$" && { sleep 2; foto programm-abend; }; tippe "^Jetzt$"
 bereich MOVIES 6; foto filme; plakat; sleep 7; adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; done'; sleep 5; foto film-steuerung
 zurueck; [ "$(vorne)" = 1 ] || zurueck; sleep 2; foto filme-angefangen; bereich MOVIES 2; lang "^[A-Z][A-Z] - " && { foto film-menue; zurueck; }
 bereich SERIES 6; foto serien; plakat; sleep 5; foto folgen; tippe "Folge 2"; sleep 32; bereich SERIES 3; plakat; sleep 4; foto folgen-gesehen; zurueck
