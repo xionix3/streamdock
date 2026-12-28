@@ -561,6 +561,29 @@ def run():
         check(web.get(purl, headers={"X-Forwarded-For": "8.8.8.8"}).status_code == 403 and len(srv.live_hits) == hits,
               "TV: Durchreichen von außen gesperrt")
         check(web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json().get("proxy"), "TV: im Heimnetz weiter")
+        # Fernseher nimmt nichts mehr ab (Standby, Leitung steht noch): Verbindung zum Anbieter wird frei
+        import asyncio
+        freed = []
+
+        async def stuck():
+            async def picture():
+                try:
+                    while True:
+                        yield b"G" * 1000
+                finally:
+                    freed.append(True)
+
+            got = []
+
+            async def send(message):
+                got.append(message)
+                if len(got) > 5:
+                    await asyncio.sleep(3600)
+            res = _tv.LiveResponse(picture(), media_type="video/mp2t")
+            res.stuck_seconds = 0.2
+            await asyncio.wait_for(res.stream_response(send), 10)
+            return len(got)
+        check(asyncio.run(stuck()) == 6 and freed == [True], "TV: hängende Verbindung wird getrennt")
         web.put("/api/admin/tv", headers=H, json={"relayAnywhere": True})
         with Peer("8.8.8.8"):
             check(web.get("/api/admin/state").status_code == 403, "Verwaltung von außen gesperrt")

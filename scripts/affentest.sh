@@ -11,7 +11,9 @@ say() { echo "$*" | tee -a "$LOG"; }
 bad() { say "FEHLER $*"; fehler=1; }
 start() { adb shell am start -n $P/.MainActivity "$@" >/dev/null 2>&1; }
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
-adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk >/dev/null && say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · TV $TV"
+for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk 2>&1 | tail -3 | tr '\n' ' ')"; case "$inst" in *Success*) break ;; esac; sleep 20; done
+case "$inst" in *Success*) ;; *) bad "Installation: $inst"; exit 1 ;; esac
+say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · TV $TV"
 # Nichts, was den Emulator selbst lahmlegt: keine Systemtasten; am Fernseher keine Berührungen, dafür Pfeiltasten, OK und Zurück
 if [ $TV = 1 ]; then ART="--pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-nav 62 --pct-majornav 33 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"
 else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-majornav 17 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"; fi

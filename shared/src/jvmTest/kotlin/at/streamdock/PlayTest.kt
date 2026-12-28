@@ -188,6 +188,7 @@ class PlayTest {
         val list = account!!.getJSONArray("items")
         (0 until list.length()).map { list.getJSONObject(it) }.first { it.optString("k") == "m|p1|1" }.put("p", 77).put("t", future)
         assertTrue(sync(tv), "der eigene Stand gilt weiter und geht wieder ins Konto")
+        Thread.sleep(5)
         tv.note(film("1"), 1_200, 6000)
         assertTrue(sync(tv)); assertTrue(!sync(phone))
         assertEquals(listOf(1_200L, 1_200L), listOf(tv["m|p1|1"]!!.pos, phone["m|p1|1"]!!.pos))

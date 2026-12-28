@@ -15,7 +15,9 @@ tippe() { local l t r b; read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}
 stuerzt() { adb logcat -d -b crash 2>/dev/null | grep -A20 "Process: $P" | head -30; }
 pruefe() { local c; c="$(stuerzt)"; if [ -n "$c" ]; then bad "$1: Absturz"; echo "$c" | tee -a "$LOG"; foto absturz; adb logcat -b crash -c; return 1; else say "OK     $1"; fi; }
 
-adb install -r app/build/outputs/apk/direct/release/app-direct-release.apk >/dev/null && say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · $(du -k app/build/outputs/apk/direct/release/app-direct-release.apk | cut -f1) kB"
+for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/release/app-direct-release.apk 2>&1 | tail -3 | tr '\n' ' ')"; case "$inst" in *Success*) break ;; esac; sleep 20; done
+case "$inst" in *Success*) ;; *) bad "Installation: $inst"; exit 1 ;; esac
+say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · $(du -k app/build/outputs/apk/direct/release/app-direct-release.apk | cut -f1) kB"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb logcat -b crash -c; sleep 40
 adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 15; foto start; pruefe "startet"

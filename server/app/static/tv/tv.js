@@ -981,11 +981,30 @@
   $('video').addEventListener('timeupdate', moved);
   function watchdog() {
     var v = $('video'), t = Date.now();
-    if (!W.on || !S.playing || v.paused || document.hidden) { W.at = t; return; }
+    if (!W.on || !S.playing || v.paused || document[HIDDEN]) { W.at = t; return; }
     moved();
     if (W.moves >= 3 && t - W.at > 20000) { W.on = false; onDrop('Bild steht'); }
   }
   setInterval(watchdog, 3000);
+  // Fernseher aus oder Browser verlassen: Verbindung gleich freigeben. Viele Anbieter erlauben nur eine, und sie bliebe sonst noch
+  // minutenlang besetzt, während man am Handy weiterschauen will. Kommt man zurück, läuft der Sender wieder an. Am PC dagegen
+  // hört man gern weiter, während ein anderer Tab vorne ist.
+  var HIDDEN = document.hidden === undefined && document.webkitHidden !== undefined ? 'webkitHidden' : 'hidden', parked = null;
+  function onHidden() {
+    if (!IS_TV) { return; }
+    if (document[HIDDEN]) {
+      if (!S.playing || parked) { return; }
+      parked = S.playing;
+      clearTimeout(zapTimer); zapTimer = null;
+      noteSeen(); S.since = 0;
+      stopPlayer();
+    } else if (parked) {
+      var ch = parked;
+      parked = null;
+      if (S.playing === ch) { begin(ch, S.playList, S.playIdx, false, S.playGroup); }
+    }
+  }
+  document.addEventListener(HIDDEN === 'hidden' ? 'visibilitychange' : 'webkitvisibilitychange', onHidden);
   function play(ch, list, idx, auto) {
     if (S.playing && S.playing.i === ch.i && !S.watching) { watch(true); return; }
     begin(ch, list, idx, auto, S.section === 'live' ? S.groups[S.gi] : null);
@@ -1051,6 +1070,7 @@
   }
   function startStream(r) {
     stopPlayer();
+    if (IS_TV && document[HIDDEN]) { parked = S.playing; return; }        // inzwischen im Hintergrund: erst beim Zurückkommen
     var c = playCandidates(r), gen = playGen;
     if (c.audioFix && c.proxyUrl && aacKnown(S.playing)) {
       c.list.unshift({ kind: 'mpegts', url: c.proxyUrl + '&a=aac', proxy: true, aac: true });
