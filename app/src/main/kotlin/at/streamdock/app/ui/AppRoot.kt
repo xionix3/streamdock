@@ -159,7 +159,7 @@ private fun CrashNotice(s: UiState, vm: AppViewModel) {
             Text(report.take(3000), fontSize = 11.sp, color = Palette.Muted, lineHeight = 14.sp)
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Buttons {
             ActionButton("OK") { vm.dismissCrash() }
             ActionButton(if (details) "Kopieren" else "Details", primary = false) {
                 if (details) clipboard.setText(androidx.compose.ui.text.AnnotatedString(report)) else details = true
@@ -418,7 +418,7 @@ private fun UpdateOffer(s: UiState, info: at.streamdock.app.data.SyncClient.Upda
             Hint("Wird von deinem StreamDock-Server geladen und danach installiert. Deine Daten bleiben erhalten.")
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Buttons {
             ActionButton(if (p != null) "Lädt …" else "Installieren") { vm.installUpdate() }
             ActionButton("Später", primary = false) { vm.laterUpdate() }
             ActionButton("Überspringen", primary = false) { vm.skipUpdate() }

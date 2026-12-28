@@ -407,7 +407,7 @@ private fun LanguageDialog(p: Prefs, vm: AppViewModel, live: Boolean = false, on
             }
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton("Übernehmen") { onDismiss(); if (live) vm.setLiveLanguages(chosen, unknown) else vm.setLanguages(chosen, unknown) }
             ActionButton("Alle", primary = false) { chosen = emptySet(); unknown = true }
         }

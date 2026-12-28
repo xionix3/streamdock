@@ -191,6 +191,8 @@ class PlayerActivity : ComponentActivity() {
             .setPositiveButton("Jetzt ansehen") { _, _ -> go() }
             .setNegativeButton("Hier bleiben", null)
             .show()
+        // Android 14 fokussiert sonst die ganze Knopfleiste – der erste Druck auf OK ginge ins Leere
+        d.getButton(AlertDialog.BUTTON_POSITIVE)?.requestFocus()
         question = d
         handler.postDelayed({ d.dismiss() }, 60_000)
         return true

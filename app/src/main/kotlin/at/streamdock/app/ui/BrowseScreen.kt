@@ -211,12 +211,20 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
 /** Leiste im Auswahl-Modus: Anzahl, alle, zu Favoriten, fertig. */
 @Composable
 fun SelectionBar(count: Int, onAdd: () -> Unit, onAll: () -> Unit, onDone: () -> Unit, everything: Boolean = false, onNone: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("$count ausgewählt", fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-        ActionButton(if (everything) "Keine" else "Alle", primary = false, onClick = if (everything) onNone else onAll)
-        ActionButton("Zu Favoriten", onClick = onAdd)
-        ActionButton("Fertig", primary = false, onClick = onDone)
+    val text: @Composable (Modifier) -> Unit = { m -> Text("$count ausgewählt", fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = m) }
+    val buttons: @Composable () -> Unit = {
+        Buttons {
+            ActionButton(if (everything) "Keine" else "Alle", primary = false, onClick = if (everything) onNone else onAll)
+            ActionButton("Zu Favoriten", onClick = onAdd)
+            ActionButton("Fertig", primary = false, onClick = onDone)
+        }
+    }
+    if (LocalUi.current.phone) Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        text(Modifier.padding(bottom = 6.dp))
+        buttons()
+    } else Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        text(Modifier.weight(1f))
+        buttons()
     }
 }
 

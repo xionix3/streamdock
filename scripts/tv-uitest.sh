@@ -52,8 +52,12 @@ control() { curl -s -o /dev/null "http://127.0.0.1:8080/control?$1"; }
 offen() { curl -s "http://127.0.0.1:8080/control?open=1"; }                 # gerade offene Stream-Verbindungen
 # Bewegt sich das Bild im Vollbild? $1 = Name des Fotos (das zweite kommt gut 2 s später)
 bewegt() {
-  shot "$1"; sleep 2; adb exec-out screencap -p > "$OUT-spaeter.png"
-  local r=0 m; m="$(python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png")" || r=1
+  shot "$1"
+  local r=1 m i                                        # bis zu drei Mal: Das Testbild bewegt sich an manchen Stellen kaum
+  for i in 1 2 3; do
+    sleep 2; adb exec-out screencap -p > "$OUT-spaeter.png"
+    m="$(python3 scripts/picture_check.py --moved "$OUT-$1.png" "$OUT-spaeter.png")" && { r=0; break; }
+  done
   rm -f "$OUT-spaeter.png"; say "  Bild: $m"; return $r
 }
 # Kleines Bild prüfen: Leiste da, Bild läuft (nicht schwarz), Fokus vollständig darüber. $1 = Name des Fotos

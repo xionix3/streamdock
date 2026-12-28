@@ -331,18 +331,16 @@ private fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: 
             Hint("Erinnern und Umschalten funktionieren am Fernseher, solange StreamDock offen ist.")
         }
         Spacer(Modifier.height(18.dp))
-        Row {
+        Buttons {
             when {
                 running -> ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
                 e.start > now && has -> ActionButton("Erinnerung entfernen") { vm.removeReminder(id); onDismiss() }
                 e.start > now -> {
                     ActionButton("Erinnern") { remind(e, false) }
-                    Spacer(Modifier.width(10.dp))
                     ActionButton("Umschalten", primary = false) { remind(e, true) }
                 }
                 else -> {}
             }
-            Spacer(Modifier.width(10.dp))
             ActionButton("Schließen", primary = false) { onDismiss() }
         }
     }

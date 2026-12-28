@@ -328,6 +328,16 @@ fun ActionButton(
     }
 }
 
+/** Knöpfe nebeneinander. Auf schmalen Handys rutscht der letzte in die nächste Zeile, statt mitten im Wort umzubrechen. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun Buttons(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(
+        modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) { content() }
+}
+
 @Composable
 fun IconAction(icon: ImageVector, onClick: () -> Unit, tint: Color = Palette.Text) {
     Pressable(onClick = onClick, shape = CircleShape, contentColor = tint, focusScale = 1.08f) {

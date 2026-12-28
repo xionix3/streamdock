@@ -961,9 +961,25 @@
       player = null;
     }
     var v = $('video');
-    v.onplaying = null; v.onerror = null;
+    v.onplaying = null; v.onerror = null; v.onended = null;
+    W.on = false;
     try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* egal */ }
   }
+  // Bild bleibt stehen, ohne dass der Browser einen Fehler meldet (Anbieter schickt nichts mehr, HLS-Liste hängt): neu verbinden.
+  // Erst scharf, wenn die Zeit bei diesem Sender schon gelaufen ist – mancher TV-Browser zählt sie bei Live-Bildern nicht.
+  var W = { on: false, pos: -1, at: 0, moves: 0 };
+  function moved() {
+    var p = $('video').currentTime;
+    if (p !== W.pos) { W.pos = p; W.at = Date.now(); W.moves++; }
+  }
+  $('video').addEventListener('timeupdate', moved);
+  function watchdog() {
+    var v = $('video'), t = Date.now();
+    if (!W.on || !S.playing || v.paused || document.hidden) { W.at = t; return; }
+    moved();
+    if (W.moves >= 3 && t - W.at > 20000) { W.on = false; onDrop('Bild steht'); }
+  }
+  setInterval(watchdog, 3000);
   function play(ch, list, idx, auto) {
     if (S.playing && S.playing.i === ch.i && !S.watching) { watch(true); return; }
     if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; S.lastDrop = 0; }
@@ -1079,11 +1095,18 @@
     v.onplaying = function () {
       if (gen !== playGen) { return; }
       settled = true;
+      if (!W.on) { W = { on: true, pos: -1, at: Date.now(), moves: 0 }; }
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
       S.playMode = cand.proxy ? 'proxy' : cand.kind;
       if (cand.noAudio) { toast('Ton im Dolby-Format kann der Browser nicht abspielen – Bild ohne Ton. Mit Ton: StreamDock-App.', 10); }
     };
-    v.onerror = function () { if (!settled) { fail(); } };
+    // Läuft es über den Browser selbst (HLS), meldet auch nur er einen späteren Abbruch; mpegts.js hat eigene Ereignisse
+    function broken(why) {
+      if (gen !== playGen) { return; }
+      if (!settled) { fail(); } else if (cand.kind === 'native') { onDrop(why); }
+    }
+    v.onerror = function () { broken('Abbruch'); };
+    v.onended = function () { if (settled) { broken('Stream beendet'); } };
     playTimer = setTimeout(fail, cand.aac ? 15000 : cand.kind === 'mpegts' ? 9000 : 12000);
     if (cand.kind === 'mpegts') {
       v.removeAttribute('src');
@@ -1209,7 +1232,10 @@
       $('lqr').src = '/api/v1/pair/qr.svg?d=' + encodeURIComponent(url);
       $('lcode').textContent = r.code.slice(0, 3) + ' ' + r.code.slice(3);
       pairTimer = setTimeout(pairPoll, 2500);
-    }, function () { $('lcode').textContent = ''; });
+    }, function () {                                        // Server gerade nicht erreichbar: später nochmal
+      $('lcode').textContent = '';
+      if (visible('login')) { pairTimer = setTimeout(pairStart, 10000); }
+    });
   }
   function pairPoll() {
     pairTimer = null;
