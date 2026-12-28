@@ -14,4 +14,14 @@ OK     Filme da
 OK     Film: Bild ist zu sehen
 FEHLER ziehen am Balken springt weiter (-1 s)
 OK     Film läuft nach dem Spulen
-FEHLER „Weiterschauen“ ist da
+OK     „Weiterschauen“ ist da
+OK     Hinweis „Weiter ab …“
+OK     Bild ist zu sehen
+FEHLER Film geht dort weiter (188 s)
+== Serie: Folgen nacheinander
+OK     Serien da
+OK     Folge läuft
+FEHLER danach von selbst Folge 2
+OK     nach der letzten zurück in der App
+== Übrige Bereiche
+== Ergebnis: FEHLER (5)
