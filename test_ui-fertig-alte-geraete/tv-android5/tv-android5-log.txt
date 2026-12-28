@@ -1,0 +1,15 @@
+Gerät: sdk_google_atv_x86 · Android 5.1.1 · 3376 kB
+OK     startet
+FEHLER kein Knopf für die Demo
+OK     Demo
+       nicht gefunden: Live-TV
+       nicht gefunden: ^Programm$|TV-Programm
+       nicht gefunden: ^Suche$
+       nicht gefunden: Einstellungen|^Mehr$
+       nicht gefunden: Favoriten
+OK     alle Bereiche
+OK     Sender abspielen
+OK     zufällige Bedienung 1
+OK     zufällige Bedienung 2
+OK     zufällige Bedienung 3
+== Ergebnis: FEHLER

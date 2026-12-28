@@ -1,0 +1,9 @@
+Gerät: sdk_google_atv_x86 · Android 7.1.1 · 3376 kB
+OK     startet
+OK     Demo
+OK     alle Bereiche
+OK     Sender abspielen
+OK     zufällige Bedienung 1
+OK     zufällige Bedienung 2
+OK     zufällige Bedienung 3
+== Ergebnis: OK

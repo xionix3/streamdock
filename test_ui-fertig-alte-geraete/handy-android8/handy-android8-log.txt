@@ -1,0 +1,10 @@
+Gerät: Android SDK built for x86 · Android 8.0.0 · 3376 kB
+OK     startet
+OK     Demo
+       nicht gefunden: Live-TV
+OK     alle Bereiche
+OK     Sender abspielen
+OK     zufällige Bedienung 1
+OK     zufällige Bedienung 2
+OK     zufällige Bedienung 3
+== Ergebnis: OK
