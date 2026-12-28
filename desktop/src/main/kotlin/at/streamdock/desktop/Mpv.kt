@@ -9,6 +9,8 @@ import com.sun.jna.Pointer
 import at.streamdock.json.JSONArray
 import java.awt.Canvas
 import java.awt.Color
+import java.awt.DisplayMode
+import java.awt.GraphicsEnvironment
 import java.io.File
 import javax.swing.SwingUtilities
 
@@ -319,6 +321,9 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
                     opt("gpu-context", "x11egl")
                     if (!drawSimply) lib.mpv_request_log_messages(h, "warn")
                     if (!pipewire()) opt("ao", "pulse,alsa")
+                    // Bildschirm ohne Bildrate (Fernzugriff, virtueller Rechner): Angehalten drehte sich mpv sonst im Kreis
+                    val rate = runCatching { GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.displayMode.refreshRate }
+                    if (rate.getOrDefault(0) == DisplayMode.REFRESH_RATE_UNKNOWN) opt("display-fps-override", "60")
                 }
             } else {
                 opt("vo", "libmpv")

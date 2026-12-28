@@ -324,6 +324,8 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         plays("kleines Bild")
         shot("16-klein")
         check(streams().second == 0, "ohne neue Verbindung (${streams().second})")
+        ui { vm.dismissNotice() }                                          // „Erinnerung gesetzt …“ schöbe alles nach unten
+        pause(500)
         val top = { i: BufferedImage -> i.getSubimage(0, 0, i.width, i.height - 140) }
         changed(top(before), top(grab(content))).let { check(it < 0.02, "darüber dieselbe Gruppe wie vorher (%.1f %% anders)".format(it * 100)) }
 

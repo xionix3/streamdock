@@ -315,6 +315,7 @@ private fun StatusBanner(s: UiState, vm: AppViewModel) {
         s.busy -> (s.status ?: "Lade …") to Palette.Accent
         s.error != null -> s.error.orEmpty() to Palette.Error
         s.notice != null -> s.notice.orEmpty() to Palette.Ok
+        s.allOff -> "Kein Anbieter eingeschaltet – deshalb gibt es hier nichts zu sehen." to Palette.Warn
         else -> return
     }
     Row(
@@ -329,7 +330,8 @@ private fun StatusBanner(s: UiState, vm: AppViewModel) {
                 FocusChip("Erneut", false) { vm.dismissError(); vm.load(force = true) }
                 FocusChip("✕", false) { vm.dismissError() }
             }
-            else -> FocusChip("OK", false) { vm.dismissNotice() }
+            s.notice != null -> FocusChip("OK", false) { vm.dismissNotice() }
+            else -> FocusChip("Einschalten", false) { vm.useSources(s.playlists.map { it.id }.toSet()) }
         }
     }
 }

@@ -16,6 +16,7 @@ adb install -r app/build/outputs/apk/direct/debug/app-direct-debug.apk >/dev/nul
 if [ $TV = 1 ]; then ART="--pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-nav 62 --pct-majornav 33 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"
 else ART="--pct-touch 50 --pct-motion 20 --pct-trackball 0 --pct-nav 8 --pct-majornav 17 --pct-syskeys 0 --pct-appswitch 1 --pct-anyevent 4"; fi
 adb logcat -c
+sleep 60                                               # frisch gestartet ist der Emulator minutenlang selbst ausgelastet
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"; sleep 45
 for n in 1 2 3 4 5 6; do
   # Der Affe löscht auch einmal den Anbieter oder setzt alles zurück: jedes Mal neu eintragen, in einem anderen Bereich beginnen
@@ -29,7 +30,8 @@ for n in 1 2 3 4 5 6; do
   elif [ "$a" != 0 ]; then bad "$n ($bereich): reagiert nicht mehr nach ${e:-?} Eingaben"; grep -m3 -A6 "NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-haengt-$n.png"
   else say "OK     $n ($bereich): ${e:-?} Eingaben ohne Absturz"; fi
   # Danach: Player zu, zurück zur Startseite – dann darf nur noch ein Fenster im Speicher sein
-  adb shell input keyevent KEYCODE_BACK; sleep 1; start; sleep 3; adb shell am send-trim-memory $P COMPLETE >/dev/null 2>&1; sleep 2
+  adb shell input keyevent KEYCODE_BACK; sleep 1; start; sleep 3
+  for i in 1 2 3; do adb shell "run-as $P kill -USR1 \$(pidof $P)" >/dev/null 2>&1; sleep 2; done        # ART räumt den Speicher auf
   m="$(adb shell dumpsys meminfo $P | tr -d '\r')"
   say "       Fenster: $(echo "$m" | grep -oE "Activities: +[0-9]+" | grep -oE "[0-9]+$") · Ansichten: $(echo "$m" | grep -oE "Views: +[0-9]+" | head -1 | grep -oE "[0-9]+$") · Speicher: $(echo "$m" | grep -m1 -oE "TOTAL PSS: +[0-9]+|TOTAL +[0-9]+" | grep -oE "[0-9]+$") kB"
   rm -f "$OUT-affe-$n.txt.tmp"; tail -n 40 "$OUT-affe-$n.txt" > "$OUT-affe-$n.txt.tmp"; [ "$c$a" = 00 ] && mv "$OUT-affe-$n.txt.tmp" "$OUT-affe-$n.txt" || rm -f "$OUT-affe-$n.txt.tmp"

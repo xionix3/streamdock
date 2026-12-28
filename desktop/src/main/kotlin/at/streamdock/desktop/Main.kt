@@ -303,15 +303,21 @@ fun main() {
         } else {
             val mac = com.sun.jna.Platform.isMac()
             val settle = if (mac) 1_500L else 300L                                   // so lange dauert der Übergang des Systems
-            var before by remember { mutableStateOf(WindowPlacement.Floating) }
-            var place by remember { mutableStateOf(ws.position) }
+            // Wie das Fenster vor dem Vollbild war – null, sobald es wieder so ist
+            var before by remember { mutableStateOf<Pair<WindowPlacement, WindowPosition>?>(null) }
             LaunchedEffect(player.fullscreen) {
-                if (player.fullscreen) { before = ws.placement; place = ws.position; ws.placement = WindowPlacement.Fullscreen }
-                else if (ws.placement == WindowPlacement.Fullscreen && before != WindowPlacement.Fullscreen) {
-                    // Nur „Floating“ verlässt das Vollbild; ein vorher maximiertes Fenster danach wieder maximieren
-                    ws.placement = WindowPlacement.Floating
-                    if (before == WindowPlacement.Maximized) { kotlinx.coroutines.delay(settle); ws.placement = WindowPlacement.Maximized }
-                    else if (!mac) { kotlinx.coroutines.delay(settle); ws.position = place }      // Linux: sonst links oben am Schirm
+                if (player.fullscreen) {
+                    if (before == null) before = ws.placement to ws.position      // sonst noch auf dem Rückweg: es gilt der Stand von davor
+                    ws.placement = WindowPlacement.Fullscreen
+                } else before?.let { (placement, position) ->
+                    if (ws.placement == WindowPlacement.Fullscreen && placement != WindowPlacement.Fullscreen) {
+                        // Nur „Floating“ verlässt das Vollbild; ein vorher maximiertes Fenster danach wieder maximieren
+                        ws.placement = WindowPlacement.Floating
+                        kotlinx.coroutines.delay(settle)
+                        if (placement == WindowPlacement.Maximized) ws.placement = WindowPlacement.Maximized
+                        else if (!mac) ws.position = position                                     // Linux: sonst links oben am Schirm
+                    }
+                    before = null
                 }
             }
             // Über den grünen Knopf bzw. die Menüleiste oder die Fensterverwaltung verlassen
@@ -327,7 +333,7 @@ fun main() {
             // Am Mac ist „maximiert“ nur eine Größe wie jede andere (und Java bliebe beim Umschalten mitunter hängen)
             val states = !com.sun.jna.Platform.isMac()
             if (player.popup) {
-                normal = ws.placement to w.bounds
+                if (normal == null) normal = ws.placement to w.bounds              // sonst noch auf dem Rückweg: es gilt der Stand von davor
                 w.minimumSize = java.awt.Dimension(340, 230)
                 if (states && ws.placement != WindowPlacement.Floating) { ws.placement = WindowPlacement.Floating; kotlinx.coroutines.delay(400) }
                 val gc = w.graphicsConfiguration
@@ -339,8 +345,7 @@ fun main() {
                     ?: java.awt.Rectangle(screen.x + screen.width - 496, screen.y + screen.height - 356, 480, 340)
                 w.isAlwaysOnTop = true
             } else normal?.let { (place, bounds) ->
-                normal = null
-                kv.putString("popup", w.bounds.let { "${it.x} ${it.y} ${it.width} ${it.height}" })
+                if (w.isAlwaysOnTop) kv.putString("popup", w.bounds.let { "${it.x} ${it.y} ${it.width} ${it.height}" })
                 w.isAlwaysOnTop = false
                 if (states && place == WindowPlacement.Maximized) {
                     w.setSize(minOf(1360, usable.width - 60), minOf(860, usable.height - 60))
@@ -354,6 +359,7 @@ fun main() {
                     kotlinx.coroutines.delay(400)
                     w.minimumSize = least
                 }
+                normal = null
             }
         }
 

@@ -310,17 +310,21 @@ private fun TopBar(s: UiState, vm: AppViewModel, screen: Screen, onReminders: ()
 private fun Banners(s: UiState, vm: AppViewModel) {
     s.error?.let { Banner(it, Palette.Error) { vm.dismissError() } }
     s.notice?.let { Banner(it, Palette.Accent) { vm.dismissNotice() } }
+    if (s.allOff) Banner("Kein Anbieter eingeschaltet – deshalb gibt es hier nichts zu sehen.", Palette.Warn, "Einschalten") {
+        vm.useSources(s.playlists.map { it.id }.toSet())
+    }
 }
 
 @Composable
-private fun Banner(text: String, color: Color, onClose: () -> Unit) {
+private fun Banner(text: String, color: Color, button: String? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(10.dp)).background(color.copy(alpha = 0.14f))
             .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, color = color, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Schließen", tint = color) }
+        if (button != null) TextButton(onClick = onClick) { Text(button, color = color) }
+        else IconButton(onClick = onClick) { Icon(Icons.Rounded.Close, "Schließen", tint = color) }
     }
 }
 

@@ -233,6 +233,7 @@ class PlayerController(
         zapJob?.cancel()
         recovery = null
         session = null
+        if (fullscreen || popup) lastToggle = System.currentTimeMillis()
         fullscreen = false
         mini = false
         popup = false
@@ -343,16 +344,24 @@ class PlayerController(
     private var lastToggle = 0L
     private var lastClick = 0L
 
-    /** Doppelklick kann von mpv und vom Fenster gleichzeitig kommen -> kurz entprellen. */
-    fun toggleFullscreen() {
+    /**
+     * Darf das Fenster schon wieder umschalten? Ein Doppelklick kann von mpv und vom Fenster gleichzeitig kommen, eine gehaltene
+     * Taste wiederholt sich, und das Fenstersystem braucht für jeden Wechsel einen Moment.
+     */
+    private fun mayToggle(): Boolean {
         val now = System.currentTimeMillis()
-        if (now - lastToggle < 600) return
+        if (now - lastToggle < 600) return false
         lastToggle = now
+        return true
+    }
+
+    fun toggleFullscreen() {
+        if (!mayToggle()) return
         if (popup) popup = false else fullscreen = !fullscreen          // aus dem kleinen Fenster erst wieder ins normale
     }
 
     /** Kleines Fenster an/aus – aus dem Vollbild muss man erst zurück (das Fenster braucht dafür einen Moment). */
-    fun togglePopup() { if (session != null && !fullscreen && !mini) popup = !popup }
+    fun togglePopup() { if (session != null && !fullscreen && !mini && mayToggle()) popup = !popup }
 
     fun toggleGuide() {
         showGuide = !showGuide
@@ -369,8 +378,8 @@ class PlayerController(
     /** Esc/Zurück: Vollbild → Fenster → Live-TV klein weiter (nicht, wenn es gestört oder angehalten ist) → zu. */
     fun back() {
         when {
-            fullscreen -> fullscreen = false
-            popup -> popup = false
+            fullscreen -> { fullscreen = false; lastToggle = System.currentTimeMillis() }
+            popup -> { popup = false; lastToggle = System.currentTimeMillis() }
             current?.live == true && miniOnBack && healthy() && !paused -> { question = null; changeSize(small = true) }
             else -> close()
         }

@@ -143,6 +143,8 @@ data class UiState(
     val latestBuild: Int? = null,
 ) {
     val active: List<PlaylistConfig> get() = playlists.filter { it.id in activeIds }
+    /** Anbieter eingetragen, aber keiner eingeschaltet – dann ist überall alles leer. */
+    val allOff: Boolean get() = playlists.isNotEmpty() && active.isEmpty()
     fun playlist(id: String?): PlaylistConfig? = playlists.firstOrNull { it.id == id }
     fun sourceName(id: String?): String? = playlist(id)?.name
     val multiSource: Boolean get() = activeIds.size > 1
