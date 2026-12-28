@@ -18,7 +18,7 @@ OK     „Hier bleiben“ schließt die Frage
 == Umschalten
 OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
