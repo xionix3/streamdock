@@ -266,6 +266,17 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         control("reset=1"); control("cut=1")
         check(until(20) { streams().second >= 1 }, "verbindet nach einem Abbruch von selbst neu")
         plays("nach dem Abbruch")
+
+        say("== Anbieter länger gestört")
+        control("bad=1"); control("cut=1")
+        check(until(40) { read { player.message?.startsWith("Stream nicht erreichbar") == true } }, "sagt, dass er es wieder versucht (${read { player.message }})")
+        shot("13b-gestoert")
+        pause(6_000)                                                      // inzwischen sind die Pausen länger
+        until(20) { read { player.message?.startsWith("Stream nicht erreichbar") == true } }
+        control("reset=1"); control("bad=0")
+        ui { player.retryNow() }
+        check(until(4) { streams().second >= 1 }, "Fenster wieder vorne: versucht es sofort")
+        plays("nach der Störung")
     }
 
     /** Vollbild ein und aus; [inside] = was im Vollbild noch geprüft wird. */

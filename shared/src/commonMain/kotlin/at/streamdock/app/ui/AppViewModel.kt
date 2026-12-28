@@ -1020,6 +1020,8 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     fun onForeground() {
         foreground = true
         _clock.value = currentTimeMillis() / 1000
+        // PC und iPhone melden nicht, wenn das Netz kommt: Beim Zurückkommen in die App ist es einen neuen Versuch wert
+        if (currentTimeMillis() - lastAutoLoad > 10 * 60_000L) networkAtFailure = -1
         retryLoad()
         refreshIfStale()
         if (settings.account == null || syncLock.isLocked) return

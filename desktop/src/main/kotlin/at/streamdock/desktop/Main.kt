@@ -391,7 +391,7 @@ fun main() {
                 window.minimumSize = least
                 // Fenster wieder aktiv: Favoriten anderer Geräte holen bzw. offene hochladen
                 window.addWindowFocusListener(object : java.awt.event.WindowFocusListener {
-                    override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = vm.onForeground()
+                    override fun windowGainedFocus(e: java.awt.event.WindowEvent?) { vm.onForeground(); player.retryNow() }
                     override fun windowLostFocus(e: java.awt.event.WindowEvent?) {}
                 })
                 OneInstance.onShow = { java.awt.EventQueue.invokeLater { bringUp(window) } }

@@ -546,6 +546,17 @@ internal object IosPlayer {
         }
     }
 
+    /** App wieder vorne: einen Versuch, der noch wartet, gleich machen. */
+    fun retryNow() {
+        val r = recovery ?: return
+        if (retryJob?.isActive != true || held || session == null) return
+        retryJob?.cancel()
+        retryJob = null
+        r.stable()
+        stall.reset(now())
+        load(r.currentUrl)
+    }
+
     private fun say(text: String, ms: Long) {
         message = text
         messageJob?.cancel()

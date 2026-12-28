@@ -121,6 +121,16 @@ class NetworkBackTest {
         assertNull(vm.wait("mit Netz: neue Liste") { !it.busy && it.catalog?.items?.size == 5 }.error)
     }
 
+    /** PC und iPhone erfahren nicht, wann das Netz kommt – dort zählt, dass man die App wieder nach vorne holt. */
+    @Test
+    fun backToTheApp() {
+        val vm = app()
+        vm.wait("ohne Netz: Fehler") { !it.busy && it.error != null }
+        online()
+        runBlocking(main) { vm.onForeground() }
+        assertNull(vm.wait("beim Zurückkommen: Liste") { !it.busy && it.catalog?.items?.size == 5 }.error)
+    }
+
     @Test
     fun networkComesWhileLoading() {
         slow = 900; code = 503

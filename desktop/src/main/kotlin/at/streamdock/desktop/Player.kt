@@ -654,6 +654,17 @@ class PlayerController(
         }
     }
 
+    /** Fenster wieder vorne (z. B. nach dem Standby): einen Versuch, der noch wartet, gleich machen. */
+    fun retryNow() {
+        val r = recovery ?: return
+        if (retryJob?.isActive != true || current?.live != true || paused) return
+        retryJob?.cancel()
+        retryJob = null
+        r.stable()
+        stall.reset(System.currentTimeMillis())
+        mpv?.load(r.currentUrl)
+    }
+
     override fun onMessage(args: List<String>) {
         if (args.firstOrNull() != "sd") return
         when (args.getOrNull(1)) {
