@@ -24,12 +24,21 @@ OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 == Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
-  neue Verbindungen durch das Vollbild: 1
+OK     über den ganzen Bildschirm (1024×768 bei 0,0)
 OK     Erinnerung im Vollbild
 OK     Frage ist zu sehen
 OK     Vollbild mit Frage: Bild ist zu sehen und läuft
 OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
+OK     Fenster wieder wie vorher (1040×736 bei -8,-8, vorher 1040×736 bei -8,-8)
+OK     ohne neue Verbindung (0)
+== Vollbild aus einem nicht maximierten Fenster
+OK     Vollbild: Bild ist zu sehen und läuft
+OK     über den ganzen Bildschirm (1024×768 bei 0,0)
+OK     Esc beendet das Vollbild
+OK     nach dem Vollbild: Bild ist zu sehen und läuft
+OK     Fenster wieder wie vorher (964×660 bei 30,30, vorher 964×660 bei 30,30)
+OK     ohne neue Verbindung (0)
 == Zurück: klein weiter
 OK     Esc: läuft klein weiter
 OK     kleines Bild: Bild ist zu sehen und läuft

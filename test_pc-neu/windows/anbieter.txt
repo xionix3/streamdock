@@ -54,13 +54,11 @@ CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 CONTROL reset=1 · offen: 1
-STREAM-ZU 100034.ts
-STREAM 100034.ts stream.ts
-GET get_short_epg 19
 CONTROL stats=1 · offen: 1
-STREAM-ZU 100034.ts
-STREAM 100034.ts stream.ts
-GET get_short_epg 19
+CONTROL stats=1 · offen: 1
+CONTROL reset=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
 CONTROL reset=1 · offen: 1
 CONTROL stats=1 · offen: 1
 CONTROL stats=1 · offen: 1
