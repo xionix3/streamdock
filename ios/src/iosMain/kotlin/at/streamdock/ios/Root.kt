@@ -283,14 +283,16 @@ private fun SettingsSyncQuestion(s: UiState, vm: AppViewModel) {
 
 @Composable
 private fun TopBar(s: UiState, vm: AppViewModel, screen: Screen, onReminders: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = if (LocalWide.current) 18.dp else 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(screen.label, color = Palette.Text, fontSize = if (LocalWide.current) 26.sp else 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Spacer(Modifier.width(if (LocalWide.current) 18.dp else 10.dp))
-        if (s.busy) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = Palette.Accent)
-            Spacer(Modifier.width(8.dp))
-        }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+    val wide = LocalWide.current
+    val title: @Composable () -> Unit = {
+        Text(screen.label, color = Palette.Text, fontSize = if (wide) 26.sp else 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+    val info: @Composable (Modifier) -> Unit = { m ->
+        Row(m, verticalAlignment = Alignment.CenterVertically) {
+            if (s.busy) {
+                CircularProgressIndicator(Modifier.size(if (wide) 16.dp else 12.dp), strokeWidth = 2.dp, color = Palette.Accent)
+                Spacer(Modifier.width(8.dp))
+            }
             val source = if (s.multiSource) "${s.activeIds.size} Anbieter" else s.active.firstOrNull()?.name
             Text(
                 s.status ?: listOfNotNull(s.catalog?.items?.size?.let { "$it Einträge" }, source.takeIf { s.playlists.size <= 1 })
@@ -319,6 +321,11 @@ private fun TopBar(s: UiState, vm: AppViewModel, screen: Screen, onReminders: ()
                 }
             }
         }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = if (wide) 18.dp else 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Am iPhone hochkant untereinander: Neben dem Titel blieb für den Anbieter kein Platz
+        if (wide) { title(); Spacer(Modifier.width(18.dp)); info(Modifier.weight(1f)) }
+        else Column(Modifier.weight(1f)) { title(); info(Modifier) }
         IconButton(onClick = onReminders) {
             Icon(if (s.reminders.isEmpty()) Icons.Rounded.NotificationsNone else Icons.Rounded.Notifications, "Erinnerungen",
                 tint = if (s.reminders.isEmpty()) Palette.Muted else Palette.Warn)

@@ -99,7 +99,7 @@ internal fun GuideScreen(s: UiState, vm: AppViewModel) {
             OutlinedTextField(
                 query, { query = it }, singleLine = true, keyboardOptions = SearchKeyboard, keyboardActions = searchActions(), leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = if (query.isNotEmpty()) ({ IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Leeren") } }) else null,
-                placeholder = { Text("Sender oder Sendung suchen – z. B. Nachrichten, Krimi, Fußball", color = Palette.Muted) },
+                placeholder = { Text("Sender oder Sendung suchen" + if (LocalWide.current) " – z. B. Nachrichten, Krimi, Fußball" else " …", color = Palette.Muted, maxLines = 1) },
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { vm.refreshGuideNow() }, enabled = !loading && s.account != null) {

@@ -515,7 +515,8 @@ internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     query, { query = it }, singleLine = true, keyboardOptions = SearchKeyboard, keyboardActions = searchActions(), leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                    placeholder = { Text(when (kind) { MediaKind.LIVE -> "Sender suchen"; MediaKind.MOVIE -> "Film suchen"; MediaKind.SERIES -> "Serie suchen" } + " (alle Kategorien)", color = Palette.Muted) },
+                    placeholder = { Text(when (kind) { MediaKind.LIVE -> "Sender suchen"; MediaKind.MOVIE -> "Film suchen"; MediaKind.SERIES -> "Serie suchen" } + if (LocalWide.current) " (alle Kategorien)" else " …",
+                        color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.weight(1f).padding(bottom = 8.dp),
                 )
                 IconButton(onClick = { if (sel.active) sel.end() else sel.start() }) {
@@ -641,7 +642,7 @@ internal fun SearchScreen(s: UiState, vm: AppViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 q, { q = it }, singleLine = true, keyboardOptions = SearchKeyboard, keyboardActions = searchActions(), leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                placeholder = { Text("Sender, Film oder Serie – Tippfehler sind egal", color = Palette.Muted) },
+                placeholder = { Text("Sender, Film oder Serie" + if (LocalWide.current) " – Tippfehler sind egal" else " …", color = Palette.Muted, maxLines = 1) },
                 modifier = Modifier.weight(1f).focusRequester(focus),
             )
             IconButton(onClick = { if (sel.active) sel.end() else sel.start() }) {

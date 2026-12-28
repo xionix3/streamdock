@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -175,7 +176,8 @@ internal fun Logo(url: String?, name: String, size: Dp = 44.dp) {
         Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(Palette.PanelHigh),
         contentAlignment = Alignment.Center,
     ) {
-        Text(initials(name), color = Palette.Muted, fontSize = (size.value * 0.32f).sp, fontWeight = FontWeight.SemiBold)
+        // Anfangsbuchstaben bzw. Titel im leeren Bild nicht vorlesen – der Name steht daneben
+        Text(initials(name), color = Palette.Muted, fontSize = (size.value * 0.32f).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clearAndSetSemantics { })
         if (!url.isNullOrBlank()) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
         }
@@ -189,9 +191,9 @@ internal fun initials(name: String): String =
 @Composable
 internal fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
     Box(modifier.clip(RoundedCornerShape(10.dp)).background(Palette.PanelHigh), contentAlignment = Alignment.Center) {
-        Text(name, color = Palette.Muted, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 4, modifier = Modifier.padding(8.dp))
+        Text(name, color = Palette.Muted, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 4, modifier = Modifier.padding(8.dp).clearAndSetSemantics { })
         if (!url.isNullOrBlank()) {
-            AsyncImage(model = url, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
     }
 }

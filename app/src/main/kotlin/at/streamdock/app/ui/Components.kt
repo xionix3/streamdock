@@ -70,6 +70,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick as semanticsClick
 import androidx.compose.ui.semantics.onLongClick as semanticsLongClick
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -421,7 +422,7 @@ fun Logo(url: String?, fallback: String = "") {
         if (!url.isNullOrBlank()) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.padding(4.dp).fillMaxSize())
         } else if (fallback.isNotBlank()) {
-            Text(initials(fallback), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Palette.Muted)
+            Text(initials(fallback), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Palette.Muted, modifier = Modifier.clearAndSetSemantics { })
         }
     }
     Spacer(Modifier.width(12.dp))
@@ -452,7 +453,7 @@ fun PosterCard(
                     .background(Brush.verticalGradient(listOf(Palette.PanelHigh, Palette.Panel))),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(initials(title), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.Muted)
+                Text(initials(title), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.Muted, modifier = Modifier.clearAndSetSemantics { })
                 if (!image.isNullOrBlank()) {
                     AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }

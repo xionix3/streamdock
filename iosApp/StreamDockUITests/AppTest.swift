@@ -235,8 +235,8 @@ final class AppTest: XCTestCase {
     // MARK: - Hilfen
 
     // Die Beschriftung einer Zeile enthält alle ihre Texte untereinander
-    private var channel: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)[A-Z]{2}: .*") }
-    private var film: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)([A-Z][A-Z0-9]\\n)?[A-Z]{2} - .*") }
+    private var channel: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)([A-Z0-9?]{1,2}\\n)?[A-Z]{2}: .*") }
+    private var film: NSPredicate { NSPredicate(format: "label MATCHES %@", "(?s)([A-Z0-9?]{1,2}\\n)?[A-Z]{2} - .*") }
     private var middle: CGRect { CGRect(x: app.frame.midX - 90, y: app.frame.midY - 40, width: 180, height: 80) }
 
     private func start(_ screen: String, _ more: [String] = []) {
