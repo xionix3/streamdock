@@ -22,6 +22,19 @@ OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
+== Letzter Sender
+OK     → springt zum letzten Sender
+OK     letzter Sender: Bild ist zu sehen und läuft
+OK     dabei nur eine neue Verbindung (1)
+OK     nochmal → wieder zurück
+OK     beide stehen unter „Zuletzt gesehen“
+OK     wieder zurück: Bild ist zu sehen und läuft
+== Kleines Fenster im Vordergrund
+OK     kleines Fenster, bleibt vorne (480×340 bei 528,352)
+OK     kleines Fenster: Bild ist zu sehen und läuft
+OK     Esc: Fenster wieder wie vorher (1024×677 bei 0,31, vorher 1024×677 bei 0,31)
+OK     wieder normal: Bild ist zu sehen und läuft
+OK     ohne neue Verbindung (0)
 == Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
 OK     Erinnerung im Vollbild
@@ -35,7 +48,7 @@ OK     ohne neue Verbindung (0)
 OK     Esc: läuft klein weiter
 OK     kleines Bild: Bild ist zu sehen und läuft
 OK     ohne neue Verbindung (0)
-OK     darüber dieselbe Gruppe wie vorher (0.0 % anders)
+FEHLER darüber dieselbe Gruppe wie vorher (6.2 % anders)
 OK     Suchen, während das kleine Bild läuft: Tasten gehen ins Suchfeld
 OK     kleines Bild beim Suchen: Bild ist zu sehen und läuft
 OK     Klick auf das kleine Bild macht es wieder groß
@@ -68,4 +81,4 @@ OK     keine Verbindung mehr offen
 == Noch einmal starten
 OK     zweiter Start beendet sich von selbst
 Maus: java.awt.Point[x=1021,y=705] · Schirme: java.awt.Dimension[width=1024,height=768]
-== Ergebnis: OK
+== Ergebnis: FEHLER
