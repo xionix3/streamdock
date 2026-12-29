@@ -1,0 +1,9 @@
+== Startseite
+== Anmelden, Favoriten
+OK     angemeldet, Favoriten mit Sendern da
+== Erinnerung
+OK     Erinnerung fragt
+       laut System nicht antippbar: Jetzt ansehen
+OK     Sender läuft
+OK     beantwortet: fragt nach dem Neustart nicht wieder
+== Ergebnis: bestanden
