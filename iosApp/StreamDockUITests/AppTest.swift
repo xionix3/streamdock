@@ -1,3 +1,4 @@
+import Vision
 import XCTest
 
 /// Bedienungstest am iPhone und iPad (Workflow ios-test.yml) mit nachgemachtem Anbieter (scripts/fake-xtream.py) und
@@ -35,6 +36,7 @@ final class AppTest: XCTestCase {
         shot("favoriten")
         tree("favoriten")
 
+        part("menue", rowMenu)
         part("live", live)
         part("filme", films)
         part("serien", series)
@@ -85,6 +87,28 @@ final class AppTest: XCTestCase {
         pause(20)
         check(!element("Testsendung", contains: true).exists && !app.buttons["Schließen"].exists, "beantwortet: fragt nach dem Neustart nicht wieder")
         shot("erinnerung-neustart")
+    }
+
+    /// Menü einer Senderzeile: über ⋮ und durch langes Drücken, auch gleich nach dem Scrollen. Darüber gehen Favoriten, Programm …
+    private func rowMenu() {
+        say("== Menü einer Zeile")
+        start("live")
+        _ = app.buttons["Menü"].firstMatch.waitForExistence(timeout: 30)
+        pause(3)
+        let dots = app.buttons.matching(NSPredicate(format: "label == %@", "Menü"))
+        func menu(_ how: String, _ open: () -> Void) {
+            open()
+            let there = wait(5, for: "Zu Favoriten") != nil
+            check(there, how)
+            shot("menue")
+            if !there { tree("menue") }
+            tap(at: pad ? CGPoint(x: 150, y: 75) : CGPoint(x: 60, y: 40))
+            check(find("Zu Favoriten") == nil, "Tippen daneben schließt es")
+        }
+        menu("⋮ öffnet das Menü") { tap(dots.element(boundBy: 1), "Menü") }
+        menu("lange drücken öffnet es auch") { app.buttons.matching(channel).element(boundBy: 1).press(forDuration: 1.5) }
+        scroll()
+        menu("⋮ gleich nach dem Scrollen") { tap(dots.element(boundBy: 2), "Menü") }
     }
 
     private func allow() -> Bool {
@@ -351,12 +375,12 @@ final class AppTest: XCTestCase {
         /// Zeile eines Senders, von dem es vergangene Sendungen gibt und dessen Programm bekannt ist – am Handy steht oben oft keine
         func stored() -> XCUIElement? {
             _ = app.buttons["Menü"].firstMatch.waitForExistence(timeout: 30)
-            pause(2)
+            pause(3)
             for _ in 0..<9 {
+                let top = app.buttons["Mehrere auswählen"].frame.maxY + 8
                 let rows = app.buttons.matching(NSPredicate(format: "value CONTAINS %@ AND label CONTAINS %@", "vergangene Sendungen", "Jetzt:")).allElementsBoundByIndex
-                if let r = rows.first(where: { $0.frame.minY > 190 && $0.frame.maxY < app.frame.height - 90 }) { return r }
-                app.swipeUp(velocity: .slow)
-                pause(2)
+                if let r = rows.first(where: { $0.frame.minY > top && $0.frame.maxY < app.frame.height - 90 }) { return r }
+                scroll()
             }
             bad("kein Sender mit Archiv in der Liste")
             tree("archiv-liste")
@@ -368,14 +392,17 @@ final class AppTest: XCTestCase {
             let y = row.frame.midY
             guard let menu = app.buttons.matching(NSPredicate(format: "label == %@", "Menü")).allElementsBoundByIndex.first(where: { $0.frame.minY < y && $0.frame.maxY > y })
             else { bad("kein Menü an der Zeile"); return false }
-            menu.tap()
-            pause(1.5)
+            tap(menu, "Menü")
+            let entry = wait(6, for: "Vergangene Sendungen")
             shot("archiv-menue")
-            tap("Vergangene Sendungen", starts: true)
-            let past = element(show, contains: true)
-            check(past.waitForExistence(timeout: 12), "Liste mit „\(show)“")
+            guard let entry else { bad("im Menü steht nichts von vergangenen Sendungen"); tree("archiv-menue"); return false }
+            tap(at: entry)
+            let past = wait(12, for: show)
             shot("archiv-sendungen")
-            return tap(past, show)
+            check(past != nil, "Liste mit „\(show)“")
+            guard let past else { tree("archiv-sendungen"); return false }
+            tap(at: past)
+            return true
         }
         say("== Vergangene Sendung (HLS, über AVPlayer)")
         provider("archiv=hls")
@@ -542,6 +569,39 @@ final class AppTest: XCTestCase {
         else { say("       laut System nicht antippbar: \(name)"); e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         pause(0.6)
         return there
+    }
+    /// Text auf dem Schirm suchen, auch in Menüs und Dialogen, die Compose nicht meldet (dann im Bild) -> Mitte in Punkten
+    private func find(_ text: String) -> CGPoint? {
+        let e = element(text, contains: true)
+        if e.exists && !e.frame.isEmpty { return CGPoint(x: e.frame.midX, y: e.frame.midY) }
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return nil }
+        for level in [VNRequestTextRecognitionLevel.accurate, .fast] {
+            let r = VNRecognizeTextRequest()
+            r.recognitionLevel = level
+            r.usesLanguageCorrection = false
+            guard (try? VNImageRequestHandler(cgImage: image).perform([r])) != nil else { continue }
+            for o in r.results ?? [] {
+                guard let t = o.topCandidates(1).first?.string, t.range(of: text, options: .caseInsensitive) != nil else { continue }
+                return CGPoint(x: o.boundingBox.midX * app.frame.width, y: (1 - o.boundingBox.midY) * app.frame.height)
+            }
+        }
+        return nil
+    }
+    private func wait(_ sec: Double, for text: String) -> CGPoint? {
+        let end = Date().addingTimeInterval(sec)
+        repeat { if let p = find(text) { return p }; pause(0.7) } while Date() < end
+        return nil
+    }
+    private func tap(at p: CGPoint) {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p.x, dy: p.y)).tap()
+        pause(0.8)
+    }
+    /// Senderliste ein Stück weiter, ohne dass sie nachläuft (am iPad steht links daneben die Liste der Kategorien).
+    private func scroll() {
+        let x = pad ? 0.75 : 0.5
+        app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.75))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.45)), withVelocity: .slow, thenHoldForDuration: 0.5)
+        pause(1)
     }
     /// Steuerung des Players einblenden (verschwindet von selbst: sonst nach 4,5 s, im Test nach 15 s).
     private func controls() {
