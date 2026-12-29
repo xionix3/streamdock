@@ -599,6 +599,8 @@ if [ "$SDK" -ge 31 ]; then
     && ok "Bericht nennt Signal, Stelle und offene Dateien" || bad "Bericht unvollständig"
 fi
 LC_ALL=C grep -qP '[\x00-\x08\x0b-\x1f]|\xef\xbf\xbd' "$R" && bad "Zeichensalat im Bericht" || ok "nur lesbare Zeichen"
+key KEYCODE_DPAD_CENTER; sleep 2; tree has "unerwartet beendet" && bad "Hinweis auf den Absturz geht mit OK nicht weg" || ok "OK schließt den Hinweis"
+adb logcat -b crash -c
 
 say "== 20. Laufende Sendung bleibt aktuell"             # Sendungen von je einer Minute
 jetzt() { local i t; for i in 1 2 3 4; do t="$(ui | grep -oE 'Jetzt: Sendung [0-9]+' | head -1)"; [ -n "$t" ] && break; sleep 3; done; echo "$t"; }
@@ -638,5 +640,6 @@ else
   ui > /tmp/ui-ohne.xml; netz enable; warte_netz; sleep 20; start --es sd_screen LIVE; sleep 4; shot 27-start-netz-da
   if enter_list >/dev/null; then ok "ohne Netz gestartet: Senderliste kommt von selbst nach"; else bad "ohne Netz gestartet: Senderliste fehlt weiterhin"; fi
 fi
+crashed && bad "Absturz/abgefangener Fehler in den letzten Schritten"
 say "== Ergebnis: $([ $fail = 0 ] && echo bestanden || echo FEHLER)"
 exit $fail
