@@ -41,6 +41,7 @@ CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 CONTROL bad=1 · offen: 1
@@ -52,6 +53,7 @@ STREAM-GESTOERT 100034.ts
 STREAM-GESTOERT 100034.ts
 CONTROL reset=1 · offen: 0
 CONTROL bad=0 · offen: 0
+CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 STREAM 100010.ts stream.ts
@@ -89,6 +91,7 @@ STREAM 100046.ts stream.ts
 STREAM-ZU 100026.ts
 STREAM 100058.ts stream.ts
 STREAM-ZU 100046.ts
+CONTROL stats=1 · offen: 1
 STREAM-ZU 100058.ts
 CONTROL stats=1 · offen: 0
 STREAM 500190.mkv stream.ts
@@ -106,8 +109,8 @@ STREAM-ZU 500190.mkv
 STREAM 500190.mkv stream.ts
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
-STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
@@ -149,17 +152,52 @@ GET get_simple_data_table 38212
 GET get_simple_data_table 38212
 CONTROL reset=1 · offen: 0
 CONTROL archiv=hls · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:14-30 (-3755 s)
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:14-30 (-3755 s)
-CONTROL archiv=ts · offen: 0
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:16-00 (-3827 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:16-00 (-3827 s)
 CONTROL reset=1 · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:14-00 (-5559 s)
-ARCHIV 100036.ts 40 min ab 2026-12-29:14-00 (-5559 s)
+CONTROL archiv=springt · offen: 0
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-30 (-5632 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-30 (-5632 s)
+CONTROL stats=1 · offen: 0
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-00 (-7452 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-00 (-7452 s)
+ARCHIV 100036.m3u8 19 min ab 2026-12-29:15-21 (-6196 s)
+ARCHIV 100036.m3u8 19 min ab 2026-12-29:15-21 (-6196 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-00 (-7457 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-00 (-7457 s)
+----------------------------------------
+CONTROL stats=1 · offen: 0
+Exception occurred during processing of request from ('127.0.0.1', 39644)
+CONTROL archiv=ts · offen: 0
+Traceback (most recent call last):
+CONTROL reset=1 · offen: 0
+  File "/usr/lib/python3.10/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.10/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.10/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/usr/lib/python3.10/http/server.py", line 433, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.10/http/server.py", line 421, in handle_one_request
+    method()
+  File "/home/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 305, in do_GET
+    self.timeshift(u.path.split("/")); return
+  File "/home/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 332, in timeshift
+    self.answer(later(f.read(), k // len(SEGMENTS) % rounds() * len(SEGMENTS) * 4), "video/mp2t")
+  File "/home/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 353, in answer
+    self.wfile.write(body)
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-30 (-5657 s)
+ARCHIV 100036.ts 30 min ab 2026-12-29:15-40 (-5057 s)
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 30 min ab 2026-12-29:14-10 (-4962 s)
+ARCHIV 100036.ts 29 min ab 2026-12-29:15-41 (-4999 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
-ARCHIV 100036.ts 31 min ab 2026-12-29:14-09 (-5024 s)
+ARCHIV 100036.ts 30 min ab 2026-12-29:15-40 (-5060 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 CONTROL cut=1 · offen: 1
@@ -168,14 +206,14 @@ CONTROL stats=1 · offen: 0
 CONTROL archiv=hls · offen: 0
 CONTROL reset=1 · offen: 0
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 85 min ab 2026-12-29:15-30 (-167 s)
+ARCHIV 100036.ts 85 min ab 2026-12-29:17-00 (-263 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 CONTROL archiv=aus · offen: 1
-ARCHIV 100036.ts 40 min ab 2026-12-29:13-00 (-9170 s)
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:13-00 (-9170 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:14-30 (-9266 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:14-30 (-9266 s)
 STREAM-ZU 100036.ts
 CONTROL archiv=hls · offen: 0
 CONTROL stats=1 · offen: 0
