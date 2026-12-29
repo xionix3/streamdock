@@ -7,18 +7,19 @@ OK     Klick auf einen Sender öffnet den Player
 OK     Player im Fenster: Bild ist zu sehen und läuft
 OK     eine Verbindung zum Anbieter (offen: 1, insgesamt 1)
 == Favoriten und Hinweis neben dem Bild
-FEHLER Stern öffnet die Auswahl der Gruppe neben dem Bild
-FEHLER Feld „Neue Gruppe“ nimmt den Klick an
+OK     Stern öffnet die Auswahl der Gruppe neben dem Bild
+OK     Feld „Neue Gruppe“ nimmt den Klick an
+OK     Tippen im Feld löst keine Player-Tasten aus
 OK     Esc schließt nur die Auswahl
-FEHLER fällige Erinnerung fragt neben dem Bild
-FEHLER Frage ist zu sehen
+OK     fällige Erinnerung fragt neben dem Bild
+OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
 OK     damit ist die Erinnerung erledigt
 == Umschalten
-FEHLER 3× ▼ geht drei Sender weiter
+OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-FEHLER dabei nur 0 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
@@ -27,34 +28,32 @@ OK     sagt, dass er es wieder versucht (Stream nicht erreichbar – neuer Versu
 OK     Fenster wieder vorne: versucht es sofort
 OK     nach der Störung: Bild ist zu sehen und läuft
 == Letzter Sender
-FEHLER → springt zum letzten Sender
+OK     → springt zum letzten Sender
 OK     letzter Sender: Bild ist zu sehen und läuft
-FEHLER dabei nur eine neue Verbindung (0)
+OK     dabei nur eine neue Verbindung (1)
 OK     nochmal → wieder zurück
 OK     beide stehen unter „Zuletzt gesehen“
 OK     wieder zurück: Bild ist zu sehen und läuft
 == Kleines Fenster im Vordergrund
-FEHLER kleines Fenster, bleibt vorne (1040×736 bei -8,-8)
+OK     kleines Fenster, bleibt vorne (480×340 bei 528,364)
 OK     kleines Fenster: Bild ist zu sehen und läuft
 OK     Esc: Fenster wieder wie vorher (1040×736 bei -8,-8, vorher 1040×736 bei -8,-8)
 OK     wieder normal: Bild ist zu sehen und läuft
 OK     ohne neue Verbindung (0)
 == Vollbild
-FEHLER Taste F: kein Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
 OK     über den ganzen Bildschirm (1024×768 bei 0,0)
-FEHLER Erinnerung im Vollbild
-FEHLER Frage ist zu sehen
+OK     Erinnerung im Vollbild
+OK     Frage ist zu sehen
 OK     Vollbild mit Frage: Bild ist zu sehen und läuft
-FEHLER Esc beendet das Vollbild
+OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (1040×736 bei -8,-8, vorher 1040×736 bei -8,-8)
 OK     ohne neue Verbindung (0)
 == Vollbild aus einem nicht maximierten Fenster
-FEHLER Taste F: kein Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
 OK     über den ganzen Bildschirm (1024×768 bei 0,0)
-FEHLER Esc beendet das Vollbild
+OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (964×660 bei 30,30, vorher 964×660 bei 30,30)
 OK     ohne neue Verbindung (0)
@@ -93,7 +92,7 @@ OK     steht unter „Weiterschauen“
 OK     Infos zum Film gehen auf
 OK     Esc schließt sie
 OK     geht dort weiter (183 s)
-OK     Pos1: von vorn (0 s)
+OK     Pos1: von vorn (2 s)
 OK     Film zu: Verbindung ist frei
 == Serie: Folgen hintereinander
 OK     Serie zeigt ihre Folgen
@@ -115,13 +114,25 @@ OK     3× → springt 30 s vor (von 2 auf 38 s)
 OK     direkt zu Minute 20 (1200 s)
 OK     nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet die Sendung
-OK     Stelle gemerkt (1200 s)
+OK     Stelle gemerkt (1201 s)
+== Zeitstempel springen mitten in der Sendung (Sender neu gestartet)
+OK     läuft
+FEHLER kurz vor dem Sprung (588 s)
+OK     im laufenden Bild darüber hinweg: zählt weiter (606 s)
+OK     über den Sprung hinweg: Bild ist zu sehen und läuft
+OK     nächste Sendung läuft
+OK     Minute 20, hinter dem Sprung (1201 s)
+OK     hinter dem Sprung: Bild ist zu sehen und läuft
+OK     2× → spult vor (von 1202 auf 1222 s)
+OK     noch weiter: Bild ist zu sehen und läuft
+OK     zurück zum Anfang (30 s)
+OK     wieder am Anfang: Bild ist zu sehen und läuft
 == Anbieter liefert nur einen Strom ohne Spulen
 OK     läuft trotzdem (andere Form der Adresse)
 OK     Strom: Bild ist zu sehen und läuft
-OK     Spulen verbindet neu ab der Minute (600 s)
+OK     Spulen verbindet neu ab der Minute (605 s)
 OK     nach dem Spulen im Strom: Bild ist zu sehen und läuft
-OK     ← geht zurück (von 601 auf 540 s)
+OK     ← geht zurück (von 660 auf 600 s)
 OK     nach einem Abbruch geht es weiter: Bild ist zu sehen und läuft
 == Laufende Sendung von Anfang an
 OK     live: Bild ist zu sehen und läuft
@@ -136,19 +147,19 @@ OK     keine Verbindung mehr offen (0)
 == Aufnehmen
 OK     Sender für die Aufnahme: Bild ist zu sehen und läuft
 OK     R beginnt die Aufnahme (Sport am Sonntag)
-OK     es wird mitgeschrieben (5120 KB)
+OK     es wird mitgeschrieben (4864 KB)
 OK     Bild läuft dabei weiter: Bild ist zu sehen und läuft
 OK     über dieselbe Verbindung (1)
 OK     Pause geht dabei nicht
 OK     Umschalten fragt vorher nach
 == Verbindung reißt während der Aufnahme ab
-OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.46 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.46.ts)
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.32 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.32.ts)
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 OK     R beendet sie
-OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T10:46 · 8 MB
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T11:32 · 8 MB
 == Player zu, Aufnahme läuft weiter
 OK     anderer Sender: Bild ist zu sehen und läuft
-OK     ohne Bild weiter (3072 KB)
+OK     ohne Bild weiter (3387 KB)
 OK     mit einer Verbindung (offen 1, höchstens 1)
 == Sender wieder öffnen: Der Player übernimmt
 OK     wieder geöffnet: Bild ist zu sehen und läuft
@@ -160,9 +171,9 @@ OK     Aufnahme läuft
 OK     Aufnahme: Bild ist zu sehen und läuft
 == Vorgemerkte Aufnahme
 OK     beginnt von selbst, ohne Player
-OK     nimmt auf (1280 KB)
+OK     nimmt auf (1792 KB)
 OK     ist dann nicht mehr vorgemerkt
-OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 10.47.ts)
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 11.33.ts)
 OK     Beenden fragt während der Aufnahme nach
 OK     Löschen entfernt die Dateien (0 übrig)
 OK     keine Verbindung mehr offen (0)
