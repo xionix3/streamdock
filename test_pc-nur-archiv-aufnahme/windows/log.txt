@@ -1,0 +1,64 @@
+System: Windows Server 2025 10.0 · Java 17.0.21.1 · Schirm 1024×768 · Fenster 964×660 bei 30,30 · libmpv (Client-API 2.7)
+== Anbieter eintragen, Listen laden
+OK     Senderlisten geladen (510 Einträge)
+== Vergangene Sendungen
+OK     96 Sendungen, zuoberst die laufende (Vergangenes 96)
+OK     Sendung von vorhin läuft (HLS)
+OK     gespeicherte Sendung: Bild ist zu sehen und läuft
+OK     Länge steht fest, spulen kann der Player selbst
+OK     3× → springt 30 s vor (von 2 auf 36 s)
+OK     direkt zu Minute 20 (1200 s)
+OK     nach dem Spulen: Bild ist zu sehen und läuft
+OK     Esc beendet die Sendung
+OK     Stelle gemerkt (1201 s)
+== Anbieter liefert nur einen Strom ohne Spulen
+OK     läuft trotzdem (andere Form der Adresse)
+OK     Strom: Bild ist zu sehen und läuft
+OK     Spulen verbindet neu ab der Minute (600 s)
+OK     nach dem Spulen im Strom: Bild ist zu sehen und läuft
+OK     ← geht zurück (von 601 auf 540 s)
+OK     nach einem Abbruch geht es weiter: Bild ist zu sehen und läuft
+== Laufende Sendung von Anfang an
+OK     live: Bild ist zu sehen und läuft
+OK     Von Anfang an: beginnt vorne (0 s)
+OK     Senderliste bleibt
+OK     von Anfang an: Bild ist zu sehen und läuft
+OK     Zum Live-Bild
+OK     wieder live: Bild ist zu sehen und läuft
+== Nicht mehr gespeichert
+OK     sagt, dass es sie nicht mehr gibt (Diese Sendung hat dein Anbieter nicht (mehr) gespeichert.)
+OK     keine Verbindung mehr offen (0)
+== Aufnehmen
+OK     Sender für die Aufnahme: Bild ist zu sehen und läuft
+OK     R beginnt die Aufnahme (Sport am Sonntag)
+OK     es wird mitgeschrieben (4864 KB)
+OK     Bild läuft dabei weiter: Bild ist zu sehen und läuft
+OK     über dieselbe Verbindung (1)
+OK     Pause geht dabei nicht
+OK     Umschalten fragt vorher nach
+== Verbindung reißt während der Aufnahme ab
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 08.10 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 08.10.ts)
+OK     nach dem Abbruch: Bild ist zu sehen und läuft
+OK     R beendet sie
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T08:10 · 8 MB
+== Player zu, Aufnahme läuft weiter
+OK     anderer Sender: Bild ist zu sehen und läuft
+OK     ohne Bild weiter (3372 KB)
+OK     mit einer Verbindung (offen 1, höchstens 1)
+== Sender wieder öffnen: Der Player übernimmt
+OK     wieder geöffnet: Bild ist zu sehen und läuft
+OK     eine Verbindung für beides (offen 1)
+OK     es wird weiter aufgenommen
+OK     beendet: keine Verbindung mehr offen (0)
+== Aufnahme abspielen
+OK     Aufnahme läuft
+OK     Aufnahme: Bild ist zu sehen und läuft
+== Vorgemerkte Aufnahme
+OK     beginnt von selbst, ohne Player
+OK     nimmt auf (1280 KB)
+OK     ist dann nicht mehr vorgemerkt
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 08.11.ts)
+OK     Beenden fragt während der Aufnahme nach
+OK     Löschen entfernt die Dateien (0 übrig)
+OK     keine Verbindung mehr offen (0)
+== Ergebnis: OK
