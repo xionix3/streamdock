@@ -1,0 +1,40 @@
+Gerät: sdk_gphone_x86_64 · Android 11
+installiert
+Benutzer-Nummer der App: 10167
+== 1. Start, Anbieter eintragen, laden
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+Ton vorher 1, zu 0 · Prozess 2746
+2746 → 2746
+2746 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 1 · beendet: 2746
+2746 → 2746
+2746 · nach der Taste: 2746
+2746 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste, nachdem Android die App beendet hat
+== 21. Netz weg und wieder da
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Hinweis „Kein Netz“ im Bild
+vorher Ton 1, ohne Netz Ton 0 · nach 0 s wieder verbunden, Ton 1
+OK     Netz wieder da: Sender läuft gleich weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     ohne Netz gestartet: Senderliste kommt von selbst nach
+== Ergebnis: bestanden

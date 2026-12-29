@@ -1,0 +1,29 @@
+Gerät: AOSP TV on x86 · Android 13
+installiert
+Benutzer-Nummer der App: 10093
+== 1. Start, Anbieter eintragen, laden
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+Ton vorher 1, zu 0 · Prozess 2855
+2855 → 2855
+2855 · vorne com.google.android.tvlauncher/.MainActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 0 · beendet: 2855
+2855 → 2855
+2855 · nach der Taste: 2855
+2855 · vorne com.google.android.tvlauncher/.MainActivity
+OK     Wiedergabetaste, nachdem Android die App beendet hat
+== 21. Netz weg und wieder da
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+HINWEIS Netz lässt sich an diesem Gerät nicht abschalten
+== Ergebnis: bestanden
