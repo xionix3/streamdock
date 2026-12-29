@@ -1,40 +1,40 @@
-    //[calendar_time:2026-12-28 20:23:03.258  system_uptime:931590]
+    //[calendar_time:2026-12-29 00:27:32.331  system_uptime:926646]
     // Sending event #1400
-    //[calendar_time:2026-12-28 20:23:09.183  system_uptime:937515]
+    //[calendar_time:2026-12-29 00:27:32.442  system_uptime:926757]
+    // Sending event #1400
+    //[calendar_time:2026-12-29 00:27:38.145  system_uptime:932460]
     // Sending event #1500
-    //[calendar_time:2026-12-28 20:23:09.298  system_uptime:937630]
+    //[calendar_time:2026-12-29 00:27:38.259  system_uptime:932574]
     // Sending event #1500
-    //[calendar_time:2026-12-28 20:23:15.344  system_uptime:943676]
+    //[calendar_time:2026-12-29 00:27:43.845  system_uptime:938160]
     // Sending event #1600
-    //[calendar_time:2026-12-28 20:23:15.455  system_uptime:943787]
+    //[calendar_time:2026-12-29 00:27:43.955  system_uptime:938270]
     // Sending event #1600
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 20:23:22.294  system_uptime:950626]
+    //[calendar_time:2026-12-29 00:27:49.604  system_uptime:943918]
     // Sending event #1700
-    //[calendar_time:2026-12-28 20:23:28.246  system_uptime:956578]
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-29 00:27:55.316  system_uptime:949631]
     // Sending event #1800
-    //[calendar_time:2026-12-28 20:23:34.063  system_uptime:962395]
+    //[calendar_time:2026-12-29 00:28:01.066  system_uptime:955381]
     // Sending event #1900
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 20:23:40.339  system_uptime:968671]
+    //[calendar_time:2026-12-29 00:28:07.110  system_uptime:961425]
     // Sending event #2000
-    //[calendar_time:2026-12-28 20:23:40.450  system_uptime:968782]
+    //[calendar_time:2026-12-29 00:28:07.221  system_uptime:961536]
     // Sending event #2000
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 20:23:46.790  system_uptime:975122]
+    //[calendar_time:2026-12-29 00:28:14.121  system_uptime:968436]
     // Sending event #2100
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
-    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
-    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=market://details?id=com.peacocktv.peacockandroid cmp=com.android.vending/com.google.android.finsky.inlinedetails.activities.tv.TvMarketDeepLinkHandlerActivity } in package com.android.vending
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=market://details?id=com.peacocktv.peacockandroid cmp=com.android.vending/com.google.android.finsky.inlinedetails.activities.tv.TvMarketDeepLinkHandlerActivity } in package com.android.vending
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=140879ms (0ms mobile, 0ms wifi, 140879ms not connected)
+## Network stats: elapsed time=129916ms (0ms mobile, 0ms wifi, 129916ms not connected)
 // Monkey finished

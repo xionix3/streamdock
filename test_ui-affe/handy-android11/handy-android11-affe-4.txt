@@ -35,6 +35,6 @@
 :Sending Touch (ACTION_DOWN): 0:(1896.0,892.0)
 Events injected: 2200
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=71 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=121028ms (0ms mobile, 0ms wifi, 121028ms not connected)
+:Dropped: keys=0 pointers=40 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=137080ms (0ms mobile, 0ms wifi, 137080ms not connected)
 // Monkey finished

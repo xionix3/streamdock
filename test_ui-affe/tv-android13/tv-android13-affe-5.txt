@@ -1,21 +1,21 @@
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 20:24:19.663  system_uptime:929255]
+    //[calendar_time:2026-12-29 00:26:46.044  system_uptime:878493]
     // Sending event #1700
-    //[calendar_time:2026-12-28 20:24:27.506  system_uptime:937098]
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 00:26:52.847  system_uptime:885296]
     // Sending event #1800
-    //[calendar_time:2026-12-28 20:24:34.128  system_uptime:943720]
+    //[calendar_time:2026-12-29 00:26:58.986  system_uptime:891435]
     // Sending event #1900
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.ALL_APPS cmp=com.google.android.tvlauncher/.appsview.AppsViewActivity } in package com.google.android.tvlauncher
     // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
-    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
-    //[calendar_time:2026-12-28 20:24:44.711  system_uptime:954303]
+    //[calendar_time:2026-12-29 00:27:07.264  system_uptime:899713]
     // Sending event #2000
-    //[calendar_time:2026-12-28 20:24:44.822  system_uptime:954414]
+    //[calendar_time:2026-12-29 00:27:07.374  system_uptime:899824]
     // Sending event #2000
     // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
     // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
@@ -29,12 +29,12 @@
     // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-28 20:24:50.812  system_uptime:960404]
+    //[calendar_time:2026-12-29 00:27:13.061  system_uptime:905510]
     // Sending event #2100
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
     // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://android.media.tv/... cmp=com.google.android.tv/com.android.tv.MainActivity } in package com.google.android.tv
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=158558ms (0ms mobile, 0ms wifi, 158558ms not connected)
+## Network stats: elapsed time=135581ms (0ms mobile, 0ms wifi, 135581ms not connected)
 // Monkey finished

@@ -30,11 +30,11 @@
 :Sending Touch (ACTION_UP): 0:(315.20703,833.6006)
 :Sending Touch (ACTION_DOWN): 0:(959.0,833.0)
 :Sending Touch (ACTION_UP): 0:(944.999,833.38477)
-:Sending Touch (ACTION_DOWN): 0:(410.0,85.0)
-:Sending Touch (ACTION_UP): 0:(391.41016,101.4707)
-:Sending Touch (ACTION_DOWN): 0:(1420.0,233.0)
+:Sending Touch (ACTION_DOWN): 0:(538.0,57.0)
+:Sending Touch (ACTION_UP): 0:(519.41016,73.4707)
+:Sending Touch (ACTION_DOWN): 0:(52.0,1301.0)
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=177196ms (0ms mobile, 0ms wifi, 177196ms not connected)
+## Network stats: elapsed time=105055ms (0ms mobile, 0ms wifi, 105055ms not connected)
 // Monkey finished

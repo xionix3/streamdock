@@ -1,12 +1,12 @@
-:Sending Touch (ACTION_DOWN): 0:(90.0,667.0)
-:Sending Touch (ACTION_UP): 0:(87.98311,681.69495)
-:Sending Touch (ACTION_DOWN): 0:(231.0,2207.0)
-:Sending Touch (ACTION_UP): 0:(232.51686,2219.427)
-:Sending Touch (ACTION_DOWN): 0:(811.0,1701.0)
-:Sending Touch (ACTION_UP): 0:(817.3582,1713.9341)
-:Sending Touch (ACTION_DOWN): 0:(288.0,631.0)
-:Sending Touch (ACTION_UP): 0:(288.5111,633.2759)
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Sending Touch (ACTION_UP): 0:(956.4032,744.6739)
+:Sending Touch (ACTION_DOWN): 0:(1242.0,883.0)
+:Sending Touch (ACTION_UP): 0:(1239.9832,897.69495)
+:Sending Touch (ACTION_DOWN): 0:(1395.0,17.0)
+:Sending Touch (ACTION_UP): 0:(1396.5168,29.427015)
+:Sending Touch (ACTION_DOWN): 0:(2113.0,357.0)
+:Sending Touch (ACTION_UP): 0:(2119.3582,369.93414)
+:Sending Touch (ACTION_DOWN): 0:(1044.0,445.0)
+:Sending Touch (ACTION_UP): 0:(1044.5111,447.27588)
 :Sending Touch (ACTION_DOWN): 0:(1243.0,829.0)
 :Sending Touch (ACTION_UP): 0:(1243.2537,839.2198)
 :Sending Touch (ACTION_DOWN): 0:(829.0,576.0)
@@ -35,6 +35,6 @@
 :Sending Touch (ACTION_UP): 0:(609.0391,756.62524)
 Events injected: 2200
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=8 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=120680ms (0ms mobile, 0ms wifi, 120680ms not connected)
+:Dropped: keys=0 pointers=25 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=141027ms (0ms mobile, 0ms wifi, 141027ms not connected)
 // Monkey finished
