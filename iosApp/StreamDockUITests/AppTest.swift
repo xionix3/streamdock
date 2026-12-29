@@ -35,10 +35,23 @@ final class AppTest: XCTestCase {
         shot("favoriten")
         tree("favoriten")
 
-        live()
-        films()
-        series()
+        part("live", live)
+        part("filme", films)
+        part("serien", series)
+        part("bereiche", areas)
+        part("erinnerung", reminder)
+        part("hintergrund", background)
+        say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))")
+        XCTAssertEqual(errors, 0)
+    }
 
+    // MARK: - Ablauf
+
+    /// Nur einzelne Teile (Branch test/iphone-nur-erinnerung-hintergrund …), sonst alle.
+    private let only = (ProcessInfo.processInfo.environment["NUR"] ?? "").components(separatedBy: "iphone-nur-").last!.split(separator: "-").map(String.init)
+    private func part(_ name: String, _ run: () -> Void) { if only.isEmpty || only.contains(name) { run() } }
+
+    private func areas() {
         say("== Übrige Bereiche")
         start("guide")
         pause(6)
@@ -55,12 +68,28 @@ final class AppTest: XCTestCase {
         shot("live-quer")
         XCUIDevice.shared.orientation = .portrait
         pause(2)
-        background()
-        say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))")
-        XCTAssertEqual(errors, 0)
     }
 
-    // MARK: - Ablauf
+    /// Eine Sendung ist vorgemerkt: Die App fragt, startet den Sender und fragt nach einem Neustart nicht noch einmal.
+    private func reminder() {
+        say("== Erinnerung")
+        start("live", ["-sdRemind", "YES"])
+        _ = until(15) { self.allow() }                     // Mitteilungen erlauben
+        check(element("Gleich: Testsendung").waitForExistence(timeout: 45), "Erinnerung fragt")
+        shot("erinnerung")
+        tap("Jetzt ansehen")
+        check(until(25) { self.picture(self.middle) }, "Sender läuft")
+        shot("erinnerung-angenommen")
+        start("live")
+        pause(20)
+        check(!element("Testsendung", contains: true).exists && !app.buttons["Schließen"].exists, "beantwortet: fragt nach dem Neustart nicht wieder")
+        shot("erinnerung-neustart")
+    }
+
+    private func allow() -> Bool {
+        for l in ["Erlauben", "Allow", "OK"] where springboard.buttons[l].exists { springboard.buttons[l].tap(); pause(1); return true }
+        return false
+    }
 
     private func live() {
         say("== Live-TV: abspielen")

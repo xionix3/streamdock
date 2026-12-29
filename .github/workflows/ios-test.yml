@@ -4,6 +4,7 @@ name: iPhone-Test
 # Testserver: kleines iPhone und iPad. Starten: Actions → iPhone-Test → Run workflow, oder Push auf einen Branch test/iphone…
 # Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 # Branch test/iphone-affe…: zufällige Bedienung, findet Abstürze und Hänger (AffeTest.swift).
+# Branch test/iphone-nur-…: nur einzelne Teile, z. B. test/iphone-nur-erinnerung-hintergrund (live filme serien bereiche erinnerung hintergrund)
 on:
   workflow_dispatch:
     inputs:
@@ -77,6 +78,7 @@ jobs:
         continue-on-error: true
         env:
           AFFE: ${{ contains(github.ref_name, 'affe') && '1' || '' }}
+          TEST_RUNNER_NUR: ${{ contains(github.ref_name, 'iphone-nur-') && github.ref_name || '' }}
         run: |
           fehler=0
           # Ein Testlauf: Gerät, Simulator, Testklasse, Bereich (nur AffeTest). Beim Affen passt ein Wächter auf: Steht ein Schritt

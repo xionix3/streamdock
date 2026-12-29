@@ -3,6 +3,7 @@ package at.streamdock.ios
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import at.streamdock.app.data.XtreamClient.EpgEntry
 import at.streamdock.app.sys.currentTimeMillis
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -134,6 +135,11 @@ internal fun IosRoot(vm: AppViewModel) {
     LaunchedEffect(s.catalog) {
         val live = s.catalog?.items?.filter { it.channel.kind == MediaKind.LIVE }.orEmpty()
         if (IosShots.play && !shotPlayed && live.isNotEmpty()) { shotPlayed = true; vm.play(live.take(10), 0) }
+        if (IosShots.remind && !shotPlayed && live.size > 3) {
+            shotPlayed = true
+            val now = currentTimeMillis() / 1000
+            vm.addReminder(live[3], EpgEntry("Testsendung", now + 80, now + 1800))
+        }
     }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 

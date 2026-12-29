@@ -36,4 +36,6 @@ internal object IosShots {
     val refresh: Boolean = d.boolForKey("sdRefresh")
     /** Bedienungstest (.github/workflows/ios-test.yml): `-sdLogin "http://…|benutzer|passwort"` meldet am Testserver an. */
     val login: List<String>? = d.stringForKey("sdLogin")?.split('|')?.takeIf { it.size == 3 }
+    /** `-sdRemind YES`: merkt eine Sendung vor, die in gut einer Minute beginnt. */
+    val remind: Boolean = d.boolForKey("sdRemind")
 }
