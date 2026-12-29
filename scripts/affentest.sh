@@ -46,7 +46,9 @@ for n in 1 2 3 4 5 6; do
     grep -q "JMediaCodec::createByteBufferFromABuffer" "$OUT-affe-$n.txt" || break
     say "HINWEIS $n: Systemfehler von Android 5.0 im Decoder nach $(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$") Eingaben, neuer Versuch"
   done
-  c="$(grep -c "^// CRASH" "$OUT-affe-$n.txt")"; a="$(grep -c "NOT RESPONDING" "$OUT-affe-$n.txt")"
+  fremd="$(grep "^// CRASH" "$OUT-affe-$n.txt" | grep -v "CRASH: $P " | head -1)"       # z. B. die Tastatur von Google – nicht die App
+  [ -z "$fremd" ] || say "HINWEIS $n: Etwas anderes ist abgestürzt ($fremd)"
+  c="$(grep -c "^// CRASH: $P " "$OUT-affe-$n.txt")"; a="$(grep -c "NOT RESPONDING" "$OUT-affe-$n.txt")"
   e="$(grep -o "Events injected: [0-9]*" "$OUT-affe-$n.txt" | grep -o "[0-9]*$")"
   bereich="$bereich$([ $port = 8081 ] && echo ", Unsinn")"
   if [ "$c" != 0 ]; then bad "$n ($bereich): Absturz nach ${e:-?} Eingaben"; grep -A14 "^// CRASH" "$OUT-affe-$n.txt" | tee -a "$LOG"; adb exec-out screencap -p > "$OUT-absturz-$n.png"

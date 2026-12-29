@@ -15,6 +15,16 @@ tippe() { local l t r b; read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}
 stuerzt() { adb logcat -d -b crash 2>/dev/null | grep -A20 -E "Process: $P|>>> $P" | head -30; }
 pruefe() { local c; c="$(stuerzt)"; if [ -n "$c" ]; then bad "$1: Absturz"; echo "$c" | tee -a "$LOG"; foto absturz; adb logcat -b crash -c; return 1; else say "OK     $1"; fi; }
 
+# Hänger: Wartete der Hauptthread der App dabei nur auf Arbeit, kam der überlastete Emulator mit dem Fensterwechsel nicht nach
+spur() {
+  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+  local f; f="$(adb shell "ls -t /data/anr/ 2>/dev/null | head -1" | tr -d '\r')"
+  [ -n "$f" ] || { say "       keine Spur zum Hänger gefunden"; return; }
+  adb exec-out cat "/data/anr/$f" > "$OUT-spur-$1.txt"
+  awk '/^"main"/{p=1} p&&/^$/{exit} p' "$OUT-spur-$1.txt" | head -45 | tee -a "$LOG"
+}
+ruhig() { awk '/^"main"/{p=1} p&&/^$/{exit} p' "$OUT-spur-$1.txt" 2>/dev/null | grep -m1 "#00" | grep -q "epoll_pwait"; }
+
 for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/release/app-direct-release.apk 2>&1 | tail -3 | tr '\n' ' ')"; case "$inst" in *Success*) break ;; esac; sleep 20; done
 case "$inst" in *Success*) ;; *) bad "Installation: $inst"; exit 1 ;; esac
 say "Gerät: $(adb shell getprop ro.product.model | tr -d '\r') · Android $(adb shell getprop ro.build.version.release | tr -d '\r') · $(du -k app/build/outputs/apk/direct/release/app-direct-release.apk | cut -f1) kB"
@@ -50,6 +60,8 @@ for n in 1 2 3; do
   # Startbildschirm oder Systemleiste des überlasteten Emulators bleiben manchmal hängen – das zählt nicht als Fehler der App
   fremd="$(grep -m1 "^// CRASH\|NOT RESPONDING" "$OUT-affe-$n.txt" | grep -v ": $P ")"
   if [ -n "$fremd" ]; then say "HINWEIS zufällige Bedienung $n: Emulator überlastet ($fremd)"; pruefe "zufällige Bedienung $n (abgekürzt)"
+  elif grep -q "NOT RESPONDING" "$OUT-affe-$n.txt" && ! grep -q "^// CRASH" "$OUT-affe-$n.txt" && spur "$n" && ruhig "$n"; then
+    say "HINWEIS zufällige Bedienung $n: Der überlastete Emulator kam nicht nach – die App selbst wartete nur auf Arbeit"; pruefe "zufällige Bedienung $n (abgekürzt)"
   elif grep -q "^// CRASH\|NOT RESPONDING" "$OUT-affe-$n.txt"; then bad "zufällige Bedienung $n"; grep -m2 -A14 "^// CRASH\|NOT RESPONDING" "$OUT-affe-$n.txt" | tee -a "$LOG"; else pruefe "zufällige Bedienung $n" && rm -f "$OUT-affe-$n.txt"; fi
 done
 [ $fehler = 0 ] && say "== Ergebnis: OK" || say "== Ergebnis: FEHLER"
