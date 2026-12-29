@@ -1,0 +1,188 @@
+erzeuge Listen …
+Größen: {'get_vod_streams': '0.1 MB'}
+CONTROL epg=1800 · offen: 0
+GET get_live_streams 19063
+GET get_series 19648
+GET get_live_categories 22778
+GET get_live_streams 19063
+HLS 100001/seg5.ts
+HLS 100001/seg7.ts
+HLS 100001/seg8.ts
+HLS 100001/seg9.ts
+GET get_vod_categories 46727
+GET get_vod_streams 128693
+GET get_vod_info 49
+HLS 100001/seg10.ts
+HLS 100001/seg11.ts
+STREAM 500000.mp4 film.mp4
+STREAM-ZU 500000.mp4
+STREAM-AB-8% 500000.mp4 film.mp4
+STREAM-ZU 500000.mp4
+STREAM-AB-60% 500000.mp4 film.mp4
+STREAM-ZU 500000.mp4
+GET get_vod_info 49
+STREAM 500000.mp4 film.mp4
+STREAM-ZU 500000.mp4
+STREAM-AB-58% 500000.mp4 film.mp4
+STREAM-ZU 500000.mp4
+STREAM-AB-60% 500000.mp4 film.mp4
+STREAM-ZU 500000.mp4
+GET get_vod_info 49
+GET get_vod_info 49
+GET get_series_categories 23393
+GET get_series 19648
+GET get_series_info 526
+STREAM 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-AB-93% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-AB-93% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-AB-93% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-92% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-92% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-92% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-92% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-AB-93% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-ZU 9000002.ts
+STREAM 9000002.ts stream.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-98% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM-AB-99% 9000002.ts stream.ts
+STREAM-ZU 9000002.ts
+STREAM 9000003.ts stream.ts
+STREAM-ZU 9000003.ts
+STREAM 9000003.ts stream.ts
+STREAM-ZU 9000003.ts
+STREAM 9000003.ts stream.ts
+STREAM-AB-93% 9000003.ts stream.ts
+STREAM-ZU 9000003.ts
+STREAM-ZU 9000003.ts
+STREAM 9000003.ts stream.ts
+STREAM-ZU 9000003.ts
+STREAM 9000003.ts stream.ts
+STREAM-AB-93% 9000003.ts stream.ts
+STREAM-ZU 9000003.ts
+STREAM-ZU 9000003.ts
+STREAM 9000003.ts stream.ts
+STREAM-ZU 9000003.ts
+GET get_series_info 526
+CONTROL archiv=hls · offen: 0
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-4867 s)
+CONTROL archiv=ts · offen: 0
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-4875 s)
+ARCHIV 100000.ts 39 min ab 2026-12-29:13-31 (-4815 s)
+STREAM 100000.ts stream.ts
+ARCHIV 100000.ts 37 min ab 2026-12-29:13-33 (-4699 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=hls · offen: 1
+HLS 100000/seg21.ts
+HLS 100000/seg23.ts
+HLS 100000/seg24.ts
+HLS 100000/seg25.ts
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 55 min ab 2026-12-29:14-15 (-2183 s)
+STREAM 100000.ts stream.ts
+HLS 100000/seg22.ts
+HLS 100000/seg24.ts
+HLS 100000/seg25.ts
+HLS 100000/seg26.ts
+CONTROL archiv=aus · offen: 1
+GET get_simple_data_table 38212
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-6688 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-6688 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-6688 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-6688 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-6688 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-6688 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-6688 s)
+HLS 100000/seg23.ts
+HLS 100000/seg25.ts
+CONTROL archiv=hls · offen: 0
+HLS 100000/seg26.ts
+CONTROL archiv=hls · offen: 0
+GET get_simple_data_table 38212
+ARCHIV 100000.ts 38 min ab 2026-12-29:13-32 (-4771 s)
+STREAM 100000.ts stream.ts
+ARCHIV 100000.ts 36 min ab 2026-12-29:13-34 (-4655 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=ts · offen: 1
+STREAM-ZU 100000.ts
+GET get_simple_data_table 38212
+ARCHIV 100000.ts 37 min ab 2026-12-29:13-33 (-4720 s)
+STREAM 100000.ts stream.ts
+ARCHIV 100000.ts 35 min ab 2026-12-29:13-35 (-4604 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=hls · offen: 1
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 55 min ab 2026-12-29:14-15 (-2209 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+STREAM 100000.ts stream.ts
+CONTROL archiv=aus · offen: 2
+GET get_simple_data_table 38212
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-6714 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-6714 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-6714 s)
+STREAM-ZU 100000.ts
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-6714 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-6714 s)
+STREAM 100000.ts stream.ts
+CONTROL archiv=hls · offen: 1
+STREAM-ZU 100000.ts
+GET get_vod_info 49
+STREAM 500117.mp4 film.mp4
+STREAM-ZU 500117.mp4
+STREAM-AB-59% 500117.mp4 film.mp4
+STREAM-ZU 500117.mp4
+GET get_vod_info 49
+STREAM 500117.mp4 film.mp4
+STREAM-ZU 500117.mp4
+STREAM-AB-57% 500117.mp4 film.mp4
+STREAM-ZU 500117.mp4
+STREAM-AB-89% 500117.mp4 film.mp4
+STREAM-ZU 500117.mp4

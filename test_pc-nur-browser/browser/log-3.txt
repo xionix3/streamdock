@@ -1,0 +1,46 @@
+Testserver auf Port 58509, Datenbank /tmp/tmpb1fkep7k/test.db
+INFO:     Started server process [3296]
+INFO:     Waiting for application startup.
+================================================================
+StreamDock Sync – Einrichtungscode für die Weboberfläche: EF0174-F3768B-73B872
+(gespeichert in /tmp/tmpb1fkep7k/setup-code.txt, wird nach der Einrichtung gelöscht)
+================================================================
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:58509 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49528 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49542 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59834 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59834 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59854 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59854 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/vod/items?c=*neu&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/vod/info?i=500399&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=movie&i=500399&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /api/v1/tv/vod/probe?s=testanbieter&k=movie&i=500399&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59846 - "GET /tv/film/testanbieter/movie/500399.mp4?u=1&e=1798579350&g=7e188d8ffe268fb6add22f65181a2ae98bce9b38&f=mp4&t=2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59854 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59854 - "GET /tv/film/testanbieter/movie/500399.mp4?u=1&e=1798579350&g=7e188d8ffe268fb6add22f65181a2ae98bce9b38&f=mp4&t=33 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50290 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50290 - "GET /api/v1/tv/vod/info?i=500399&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50296 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50296 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50308 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50308 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/vod/items?c=*neu&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/vod/info?i=500399&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=movie&i=500399&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=movie&i=500399&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "GET /api/v1/tv/vod/info?i=500399&s=testanbieter&k=movie HTTP/1.1" 200 OK

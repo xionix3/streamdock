@@ -1,0 +1,69 @@
+== Filme mit der Fernbedienung
+OK     der laufende Sender bleibt klein im Bild
+OK     Kategorien: ['Suchen …', 'Neu hinzugefügt', 'DE| Queen Sun 0']
+OK     mit den Pfeilen durch die Bilder
+OK     oben ▲ → letzte Reihe (295)
+OK     unten ▼ → erste Reihe
+OK     Film: läuft (direkt, 2 s von 240.021333)
+OK     2× ▶ → 20 s vor (2 → 23)
+OK     nach dem Spulen: läuft (direkt, 146 s von 240.021333)
+OK     gehalten immer schneller (146 s)
+OK     OK = Pause
+OK     Zurück → ▶  Weiter ab 2:26Von vornZu Favoriten …Als ungesehen markieren
+OK     Weiterschauen: läuft (direkt, 143 s von 240.021333)
+OK     an der gemerkten Stelle (143 s)
+OK     Suche: 1 Treffer
+OK     Menü: ['Öffnen', 'Zu Favoriten …']
+== Serien
+OK     Staffeln und erste Folge
+OK     Folge 2: läuft (mp4, 2 s von 15)
+OK     die gewählte Folge: S1 E2  ·  Folge 2
+OK     nächste Folge: läuft (mp4, 1 s von 15)
+== Vergangene Sendungen
+OK     Menü: ['Ansehen', 'Sendung von Anfang an  ·  Tatort', 'Vergangene Sendungen …']
+OK     Sendung (hls): läuft (hls, 1 s von 2400)
+OK     nach dem Spulen: läuft (hls, 124 s von 2400)
+OK     gespult (1 → 124)
+OK     Menü: ['Ansehen', 'Sendung von Anfang an  ·  Tatort', 'Vergangene Sendungen …']
+OK     Sendung (ts): läuft (mp4, 61 s von 2400)
+OK     nach dem Spulen: läuft (mp4, 181 s von 2400)
+OK     gespult (61 → 181)
+       Wege: ['hls', 'mp4']
+OK     von Anfang an: läuft (mp4, 1 s von 3300)
+OK     beginnt vorne (1 s)
+== Vergangene Sendungen über https
+OK     Menü: ['Ansehen', 'Sendung von Anfang an  ·  Tatort', 'Vergangene Sendungen …']
+OK     Sendung (hls): läuft (mp4, 122 s von 2400)
+OK     nach dem Spulen: läuft (mp4, 241 s von 2400)
+OK     gespult (122 → 241)
+OK     Menü: ['Ansehen', 'Sendung von Anfang an  ·  Tatort', 'Vergangene Sendungen …']
+OK     Sendung (ts): läuft (mp4, 181 s von 2400)
+OK     nach dem Spulen: läuft (mp4, 301 s von 2400)
+OK     gespult (181 → 301)
+       Wege: ['mp4', 'mp4']
+OK     von Anfang an: läuft (mp4, 1 s von 3300)
+OK     beginnt vorne (1 s)
+== Mit der Maus am PC
+OK     Mausrad blättert (Reihe 8)
+OK     Rechtsklick = Menü
+OK     Abspielen angeklickt: läuft (direkt, 1 s von 240.021333)
+OK     Klick auf den Balken springt (146 s)
+OK     Klick ins Bild = Pause
+== Über https (alles über den Server)
+OK     Bilder über den Server
+OK     Film: läuft (server, 141 s von 240.021333)
+OK     über den Server
+OK     Spulen auch dort (218 s)
+FEHLER gilt als angesehen
+OK     steht nicht unter „Weiterschauen“
+== Film mit Dolby-Ton, Fernseher im Standby
+OK     umgewandelt: läuft (mp4, 3 s von 240)
+OK     Ton ist da (42764 Bytes)
+OK     Länge bekannt (240 s)
+OK     nach dem Spulen: läuft (mp4, 35 s von 240)
+OK     gespult (35 s)
+OK     am Fernseher: läuft (direkt, 2 s von 240.021)
+OK     Fernseher spielen Dolby selbst: direkt vom Anbieter
+OK     Standby: Verbindung zum Anbieter frei
+OK     wieder eingeschaltet: läuft (direkt, 3 s von 240.021)
+OK     an derselben Stelle (2 → 3)
