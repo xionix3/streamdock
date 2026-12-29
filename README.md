@@ -40,8 +40,10 @@ Zahlen müssen immer exakt übereinstimmen: Aus „ORF 1“ wird nie „ORF 2“
 - Ein Design für Handy (untere Leiste), Tablet und TV (Seitenleiste); Bedienung per Touch und Fernbedienung.
 - **Handy/Tablet**: Ton läuft bei gesperrtem Bildschirm weiter (Pause und ⏮/⏭ zum Umschalten am Sperrbildschirm bzw. in der Benachrichtigung); Home-Taste bzw. Wischgeste während der Wiedergabe → kleines Fenster (Bild im Bild, ab Android 8). Beides in den Einstellungen abschaltbar.
 - **Kleines Bild** (Android, PC, iPhone/iPad): Zurück aus einem laufenden Live-Sender lässt ihn unten klein mit Ton weiterlaufen, während du einen anderen suchst (Android und PC: abschaltbar; iPhone: Knopf ⌄). Am PC gibt es dazu ein **kleines Fenster**, das über den anderen Programmen bleibt (Knopf im Player bzw. Taste P).
-- **Weiterschauen** (Android, PC, iPhone/iPad): Filme und Folgen gehen dort weiter, wo du aufgehört hast. Angefangenes steht bei Filmen und Serien gleich als eigene Kategorie, Folgen starten hintereinander, Gesehenes bekommt ein Häkchen. Mit StreamDock-Konto gilt das auf allen Geräten: am Fernseher anfangen, am Handy weiterschauen.
-- **Infos zum Film** (Android, PC, iPhone/iPad): Handlung, Jahr, Dauer und Mitwirkende, soweit der Anbieter sie liefert – über das Menü des Films (lange OK, lange tippen, Rechtsklick). Bei Serien steht über den Folgen, worum es geht.
+- **Vergangene Sendungen** (alle Geräte): Speichert dein Anbieter Sendungen, steht am Sender ein kleines Uhr-Symbol. Über das Menü des Senders gibt es dann **„Vergangene Sendungen …“** und im laufenden Programm **„Sendung von Anfang an“** – mit Pause, Spulen und zurück zum Live-Bild. Wie viele Tage es zurückgeht, bestimmt der Anbieter; viele speichern nur einen Teil ihrer Sender oder gar nichts.
+- **Aufnehmen am PC** (Windows, macOS, Linux; nicht in der Fassung aus dem Mac App Store): Taste **R** bzw. ● im Player nimmt den laufenden Sender auf, im Programm lässt sich eine kommende Sendung vormerken. Aufgenommen wird unverändert über dieselbe Verbindung, auch wenn du den Player zumachst; die Dateien liegen unter *Videos/StreamDock* und in der App unter **Aufnahmen**. Für vorgemerkte Aufnahmen muss StreamDock laufen. Nimm nur auf, wofür du die Rechte hast.
+- **Weiterschauen** (Android, PC, iPhone/iPad, Fernseher-Browser): Filme und Folgen gehen dort weiter, wo du aufgehört hast. Angefangenes steht bei Filmen und Serien gleich als eigene Kategorie, Folgen starten hintereinander, Gesehenes bekommt ein Häkchen. Mit StreamDock-Konto gilt das auf allen Geräten: am Fernseher anfangen, am Handy weiterschauen.
+- **Infos zum Film** (Android, PC, iPhone/iPad, Fernseher-Browser): Handlung, Jahr, Dauer und Mitwirkende, soweit der Anbieter sie liefert – über das Menü des Films (lange OK, lange tippen, Rechtsklick). Bei Serien steht über den Folgen, worum es geht.
 - **Fernbedienung**: Listen laufen rundherum – ganz oben ▲ springt zum letzten Eintrag, ganz unten ▼ zum ersten. Das Menü öffnet **lange OK**, ☰ oder INFO.
 
 ## Installieren
@@ -94,7 +96,7 @@ StreamDock öffnest du über das **Hauptmenü**, die **blaue Taste** (Erweiterun
 - **OK**: umschalten bzw. Vorschau oben, nochmal OK = Vollbild. Bei einer kommenden Sendung: Erinnerung oder Umschalten.
 - **ROT**: Sender und Sendungen suchen (Sendungen mit StreamDock-Konto).
 - **GRÜN**: in einer Favoriten-Gruppe = entfernen, sonst = zu einer Gruppe hinzufügen oder **neue Gruppe** anlegen (im Konto für alle Geräte). Sender mit ★ sind schon in einer Gruppe.
-- **GELB / INFO**: Programm des Senders. **BLAU**: Erinnerung (Hinweis 1 Minute vorher) oder Umschalten (Zap-Timer, auch aus dem Standby).
+- **GELB / INFO**: Programm des Senders; speichert der Anbieter Sendungen, stehen darüber die vergangenen (OK = ansehen, GELB = laufende Sendung von Anfang an). **BLAU**: Erinnerung (Hinweis 1 Minute vorher) oder Umschalten (Zap-Timer, auch aus dem Standby).
 - **MENÜ**: mehrere Sender markieren, andere Kategorie, Anbieter wechseln, jetzt synchronisieren, Plugin-Update, Einstellungen.
 - Beim Fernsehen: blaue Taste → Erweiterungen → „StreamDock: laufenden Sender zu Favoriten“, in der Senderliste über das Kontextmenü.
 
@@ -114,11 +116,14 @@ Der Sync-Server liefert StreamDock auch als Seite für den Browser des Fernseher
 
 - **Live-TV**: Favoriten-Gruppen als Reiter (◀ ▶), Sender mit Jetzt & Danach. OK = Vorschau oben rechts, nochmal OK = Vollbild; im Vollbild ▲▼ bzw. CH± = Sender wechseln, OK = Senderliste, Zurück = Übersicht.
 - **Alle Sender**: Kategorien links, Sender daneben, rechts die Aktionen – OK markiert (auch über mehrere Kategorien), „Zu Favoriten …“ fügt alle markierten zu einer Gruppe oder neuen Gruppe hinzu (im Konto, also auf allen Geräten).
+- **Filme** und **Serien**: links die Kategorien (mit „Weiterschauen“, „Favoriten“ und „Neu hinzugefügt“), daneben die Bilder, GELB = suchen. OK zeigt Handlung und Folgen; im Film OK = Pause, ◀▶ = Spulen. Wie weit du bist, gilt auf allen Geräten. Beim allerersten Öffnen holt der Server die Liste vom Anbieter, das kann eine Minute dauern.
+- **Vergangene Sendungen** und **Sendung von Anfang an**: OK lang auf einem Sender mit Uhr-Symbol.
 - **Suche** mit seitenweisem Blättern (CH± bzw. Bild auf/ab), **Anbieter** wechseln, **Konto**: Passwort ändern, Abmelden.
 - **Anmelden ohne Tippen**: Der Anmeldebildschirm zeigt einen QR-Code und einen Code – mit der StreamDock-App am Handy scannen (oder Handy-Kamera → Seite mit Benutzername/Passwort am Handy) bzw. am PC unter „Gerät hinzufügen“ eintippen.
 - Bedienung nur mit Pfeiltasten, OK und Zurück; Farbtasten, CH± und Zifferntasten (Sendernummer im Vollbild) zusätzlich, wo der Browser sie durchreicht. Mit dem Zeiger der LG-Fernbedienung oder einer Maus geht es auch.
 - **Was über deinen Server läuft:** nur die Seite selbst, Senderliste, Favoriten, Suche und Programm (wenige KB). **Das Bild kommt direkt vom Anbieter auf den Fernseher** – über die Leitung dort, wo der Fernseher steht, genau wie bei den Apps. Dafür bekommt der Browser (wie jede App) die Stream-Adresse des Anbieters.
-- Abspielwege der Reihe nach: HLS (`.m3u8`, können die TV-Browser selbst) → MPEG-TS über Media Source Extensions (mpegts.js, braucht CORS beim Anbieter) → MPEG-TS eingebaut. Geht nichts davon, reicht der Server den Stream durch (signierte Adresse, 12 h gültig) – in der Verwaltung unter „Hilfe“ lässt sich das auf das Heimnetz beschränken.
+- Filme kommen ebenfalls direkt vom Anbieter. Kann der Browser das Format oder den Ton (Dolby) nicht, packt der Server sie unterwegs um – das Bild bleibt unverändert. HEVC spielen nur Browser, die es selbst können.
+- Abspielwege bei Sendern der Reihe nach: HLS (`.m3u8`, können die TV-Browser selbst) → MPEG-TS über Media Source Extensions (mpegts.js, braucht CORS beim Anbieter) → MPEG-TS eingebaut. Geht nichts davon, reicht der Server den Stream durch (signierte Adresse, 12 h gültig) – in der Verwaltung unter „Hilfe“ lässt sich das auf das Heimnetz beschränken.
 - Wird `/tv` über **https** geöffnet und der Anbieter sendet nur über **http**, blockiert der Browser das direkte Bild (gemischte Inhalte); dann kommt es ebenfalls über den Server.
 
 ## Aufbau
@@ -135,7 +140,7 @@ spec/     gemeinsame Testvektoren
 
 Bauen: JDK 17 und Android SDK. `./gradlew :core:test :app:assembleDirectDebug` (Android), `./gradlew :desktop:run`
 (Desktop, braucht libmpv), `python3 enigma2/build_ipk.py dist`. Tests: `python3 server/tests/test_server.py`,
-`python3 enigma2/tests/test_ui.py`.
+`python3 server/tests/test_film.py`, `python3 enigma2/tests/test_ui.py`.
 
 Mitmachen: Fehler und Wünsche gerne als [Issue](https://github.com/xionix3/StreamDock/issues).
 
