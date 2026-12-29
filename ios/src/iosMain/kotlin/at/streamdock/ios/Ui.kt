@@ -140,6 +140,8 @@ internal fun ListRow(
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
     var open by remember { mutableStateOf(false) }
+    val typing = LocalFocusManager.current                // Tastatur eines Suchfelds zu: Sie läge sonst über Bild, Menü und Dialog
+    val showMenu = { typing.clearFocus(); open = true }
     val row = @Composable {
         Row(
             modifier.fillMaxWidth().padding(vertical = 1.dp)
@@ -152,7 +154,7 @@ internal fun ListRow(
                     },
                 )
                 .hoverable(hover)
-                .combinedClickable(onClick = onClick, onLongClick = if (menu.isNotEmpty()) ({ open = true }) else null)
+                .combinedClickable(onClick = { typing.clearFocus(); onClick() }, onLongClick = if (menu.isNotEmpty()) showMenu else null)
                 .semantics { if (selected) this.selected = true }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -161,7 +163,7 @@ internal fun ListRow(
             content()
             if (menu.isNotEmpty()) {
                 Box {
-                    IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = showMenu, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Rounded.MoreVert, "Menü", tint = if (hovered || open) Palette.Text else Palette.Muted.copy(alpha = 0.5f))
                     }
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -205,10 +207,10 @@ internal fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier) {
+internal fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier, lines: Int = 1) {       // lines > 1: Erklärungen in den Einstellungen
     Column(modifier) {
-        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = minOf(lines, 2), overflow = TextOverflow.Ellipsis)
+        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = lines, overflow = TextOverflow.Ellipsis)
     }
 }
 

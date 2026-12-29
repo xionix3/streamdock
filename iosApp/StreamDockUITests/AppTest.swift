@@ -290,7 +290,8 @@ final class AppTest: XCTestCase {
         if tap(mp4, "Film (MP4, über AVPlayer)") { away("AVPlayer") }
         start("search", ["-sdShotQuery", "Kino Richsterwaldlin", "-sd.playerBackground", "NO"])
         pause(2)
-        if tap(mp4, "Film (MP4), Ton im Hintergrund aus") { away("AVPlayer, ausgeschaltet", runs: false) }
+        // Am iPad läuft es dabei als Bild-in-Bild weiter – das hat mit dem Schalter nichts zu tun
+        if tap(mp4, "Film (MP4), Ton im Hintergrund aus") { away("AVPlayer, ausgeschaltet", runs: pad) }
         start("movies", ["-sd.playerBackground", "NO"])
         if tap(app.buttons.matching(film).firstMatch, "Film (MKV), Ton im Hintergrund aus") { away("VLC, ausgeschaltet", runs: false) }
 
@@ -317,6 +318,7 @@ final class AppTest: XCTestCase {
 
     private func away(_ what: String, runs: Bool = true) {
         check(until(25) { self.picture(self.middle) }, "\(what): Film läuft")
+        check(!app.keyboards.firstMatch.exists, "\(what): keine Tastatur über dem Bild")
         pause(2)
         controls()
         let a = clock()
@@ -332,6 +334,7 @@ final class AppTest: XCTestCase {
         if runs { check(a >= 0 && b >= a + 19, "\(what): Ton läuft ohne die App weiter (\(a) → \(b) s)") }
         else { check(a >= 0 && b >= a && b < a + 15, "\(what): hält so lange an (\(a) → \(b) s)") }
         check(until(10) { self.moving(self.whole) }, "\(what): danach läuft das Bild gleich wieder")
+        check(!app.keyboards.firstMatch.exists, "\(what): auch dann keine Tastatur")
         shot("zurueck-\(name)")
         press("Schließen")
         pause(2)

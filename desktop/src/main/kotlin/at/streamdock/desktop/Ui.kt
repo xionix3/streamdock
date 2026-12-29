@@ -190,10 +190,10 @@ fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier) {
+fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier, lines: Int = 1) {       // lines > 1: Erklärungen in den Einstellungen
     Column(modifier) {
-        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = minOf(lines, 2), overflow = TextOverflow.Ellipsis)
+        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = lines, overflow = TextOverflow.Ellipsis)
     }
 }
 

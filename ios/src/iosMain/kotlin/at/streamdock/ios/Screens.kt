@@ -73,6 +73,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -466,6 +467,7 @@ internal fun SelectMark(sel: Selection, c: IndexedChannel) {
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
+    val typing = LocalFocusManager.current
     // Angefangene Filme/Serien bzw. zuletzt gesehene Sender als eigene Kategorie gleich nach „Alle“
     val known by vm.positions.collectAsState()
     val seen by vm.recents.collectAsState()
@@ -573,7 +575,7 @@ internal fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                             val seen = if (kind == MediaKind.MOVIE) known[vm.resumeKey(c)] else null
                             Column(Modifier.clip(RoundedCornerShape(10.dp))
                                 .background(if (sel.active && c in sel) Palette.Accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
-                                .combinedClickable(onClick = { open(i, c) }, onLongClick = { menuFor = c })
+                                .combinedClickable(onClick = { typing.clearFocus(); open(i, c) }, onLongClick = { typing.clearFocus(); menuFor = c })
                                 // Eigene Beschreibungen im Bild würden statt des Titels vorgelesen
                                 .semantics { if (seen?.done == true) stateDescription = "angesehen" }) {
                                 Box {

@@ -103,7 +103,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerContro
                         onClick = { aboMail = true },
                         menu = if (acc.aboMail) listOf("E-Mail-Adresse ändern" to { aboMail = true }) else emptyList(),
                     ) {
-                        TwoLines(
+                        Explained(
                             "Vor Abo-Ablauf per Mail erinnern",
                             if (acc.aboMail) "an ${acc.email}" else "aus – dein Server schickt dir rechtzeitig eine Mail",
                             Modifier.weight(1f),
@@ -129,7 +129,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerContro
                     onClick = { vm.setDeviceSync(d, !on) },
                     menu = listOf(if (d.current) "Abmelden …" to { confirmLogout = true } else "Gerät entfernen (abmelden) …" to { removing = d }),
                 ) {
-                    TwoLines(
+                    Explained(
                         d.name + if (d.current) " (dieses Gerät)" else "",
                         when {
                             d.current -> if (on) "Abgleich an" else "nur lokal"
@@ -163,7 +163,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerContro
                     Checkbox(checked = on, onCheckedChange = { vm.toggleActive(pl) })
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
-                        TwoLines(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
+                        Explained(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
                             lastRefreshText(vm, s, pl), Modifier.fillMaxWidth())
                         AboLine(pl)
                     }
@@ -189,14 +189,14 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerContro
             SwitchRow("Serien", p.loadSeries) { vm.setLoad(MediaKind.SERIES, it) }
             Spacer(Modifier.height(6.dp))
             ListRow(onClick = { liveLanguages = true }) {
-                TwoLines(
+                Explained(
                     "Sprachen bei Live-TV",
                     if (p.liveLanguages.isEmpty()) "Alle Sprachen" else p.liveLanguages.mapNotNull { Languages.NAMES[it] }.joinToString(", "),
                     Modifier.weight(1f),
                 )
             }
             ListRow(onClick = { languages = true }) {
-                TwoLines(
+                Explained(
                     "Sprachen bei Filmen & Serien",
                     if (p.languages.isEmpty()) "Alle Sprachen" else p.languages.mapNotNull { Languages.NAMES[it] }.joinToString(", "),
                     Modifier.weight(1f),
@@ -204,7 +204,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerContro
             }
             // Jugendschutz: Ausblenden geht immer, Zeigen mit PIN (wahlweise nur für eine Zeit lang)
             ListRow(onClick = { if (s.adultHidden) unlockAdult = true else vm.lockAdult() }) {
-                TwoLines(
+                Explained(
                     "Erwachsenen-Inhalte",
                     "Erwachsenen-Kategorien und als „Erwachsene“ markierte Favoriten-Gruppen · " + when {
                         !p.hideAdult -> "sichtbar (klicken = ausblenden)"
@@ -218,7 +218,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerContro
                 Switch(checked = !s.adultHidden, onCheckedChange = { if (it) unlockAdult = true else vm.lockAdult() })
             }
             ListRow(onClick = { pinSetup = true }) {
-                TwoLines("Jugendschutz-PIN", if (s.parentalPin != null) "festgelegt – gilt auf allen Geräten des Kontos" else "keine – jeder kann Erwachsenen-Inhalte zeigen", Modifier.weight(1f))
+                Explained("Jugendschutz-PIN", if (s.parentalPin != null) "festgelegt – gilt auf allen Geräten des Kontos" else "keine – jeder kann Erwachsenen-Inhalte zeigen", Modifier.weight(1f))
             }
         }
 
@@ -320,7 +320,7 @@ private fun Label(text: String) = Text(text, color = Palette.Muted, fontSize = 1
 @Composable
 private fun SwitchRow(title: String, on: Boolean, sub: String? = null, onChange: (Boolean) -> Unit) {
     ListRow(onClick = { onChange(!on) }) {
-        TwoLines(title, sub, Modifier.weight(1f))
+        Explained(title, sub, Modifier.weight(1f))
         Switch(checked = on, onCheckedChange = onChange)
     }
 }
@@ -436,7 +436,7 @@ private fun LanguageDialog(s: UiState, vm: AppViewModel, live: Boolean = false, 
                 ListRow(onClick = { unknown = !unknown }) {
                     Checkbox(checked = unknown, onCheckedChange = { unknown = it })
                     Spacer(Modifier.width(8.dp))
-                    TwoLines("Ohne erkennbare Sprache", "z. B. Kategorien wie „4K Movies“", Modifier.weight(1f))
+                    Explained("Ohne erkennbare Sprache", "z. B. Kategorien wie „4K Movies“", Modifier.weight(1f))
                 }
             }
         }
@@ -525,3 +525,7 @@ fun AboLine(pl: PlaylistConfig) {
     val due = Abo.status(pl.expiresAt) != Abo.Status.OK
     Text(text, color = if (due) Palette.Error else Palette.Muted, fontSize = 12.sp, fontWeight = if (due) FontWeight.Bold else FontWeight.Normal)
 }
+
+/** Eintrag mit Erklärung: Sie darf umbrechen, am schmalen Bildschirm wäre sie sonst abgeschnitten. */
+@Composable
+private fun Explained(title: String, sub: String?, modifier: Modifier = Modifier) = TwoLines(title, sub, modifier, lines = 4)

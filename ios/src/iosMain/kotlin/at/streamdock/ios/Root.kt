@@ -149,6 +149,9 @@ internal fun IosRoot(vm: AppViewModel) {
         CompositionLocalProvider(LocalWide provides wide) {
             // Unter dem großen Player ist die App nicht zu sehen – dann soll VoiceOver sie auch nicht vorlesen
             val covered = IosPlayer.session != null && !IosPlayer.mini
+            // Aus der Suche gestartet: Die Tastatur läge sonst über dem Bild
+            val typing = LocalFocusManager.current
+            LaunchedEffect(covered) { if (covered) typing.clearFocus() }
             Box(Modifier.fillMaxSize().closesKeyboard().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
             if (s.playlists.isEmpty() && s.account == null) {
                 WelcomeScreen(s, vm)
