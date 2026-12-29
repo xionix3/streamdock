@@ -1,6 +1,7 @@
 Gerät: sdk_gphone64_x86_64 · Android 14 · TV 0
+FEHLER Senderliste nicht geladen
 == 1. Prozess beendet, wieder geöffnet
-OK     LIVE wieder da (Live )
+FEHLER LIVE: vorher „ “, nachher „Live “
 OK     GUIDE wieder da (Alle Sender Programm )
 OK     MOVIES wieder da (Filme )
 OK     SERIES wieder da (Serien )
@@ -8,18 +9,12 @@ OK     SEARCH wieder da (Alles Suche )
 OK     SETTINGS wieder da ( )
 OK     FAVORITES wieder da (Favoriten )
 == 2. Player: Prozess beendet
-OK     App wieder da (MainActivity)
-OK     Player aus „Letzte Apps“: App ist zu sehen
+FEHLER Player geht nicht auf
 == 3. Alte Absichten
-OK     Erinnerung: Sender startet nicht noch einmal
-OK     Erinnerung aus „Letzte Apps“: startet nicht noch einmal
+FEHLER Erinnerung öffnet den Sender nicht (NexusLauncherActivity)
 OK     QR-Link: Frage nur einmal
 == 4. Umbau des Fensters, während ein Sender läuft
-OK     größere Schrift: läuft weiter (verändert 0.3 %)
-OK     andere Auflösung: läuft weiter (verändert 8.2 %)
-OK     Nachtmodus: läuft weiter (verändert 0.3 %)
-OK     Nachtmodus aus: läuft weiter (verändert 8.5 %)
-OK     kleines Bild übersteht den Umbau
+FEHLER Player geht nicht auf
 == 5. Gerät neu gestartet
 OK     Erinnerung wieder geplant
 == 6. Aktivitäten nicht aufbewahren (1)
