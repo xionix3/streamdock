@@ -31,9 +31,19 @@ data class Reminder(
     /** „Gleich: Tatort“ – bzw. „Läuft schon: …“, wenn die App erst danach geöffnet wurde */
     fun headline(now: Long = currentTimeMillis() / 1000): String = (if (now < start + 60) "Gleich: " else "Läuft schon: ") + title
 
+    /** Bis dahin gilt sie – manche Programme nennen kein Ende. */
+    val until: Long get() = if (end > start) end else start + 1800
+
+    /** Jetzt fällig? Von einer Minute vor Beginn bis zum Ende der Sendung (die App war vielleicht so lange zu). */
+    fun due(now: Long): Boolean = now >= start - LEAD_SECONDS && now < until
+
+    /** Ohne Nachfrage umschalten nur rund um den Beginn: Wer die App erst mitten in der Sendung öffnet, wird gefragt. */
+    fun switchNow(now: Long): Boolean = switch && now < start + LATE_SECONDS
+
     companion object {
         /** Eine Minute vor Beginn erinnern. */
         const val LEAD_SECONDS = 60L
+        private const val LATE_SECONDS = 120L
 
         fun fromJson(o: JSONObject) = Reminder(
             o.getString("id"), o.optString("title"), o.optString("channel"),

@@ -72,7 +72,7 @@ internal class IosPlatform(private val dir: String, private val settings: Settin
     override fun upcomingReminders(): List<Reminder> {
         val now = currentTimeMillis() / 1000
         val list = all()
-        val keep = list.filter { it.end > now || it.start > now }        // manche Programme nennen kein Ende
+        val keep = list.filter { it.until > now }
         if (keep.size != list.size) save(keep)
         return keep.sortedBy { it.start }
     }

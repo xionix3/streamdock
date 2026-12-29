@@ -112,8 +112,8 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
             val now = System.currentTimeMillis() / 1000
             val inPlayer = player.session != null && !player.mini
             vm.refreshReminders()
-            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && now >= it.start - Reminder.LEAD_SECONDS && now < it.end }
-            if (r != null && r.switch) {
+            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && it.due(now) }
+            if (r != null && r.switchNow(now)) {
                 // Umschalten: ohne Nachfrage auf den Sender wechseln und das Fenster nach vorne holen
                 shown += r.id
                 vm.switchFor(r)
@@ -123,7 +123,8 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
                 shown += r.id
                 val item = player.current
                 if (item?.live != true || item.streamId != r.streamId || (r.source != null && item.sourceId != r.source))
-                    player.question = PlayerController.Question(r.headline(), r.label, "Jetzt ansehen") { vm.requestPlay(r.source, r.streamId) }
+                    player.question = PlayerController.Question(r.headline(), r.label, "Jetzt ansehen", onDecline = { vm.removeReminder(r.id) }) { vm.watch(r) }
+                else vm.removeReminder(r.id)
                 onAttention()
             } else if (r != null && !inPlayer && due == null) {
                 shown += r.id
@@ -197,8 +198,8 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
             s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
             due?.let { r ->
                 SimpleDialog(
-                    r.headline(), onDismiss = { due = null },
-                    confirm = { TextButton(onClick = { due = null; vm.requestPlay(r.source, r.streamId) }) { Text("Jetzt ansehen") } },
+                    r.headline(), onDismiss = { due = null; vm.removeReminder(r.id) },
+                    confirm = { TextButton(onClick = { due = null; vm.watch(r) }) { Text("Jetzt ansehen") } },
                 ) { Hint(r.label) }
             }
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }

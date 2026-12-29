@@ -418,6 +418,9 @@ say "Umschalten: Sender $(letzter) · $((T + 400 - $(uhr))) s vor Beginn · Send
 [ "$(letzter)" = "${B#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "schaltet im Vollbild von selbst um" || bad "schaltet nicht von selbst um"
 hinweis && bad "Benachrichtigung bleibt nach der Antwort stehen" || ok "Benachrichtigung ist nach der Antwort weg"
 key KEYCODE_BACK; sleep 4
+# Neu gestartet, noch rund um den Beginn der Sendung: Die Erinnerung ist erledigt, die App schaltet nicht noch einmal um
+adb shell am force-stop $P; sleep 1; n="$(streams)"; start; sleep 25; shot 18-neu-gestartet; say "neu gestartet, $((T + 400 - $(uhr))) s vor Beginn: vorne $(top) · Verbindungen $n → $(streams)"
+[ "$(top)" = ".MainActivity" ] && [ "$(streams)" = "$n" ] && ok "Erinnerung ist erledigt" || { bad "schaltet nach dem Neustart noch einmal um"; key KEYCODE_BACK; sleep 3; }
 
 fi
 

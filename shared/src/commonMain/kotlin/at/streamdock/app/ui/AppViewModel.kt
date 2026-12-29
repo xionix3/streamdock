@@ -1910,8 +1910,12 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         watch(r)
     }
 
-    /** Sender einer Erinnerung starten – auch, wenn die Oberfläche gerade verdeckt ist und nicht selbst nachsieht. */
+    /**
+     * Sender einer Erinnerung starten – auch, wenn die Oberfläche gerade verdeckt ist und nicht selbst nachsieht. Damit ist sie
+     * erledigt: Bliebe sie stehen, schaltete die App bei jedem neuen Start während der Sendung wieder um.
+     */
     fun watch(r: Reminder) {
+        removeReminder(r.id)
         requestPlay(r.source, r.streamId)
         if (_state.value.catalog != null) consumePendingPlay()
     }

@@ -35,5 +35,6 @@ internal object IosNotifications {
 
     fun cancel(id: String) {
         center.removePendingNotificationRequestsWithIdentifiers(listOf(id))
+        center.removeDeliveredNotificationsWithIdentifiers(listOf(id))
     }
 }

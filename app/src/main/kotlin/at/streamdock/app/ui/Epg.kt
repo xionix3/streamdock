@@ -200,8 +200,9 @@ fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
             val visible = StreamDockApp.visibleActivities > 0
             s.reminders.firstOrNull { it.id !in shown && it.start - nowS in -120..70 && (visible || !it.switch) }?.let { r ->
                 shown += r.id
-                val inPlayer = Playback.onReminder?.invoke(r) { if (r.switch) vm.switchFor(r) else vm.watch(r); Reminders.clear(ctx, r) } == true
-                if (!inPlayer) { if (r.switch) vm.switchFor(r) else due = r }
+                val go = { if (r.switch) vm.switchFor(r) else vm.watch(r); Reminders.clear(ctx, r) }
+                val inPlayer = Playback.onReminder?.invoke(r) { yes -> if (yes) go() else vm.removeReminder(r.id) } == true
+                if (!inPlayer) { if (r.switch) go() else due = r }
             }
             delay(20_000)
             vm.refreshReminders()
@@ -211,8 +212,8 @@ fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
     due?.takeIf { nowS < maxOf(it.end, it.start + 120) }?.let { r ->        // App erst nach der Sendung wieder geöffnet: nichts mehr
         ConfirmDialog(
             r.headline(), Reminders.format(r), "Jetzt ansehen", danger = false,
-            onDismiss = { due = null },
-        ) { Reminders.clear(ctx, r); vm.requestPlay(r.source, r.streamId) }
+            onDismiss = { due = null; vm.removeReminder(r.id) },
+        ) { Reminders.clear(ctx, r); vm.watch(r) }
     }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 }

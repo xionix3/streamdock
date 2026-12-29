@@ -118,8 +118,8 @@ internal fun IosRoot(vm: AppViewModel) {
         while (true) {
             val now = currentTimeMillis() / 1000
             vm.refreshReminders()
-            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && now >= it.start - Reminder.LEAD_SECONDS && now < it.end }
-            if (r != null && r.switch) {
+            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && it.due(now) }
+            if (r != null && r.switchNow(now)) {
                 shown += r.id
                 vm.switchFor(r)
             } else if (r != null && due == null) {
@@ -257,8 +257,8 @@ internal fun IosRoot(vm: AppViewModel) {
             s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
             due?.let { r ->
                 SimpleDialog(
-                    r.headline(), onDismiss = { due = null },
-                    confirm = { TextButton(onClick = { due = null; vm.requestPlay(r.source, r.streamId) }) { Text("Jetzt ansehen") } },
+                    r.headline(), onDismiss = { due = null; vm.removeReminder(r.id) },
+                    confirm = { TextButton(onClick = { due = null; vm.watch(r) }) { Text("Jetzt ansehen") } },
                 ) { Hint(r.label) }
             }
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }

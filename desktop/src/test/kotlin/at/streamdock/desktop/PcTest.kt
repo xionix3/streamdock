@@ -247,6 +247,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         plays("neben der Frage")
         click(-78, 95)
         check(until(3) { read { player.question == null } }, "„Hier bleiben“ schließt die Frage")
+        check(read { vm.state.value.reminders.isEmpty() }, "damit ist die Erinnerung erledigt")
         ui { player.question = null }
         forgetReminders()
         return true

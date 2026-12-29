@@ -138,7 +138,7 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
     override fun upcomingReminders(): List<Reminder> {
         val now = System.currentTimeMillis() / 1000
         val list = all()
-        val keep = list.filter { it.end > now || it.start > now }
+        val keep = list.filter { it.until > now }
         if (keep.size != list.size) save(keep)
         return keep.sortedBy { it.start }
     }

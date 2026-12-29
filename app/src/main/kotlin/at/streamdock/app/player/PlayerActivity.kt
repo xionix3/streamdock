@@ -355,13 +355,13 @@ class PlayerActivity : ComponentActivity() {
      * Fällige Erinnerung, während das Vollbild vorne ist. Die Rückfrage der App läge dahinter, und Benachrichtigungen
      * blendet ein Fernseher nicht ein – deshalb hier. Nach einer Minute verschwindet die Frage von selbst.
      */
-    private fun remind(r: Reminder, watch: () -> Unit): Boolean {
+    private fun remind(r: Reminder, answer: (Boolean) -> Unit): Boolean {
         if (inPip() || isFinishing || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return false
         fun running() = current().let { it.live && it.streamId == r.streamId && (r.source == null || it.sourceId == r.source) }
-        if (running()) return true
+        if (running()) { answer(false); return true }
         // Umschalten und kurz sagen, warum (bzw. dass es den Sender nicht mehr gibt)
         val go = {
-            watch()
+            answer(true)
             handler.postDelayed({
                 showInfo(if (running()) "${current().title}\n${r.title}" else "${r.channel} ist derzeit nicht in der Senderliste", 8000)
             }, 1500)
@@ -373,7 +373,8 @@ class PlayerActivity : ComponentActivity() {
             .setTitle(r.headline())
             .setMessage(r.label)
             .setPositiveButton("Jetzt ansehen") { _, _ -> go() }
-            .setNegativeButton("Hier bleiben", null)
+            .setNegativeButton("Hier bleiben") { _, _ -> answer(false) }
+            .setOnCancelListener { answer(false) }
             .show()
         // Android 14 gibt sonst der ganzen Knopfleiste den Fokus – der erste Druck auf OK ginge ins Leere
         d.getButton(AlertDialog.BUTTON_POSITIVE)?.let { b ->

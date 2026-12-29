@@ -169,8 +169,8 @@ object Playback {
     var onEpg: ((PlayItem, List<String>) -> Unit)? = null
     /** Film bzw. letzte Folge zu Ende: Das Fenster schließt sich. */
     var onFinished: (() -> Unit)? = null
-    /** Fällige Erinnerung samt Aktion zum Umschalten; true = das Vollbild ist vorne und kümmert sich darum. */
-    var onReminder: ((Reminder, () -> Unit) -> Boolean)? = null
+    /** Fällige Erinnerung samt Antwort (true = umschalten, false = hier bleiben); true = das Vollbild ist vorne und kümmert sich darum. */
+    var onReminder: ((Reminder, (Boolean) -> Unit) -> Boolean)? = null
 
     val items: List<PlayItem> get() = PlaybackQueue.items
     val index: Int get() = PlaybackQueue.index.coerceIn(0, (items.size - 1).coerceAtLeast(0))
@@ -482,13 +482,16 @@ object Playback {
         }
     }
 
-    private fun metadata(item: PlayItem, subtitle: String?): MediaMetadata =
-        MediaMetadata.Builder()
+    private fun metadata(item: PlayItem, show: String?): MediaMetadata {
+        val line = show ?: if (item.live) "Live-TV · StreamDock" else "StreamDock"
+        return MediaMetadata.Builder()
             .setTitle(item.title)
             .setDisplayTitle(item.title)
-            .setArtist(subtitle ?: if (item.live) "Live-TV · StreamDock" else "StreamDock")
+            .setArtist(line)                 // Sperrbildschirm und Benachrichtigung
+            .setSubtitle(line)               // Uhr, Auto und andere, die nur die Beschreibung lesen
             .apply { item.logo?.takeIf { it.startsWith("http") }?.let { setArtworkUri(Uri.parse(it)) } }
             .build()
+    }
 
     private fun start(item: PlayItem, url: String, from: Long = 0) {
         val p = player ?: return

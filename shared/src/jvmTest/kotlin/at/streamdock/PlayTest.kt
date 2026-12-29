@@ -43,9 +43,10 @@ class PlayTest {
         override fun writeCrash(title: String, e: Throwable) = throw AssertionError(title, e)
         override fun readCrash(): String? = null
         override fun clearCrash() {}
-        override fun addReminder(r: Reminder) {}
-        override fun removeReminder(id: String) {}
-        override fun upcomingReminders(): List<Reminder> = emptyList()
+        private val reminders = ArrayList<Reminder>()
+        override fun addReminder(r: Reminder) { reminders += r }
+        override fun removeReminder(id: String) { reminders.removeAll { it.id == id } }
+        override fun upcomingReminders(): List<Reminder> = reminders.toList()
         override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) { started = items to index }
     }
 
@@ -259,6 +260,30 @@ class PlayTest {
         assertEquals(30, r.all.value.size)
         r.clear()
         assertTrue(r.all.value.isEmpty() && r.last(null) == null)
+    }
+
+    @Test
+    fun handledReminderIsGone() {
+        val now = System.currentTimeMillis() / 1000
+        val show = XtreamClient.EpgEntry("Tatort", now + 30, now + 5_400)
+        for (switch in listOf(true, false)) {
+            started = null
+            vm.addReminder(item("2", MediaKind.LIVE), show, switch = switch)
+            val r = vm.state.value.reminders.single()
+            assertTrue(r.due(now) && r.switchNow(now) == switch)
+            if (switch) vm.switchFor(r) else vm.watch(r)
+            assertEquals("ORF 2", started!!.let { (items, i) -> items[i].title })
+            assertTrue(vm.state.value.reminders.isEmpty(), "sonst schaltet die App nach jedem Neustart während der Sendung wieder um")
+        }
+    }
+
+    @Test
+    fun reminderTimes() {
+        val r = Reminder("x", "Tatort", "ORF 2", "p1", "2", start = 1_000, end = 8_200, switch = true)
+        assertEquals(listOf(false, true, true, false), listOf(939L, 940L, 8_199L, 8_200L).map { r.due(it) })
+        assertEquals(listOf(true, true, false), listOf(940L, 1_119L, 1_120L).map { r.switchNow(it) }, "mitten in der Sendung lieber fragen")
+        assertEquals(listOf(true, true, false), listOf(1_000L, 2_799L, 2_800L).map { r.copy(end = 0).due(it) }, "ohne Ende im Programm")
+        assertEquals(listOf(true, false), listOf(1_000L, 2_800L).map { r.copy(end = 0).until > it })
     }
 
     @Test

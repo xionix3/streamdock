@@ -106,7 +106,7 @@ class PlayerController(
 ) : MpvListener {
 
     /** Frage über dem Bild (fällige Erinnerung) – ein Dialog der App läge am PC hinter dem Videofenster. */
-    class Question(val title: String, val text: String, val confirm: String, val onConfirm: () -> Unit)
+    class Question(val title: String, val text: String, val confirm: String, val onDecline: () -> Unit, val onConfirm: () -> Unit)
 
     data class Session(val items: List<PlayItem>, val playlists: Map<String, PlaylistConfig>)
 
@@ -867,7 +867,7 @@ private fun QuestionBar(p: PlayerController, q: PlayerController.Question) {
         }
         PrimaryButton(q.confirm) { p.question = null; q.onConfirm() }
         Spacer(Modifier.width(10.dp))
-        SecondaryButton("Hier bleiben") { p.question = null }
+        SecondaryButton("Hier bleiben") { p.question = null; q.onDecline() }
     }
 }
 
