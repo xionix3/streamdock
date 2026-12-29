@@ -1,39 +1,10 @@
 Gerät: sdk_gphone64_x86_64 · Android 14 · 3392 kB
 OK     startet
-       (Oberfläche nicht auslesbar – weiter mit Tasten)
 OK     Demo
+       nicht gefunden: Live-TV
 OK     alle Bereiche
-FEHLER zufällige Bedienung 1
-// NOT RESPONDING: com.google.android.apps.nexuslauncher (pid 5776)
-ANR in com.google.android.apps.nexuslauncher
-PID: 5776
-Reason: Input dispatching timed out ([Gesture Monitor] swipe-up (server) is not responding. Waited 5093ms for MotionEvent(deviceId=-1, eventTime=157881000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (714.0, 1363.0)]), policyFlags=0x6b000000)
-ErrorId: dfeb2564-f2b6-4413-b355-fe8eb17840c8
-Frozen: false
-Load: 14.69 / 7.6 / 2.98
------ Output from /proc/pressure/memory -----
-some avg10=9.04 avg60=6.92 avg300=3.55 total=14485296
-full avg10=0.23 avg60=0.54 avg300=0.33 total=1791368
------ End output from /proc/pressure/memory -----
------ Output from /proc/pressure/cpu -----
-some avg10=78.36 avg60=64.25 avg300=28.69 total=108575515
-full avg10=0.00 avg60=0.00 avg300=0.00 total=0
------ End output from /proc/pressure/cpu -----
+OK     Sender abspielen
+OK     zufällige Bedienung 1
 OK     zufällige Bedienung 2
-FEHLER zufällige Bedienung 3
-// NOT RESPONDING: com.android.systemui (pid 837)
-ANR in com.android.systemui
-PID: 837
-Reason: Input dispatching timed out (55778ac NavigationBar0 (server) is not responding. Waited 5032ms for MotionEvent(deviceId=-1, eventTime=461916000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (580.0, 359.0)]), policyFlags=0x6b000000)
-ErrorId: 0a404150-b9d7-4357-8482-841746013677
-Frozen: false
-Load: 25.21 / 17.17 / 8.32
------ Output from /proc/pressure/memory -----
-some avg10=4.61 avg60=6.30 avg300=4.12 total=27742844
-full avg10=0.16 avg60=0.18 avg300=0.16 total=2404656
------ End output from /proc/pressure/memory -----
------ Output from /proc/pressure/cpu -----
-some avg10=91.60 avg60=88.68 avg300=66.17 total=370157545
-full avg10=0.00 avg60=0.00 avg300=0.00 total=0
------ End output from /proc/pressure/cpu -----
-== Ergebnis: FEHLER
+OK     zufällige Bedienung 3
+== Ergebnis: OK
