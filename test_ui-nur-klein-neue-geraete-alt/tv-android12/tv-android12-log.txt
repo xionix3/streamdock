@@ -1,0 +1,26 @@
+Gerät: AOSP TV on x86 · Android 12
+installiert
+Benutzer-Nummer der App: 10080
+== 1. Start, Anbieter eintragen, laden
+== 6b. 15-mal groß und klein
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 22 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 35 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 42 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 40 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
+OK     15-mal groß und klein: immer ein Bild
+== Ergebnis: bestanden
