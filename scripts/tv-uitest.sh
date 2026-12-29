@@ -685,6 +685,7 @@ start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENT
 adb shell run-as $P kill -9 $p1; sleep 4; t="$(prozess)"; tasten; p2="$(prozess)"
 say "im Hintergrund Ton $s · beendet: $p1 → ${t:-keiner} · nach der Taste: ${p2:-keiner} · vorne $(top)"
 crashed && bad "Absturz: Wiedergabetaste, nachdem Android die App beendet hat" || ok "Wiedergabetaste, nachdem Android die App beendet hat"
+start --es sd_screen LIVE; sleep 15                                                  # wieder ganz da, bevor es weitergeht
 fi
 
 if teil netz; then
