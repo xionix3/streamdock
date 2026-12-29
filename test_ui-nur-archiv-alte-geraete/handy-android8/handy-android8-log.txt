@@ -1,0 +1,21 @@
+Gerät: Android SDK built for x86 · Android 8.0.0
+installiert
+Benutzer-Nummer der App: 10077
+== 1. Start, Anbieter eintragen, laden
+== 22. Vergangene Sendungen
+  nicht gefunden: ^Vergangene Sendungen …
+  nicht gefunden: Vergangenes 95
+vorne .MainActivity · Ton 0 · Anbieter: 
+FEHLER gespeicherte Sendung läuft nicht
+nach dem Spulen: Ton 0
+vorne .MainActivity · gemerkt: nichts s
+FEHLER Spulen in der gespeicherten Sendung
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:15-00 (-3627 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:15-00 (-3628 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:15-00 (-3629 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:15-00 (-3631 s) ARCHIV 100000.ts 40 min ab 2026-12-29:15-00 (-3631 s) 
+  Bild: verändert 4.0 %
+OK     läuft auch als Strom ohne Spulen
+Spulen: beginnt 3627 s, dann 3299 s zurück · Ton 1
+OK     Spulen verbindet neu, ab der richtigen Minute
+  blind auf 1934 1002
+FEHLER Knopf „Sendung von Anfang an“ nicht erreichbar
+OK     nicht mehr gespeichert: sagt es
+== Ergebnis: FEHLER

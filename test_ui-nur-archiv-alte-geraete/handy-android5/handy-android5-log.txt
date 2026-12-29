@@ -1,0 +1,30 @@
+Gerät: Android SDK built for x86 · Android 5.0.2
+installiert
+Benutzer-Nummer der App: ?
+== 1. Start, Anbieter eintragen, laden
+ABSTURZ/FEHLER:
+cat: files/crash-last.txt: No such file or directory
+FEHLER Absturz beim Laden
+== 22. Vergangene Sendungen
+  nicht gefunden: ^Vergangene Sendungen …
+  nicht gefunden: Vergangenes 95
+vorne .MainActivity · Ton 0 · Anbieter: 
+FEHLER gespeicherte Sendung läuft nicht
+nach dem Spulen: Ton 0
+vorne .MainActivity · gemerkt: nichts s
+FEHLER Spulen in der gespeicherten Sendung
+  nicht gefunden: ^Vergangene Sendungen …
+  nicht gefunden: Vergangenes 94
+vorne .MainActivity · Ton 0 · Anbieter: 
+FEHLER Strom ohne Spulen
+Spulen: beginnt ? s, dann ? s zurück · Ton 0
+FEHLER Spulen im Strom
+  blind auf 1934 1002
+FEHLER Knopf „Sendung von Anfang an“ nicht erreichbar
+  nicht gefunden: ^Vergangene Sendungen …
+  nicht gefunden: Vergangenes 93
+HINWEIS Meldung nicht abgelesen (siehe Foto 28-weg)
+ABSTURZ/FEHLER:
+cat: files/crash-last.txt: No such file or directory
+FEHLER Absturz/abgefangener Fehler in den letzten Schritten
+== Ergebnis: FEHLER
