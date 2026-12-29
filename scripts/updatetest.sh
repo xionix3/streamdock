@@ -20,7 +20,7 @@ tippe() {                                              # $1 = Text (Regex), $2 =
 }
 wartet() { local i; for i in $(seq 1 "${2:-15}"); do tree has "$1" && return 0; sleep 1; done; return 1; }
 datei() { adb shell "run-as $P cat $1" 2>/dev/null; }
-stuerzt() { local c; c="$(adb logcat -d -b crash 2>/dev/null | grep -A20 "Process: $P" | head -30)"; [ -n "$c" ] || return 1; bad "$1: Absturz"; echo "$c" | tee -a "$LOG"; adb logcat -b crash -c; return 0; }
+stuerzt() { local c; c="$(adb logcat -d -b crash 2>/dev/null | grep -A20 -E "Process: $P|>>> $P" | head -30)"; [ -n "$c" ] || return 1; bad "$1: Absturz"; echo "$c" | tee -a "$LOG"; adb logcat -b crash -c; return 0; }
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
 hoch() { [ $TV = 1 ] && return; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 0; sleep 2; }
 

@@ -101,5 +101,5 @@ if [ $TV = 0 ]; then                                    # schmales Handy (320 dp
   for s in LIVE GUIDE MOVIES; do bereich $s 5; foto "tablet-quer-$s"; done
   adb shell settings put system user_rotation 0; adb shell wm size reset; adb shell wm density reset; sleep 4
 fi
-c="$(adb logcat -d -b crash 2>/dev/null | grep -A14 "Process: $P")"; [ -n "$c" ] && { say "ABSTURZ:"; echo "$c" | tee -a "$LOG"; exit 1; }
+c="$(adb logcat -d -b crash 2>/dev/null | grep -A14 -E "Process: $P|>>> $P")"; [ -n "$c" ] && { say "ABSTURZ:"; echo "$c" | tee -a "$LOG"; exit 1; }
 say "fertig: $nr Bilder"

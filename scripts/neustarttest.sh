@@ -30,7 +30,7 @@ player() { local i; for i in $(seq 1 "${1:-20}"); do [ "$(fenster)" = PlayerActi
 streams() { grep -c "^STREAM " fake-xtream.log; }
 hoch() { [ $TV = 1 ] && return; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 0; sleep 2; }
 stuerzt() {
-  local c; c="$(adb logcat -d -b crash 2>/dev/null | grep -A20 "Process: $P" | head -30)"
+  local c; c="$(adb logcat -d -b crash 2>/dev/null | grep -A20 -E "Process: $P|>>> $P" | head -30)"
   [ -n "$c" ] || return 1
   bad "$1: Absturz"; echo "$c" | tee -a "$LOG"; adb logcat -b crash -c; return 0
 }
@@ -83,7 +83,7 @@ if player; then
     [ "$(fenster)" = MainActivity ] && ok "Player aus „Letzte Apps“: App ist zu sehen" || bad "Player aus „Letzte Apps“: $(fenster)"
     foto player-zurueck; stuerzt "Player aus Letzte Apps"
   else say "   (kein Root, Player aus „Letzte Apps“ nicht prüfbar)"; fi
-else bad "Player geht nicht auf"; fi
+else bad "Player geht nicht auf ($(fenster))"; stuerzt "Player öffnen"; fi
 
 say "== 3. Alte Absichten"
 adb shell am force-stop $P; sleep 1
@@ -94,7 +94,7 @@ if player 45; then
   adb shell am force-stop $P; sleep 1; vor="$(streams)"
   adb shell am start -f 0x10100000 -n $P/.MainActivity --es play_source testanbieter --es play_stream 100003 >/dev/null 2>&1; sleep 30
   [ "$(fenster)" = MainActivity ] && [ "$(streams)" = "$vor" ] && ok "Erinnerung aus „Letzte Apps“: startet nicht noch einmal" || bad "Erinnerung aus „Letzte Apps“ startet noch einmal ($(fenster))"
-else bad "Erinnerung öffnet den Sender nicht ($(fenster))"; fi
+else bad "Erinnerung öffnet den Sender nicht ($(fenster))"; stuerzt "Erinnerung"; fi
 hoch; adb shell am force-stop $P; sleep 1
 LINK="Neues Gerät|Gerät hinzufügen|Gerät anmelden"
 adb shell am start -a android.intent.action.VIEW -d "'streamdock://pair?u=http%3A%2F%2F10.0.2.2%3A9%2Fp%3Fk%3Dabc'" $P >/dev/null 2>&1; sleep 12; foto link
@@ -126,7 +126,7 @@ if player; then
   adb shell input keyevent KEYCODE_BACK; sleep 4; adb shell settings put system font_scale 1.15; sleep 6; hoch
   tree has "OK: groß|Tippen: groß" && ok "kleines Bild übersteht den Umbau" || bad "kleines Bild nach dem Umbau weg"
   adb shell settings put system font_scale 1.0; sleep 4; stuerzt "Umbau mit kleinem Bild"
-else bad "Player geht nicht auf"; fi
+else bad "Player geht nicht auf ($(fenster))"; stuerzt "Player öffnen"; fi
 
 say "== 5. Gerät neu gestartet"
 adb shell am force-stop $P; T="$(adb shell date +%s | tr -d '\r')"
@@ -151,7 +151,7 @@ if player; then
   adb shell "run-as $P cat files/favorites.json" | grep -qi "\"abb" && ok "Favorit aus dem Vollbild gespeichert" || bad "Favorit aus dem Vollbild ist nicht gespeichert"
   adb shell input keyevent KEYCODE_BACK; sleep 8; hoch
   start --es sd_screen FAVORITES; wartet "^[Aa]bb" 40 && ok "Gruppe in der App zu sehen" || bad "Gruppe fehlt in der App"
-else bad "Player geht nicht auf"; fi
+else bad "Player geht nicht auf ($(fenster))"; stuerzt "Player öffnen"; fi
 stuerzt "Favoriten im Vollbild"
 for b in LIVE MOVIES SERIES GUIDE SEARCH SETTINGS; do
   start --es sd_screen $b; sleep 5; adb shell input keyevent KEYCODE_HOME; sleep 3; kachel; sleep 6

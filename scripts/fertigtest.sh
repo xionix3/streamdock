@@ -12,7 +12,7 @@ bad() { say "FEHLER $*"; fehler=1; }
 foto() { nr=$((nr + 1)); adb exec-out screencap -p > "$OUT-$(printf %02d $nr)-$1.png"; }
 tree() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null | python3 scripts/ui_tree.py "$@"; }
 tippe() { local l t r b; read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] || return 1; adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep "${2:-2}"; }
-stuerzt() { adb logcat -d -b crash 2>/dev/null | grep -A20 "Process: $P" | head -30; }
+stuerzt() { adb logcat -d -b crash 2>/dev/null | grep -A20 -E "Process: $P|>>> $P" | head -30; }
 pruefe() { local c; c="$(stuerzt)"; if [ -n "$c" ]; then bad "$1: Absturz"; echo "$c" | tee -a "$LOG"; foto absturz; adb logcat -b crash -c; return 1; else say "OK     $1"; fi; }
 
 for i in 1 2 3; do inst="$(adb install -r app/build/outputs/apk/direct/release/app-direct-release.apk 2>&1 | tail -3 | tr '\n' ' ')"; case "$inst" in *Success*) break ;; esac; sleep 20; done
