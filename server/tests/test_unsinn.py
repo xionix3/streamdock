@@ -102,7 +102,8 @@ def lauf():
             own = web.post("/api/v1/sources", headers=tok, json={"name": "Eigener", "type": "xtream", "server": "http://127.0.0.1:%d" % PORT, "username": "t", "password": "t"}).json()
             BEKANNT.update({"sid": [src["id"], own.get("id", "x")], "s": [src["id"], own.get("id", "x")], "uid": [u["id"], 99999], "did": [d["id"] for d in me.get("devices", [])] or ["x"],
                             "source": [src["id"]], "sourceId": [src["id"]], "sourceIds": [[src["id"]]], "name": ["favorites", "settings", "positions", "tv.js", "Anbieter"],
-                            "platform": ["android", "windows", "linux", "enigma2"], "i": ["100000", "100001"], "ids": ["100000,100001", ""], "id": ["100000", 100000],
+                            "platform": ["android", "windows", "linux", "enigma2"], "i": ["100000", "100001", "500000", "500003", "900000"], "ids": ["100000,100001", ""],
+                            "k": ["movie", "series", "movie", "series", "past"], "x": ["mp4", "mkv"], "c": ["*neu", "*weiter", "*fav"], "a": [int(time.time()) - 7200, 0], "m": [1, 90], "id": ["100000", 100000],
                             "url": ["http://127.0.0.1:%d/x.png" % PORT], "username": [name], "password": ["geheim123"], "type": ["xtream", "m3u"], "lid": [1, 2],
                             "baseVersion": [0, 1, 2], "server": ["http://127.0.0.1:%d" % PORT], "kind": ["live", "movie", "series", "LIVE"], "q": ["orf", "s"]})
             return tok

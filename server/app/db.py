@@ -1,6 +1,7 @@
 """SQLite-Speicher für StreamDock Sync. Eine Datei, keine weiteren Dienste nötig."""
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import threading
@@ -87,6 +88,7 @@ CREATE TABLE IF NOT EXISTS channels (
     category  TEXT,
     logo      TEXT,
     num       INTEGER,
+    archive   INTEGER NOT NULL DEFAULT 0,    -- so viele Tage hebt der Anbieter die Sendungen auf
     PRIMARY KEY (source_id, stream_id)
 );
 -- Gemeinsame Senderlisten: vom Admin zusammengestellt, bei zugeordneten Benutzern als Favoriten-Gruppe
@@ -175,6 +177,18 @@ def migrate(c: sqlite3.Connection) -> None:
         c.execute("ALTER TABLE sessions ADD COLUMN adult_until INTEGER NOT NULL DEFAULT 0")
     if "ft" not in {r[1] for r in c.execute("PRAGMA table_info(epg)")}:
         c.execute("ALTER TABLE epg ADD COLUMN ft TEXT NOT NULL DEFAULT ''")
+    # Vergangene Sendungen: welche Sender der Anbieter wie viele Tage speichert. Das steht in seiner Senderliste – die nach dem
+    # Update gleich neu holen, nicht erst mit dem nächsten Programm in ein paar Stunden
+    if "archive" not in {r[1] for r in c.execute("PRAGMA table_info(channels)")}:
+        c.execute("ALTER TABLE channels ADD COLUMN archive INTEGER NOT NULL DEFAULT 0")
+        r = c.execute("SELECT value FROM settings WHERE key = 'epg_status'").fetchone()
+        try:
+            st = json.loads(r[0]) if r else {}
+        except ValueError:
+            st = {}
+        if isinstance(st, dict) and st:
+            st["retry"] = True
+            c.execute("UPDATE settings SET value = ? WHERE key = 'epg_status'", (json.dumps(st),))
     # E-Mail des Benutzers (Abo-Erinnerungen an ihn selbst)
     ucols = {r[1] for r in c.execute("PRAGMA table_info(users)")}
     if "email" not in ucols:
