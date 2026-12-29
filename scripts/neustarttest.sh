@@ -25,7 +25,8 @@ ui() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml
 tree() { ui | python3 scripts/ui_tree.py "$@"; }
 tippe() { local l t r b; read -r l t r b <<< "$(tree "${3:-bounds}" "$1")"; [ -n "${b:-}" ] || { say "   nicht gefunden: $1"; return 1; }; adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep "${2:-2}"; }
 wartet() { local i; for i in $(seq 1 "${2:-15}"); do tree has "$1" && return 0; sleep 1; done; return 1; }                       # bis ein Text da ist
-fenster() { adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | grep -oE "PlayerActivity|MainActivity|Launcher|[A-Za-z]+Activity" | head -1; }
+# Vorne ist, was Android zuletzt gestartet hat – der „Fokus“ hängt am überlasteten Emulator mitunter noch minutenlang am Startbildschirm
+fenster() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "topResumedActivity|mResumedActivity" | grep -oE "PlayerActivity|MainActivity|Launcher|[A-Za-z]+Activity" | head -1; }
 player() { local i; for i in $(seq 1 "${1:-20}"); do [ "$(fenster)" = PlayerActivity ] && return 0; sleep 1; done; return 1; }
 streams() { grep -c "^STREAM " fake-xtream.log; }
 hoch() { [ $TV = 1 ] && return; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 0; sleep 2; }
@@ -148,9 +149,11 @@ if player; then
   # Taste für Taste: „input text“ verdoppelt oder verschluckt am Emulator Buchstaben („Aabbau“, „Abubau“)
   tippe "Neue Gruppe" 3 && { for k in A B B A U; do adb shell input keyevent KEYCODE_$k; sleep 0.7; done; foto neue-gruppe; adb shell input keyevent KEYCODE_ENTER; }       # „Fertig“ auf der Tastatur
   foto favorit-dazu; sleep 4
-  adb shell "run-as $P cat files/favorites.json" | grep -qi "\"abb" && ok "Favorit aus dem Vollbild gespeichert" || bad "Favorit aus dem Vollbild ist nicht gespeichert"
+  # Ein überlasteter Emulator verschluckt Buchstaben („babu“): Es zählt, dass eine neue Gruppe da ist
+  neu="$(adb shell "run-as $P cat files/favorites.json" | python3 -c 'import json,sys; print(next((g for g in json.load(sys.stdin)["groups"] if g != "Favoriten"), ""))' 2>/dev/null)"
+  [ -n "$neu" ] && ok "Favorit aus dem Vollbild gespeichert (Gruppe „$neu“)" || bad "Favorit aus dem Vollbild ist nicht gespeichert"
   adb shell input keyevent KEYCODE_BACK; sleep 8; hoch
-  start --es sd_screen FAVORITES; wartet "^[Aa]bb" 40 && ok "Gruppe in der App zu sehen" || bad "Gruppe fehlt in der App"
+  start --es sd_screen FAVORITES; wartet "^${neu:-Abbau}" 40 && ok "Gruppe in der App zu sehen" || bad "Gruppe fehlt in der App"
 else bad "Player geht nicht auf ($(fenster))"; stuerzt "Player öffnen"; fi
 stuerzt "Favoriten im Vollbild"
 for b in LIVE MOVIES SERIES GUIDE SEARCH SETTINGS; do
