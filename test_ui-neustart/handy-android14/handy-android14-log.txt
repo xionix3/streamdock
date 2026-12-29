@@ -1,7 +1,6 @@
 Gerät: sdk_gphone64_x86_64 · Android 14 · TV 0
-FEHLER Senderliste nicht geladen
 == 1. Prozess beendet, wieder geöffnet
-FEHLER LIVE: vorher „ “, nachher „Live “
+OK     LIVE wieder da (Live )
 OK     GUIDE wieder da (Alle Sender Programm )
 OK     MOVIES wieder da (Filme )
 OK     SERIES wieder da (Serien )
@@ -9,22 +8,8 @@ OK     SEARCH wieder da (Alles Suche )
 OK     SETTINGS wieder da ( )
 OK     FAVORITES wieder da (Favoriten )
 == 2. Player: Prozess beendet
-FEHLER Player geht nicht auf
+FEHLER Player geht nicht auf (topResumedActivity)
 == 3. Alte Absichten
-FEHLER Erinnerung öffnet den Sender nicht (NexusLauncherActivity)
+FEHLER Erinnerung öffnet den Sender nicht (topResumedActivity)
 OK     QR-Link: Frage nur einmal
 == 4. Umbau des Fensters, während ein Sender läuft
-FEHLER Player geht nicht auf
-== 5. Gerät neu gestartet
-OK     Erinnerung wieder geplant
-== 6. Aktivitäten nicht aufbewahren (1)
-   Fenster der App: PlayerActivity MainActivity 
-FEHLER Favorit aus dem Vollbild ist nicht gespeichert
-FEHLER Gruppe fehlt in der App
-OK     LIVE kommt wieder
-OK     MOVIES kommt wieder
-OK     SERIES kommt wieder
-OK     GUIDE kommt wieder
-OK     SEARCH kommt wieder
-OK     SETTINGS kommt wieder
-== Ergebnis: FEHLER

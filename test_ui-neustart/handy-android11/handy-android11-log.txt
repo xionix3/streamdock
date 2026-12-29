@@ -8,28 +8,20 @@ OK     SEARCH wieder da (Alles Suche )
 OK     SETTINGS wieder da ( )
 OK     FAVORITES wieder da (Favoriten )
 == 2. Player: Prozess beendet
-OK     App wieder da (MainActivity)
-OK     Player aus „Letzte Apps“: App ist zu sehen
+FEHLER Player geht nicht auf (mResumedActivity)
 == 3. Alte Absichten
-OK     Erinnerung: Sender startet nicht noch einmal
-OK     Erinnerung aus „Letzte Apps“: startet nicht noch einmal
+FEHLER Erinnerung öffnet den Sender nicht (mResumedActivity)
 OK     QR-Link: Frage nur einmal
 == 4. Umbau des Fensters, während ein Sender läuft
-OK     größere Schrift: läuft weiter (verändert 11.8 %)
-OK     andere Auflösung: läuft weiter (verändert 10.0 %)
-OK     Nachtmodus: läuft weiter (verändert 3.9 %)
-OK     Nachtmodus aus: läuft weiter (verändert 1.6 %)
-OK     kleines Bild übersteht den Umbau
+FEHLER Player geht nicht auf (mResumedActivity)
 == 5. Gerät neu gestartet
 OK     Erinnerung wieder geplant
 == 6. Aktivitäten nicht aufbewahren (1)
-   Fenster der App: PlayerActivity MainActivity 
-OK     Favorit aus dem Vollbild gespeichert
-OK     Gruppe in der App zu sehen
-OK     LIVE kommt wieder
-OK     MOVIES kommt wieder
-OK     SERIES kommt wieder
-OK     GUIDE kommt wieder
-OK     SEARCH kommt wieder
-OK     SETTINGS kommt wieder
-== Ergebnis: OK
+FEHLER Player geht nicht auf (mResumedActivity)
+FEHLER LIVE: mResumedActivity
+FEHLER MOVIES: mResumedActivity
+FEHLER SERIES: mResumedActivity
+FEHLER GUIDE: mResumedActivity
+FEHLER SEARCH: mResumedActivity
+FEHLER SETTINGS: mResumedActivity
+== Ergebnis: FEHLER
