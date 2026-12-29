@@ -84,8 +84,8 @@ CONTROL stats=1 · offen: 0
 STREAM 100010.ts stream.ts
 STREAM 100022.ts stream.ts
 STREAM-ZU 100010.ts
-STREAM 100026.ts stream.ts
 STREAM-ZU 100022.ts
+STREAM 100026.ts stream.ts
 STREAM 100046.ts stream.ts
 STREAM-ZU 100026.ts
 STREAM 100058.ts stream.ts
@@ -121,6 +121,7 @@ STREAM-ZU 500190.mkv
 STREAM-AB-30% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-0% 500190.mkv stream.ts
+CONTROL stats=1 · offen: 1
 STREAM-ZU 500190.mkv
 CONTROL stats=1 · offen: 0
 GET get_series_info 526

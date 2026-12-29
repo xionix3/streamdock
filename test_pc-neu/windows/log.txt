@@ -15,6 +15,7 @@ OK     fällige Erinnerung fragt neben dem Bild
 OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
+OK     damit ist die Erinnerung erledigt
 == Umschalten
 OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
