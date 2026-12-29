@@ -2,19 +2,9 @@
 == Anmelden, Favoriten
 OK     angemeldet, Favoriten mit Sendern da
 == Vergangene Sendung (HLS, über AVPlayer)
-FEHLER nicht gefunden: Vergangene Sendungen
-FEHLER Liste mit „Vergangenes 95“
-FEHLER nicht gefunden: Vergangenes 95
+FEHLER kein Sender mit Archiv in der Liste
 == Vergangene Sendung (Strom ohne Spulen, über VLC)
-FEHLER nicht gefunden: Vergangene Sendungen
-FEHLER Liste mit „Vergangenes 94“
-FEHLER nicht gefunden: Vergangenes 94
+FEHLER kein Sender mit Archiv in der Liste
 == Laufende Sendung von Anfang an
-OK     Sender läuft
-FEHLER nicht gefunden: Sendung von Anfang an
-FEHLER läuft aus dem Archiv
-OK     Bild läuft
-FEHLER beginnt vorne (-1 s)
-FEHLER nicht gefunden: Zum Live-Bild
-OK     zurück zum laufenden Bild
-== Ergebnis: FEHLER (10)
+FEHLER kein Sender mit Archiv in der Liste
+== Ergebnis: FEHLER (3)
