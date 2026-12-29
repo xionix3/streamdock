@@ -508,10 +508,20 @@ class PlayerController(
         refreshEpg()
     }
 
+    private var epgAt = 0L
+
+    /** Jede Minute gefragt: holt das Programm erst wieder, wenn es zu Ende geht – gibt es keins, alle zehn Minuten. */
+    fun renewEpg() {
+        val now = System.currentTimeMillis()
+        val left = epg.count { it.end == 0L || it.end * 1000 > now }
+        if (now - epgAt > (if (left > 2) 60 else if (left > 0) 2 else 10) * 60_000L) refreshEpg()
+    }
+
     fun refreshEpg() {
         val item = current ?: return
         val f = epgFetcher ?: return
         if (!item.live) return
+        epgAt = System.currentTimeMillis()
         scope.launch {
             val list = runCatching { f(item) }.getOrDefault(emptyList())
             if (current == item) epg = list
@@ -731,7 +741,7 @@ fun PlayerScreen(p: PlayerController, vm: AppViewModel) {
     val item = p.current
     val mini = p.mini && !p.fullscreen
     LaunchedEffect(item) {
-        while (true) { delay(60_000); p.refreshEpg() }
+        while (true) { delay(60_000); p.renewEpg() }
     }
     // Im großen Player kommt kein Klick zur Liste darunter durch
     val cover = if (mini) Modifier else Modifier.background(Color.Black).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
