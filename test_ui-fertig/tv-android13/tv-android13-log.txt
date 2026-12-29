@@ -1,4 +1,4 @@
-Gerät: AOSP TV on x86 · Android 13 · 3392 kB
+Gerät: AOSP TV on x86 · Android 13 · 3420 kB
 OK     startet
 OK     Demo
 OK     alle Bereiche
