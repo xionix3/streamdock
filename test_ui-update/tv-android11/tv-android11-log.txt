@@ -5,5 +5,5 @@ OK     Favoriten-Gruppe ist da
 OK     Favoriten sind da
 OK     Filme sind da
 OK     10 Favoriten vorher, 10 nachher
-OK     Einstellungen: 3 vorher, fehlen: keine, geändert: keine
+OK     Einstellungen: 7 vorher, fehlen: keine, geändert: ['lastFilled_testanbieter_SERIES', 'lastRefresh_testanbieter', 'lastFilled_testanbieter_LIVE', 'lastFilled_testanbieter_MOVIE']
 == Ergebnis: OK
