@@ -656,10 +656,17 @@ say "== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft"
 # Android schickt sie an die App, die zuletzt etwas gespielt hat, und startet dafür ihren Dienst
 hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; s="$(sound)"
 key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 1; start --es sd_screen FAVORITES; sleep 2; key KEYCODE_BACK; sleep 3; t="$(sound)"
-key KEYCODE_HOME; sleep 2; crashed >/dev/null; adb logcat -b crash -c; p1="$(adb shell pidof $P | tr -d '\r')"
-for k in MEDIA_PLAY MEDIA_PLAY_PAUSE HEADSETHOOK; do key KEYCODE_$k; sleep 4; done; sleep 4; p2="$(adb shell pidof $P | tr -d '\r')"
+key KEYCODE_HOME; sleep 2; crashed >/dev/null; adb logcat -b crash -c
+prozess() { adb shell ps 2>/dev/null | tr -d '\r' | grep -E " $P\$" | awk '{print $2}'; [ "$SDK" -lt 26 ] || adb shell pidof $P | tr -d '\r'; }
+tasten() { local k; for k in MEDIA_PLAY MEDIA_PLAY_PAUSE HEADSETHOOK; do key KEYCODE_$k; sleep 4; done; sleep 4; }
+p1="$(prozess)"; tasten; p2="$(prozess)"
 say "Ton vorher $s, zu $t · Prozess $p1 → $p2 · vorne $(top)"
 crashed && bad "Absturz durch die Wiedergabetaste" || ok "Wiedergabetaste ohne Player: App läuft weiter"
+# Android hat die App mitten in der Wiedergabe beendet – die Taste startet dann ihren Dienst in einem neuen Prozess
+start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_HOME; sleep 3; s="$(sound)"; p1="$(prozess)"
+adb shell run-as $P kill -9 $p1; sleep 4; t="$(prozess)"; tasten; p2="$(prozess)"
+say "im Hintergrund Ton $s · beendet: $p1 → ${t:-keiner} · nach der Taste: ${p2:-keiner} · vorne $(top)"
+crashed && bad "Absturz: Wiedergabetaste, nachdem Android die App beendet hat" || ok "Wiedergabetaste, nachdem Android die App beendet hat"
 fi
 
 if teil netz; then
