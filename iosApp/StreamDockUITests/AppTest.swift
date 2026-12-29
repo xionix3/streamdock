@@ -41,6 +41,7 @@ final class AppTest: XCTestCase {
         part("bereiche", areas)
         part("erinnerung", reminder)
         part("hintergrund", background)
+        part("archiv", archive)
         say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))")
         XCTAssertEqual(errors, 0)
     }
@@ -343,6 +344,103 @@ final class AppTest: XCTestCase {
         check(until(10) { self.moving(self.whole) }, "gesperrt gewesen: Bild läuft gleich wieder")
         check(!held(), "nicht angehalten")
         press("Schließen")
+    }
+
+    /// Vergangene Sendungen: Liste, abspielen und spulen – als HLS (AVPlayer) und als Strom ohne Spulen (VLC); laufende von Anfang an.
+    private func archive() {
+        let stored = app.buttons.matching(NSPredicate(format: "value CONTAINS %@", "vergangene Sendungen")).firstMatch
+        func open(_ show: String) -> Bool {
+            start("live")
+            guard stored.waitForExistence(timeout: 30) else { bad("kein Sender mit Archiv in der Liste"); tree("archiv-liste"); return false }
+            stored.press(forDuration: 1.2)
+            pause(1.5)
+            shot("archiv-menue")
+            tap("Vergangene Sendungen", starts: true)
+            let row = element(show, contains: true)
+            check(row.waitForExistence(timeout: 12), "Liste mit „\(show)“")
+            shot("archiv-sendungen")
+            return tap(row, show)
+        }
+        say("== Vergangene Sendung (HLS, über AVPlayer)")
+        provider("archiv=hls")
+        if open("Vergangenes 95") {
+            check(until(30) { self.picture(self.middle) }, "Bild ist zu sehen")
+            check(until(10) { self.moving(self.whole) }, "Bild läuft")
+            let a = clock2()
+            for _ in 0..<3 { press("10 s vor") }
+            pause(3)
+            let b = clock2()
+            check(a >= 0 && b >= a + 25 && b < a + 60, "3 × 10 s vor (\(a) → \(b) s)")
+            drag(0.6)
+            let c = clock2()
+            check(c > 900 && c < 2_100, "ziehen am Balken springt weit nach vorn (\(c) s)")
+            check(until(15) { self.moving(self.whole) }, "Bild läuft nach dem Spulen")
+            shot("archiv-gespult")
+            press("Schließen")
+            pause(2)
+        }
+        say("== Vergangene Sendung (Strom ohne Spulen, über VLC)")
+        provider("archiv=ts")
+        if open("Vergangenes 94") {
+            check(until(45) { self.picture(self.middle) }, "Bild ist zu sehen")
+            check(until(10) { self.moving(self.whole) }, "Bild läuft")
+            drag(0.5)
+            pause(5)
+            let c = clock2()
+            check(c > 700 && c < 1_900, "Spulen verbindet neu (\(c) s)")
+            check(until(25) { self.moving(self.whole) }, "danach läuft es weiter")
+            shot("archiv-strom")
+            press("Schließen")
+            pause(2)
+        }
+        say("== Laufende Sendung von Anfang an")
+        provider("archiv=hls")
+        start("live")
+        if stored.waitForExistence(timeout: 30), tap(stored, "Sender mit Archiv") {
+            check(until(25) { self.picture(self.middle) }, "Sender läuft")
+            controls()
+            shot("archiv-live")
+            // Die Sendungen des Testservers beginnen zur halben Stunde: In der ersten Minute gibt es noch nichts von Anfang an
+            press("Sendung von Anfang an")
+            check(until(25) { self.controls(); return self.app.buttons["Zum Live-Bild"].exists }, "läuft aus dem Archiv")
+            check(until(20) { self.moving(self.whole) }, "Bild läuft")
+            let a = clock2()
+            check(a >= 0 && a < 90, "beginnt vorne (\(a) s)")
+            shot("archiv-von-anfang")
+            press("Zum Live-Bild")
+            check(until(25) { self.picture(self.middle) } && until(8) { self.controls(); return self.app.buttons["Senderliste"].exists }, "zurück zum laufenden Bild")
+            press("Schließen")
+        }
+    }
+
+    /// Stelle in der Sendung: die erste Zeitangabe, sobald die Steuerung da ist.
+    private func clock2() -> Int { controls(); return clock() }
+
+    /// Am Balken unten bis zu diesem Anteil der Breite ziehen.
+    private func drag(_ to: Double) {
+        controls()
+        let y = app.frame.height - (pad ? 42 : 44), zero = app.coordinate(withNormalizedOffset: .zero), a = Double(clock2())
+        // Der Balken geht von 24 % bis rund 82 % der Breite; er beginnt dort, wo die Sendung gerade steht
+        let from = 0.24 + 0.55 * max(0, a) / 2_400
+        zero.withOffset(CGVector(dx: app.frame.width * from, dy: y)).press(forDuration: 0.15, thenDragTo: zero.withOffset(CGVector(dx: app.frame.width * to, dy: y)))
+        pause(5)
+    }
+
+    /// Verhalten des nachgemachten Anbieters ändern (siehe scripts/fake-xtream.py) – ohne URLSession, die unverschlüsselt nicht darf.
+    private func provider(_ query: String) {
+        let s = socket(AF_INET, SOCK_STREAM, 0)
+        var a = sockaddr_in()
+        a.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        a.sin_family = sa_family_t(AF_INET)
+        a.sin_port = in_port_t(8080).bigEndian
+        a.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let open = withUnsafePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        guard open == 0 else { bad("Anbieter nicht erreichbar"); return }
+        let request = Array("GET /control?\(query) HTTP/1.0\r\n\r\n".utf8)
+        send(s, request, request.count, 0)
+        var answer = [UInt8](repeating: 0, count: 500)
+        recv(s, &answer, 500, 0)
+        close(s)
     }
 
     private func away(_ what: String, runs: Bool = true) {

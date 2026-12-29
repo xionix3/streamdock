@@ -29,6 +29,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -50,6 +52,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -207,6 +210,10 @@ private fun PlayerControls(s: UiState, vm: AppViewModel, session: IosPlayer.Sess
                 // unten: Meldung, Balken zum Spulen (Film), Bedienhinweis
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
                     IosPlayer.message?.let { Text(it, color = Palette.Warn, fontSize = 14.sp) }
+                    val nowS by vm.clock.collectAsState()
+                    val replay = remember(item, s.catalog, nowS) { vm.canReplay(item) }
+                    if (IosPlayer.canGoLive()) Pill(Icons.Rounded.LiveTv, "Zum Live-Bild") { IosPlayer.goLive() }
+                    else if (replay) Pill(Icons.Rounded.Replay, "Sendung von Anfang an") { IosPlayer.fromStart(vm) }
                     if (!item.live && IosPlayer.duration > 0) SeekBar(item)
                     else if (IosPlayer.canZap && IosPlayer.message == null) Text("Nach oben/unten wischen: anderer Sender", color = Palette.Muted, fontSize = 12.sp)
                 }
@@ -231,6 +238,17 @@ private fun TitleLines(item: PlayItem, modifier: Modifier) {
             color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         nowAndNext()?.let { Text(it, color = Palette.Muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    }
+}
+
+@Composable
+private fun Pill(icon: ImageVector, text: String, onClick: () -> Unit) {
+    Row(
+        Modifier.padding(vertical = 6.dp).clip(CircleShape).background(Color(0x77000000)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 

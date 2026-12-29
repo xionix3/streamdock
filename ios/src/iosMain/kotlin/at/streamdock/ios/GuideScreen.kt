@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
@@ -143,10 +144,13 @@ internal fun GuideScreen(s: UiState, vm: AppViewModel) {
 private fun ChannelProgrammeDialog(vm: AppViewModel, guide: Guide, c: IndexedChannel, onPick: (EpgEntry) -> Unit, onDismiss: () -> Unit) {
     val now = currentTimeMillis() / 1000
     val list = guide.forChannel(c.channel.uid).filter { it.end == 0L || it.end > now }
+    var past by remember { mutableStateOf(false) }
+    if (past) { ArchiveDialog(vm, c, c.channel.name, onDismiss); return }
     SimpleDialog(
         c.channel.name, onDismiss,
         confirm = { TextButton(onClick = { onDismiss(); vm.play(listOf(c), 0) }) { Text("Ansehen") } },
     ) {
+        if (vm.hasArchive(c)) { Chip("Vergangene Sendungen", false, Icons.Rounded.History) { past = true }; Spacer(Modifier.height(4.dp)) }
         if (list.isEmpty()) Hint("Für diesen Sender gibt es kein Programm.")
         else LazyColumn(Modifier.heightIn(max = 480.dp)) {
             var lastDay = ""
@@ -377,7 +381,10 @@ internal fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e:
         e.title, onDismiss,
         confirm = {
             when {
-                running -> TextButton(onClick = { onDismiss(); vm.play(listOf(c), 0) }) { Text("Jetzt ansehen") }
+                running -> Row {
+                    if (vm.canReplay(c, e)) TextButton(onClick = { onDismiss(); vm.playPast(c, e) }) { Text("Von Anfang an") }
+                    TextButton(onClick = { onDismiss(); vm.play(listOf(c), 0) }) { Text("Jetzt ansehen") }
+                }
                 e.start > now && has -> TextButton(onClick = { vm.removeReminder(id); onDismiss() }) {
                     Text(if (s.reminders.first { it.id == id }.switch) "Umschalten entfernen" else "Erinnerung entfernen")
                 }
@@ -385,6 +392,7 @@ internal fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e:
                     TextButton(onClick = { vm.addReminder(c, e, c.channel.name); onDismiss() }) { Text("Erinnern") }
                     TextButton(onClick = { vm.addReminder(c, e, c.channel.name, switch = true); onDismiss() }) { Text("Umschalten") }
                 }
+                vm.canReplay(c, e) -> TextButton(onClick = { onDismiss(); vm.playPast(c, e) }) { Text("Ansehen") }
                 else -> TextButton(onClick = onDismiss) { Text("Schließen") }
             }
         },
