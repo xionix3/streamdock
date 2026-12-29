@@ -23,6 +23,7 @@
 #  15. „Jetzt: …“ in einer offenen Liste geht mit der Zeit weiter, am Handy auch der Name der Sendung am Sperrbildschirm
 #  16. Netz eine Weile weg: Sobald es wieder da ist, läuft der Sender gleich weiter; App ohne Netz gestartet: Liste kommt nach
 #  17. Vergangene Sendungen: Liste, abspielen, spulen – als HLS und als Strom ohne Spulen; laufende Sendung von Anfang an und zurück
+#  18. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft: kein Absturz
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -648,6 +649,17 @@ if [ $TV = 0 ]; then
   key KEYCODE_BACK
 fi
 control epg=0
+fi
+
+if teil taste; then
+say "== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft"
+# Android schickt sie an die App, die zuletzt etwas gespielt hat, und startet dafür ihren Dienst
+hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; s="$(sound)"
+key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 1; start --es sd_screen FAVORITES; sleep 2; key KEYCODE_BACK; sleep 3; t="$(sound)"
+key KEYCODE_HOME; sleep 2; crashed >/dev/null; adb logcat -b crash -c; p1="$(adb shell pidof $P | tr -d '\r')"
+for k in MEDIA_PLAY MEDIA_PLAY_PAUSE HEADSETHOOK; do key KEYCODE_$k; sleep 4; done; sleep 4; p2="$(adb shell pidof $P | tr -d '\r')"
+say "Ton vorher $s, zu $t · Prozess $p1 → $p2 · vorne $(top)"
+crashed && bad "Absturz durch die Wiedergabetaste" || ok "Wiedergabetaste ohne Player: App läuft weiter"
 fi
 
 if teil netz; then

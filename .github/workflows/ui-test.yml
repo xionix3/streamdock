@@ -10,7 +10,7 @@ name: Bedienungstest
 # Branch test/ui-neustart…: Android beendet die App im Hintergrund, baut Fenster ab, startet neu (scripts/neustarttest.sh)
 # Branch test/ui-update…: Update über die vorige öffentliche Fassung, alle Daten noch da? (scripts/updatetest.sh)
 # Branch test/ui-nur-…: nur einzelne Teile des Bedienungstests, z. B. test/ui-nur-erinnerung-jetzt
-#   (liste erinnerung player absturz jetzt netz), verkürzt gut 40 Minuten auf wenige.
+#   (liste erinnerung player absturz jetzt taste netz archiv), verkürzt gut 40 Minuten auf wenige.
 # Zusatz -alte-geraete im Branchnamen (z. B. test/ui-fertig-alte-geraete): auf Android 5.1, 7.1 und 8 statt 11 bis 14,
 # Zusatz -neue-geraete: Fernseher mit Android 12 und 14, Handys mit 15 und 16
 # Ergebnis (Protokolle + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
