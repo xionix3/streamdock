@@ -102,11 +102,19 @@ def parse(text, now=None):
 
 def from_xtream(info):
     """`user_info.exp_date` des Anbieters (Text oder Zahl, oft „null“) -> Unix-Sekunden oder None."""
+    t = str((info or {}).get("exp_date") or "").strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?", t)
     try:
-        v = int(str((info or {}).get("exp_date") or "").strip())
-    except (TypeError, ValueError):
+        if m:                                          # manche Panels schicken ein Datum als Text …
+            y, mo, d, h, mi = m.groups()
+            v = int(time.mktime((int(y), int(mo), int(d), int(h or 23), int(mi or 59), 0, 0, 0, -1)))
+        else:
+            v = int(float(t))
+    except (TypeError, ValueError, OverflowError):
         return None
-    return v if v > 0 else None
+    if v > 100000000000:                               # … oder Millisekunden
+        v //= 1000
+    return v if 1000000000 <= v <= 4102444800 else None       # 2001 bis 2100; das Jahr 9999 heißt „unbegrenzt“
 
 
 def to_int(v):

@@ -1,0 +1,104 @@
+name: PC-Test
+
+# Bedienungstest der PC-App (Windows, macOS, Linux) mit nachgemachtem Anbieter und Testbild (desktop/src/test/…/PcTest.kt).
+# Starten: Actions → PC-Test → Run workflow, oder Push auf einen Branch test/pc…
+# Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<System>/.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['test/pc**']
+
+permissions:
+  contents: write
+
+jobs:
+  testbild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testbild mit Ton
+        run: |
+          which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
+            -t 600 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -b:a 96k -f mpegts stream.ts
+          ls -l stream.ts
+      - uses: actions/upload-artifact@v4
+        with: { name: testbild, path: stream.ts, retention-days: 1 }
+
+  pc:
+    needs: testbild
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux, os: ubuntu-latest, mpv: common }
+          - { name: windows, os: windows-latest, mpv: windows }
+          - { name: mac, os: macos-latest, mpv: macos }
+          # Ubuntu 22.04 (auch Linux Mint 21) mit der älteren libmpv 0.34; Windows mit 150 % Skalierung wie auf den meisten Laptops
+          - { name: linux-alt, os: ubuntu-22.04, mpv: common }
+          - { name: windows-150, os: windows-latest, mpv: windows, scale: '1.5' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/download-artifact@v4
+        with: { name: testbild }
+      - name: libmpv
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox fonts-inter ${{ matrix.name == 'linux-alt' && 'libmpv1' || 'libmpv2' }}
+          else bash scripts/libmpv.sh ${{ matrix.mpv }}; fi
+      - name: Nachgemachter Anbieter
+        env: { PYTHONUTF8: '1' }
+        run: |
+          PY=$(command -v python3 || command -v python)
+          STREAM_FILE="$PWD/stream.ts" STREAM_SECONDS=600 REALTIME=1 nohup "$PY" scripts/fake-xtream.py 8080 60 400 50 > anbieter.txt 2>&1 &
+          for i in $(seq 1 30); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
+          curl -s "http://127.0.0.1:8080/control?stats=1"
+      - name: App bauen
+        run: ./gradlew :desktop:testClasses --stacktrace
+      - name: Bedienungstest
+        id: test
+        continue-on-error: true
+        run: |
+          RUN="./gradlew --no-daemon :desktop:pcTest -Pout=$PWD/out/${{ matrix.name }} -PmpvDir=${{ matrix.mpv }} -Pscale=${{ matrix.scale || '1' }}"
+          mkdir -p "out/${{ matrix.name }}"
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1920x1080x24" bash -c "openbox & sleep 2; $RUN"
+          elif [ "$RUNNER_OS" = Windows ]; then
+            [ -n "${{ matrix.scale }}" ] && powershell -Command "Set-DisplayResolution -Width 1920 -Height 1080 -Force" || true
+            ./gradlew --no-daemon :desktop:pcTest "-Pout=$(cygpath -m "$PWD")/out/${{ matrix.name }}" -PmpvDir=windows -Pscale=${{ matrix.scale || '1' }}
+          else $RUN; fi
+      - name: Anbieter-Protokoll
+        if: always()
+        run: cp anbieter.txt "out/${{ matrix.name }}/anbieter.txt" || true
+      - name: Klassen mit ablegen (zum Nachstellen von Fehlern ohne Gradle)
+        if: always() && matrix.name == 'linux'
+        run: |
+          (cd desktop/build/classes/kotlin && zip -q -r "$GITHUB_WORKSPACE/out/linux/klassen.zip" main test)
+          cp shared/build/libs/shared-jvm*.jar out/linux/shared.jar || ls -l shared/build/libs
+          ls -l out/linux/*.zip out/linux/*.jar
+      - name: In Branch tv-test-ergebnis ablegen
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+        run: |
+          # Jedes System legt sein Ergebnis gleich ab (der Mac steht oft lange in der Warteschlange)
+          for i in 1 2 3 4 5; do
+            rm -rf res
+            git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res || { sleep 5; continue; }
+            D="res/${SRC//\//_}/${{ matrix.name }}"
+            rm -rf "$D" && mkdir -p "$D" && cp -r "out/${{ matrix.name }}/." "$D/"
+            (cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "PC-Test $SRC ${{ matrix.name }} ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis) && break
+            sleep $((i * 3))
+          done
+      - name: Ergebnis
+        if: steps.test.outcome != 'success'
+        run: exit 1

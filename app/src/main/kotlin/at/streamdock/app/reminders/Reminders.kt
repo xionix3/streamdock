@@ -8,10 +8,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import at.streamdock.app.MainActivity
 import at.streamdock.app.R
+import at.streamdock.app.StreamDockApp
 import at.streamdock.json.JSONArray
 import at.streamdock.json.JSONObject
 import java.text.SimpleDateFormat
@@ -28,6 +31,9 @@ object Reminders {
     private const val LEAD_SECONDS = 60L          // eine Minute vor Beginn erinnern
 
     private val time = SimpleDateFormat("HH:mm", Locale.GERMANY)
+
+    /** Hauptfenster, die selbst auf fällige Erinnerungen achten (auch unter dem Player); 0 = Android hat es abgebaut. */
+    @Volatile var watchers = 0
 
     // ------------------------------------------------------------ Speicher
 
@@ -49,7 +55,7 @@ object Reminders {
     fun upcoming(ctx: Context): List<Reminder> {
         val now = System.currentTimeMillis() / 1000
         val list = all(ctx)
-        val keep = list.filter { it.end > now || it.start > now }
+        val keep = list.filter { it.until > now }
         if (keep.size != list.size) save(ctx, keep)
         return keep.sortedBy { it.start }
     }
@@ -78,7 +84,9 @@ object Reminders {
         val pi = firePending(ctx, r)
         val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
         try {
-            if (exactAllowed) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            // Android 5 kennt weder den Schlafmodus noch den Aufruf dafür
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) am.setExact(AlarmManager.RTC_WAKEUP, at, pi)
+            else if (exactAllowed) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
             else am.setWindow(AlarmManager.RTC_WAKEUP, at - 90_000, 90_000, pi)   // höchstens 1,5 Min. früher, nie zu spät
         } catch (e: SecurityException) {
             am.setWindow(AlarmManager.RTC_WAKEUP, at - 90_000, 90_000, pi)
@@ -105,29 +113,35 @@ object Reminders {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         .putExtra(EXTRA_SOURCE, r.source).putExtra(EXTRA_STREAM, r.streamId).putExtra(EXTRA_TITLE, r.channel)
 
+    /** Fragt bzw. schaltet die App gerade selbst (sie ist vorne und passt auf)? */
+    fun appWatches(): Boolean = watchers > 0 && StreamDockApp.visibleActivities > 0
+
     fun notify(ctx: Context, r: Reminder) {
         val pi = PendingIntent.getActivity(ctx, r.id.hashCode(), playIntent(ctx, r), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        if (r.switch) {
-            // Ist die App offen, schaltet sie selbst um. Sonst versuchen, sie direkt zu öffnen;
-            // geht das nicht (System-Sperre), bringt die Benachrichtigung (Vollbild-Hinweis) sie nach vorne.
-            if (at.streamdock.app.StreamDockApp.visibleActivities > 0) return
-            runCatching { ctx.startActivity(playIntent(ctx, r)) }
-        }
-        val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
+        val b = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(if (r.switch) "Umschalten: ${r.title}" else "Gleich: ${r.title}")
-            .setContentText(if (r.switch) "${time.format(Date(r.start * 1000))} auf ${r.channel} – tippen, falls nicht umgeschaltet wurde"
-                            else "${time.format(Date(r.start * 1000))} auf ${r.channel} – tippen zum Ansehen")
+            .setContentText("${time.format(Date(r.start * 1000))} auf ${r.channel} – tippen zum " + if (r.switch) "Umschalten" else "Ansehen")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(pi)
-            .setFullScreenIntent(pi, true)
             .setAutoCancel(true)
-            .build()
-        runCatching { NotificationManagerCompat.from(ctx).notify(r.id.hashCode(), n) }
+            // Fragt die App ohnehin, nur still in die Leiste. Nach der Sendung verschwindet der Hinweis von selbst.
+            .setSilent(appWatches() && StreamDockApp.frontActivities > 0)
+            .setTimeoutAfter((maxOf(r.end, r.start + 1800) * 1000 - System.currentTimeMillis()).coerceAtLeast(60_000))
+        // Von selbst nach vorne kommt die App nur zum Umschalten. Bei „Erinnern“ startete am gesperrten Handy sonst gleich der
+        // Sender, und wer das Handy gerade benutzt, bekäme den Hinweis nicht mehr vom Bild, bis er ihn wegwischt.
+        if (r.switch) b.setFullScreenIntent(pi, true)
+        runCatching { NotificationManagerCompat.from(ctx).notify(r.id.hashCode(), b.build()) }
     }
 
-    fun format(r: Reminder): String = "${time.format(Date(r.start * 1000))} · ${r.channel}" + if (r.switch) " · Umschalten" else ""
+    /** In der App beantwortet: Der Hinweis in der Leiste ist überholt (bzw. kommt gar nicht mehr). */
+    fun clear(ctx: Context, r: Reminder) {
+        cancel(ctx, r)
+        NotificationManagerCompat.from(ctx).cancel(r.id.hashCode())
+    }
+
+    fun format(r: Reminder): String = r.label + if (r.switch) " · Umschalten" else ""
 }
 
 class ReminderReceiver : BroadcastReceiver() {
@@ -140,7 +154,16 @@ class ReminderReceiver : BroadcastReceiver() {
             }
             else -> {
                 val id = intent.getStringExtra("id") ?: return
-                Reminders.all(ctx).firstOrNull { it.id == id }?.let { Reminders.notify(ctx, it) }
+                val r = Reminders.all(ctx).firstOrNull { it.id == id } ?: return
+                if (!r.switch) { Reminders.notify(ctx, r); return }
+                if (Reminders.appWatches()) return                        // schaltet selbst um
+                // Direkt öffnen. Lässt Android das aus dem Hintergrund nicht zu, holt die Benachrichtigung die App nach vorne.
+                runCatching { ctx.startActivity(Reminders.playIntent(ctx, r)) }
+                val wait = goAsync()
+                Handler(Looper.getMainLooper()).postDelayed({
+                    if (StreamDockApp.visibleActivities == 0) Reminders.notify(ctx, r)
+                    wait.finish()
+                }, 3_000)
             }
         }
     }

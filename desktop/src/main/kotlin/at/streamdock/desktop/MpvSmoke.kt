@@ -34,6 +34,9 @@ fun main(args: Array<String>) {
     val until = System.currentTimeMillis() + 45_000
     while (System.currentTimeMillis() < until && nonBlack < 10) Thread.sleep(200)
     // Die Überwachung im Player (StallDetector) liest diese Eigenschaften – müssen da sein und die Position muss laufen
+    // (kommen als Meldungen von mpv, auf ausgelasteten Rechnern etwas nach dem ersten Bild)
+    val wait = System.currentTimeMillis() + 5_000
+    while (System.currentTimeMillis() < wait && listOf("time-pos", "paused-for-cache", "idle-active").any { player.get(it) == null }) Thread.sleep(50)
     val pos1 = player.get("time-pos")?.toDoubleOrNull()
     val cache = player.get("paused-for-cache")
     val idle = player.get("idle-active")
@@ -43,5 +46,11 @@ fun main(args: Array<String>) {
     println("Bilder: $frames, davon mit Inhalt: $nonBlack · time-pos $pos1 -> $pos2 · paused-for-cache $cache · idle-active $idle")
     val watchOk = pos1 != null && pos2 != null && pos2 > pos1 && cache in setOf("yes", "no") && idle == "no"
     if (!watchOk) println("Eigenschaften für die Stream-Überwachung fehlen")
-    kotlin.system.exitProcess(if (nonBlack >= 10 && watchOk) 0 else 1)
+    val awakeOk = !com.sun.jna.Platform.isMac() || (StayAwake.set(true) && held() && StayAwake.set(false) && !held())
+    println("Bildschirm wach halten: " + if (awakeOk) "ok" else "klappt nicht")
+    kotlin.system.exitProcess(if (nonBlack >= 10 && watchOk && awakeOk) 0 else 1)
 }
+
+/** Kennt macOS unsere Anmeldung „Bildschirm anlassen“? */
+private fun held(): Boolean =
+    ProcessBuilder("pmset", "-g", "assertions").start().inputStream.bufferedReader().readText().contains("StreamDock spielt ab")

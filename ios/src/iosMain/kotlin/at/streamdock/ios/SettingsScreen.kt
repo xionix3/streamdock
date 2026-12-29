@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.ui.DEVICE_REMOVE_TEXT
+import at.streamdock.app.ui.providerDeleteText
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
 import at.streamdock.core.Languages
@@ -55,6 +57,8 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
     var expiryFor by remember { mutableStateOf<PlaylistConfig?>(null) }
     var add by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<PlaylistConfig?>(null) }
+    var removing by remember { mutableStateOf<at.streamdock.app.data.SyncClient.Device?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
     var languages by remember { mutableStateOf(false) }
     var unlockAdult by remember { mutableStateOf(false) }
@@ -83,7 +87,8 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                 Text("${acc.displayName} (${acc.username})", color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 Hint(acc.serverUrl + (s.syncStatus?.let { " · $it" } ?: ""))
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Nebeneinander hätten am iPhone nur die ersten beiden Platz, der Rest wäre nicht zu sehen
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryButton(if (s.syncing) "Gleiche ab …" else "Jetzt abgleichen", Icons.Rounded.CloudSync, enabled = !s.syncing) { vm.syncNow() }
                     SecondaryButton("Gerät hinzufügen", Icons.Rounded.QrCode2) { addDevice = true }
                     SecondaryButton("Passwort ändern", Icons.Rounded.Key) { changePass = true }
@@ -95,7 +100,7 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                         onClick = { aboMail = true },
                         menu = if (acc.aboMail) listOf("E-Mail-Adresse ändern" to { aboMail = true }) else emptyList(),
                     ) {
-                        TwoLines(
+                        Explained(
                             "Vor Abo-Ablauf per Mail erinnern",
                             if (acc.aboMail) "an ${acc.email}" else "aus – dein Server schickt dir rechtzeitig eine Mail",
                             Modifier.weight(1f),
@@ -119,9 +124,9 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                 val seen = if (d.lastSeen > 0) dayTime(d.lastSeen * 1000) else "–"
                 ListRow(
                     onClick = { vm.setDeviceSync(d, !on) },
-                    menu = listOf(if (d.current) "Abmelden" to { vm.removeDevice(d) } else "Gerät entfernen (abmelden)" to { vm.removeDevice(d) }),
+                    menu = listOf(if (d.current) "Abmelden …" to { confirmLogout = true } else "Gerät entfernen (abmelden) …" to { removing = d }),
                 ) {
-                    TwoLines(
+                    Explained(
                         d.name + if (d.current) " (dieses Gerät)" else "",
                         when {
                             d.current -> if (on) "Abgleich an" else "nur lokal"
@@ -146,7 +151,7 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                     onClick = { vm.toggleActive(pl) },
                     menu = (if (pl.managed) emptyList() else listOf(
                         "Bearbeiten …" to { edit = pl },
-                        "Löschen" to { vm.deletePlaylist(pl) },
+                        "Löschen …" to { deleting = pl },
                     )) + listOfNotNull(
                         "Abo gültig bis …" to { expiryFor = pl },
                         if (pl.expiresAt != null) ("Abo-Datum löschen" to { vm.setExpiry(pl, null) { err -> if (err != null) vm.showError(err) } }) else null,
@@ -155,7 +160,7 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                     Checkbox(checked = on, onCheckedChange = { vm.toggleActive(pl) })
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
-                        TwoLines(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
+                        Explained(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
                             lastRefreshText(vm, s, pl), Modifier.fillMaxWidth())
                         AboLine(pl)
                     }
@@ -181,14 +186,14 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
             SwitchRow("Serien", p.loadSeries) { vm.setLoad(MediaKind.SERIES, it) }
             Spacer(Modifier.height(6.dp))
             ListRow(onClick = { liveLanguages = true }) {
-                TwoLines(
+                Explained(
                     "Sprachen bei Live-TV",
                     if (p.liveLanguages.isEmpty()) "Alle Sprachen" else p.liveLanguages.mapNotNull { Languages.NAMES[it] }.joinToString(", "),
                     Modifier.weight(1f),
                 )
             }
             ListRow(onClick = { languages = true }) {
-                TwoLines(
+                Explained(
                     "Sprachen bei Filmen & Serien",
                     if (p.languages.isEmpty()) "Alle Sprachen" else p.languages.mapNotNull { Languages.NAMES[it] }.joinToString(", "),
                     Modifier.weight(1f),
@@ -196,21 +201,21 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
             }
             // Jugendschutz: Ausblenden geht immer, Zeigen mit PIN (wahlweise nur für eine Zeit lang)
             ListRow(onClick = { if (s.adultHidden) unlockAdult = true else vm.lockAdult() }) {
-                TwoLines(
+                Explained(
                     "Erwachsenen-Inhalte",
                     "Erwachsenen-Kategorien und als „Erwachsene“ markierte Favoriten-Gruppen · " + when {
-                        !p.hideAdult -> "sichtbar (klicken = ausblenden)"
-                        !s.adultHidden && s.adultUntil == Long.MAX_VALUE -> "auf diesem Gerät freigeschaltet (klicken = sperren)"
+                        !p.hideAdult -> "sichtbar (tippen = ausblenden)"
+                        !s.adultHidden && s.adultUntil == Long.MAX_VALUE -> "auf diesem Gerät freigeschaltet (tippen = sperren)"
                         !s.adultHidden -> "freigeschaltet bis " +
                             at.streamdock.app.sys.hhmm(s.adultUntil) + " (tippen = sperren)"
-                        else -> "ausgeblendet (klicken = freischalten)"
+                        else -> "ausgeblendet (tippen = freischalten)"
                     },
                     Modifier.weight(1f),
                 )
                 Switch(checked = !s.adultHidden, onCheckedChange = { if (it) unlockAdult = true else vm.lockAdult() })
             }
             ListRow(onClick = { pinSetup = true }) {
-                TwoLines("Jugendschutz-PIN", if (s.parentalPin != null) "festgelegt – gilt auf allen Geräten des Kontos" else "keine – jeder kann Erwachsenen-Inhalte zeigen", Modifier.weight(1f))
+                Explained("Jugendschutz-PIN", if (s.parentalPin != null) "festgelegt – gilt auf allen Geräten des Kontos" else "keine – jeder kann Erwachsenen-Inhalte zeigen", Modifier.weight(1f))
             }
         }
 
@@ -219,7 +224,7 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
             Title("Favoriten")
             SwitchRow("Österreich & Deutschland automatisch ergänzen", p.autoPreset, "ORF, ServusTV, ARD/ZDF, Private, Sky, DAZN …") { vm.setAutoPreset(it) }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SecondaryButton("AT/DE-Paket jetzt einrichten", Icons.Rounded.AutoAwesome) { vm.setupDachPreset() }
                 SecondaryButton("Erinnerungen (${s.reminders.size})", Icons.Rounded.Notifications) { onReminders() }
             }
@@ -243,6 +248,11 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
             FlowRow {
                 listOf(6, 12, 24, 48).forEach { h -> Chip("alle $h h", p.refreshHours == h) { vm.setRefreshHours(h) } }
             }
+            Spacer(Modifier.height(6.dp))
+            SwitchRow(
+                "Ton bei gesperrtem Bildschirm", IosPlayer.background,
+                "Läuft auch weiter, wenn du eine andere App öffnest. Pause und Umschalten am Sperrbildschirm bzw. im Kontrollzentrum",
+            ) { IosPlayer.changeBackground(it) }
         }
 
         // ---------------------------------------------------------- Gerät
@@ -258,7 +268,8 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
                     else -> " · neueste am Server: Build $latest"
                 })
             Spacer(Modifier.height(6.dp))
-            SecondaryButton("Nach Update suchen", Icons.Rounded.Refresh) { vm.checkForUpdate() }
+            vm.updateStore?.let { Hint("Updates kommen über $it.") }
+                ?: SecondaryButton("Nach Update suchen", Icons.Rounded.Refresh) { vm.checkForUpdate() }
             Spacer(Modifier.height(10.dp))
             SecondaryButton("Alles zurücksetzen", Icons.Rounded.DeleteForever, danger = true) { confirmReset = true }
         }
@@ -274,6 +285,12 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
     edit?.let { ProviderDialog(it, vm) { edit = null } }
     if (languages) LanguageDialog(s, vm) { languages = false }
     if (liveLanguages) LanguageDialog(s, vm, live = true) { liveLanguages = false }
+    deleting?.let { pl ->
+        ConfirmDialog("„${pl.name}“ löschen?", providerDeleteText(pl), "Löschen", { deleting = null }) { vm.deletePlaylist(pl) }
+    }
+    removing?.let { d ->
+        ConfirmDialog("„${d.name}“ abmelden?", DEVICE_REMOVE_TEXT, "Abmelden", { removing = null }) { vm.removeDevice(d) }
+    }
     if (confirmLogout) ConfirmDialog(
         "Abmelden?", "Anbieter und Favoriten des Kontos verschwinden von diesem Gerät (am Server bleiben sie).",
         "Abmelden", { confirmLogout = false },
@@ -298,7 +315,7 @@ private fun Label(text: String) = Text(text, color = Palette.Muted, fontSize = 1
 @Composable
 private fun SwitchRow(title: String, on: Boolean, sub: String? = null, onChange: (Boolean) -> Unit) {
     ListRow(onClick = { onChange(!on) }) {
-        TwoLines(title, sub, Modifier.weight(1f))
+        Explained(title, sub, Modifier.weight(1f))
         Switch(checked = on, onCheckedChange = onChange)
     }
 }
@@ -410,7 +427,7 @@ private fun LanguageDialog(s: UiState, vm: AppViewModel, live: Boolean = false, 
                 ListRow(onClick = { unknown = !unknown }) {
                     Checkbox(checked = unknown, onCheckedChange = { unknown = it })
                     Spacer(Modifier.width(8.dp))
-                    TwoLines("Ohne erkennbare Sprache", "z. B. Kategorien wie „4K Movies“", Modifier.weight(1f))
+                    Explained("Ohne erkennbare Sprache", "z. B. Kategorien wie „4K Movies“", Modifier.weight(1f))
                 }
             }
         }
@@ -499,3 +516,7 @@ internal fun AboLine(pl: PlaylistConfig) {
     val due = Abo.status(pl.expiresAt) != Abo.Status.OK
     Text(text, color = if (due) Palette.Error else Palette.Muted, fontSize = 12.sp, fontWeight = if (due) FontWeight.Bold else FontWeight.Normal)
 }
+
+/** Eintrag mit Erklärung: Sie darf umbrechen, am schmalen Bildschirm wäre sie sonst abgeschnitten. */
+@Composable
+private fun Explained(title: String, sub: String?, modifier: Modifier = Modifier) = TwoLines(title, sub, modifier, lines = 4)

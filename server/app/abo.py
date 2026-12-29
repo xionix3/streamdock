@@ -13,6 +13,7 @@ import json
 import logging
 import math
 import os
+import re
 import smtplib
 import socket
 import ssl
@@ -193,12 +194,25 @@ def provider_expiry(target) -> Optional[int]:
     info = data.get("user_info") if isinstance(data, dict) else None
     if not isinstance(info, dict):
         return None
-    exp = info.get("exp_date")
+    return from_provider(info.get("exp_date"))
+
+
+def from_provider(raw) -> Optional[int]:
+    """`exp_date` -> Unix-Sekunden, None = unbegrenzt oder nicht genannt. Üblich sind Sekunden; es gibt auch Panels mit
+    Millisekunden, einem Datum als Text oder dem Jahr 9999 für „unbegrenzt“ (wie Abo.fromProvider in den Apps)."""
+    t = str(raw if raw is not None else "").strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?", t)
     try:
-        exp = int(float(exp))
-    except (TypeError, ValueError):
+        if m:
+            y, mo, d, h, mi = (int(x) if x else None for x in m.groups())
+            s = int(time.mktime((y, mo, d, 23 if h is None else h, 59 if mi is None else mi, 0, 0, 0, -1)))
+        else:
+            s = int(float(t))
+    except (ValueError, OverflowError):
         return None
-    return exp if exp > 0 else None
+    if s > 100_000_000_000:
+        s //= 1000
+    return s if 1_000_000_000 <= s <= 4_102_444_800 else None
 
 
 def refresh_from_providers(force: bool = False) -> Dict[str, int]:

@@ -1,5 +1,6 @@
 """Ist im Bildausschnitt wirklich ein Fernsehbild (Testbild) oder nur Schwarz? picture_check.py <png> l t r b
-Bewegt es sich? picture_check.py --moved <png> <späteres png> l t r b"""
+Bewegt es sich? picture_check.py --moved <png> <späteres png> l t r b
+Vollbild (Mitte des Schirms, 16:9; rechter unterer Teil, dort liegt keine Einblendung): picture_check.py --moved <png> <späteres png>"""
 import sys
 
 from PIL import Image
@@ -11,8 +12,17 @@ def crop(path, args):
     return [box.getpixel((x, y)) for y in range(36) for x in range(64)]
 
 
+def full(path):
+    w, h = Image.open(path).size
+    vw = min(w, h * 16 // 9)
+    vh = vw * 9 // 16
+    x, y = (w - vw) // 2, (h - vh) // 2
+    return [x + vw * 55 // 100, y + vh * 45 // 100, x + vw * 95 // 100, y + vh * 90 // 100]
+
+
 if sys.argv[1] == "--moved":
-    one, two = crop(sys.argv[2], sys.argv[4:8]), crop(sys.argv[3], sys.argv[4:8])
+    area = sys.argv[4:8] or full(sys.argv[2])
+    one, two = crop(sys.argv[2], area), crop(sys.argv[3], area)
     changed = sum(1 for p, q in zip(one, two) if max(abs(p[i] - q[i]) for i in range(3)) > 40) / len(one)
     print("verändert %.1f %%" % (changed * 100))
     sys.exit(0 if changed > 0.002 else 1)

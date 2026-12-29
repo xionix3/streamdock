@@ -27,6 +27,21 @@ object CrashLog {
             previous?.uncaughtException(thread, e)
         }
         if (Build.VERSION.SDK_INT >= 30) runCatching { checkExitReasons(app) }
+        state(app, "kein Player")
+    }
+
+    private var lastState = ""
+
+    /**
+     * Was gerade läuft (nie Sender oder Adressen). Android merkt es sich und gibt es beim nächsten Start mit dem Grund des
+     * Endes zurück – auch wenn die App keine Zeit mehr hatte, selbst etwas aufzuschreiben. Die Version ist dabei, weil der
+     * Bericht oft erst nach einem Update entsteht.
+     */
+    fun state(ctx: Context, text: String) {
+        if (Build.VERSION.SDK_INT < 30 || text == lastState) return
+        lastState = text
+        val bytes = "${BuildConfig.VERSION_NAME} · $text".toByteArray()
+        runCatching { ctx.getSystemService(ActivityManager::class.java)?.setProcessStateSummary(bytes.copyOf(minOf(bytes.size, 128))) }
     }
 
     /**
@@ -61,19 +76,24 @@ object CrashLog {
             ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Vom System beendet: zu viel Rechenzeit/Speicher"
             else -> "Startfehler"
         }
-        val trace = if (e.reason == ApplicationExitInfo.REASON_ANR || e.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) {
-            runCatching { e.traceInputStream?.bufferedReader()?.use { r -> CharArray(10_000).let { b -> String(b, 0, maxOf(0, r.read(b))) } } }.getOrNull()
-        } else null
+        val trace = runCatching {
+            when (e.reason) {
+                ApplicationExitInfo.REASON_CRASH_NATIVE -> readTrace(e, 8 * 1024 * 1024)?.let { SystemTrace.nativeCrash(it) }
+                ApplicationExitInfo.REASON_ANR -> readTrace(e, 512 * 1024)?.let { SystemTrace.anr(it.decodeToString()) }
+                else -> null
+            }
+        }.getOrNull()
         val am2 = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
         val mb = { b: Long -> b / (1024 * 1024) }
         val text = buildString {
             appendLine(what)
             appendLine("Zeit: " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.GERMANY).format(Date(e.timestamp)))
-            appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.FLAVOR})")
             appendLine("Gerät: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Speicher der App beim Beenden: PSS ${e.pss / 1024} MB, RSS ${e.rss / 1024} MB · Java-Grenze ${mb(Runtime.getRuntime().maxMemory())} MB " +
                 "(${am.memoryClass}/${am.largeMemoryClass} MB) · Gerät ${mb(am2.totalMem)} MB" + if (am.isLowRamDevice) " (Low-RAM-Gerät)" else "")
             appendLine("Grund: ${e.reason} · Wichtigkeit ${e.importance} · ${e.description.orEmpty()}")
+            e.processStateSummary?.let { appendLine("Lief gerade: ${it.decodeToString()}") }
             if (bad.size > 1) appendLine("Weitere: " + bad.drop(1).joinToString { "${it.reason}@${SimpleDateFormat("HH:mm", Locale.GERMANY).format(Date(it.timestamp))}" })
             if (!trace.isNullOrBlank()) { appendLine(); append(trace) }
         }
@@ -83,13 +103,22 @@ object CrashLog {
         f.writeText(if (old != null) old.take(14_000) + "\n\n----\n" + text else text)
     }
 
+    /** Systembericht lesen, höchstens [max] Bytes; bricht er ab, zählt der Anfang. */
+    @androidx.annotation.RequiresApi(30)
+    private fun readTrace(e: ApplicationExitInfo, max: Int): ByteArray? = e.traceInputStream?.use { s ->
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        runCatching { while (out.size() < max) { val n = s.read(buf); if (n < 0) break; out.write(buf, 0, n) } }
+        out.toByteArray()
+    }
+
     fun write(ctx: Context, title: String, e: Throwable) {
         val rt = Runtime.getRuntime()
         val mb = { b: Long -> b / (1024 * 1024) }
         val text = buildString {
             appendLine(title)
             appendLine("Zeit: " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.GERMANY).format(Date()))
-            appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.FLAVOR})")
             appendLine("Gerät: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Speicher: ${mb(rt.totalMemory() - rt.freeMemory())} / ${mb(rt.maxMemory())} MB")
             appendLine()

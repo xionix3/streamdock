@@ -18,7 +18,14 @@ object Similarity {
         return max(dice, jw * 0.97)
     }
 
-    private fun numbers(t: List<String>) = t.filter { it[0].isDigit() }.sorted()
+    fun numbers(t: List<String>): List<String> = t.filter { it[0].isDigit() }.sorted()
+
+    /** Wie [numbers] (t) == [numbers], legt aber im Normalfall (keine oder eine Zahl) nichts an. */
+    fun sameNumbers(numbers: List<String>, t: List<String>): Boolean {
+        var n = 0
+        for (x in t) if (x[0].isDigit()) { if (++n > numbers.size || n == 1 && numbers.size == 1 && x != numbers[0]) return false }
+        return n == numbers.size && (n < 2 || numbers(t) == numbers)
+    }
 
     /** Token-Überlappung mit Toleranz für Tippfehler/Abkürzungen pro Token. */
     fun tokenDice(a: List<String>, b: List<String>): Double {

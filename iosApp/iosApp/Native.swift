@@ -1,5 +1,6 @@
 import AVFoundation
 import AVKit
+import MediaPlayer
 import UIKit
 import StreamDockKit
 #if canImport(MobileVLCKit)
@@ -50,6 +51,91 @@ final class NativeBridgeHost: NSObject, NativeHost {
         }
     }
 
+    // Sperrbildschirm, Kontrollzentrum, Kopfhörertasten
+
+    func setRemote(remote: RemoteControl) {
+        let c = MPRemoteCommandCenter.shared()
+        c.playCommand.addTarget { _ in remote.play(mode: 1); return .success }
+        c.pauseCommand.addTarget { _ in remote.play(mode: 0); return .success }
+        c.togglePlayPauseCommand.addTarget { _ in remote.play(mode: -1); return .success }
+        c.nextTrackCommand.addTarget { _ in remote.step(delta: 1); return .success }
+        c.previousTrackCommand.addTarget { _ in remote.step(delta: -1); return .success }
+        c.skipForwardCommand.preferredIntervals = [10]
+        c.skipForwardCommand.addTarget { _ in remote.skip(seconds: 10); return .success }
+        c.skipBackwardCommand.preferredIntervals = [10]
+        c.skipBackwardCommand.addTarget { _ in remote.skip(seconds: -10); return .success }
+        c.changePlaybackPositionCommand.addTarget { e in
+            guard let to = e as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+            remote.seekTo(seconds: to.positionTime)
+            return .success
+        }
+        let center = NotificationCenter.default
+        // Anruf, Wecker, Siri: anhalten und danach weiter (iOS hält nur AVPlayer an und startet ihn nicht wieder)
+        center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { n in
+            guard let raw = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            let options = AVAudioSession.InterruptionOptions(rawValue: n.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+            remote.interrupted(on: type == .began, resume: options.contains(.shouldResume))
+        }
+        center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { n in
+            guard let raw = n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
+            remote.headphonesGone()
+        }
+        #if DEBUG
+        TestCalls.listen()
+        #endif
+    }
+
+    func nowPlaying(title: String?, detail: String?, logo: String?, live: Bool, steps: Bool, paused: Bool, position: Double, duration: Double) {
+        guard let title = title else {
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+            artworkOf = nil
+            artwork = nil
+            return
+        }
+        if logo != artworkOf { loadArtwork(logo) }
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: title,
+            MPNowPlayingInfoPropertyIsLiveStream: live,
+            MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0,
+        ]
+        if let detail = detail, !detail.isEmpty { info[MPMediaItemPropertyArtist] = detail }
+        if let artwork = artwork { info[MPMediaItemPropertyArtwork] = artwork }
+        if !live && duration > 0 {
+            info[MPMediaItemPropertyPlaybackDuration] = duration
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        let c = MPRemoteCommandCenter.shared()
+        c.changePlaybackPositionCommand.isEnabled = !live
+        // ⏮/⏭ schalten um bzw. zur nächsten Folge; bei einem einzelnen Film stattdessen 10 s zurück bzw. vor
+        c.nextTrackCommand.isEnabled = steps
+        c.previousTrackCommand.isEnabled = steps
+        c.skipForwardCommand.isEnabled = !live && !steps
+        c.skipBackwardCommand.isEnabled = !live && !steps
+    }
+
+    // Senderlogo bzw. Filmplakat am Sperrbildschirm
+    private var artworkOf: String?
+    private var artwork: MPMediaItemArtwork?
+
+    private func loadArtwork(_ logo: String?) {
+        artworkOf = logo
+        artwork = nil
+        guard let logo = logo, logo.hasPrefix("http"), let url = URL(string: logo) else { return }
+        URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+            guard let data = data, data.count < 4_000_000, let image = UIImage(data: data), image.size.width > 0 else { return }
+            let made = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            DispatchQueue.main.async {
+                // Inzwischen umgeschaltet oder geschlossen: gehört nicht mehr hierher
+                guard let self = self, self.artworkOf == logo, var info = MPNowPlayingInfoCenter.default().nowPlayingInfo else { return }
+                self.artwork = made
+                info[MPMediaItemPropertyArtwork] = made
+                MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+            }
+        }.resume()
+    }
+
     static func topController() -> UIViewController? {
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
         var vc = (windows.first { $0.isKeyWindow } ?? windows.first)?.rootViewController
@@ -57,6 +143,38 @@ final class NativeBridgeHost: NSObject, NativeHost {
         return vc
     }
 }
+
+#if DEBUG
+/// Nur für den Bedienungstest: Einen Anruf und abgezogene Kopfhörer gibt es im Simulator nicht – der Test löst dieselben Nachrichten aus.
+enum TestCalls {
+    static func listen() {
+        guard UserDefaults.standard.bool(forKey: "sdUiTest") else { return }
+        for name in ["anruf", "anruf-vorbei", "kopfhoerer-ab"] {
+            CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, name, _, _ in
+                let which = name.map { $0.rawValue as String } ?? ""
+                DispatchQueue.main.async { TestCalls.post(which) }
+            }, "at.streamdock.test.\(name)" as CFString, nil, .deliverImmediately)
+        }
+    }
+
+    private static func post(_ name: String) {
+        let center = NotificationCenter.default
+        switch name {
+        case "at.streamdock.test.anruf":
+            center.post(name: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance(),
+                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        case "at.streamdock.test.anruf-vorbei":
+            center.post(name: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance(),
+                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue,
+                                   AVAudioSessionInterruptionOptionKey: AVAudioSession.InterruptionOptions.shouldResume.rawValue])
+        case "at.streamdock.test.kopfhoerer-ab":
+            center.post(name: AVAudioSession.routeChangeNotification, object: AVAudioSession.sharedInstance(),
+                        userInfo: [AVAudioSessionRouteChangeReasonKey: AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue])
+        default: break
+        }
+    }
+}
+#endif
 
 // MARK: - AVPlayer (HLS, MP4 – Bild-in-Bild, AirPlay, Ton im Hintergrund)
 
@@ -71,6 +189,7 @@ final class AVEngine: NSObject, VideoEngine {
     private var pip: AVPictureInPictureController?
     private var ended = false
     private var endObserver: NSObjectProtocol?
+    private var ready: NSKeyValueObservation?
 
     override init() {
         super.init()
@@ -94,18 +213,31 @@ final class AVEngine: NSObject, VideoEngine {
 
     func view() -> UIView { box }
 
-    func load(url: String, userAgent: String?) {
+    func load(url: String, userAgent: String?, startAt: Double) {
         ended = false
+        ready = nil
         guard let u = URL(string: url) else { player.replaceCurrentItem(with: nil); return }
         var options: [String: Any] = [:]
         if let ua = userAgent, !ua.isEmpty { options["AVURLAssetHTTPHeaderFieldsKey"] = ["User-Agent": ua] }
-        player.replaceCurrentItem(with: AVPlayerItem(asset: AVURLAsset(url: u, options: options)))
+        let item = AVPlayerItem(asset: AVURLAsset(url: u, options: options))
+        if startAt > 0 {
+            // Springen geht erst, wenn der Film bereit ist
+            ready = item.observe(\.status, options: [.initial, .new]) { [weak self] it, _ in
+                guard it.status == .readyToPlay else { return }
+                DispatchQueue.main.async {
+                    self?.ready = nil
+                    it.seek(to: CMTime(seconds: startAt, preferredTimescale: 600), completionHandler: nil)
+                }
+            }
+        }
+        player.replaceCurrentItem(with: item)
     }
 
     func play() { player.play() }
     func pause() { player.pause() }
 
     func stop() {
+        ready = nil
         player.pause()
         player.replaceCurrentItem(with: nil)
         ended = false
@@ -148,26 +280,76 @@ final class AVEngine: NSObject, VideoEngine {
         guard let p = pip else { return }
         if p.isPictureInPictureActive { p.stopPictureInPicture() } else { p.startPictureInPicture() }
     }
+
+    func isElsewhere() -> Bool { pip?.isPictureInPictureActive == true || player.isExternalPlaybackActive }
+
+    private func choices(_ kind: String) -> AVMediaSelectionGroup? {
+        guard let item = player.currentItem, item.status == .readyToPlay else { return nil }
+        return item.asset.mediaSelectionGroup(forMediaCharacteristic: kind == "audio" ? .audible : .legible)
+    }
+
+    func tracks(kind: String) -> String {
+        guard let item = player.currentItem, let group = choices(kind) else { return "" }
+        let now = item.currentMediaSelection.selectedMediaOption(in: group)
+        return trackLines(group.options.enumerated().map { ($0.offset, $0.element.displayName, $0.element == now) })
+    }
+
+    func selectTrack(kind: String, id: Int32) {
+        guard let item = player.currentItem, let group = choices(kind) else { return }
+        item.select(group.options.indices.contains(Int(id)) ? group.options[Int(id)] : nil, in: group)
+    }
+
+    func setFill(on: Bool) { box.playerLayer.videoGravity = on ? .resizeAspectFill : .resizeAspect }
+
+    /// Von sich aus hält iOS jedes Video an, sobald das iPhone gesperrt wird
+    func setBackground(sound: Bool) { player.audiovisualBackgroundPlaybackPolicy = sound ? .continuesIfPossible : .automatic }
+
+    /// Wieder in der App: das kleine Fenster (Bild-in-Bild) zurück ins große Bild holen – von selbst bleibt es darüber stehen
+    func setHidden(on: Bool) {
+        if !on, let p = pip, p.isPictureInPictureActive { p.stopPictureInPicture() }
+    }
+}
+
+/// Spuren für die Kotlin-Seite: je Zeile „Nummer|Name|1“ (1 = läuft gerade)
+private func trackLines(_ list: [(Int, String, Bool)]) -> String {
+    list.map { "\($0.0)|\($0.1.replacingOccurrences(of: "|", with: "/").replacingOccurrences(of: "\n", with: " "))|\($0.2 ? 1 : 0)" }
+        .joined(separator: "\n")
 }
 
 // MARK: - VLC (MPEG-TS, MKV, AVI … – alles, was AVPlayer nicht kann)
 
 #if canImport(MobileVLCKit)
+final class VLCBox: UIView {
+    var onLayout: (() -> Void)?
+    override func layoutSubviews() { super.layoutSubviews(); onLayout?() }
+}
+
 final class VLCEngine: NSObject, VideoEngine {
     private let player = VLCMediaPlayer()
-    private let box = UIView()
+    private let box = VLCBox()
+    private var fill = false
+    /// Seit dem Laden gelaufen bzw. bis zum Ende gelaufen (siehe hasEnded)
+    private var running = false
+    private var ended = false
+    /// Bildspur, die gerade ruht, weil die App nicht zu sehen ist
+    private var restingTrack: Int32?
 
     override init() {
         super.init()
         box.backgroundColor = .black
         player.drawable = box
+        box.onLayout = { [weak self] in self?.applyFill() }
     }
 
     func view() -> UIView { box }
 
-    func load(url: String, userAgent: String?) {
+    func load(url: String, userAgent: String?, startAt: Double) {
         guard let u = URL(string: url) else { return }
+        running = false
+        ended = false
+        restingTrack = nil
         let media = VLCMedia(url: u)
+        if startAt > 0 { media.addOption(":start-time=\(Int(startAt))") }
         if let ua = userAgent, !ua.isEmpty { media.addOption(":http-user-agent=\(ua)") }
         media.addOption(":network-caching=2000")
         player.media = media
@@ -175,7 +357,7 @@ final class VLCEngine: NSObject, VideoEngine {
 
     func play() { player.play() }
     func pause() { player.pause() }
-    func stop() { player.stop() }
+    func stop() { running = false; player.stop() }
 
     func position() -> Double {
         let st = player.state
@@ -199,9 +381,55 @@ final class VLCEngine: NSObject, VideoEngine {
     func isBuffering() -> Bool { player.state == .opening }
     func isPaused() -> Bool { player.state == .paused }
     func errorText() -> String? { player.state == .error ? "Stream lässt sich nicht öffnen" : nil }
-    func hasEnded() -> Bool { player.state == .ended }
+    /// Am Ende steht VLC nur einen Augenblick auf „zu Ende“ und gleich danach auf „gestoppt“. Wer nur einmal je Sekunde nachsieht,
+    /// erwischt meist das zweite – dann blieb der Player nach einer Folge mit dem Ladekreis stehen.
+    func hasEnded() -> Bool {
+        if player.isPlaying { running = true }
+        if player.state == .ended || (running && player.state == .stopped) { ended = true }
+        return ended
+    }
     func canPip() -> Bool { false }
     func startPip() {}
+    func isElsewhere() -> Bool { false }
+
+    func tracks(kind: String) -> String {
+        let audio = kind == "audio"
+        let names = (audio ? player.audioTrackNames : player.videoSubTitlesNames) as? [String] ?? []
+        let ids = (audio ? player.audioTrackIndexes : player.videoSubTitlesIndexes) as? [NSNumber] ?? []
+        let now = Int(audio ? player.currentAudioTrackIndex : player.currentVideoSubTitleIndex)
+        // Der erste Eintrag ist „Deaktivieren“ mit der Nummer -1
+        return trackLines(zip(ids, names).filter { $0.0.intValue >= 0 }.map { ($0.0.intValue, $0.1, $0.0.intValue == now) })
+    }
+
+    func selectTrack(kind: String, id: Int32) {
+        if kind == "audio" { player.currentAudioTrackIndex = id } else { player.currentVideoSubTitleIndex = id }
+    }
+
+    func setFill(on: Bool) { fill = on; applyFill() }
+
+    func setBackground(sound: Bool) {}
+
+    /// Im Hintergrund darf keine App Bilder berechnen: nur der Ton läuft weiter (so macht es auch die App von VLC selbst)
+    func setHidden(on: Bool) {
+        if on {
+            guard restingTrack == nil, player.isPlaying, player.numberOfAudioTracks > 0, player.currentVideoTrackIndex >= 0 else { return }
+            restingTrack = player.currentVideoTrackIndex
+            player.currentVideoTrackIndex = -1
+        } else if let track = restingTrack {
+            restingTrack = nil
+            player.currentVideoTrackIndex = track
+            applyFill()
+        }
+    }
+
+    /// Füllen heißt bei VLC: auf das Seitenverhältnis der Ansicht zuschneiden (nach dem Drehen neu)
+    private func applyFill() {
+        let size = box.bounds.size
+        guard fill, size.width > 0, size.height > 0 else { player.videoCropGeometry = nil; return }
+        let text = strdup("\(Int(size.width)):\(Int(size.height))")
+        player.videoCropGeometry = text
+        free(text)
+    }
 }
 #endif
 

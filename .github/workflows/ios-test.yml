@@ -1,0 +1,162 @@
+name: iPhone-Test
+
+# Bedienungstest der iPhone-/iPad-App im Simulator (iosApp/StreamDockUITests/AppTest.swift) mit nachgemachtem Anbieter und
+# Testserver: kleines iPhone und iPad. Starten: Actions → iPhone-Test → Run workflow, oder Push auf einen Branch test/iphone…
+# Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
+# Branch test/iphone-affe…: zufällige Bedienung, findet Abstürze und Hänger (AffeTest.swift).
+# Branch test/iphone-nur-…: nur einzelne Teile, z. B. test/iphone-nur-erinnerung-hintergrund (live filme serien bereiche erinnerung hintergrund)
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        default: macos-latest
+  push:
+    branches: ['test/iphone**']
+
+permissions:
+  contents: write
+
+jobs:
+  testbild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testbild mit Ton, auch als HLS
+        run: |
+          which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          mkdir -p bild
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
+            -t 300 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -b:a 96k -f mpegts bild/stream.ts
+          ffmpeg -loglevel error -i bild/stream.ts -c copy -f hls -hls_time 4 -hls_list_size 0 -hls_segment_filename 'bild/seg%03d.ts' bild/liste.m3u8
+          ffmpeg -loglevel error -i bild/stream.ts -c copy bild/film.mkv
+          ffmpeg -loglevel error -i bild/stream.ts -c copy -bsf:a aac_adtstoasc -movflags +faststart bild/film.mp4
+          ls -l bild | head -6; ls bild | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: testbild, path: bild, retention-days: 1 }
+
+  ios:
+    needs: testbild
+    # Kein Mac frei (Abbruch nach 15 Min.)? Dann über den Branch test/iphone-macos-15 bzw. -macos-14 ein anderes Image nehmen
+    runs-on: ${{ inputs.runner || (contains(github.ref_name, 'macos-15') && 'macos-15') || (contains(github.ref_name, 'macos-14') && 'macos-14') || 'macos-latest' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/download-artifact@v4
+        with: { name: testbild, path: bild }
+      - name: Neuestes Xcode wählen
+        run: |
+          X="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+      - name: Nachgemachter Anbieter und Testserver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q -r server/requirements.txt
+          HLS_DIR="$PWD/bild" FILM_DIR="$PWD/bild" STREAM_FILE="$PWD/bild/stream.ts" STREAM_SECONDS=300 REALTIME=1 nohup python3 scripts/fake-xtream.py 8080 40 300 40 > anbieter.txt 2>&1 &
+          for i in $(seq 1 30); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
+          nohup "$RUNNER_TEMP/py/bin/python" scripts/test-server.py 8787 http://127.0.0.1:8080 > server.txt 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8787/api/v1/health && break; sleep 2; done; tail -3 server.txt
+      - name: Simulatoren wählen
+        run: |
+          xcrun simctl list runtimes | tail -5
+          RT="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and "iOS" in x["name"]]; r.sort(key=lambda x: [int(n) for n in x["version"].split(".")]); print(r[-1]["identifier"])')"
+          geraet() { for t in "$@"; do U="$(xcrun simctl create "Test $t" "com.apple.CoreSimulator.SimDeviceType.$t" "$RT" 2>/dev/null)" && { echo "$U"; echo "$t: $U" >&2; return; }; done; }
+          echo "IPHONE=$(geraet iPhone-SE-3rd-generation iPhone-16e iPhone-17)" >> "$GITHUB_ENV"
+          echo "IPAD=$(geraet iPad-mini-A17-Pro iPad-mini-6th-generation iPad-A16)" >> "$GITHUB_ENV"
+      - name: App und Test bauen
+        run: |
+          ./gradlew :ios:linkDebugFrameworkIosSimulatorArm64 --stacktrace
+          brew install xcodegen >/dev/null
+          (cd iosApp && KOTLIN_FRAMEWORK="../ios/build/bin/iosSimulatorArm64/debugFramework/StreamDockKit.framework" xcodegen generate --spec project-review.yml && pod install)
+          xcodebuild build-for-testing -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
+            -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E 'error:' "$RUNNER_TEMP/build.log" | head -40; tail -n 60 "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -n 3 "$RUNNER_TEMP/build.log"
+      - name: Bedienungstest
+        id: test
+        continue-on-error: true
+        env:
+          AFFE: ${{ contains(github.ref_name, 'affe') && '1' || '' }}
+          TEST_RUNNER_NUR: ${{ contains(github.ref_name, 'iphone-nur-') && github.ref_name || '' }}
+        run: |
+          fehler=0
+          # Ein Testlauf: Gerät, Simulator, Testklasse, Bereich (nur AffeTest). Beim Affen passt ein Wächter auf: Steht ein Schritt
+          # 90 s still, hält er fest, was App und Simulator gerade tun, und bricht ab ($RUNNER_TEMP/steht: app oder simulator)
+          lauf() {
+            local name="$1" U="$2" klasse="$3" bereich="$4" log="$RUNNER_TEMP/test-$1-${4:-alles}.log" r=0
+            rm -f "out/$name/schritt.txt" "$RUNNER_TEMP/steht"
+            if [ -n "$bereich" ]; then
+              ( t0=$(date +%s); sleep 30
+                while pgrep -q xcodebuild; do
+                  jetzt=$(date +%s); a=$(( jetzt - $(stat -f %m "out/$name/schritt.txt" 2>/dev/null || echo "$jetzt") ))
+                  if [ $a -gt 90 ] || [ $(( jetzt - t0 )) -gt 480 ]; then
+                    xcrun simctl io "$U" screenshot "out/$name/haengt-$bereich.png" >/dev/null 2>&1 || true
+                    { echo "steht seit $a s, letzte Schritte:"; cat "out/$name/schritt.txt"; echo; ps -axo pid,etime,stat,command | grep -E 'StreamDock|SpringBoard' | grep -v grep | cut -c1-220
+                      echo; xcrun simctl spawn "$U" launchctl list | grep -i streamdock; echo; tail -n 40 "$log"; } > "out/$name/haengt-$bereich.txt" 2>&1
+                    P="$(pgrep -f 'StreamDock.app/StreamDock' | head -1)"
+                    if [ -n "$P" ]; then echo app > "$RUNNER_TEMP/steht"; else echo simulator > "$RUNNER_TEMP/steht"; P="$(pgrep -x SpringBoard | head -1)"; fi
+                    [ -n "$P" ] && sample "$P" 3 -file "out/$name/haengt-$bereich-ablauf.txt" >/dev/null 2>&1
+                    xcrun simctl spawn "$U" log show --last 4m --style compact --predicate 'process == "SpringBoard" OR process == "StreamDock"' 2>/dev/null | tail -n 400 | cut -c1-300 > "out/$name/haengt-$bereich-meldungen.txt"
+                    pkill xcodebuild; break
+                  fi
+                  sleep 10
+                done ) &
+            fi
+            TEST_RUNNER_OUT="$PWD/out/$name" TEST_RUNNER_BEREICH="$bereich" xcodebuild test-without-building -workspace iosApp/StreamDock.xcworkspace -scheme StreamDock -configuration Debug \
+              -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -only-testing:StreamDockUITests/$klasse > "$log" 2>&1 || r=1
+            wait
+            grep -E 'APPTEST:|error:|Executed' "$log" | head -120
+            return $r
+          }
+          neu_starten() { xcrun simctl shutdown "$1" || true; xcrun simctl boot "$1" || true; xcrun simctl bootstatus "$1" -b; }
+          for name in iphone ipad; do
+            U="$IPHONE"; [ $name = ipad ] && U="$IPAD"
+            mkdir -p "out/$name"
+            xcrun simctl boot "$U" || true; xcrun simctl bootstatus "$U" -b
+            xcrun simctl spawn "$U" defaults write -g AppleLanguages -array de-AT de
+            xcrun simctl spawn "$U" defaults write -g AppleLocale de_AT
+            xcrun simctl spawn "$U" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
+            if [ -z "$AFFE" ]; then lauf $name "$U" AppTest "" || fehler=1
+            else
+              # Jeder Bereich für sich: Startet der Simulator die App nicht mehr (kommt vor), ihn neu starten und den Bereich wiederholen
+              for b in live favorites movies guide series settings; do
+                for versuch in 1 2 3; do
+                  ok=1; lauf $name "$U" AffeTest $b || ok=0
+                  [ $ok = 1 ] && break
+                  case "$(cat "$RUNNER_TEMP/steht" 2>/dev/null)" in
+                    simulator) echo "HINWEIS $b: Der Simulator hat die App nicht gestartet (Versuch $versuch)" | tee -a "out/$name/log.txt"; neu_starten "$U"; [ $versuch = 3 ] && fehler=1 ;;
+                    app) echo "FEHLER $b: Die App steht still (haengt-$b-ablauf.txt)" | tee -a "out/$name/log.txt"; fehler=1; neu_starten "$U"; break ;;
+                    *) fehler=1; break ;;
+                  esac
+                done
+              done
+            fi
+            [ -s "out/$name/log.txt" ] || { echo "FEHLER Test nicht gestartet" > "out/$name/log.txt"; cat "$RUNNER_TEMP/test-$name"-*.log | tail -n 60 >> "out/$name/log.txt"; fehler=1; }
+            D="$(xcrun simctl get_app_container "$U" at.streamdock.app data 2>/dev/null || true)/Library/Application Support/StreamDock"
+            [ -f "$D/crash-last.txt" ] && { cp "$D/crash-last.txt" "out/$name/fehlerbericht.txt"; echo "FEHLER Absturzbericht:" | tee -a "out/$name/log.txt"; head -30 "$D/crash-last.txt" | tee -a "out/$name/log.txt"; fehler=1; }
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/StreamDock-*.ips 2>/dev/null | head -3); do echo "FEHLER Absturz: $(basename "$f")" | tee -a "out/$name/log.txt"; head -c 60000 "$f" > "out/$name/$(basename "$f").txt"; rm -f "$f"; fehler=1; done
+            [ -z "$AFFE" ] || { grep -q FEHLER "out/$name/log.txt" && fehler=1; echo "== Ergebnis: $(grep -q FEHLER "out/$name/log.txt" && echo FEHLER || echo bestanden)" | tee -a "out/$name/log.txt"; }
+            tail -n 300 "$D/player-log.txt" > "out/$name/player-log.txt" 2>/dev/null || true
+            cp anbieter.txt "out/$name/anbieter.txt"; tail -n 200 server.txt > "out/$name/server.txt"
+            xcrun simctl shutdown "$U" || true
+          done
+          exit $fehler
+      - name: In Branch tv-test-ergebnis ablegen
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+        run: |
+          [ -d out ] || exit 0
+          for i in 1 2 3 4 5; do
+            rm -rf res
+            git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res || { sleep 5; continue; }
+            D="res/${SRC//\//_}"
+            rm -rf "$D" && mkdir -p "$D" && cp -r out/. "$D/"
+            (cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "iPhone-Test $SRC ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis) && break
+            sleep $((i * 3))
+          done
+      - name: Ergebnis
+        if: steps.test.outcome != 'success'
+        run: exit 1

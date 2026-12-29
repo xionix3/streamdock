@@ -2,8 +2,10 @@
 
   focus            Texte des fokussierten Eintrags und seiner Unterelemente
   focus-bounds     l t r b des fokussierten Eintrags
-  bounds <Regex>   l t r b des bedienbaren Elements, in dem der Text vorkommt
+  bounds <Regex>   l t r b des bedienbaren Elements, in dem der Text vorkommt (last = beim letzten statt beim ersten Treffer)
   has <Regex>      Exit-Code 0, wenn der Text irgendwo steht
+  selected         Texte der gerade gewählten Einträge (Bereich, Kategorie), einer je Zeile
+  stumm            bedienbare Elemente ohne Text und ohne Beschreibung – dafür hat TalkBack nichts vorzulesen
 """
 import re
 import sys
@@ -31,13 +33,25 @@ if cmd.startswith("focus"):
     if not hit:
         sys.exit(1)
     show(hit[-1]) if cmd == "focus-bounds" else print("|".join(texts(hit[-1]))[:140])
-else:
+elif cmd == "selected":
+    # Compose meldet „gewählt“ außer bei Reitern als angehakt
+    print("\n".join("|".join(texts(n))[:80] for n in root.iter("node") if "true" in (n.get("selected"), n.get("checked"))))
+elif cmd == "stumm":
     for n in root.iter("node"):
-        if re.search(arg, (n.get("text") or "") + "\n" + (n.get("content-desc") or "")):
-            if cmd == "has":
-                sys.exit(0)
-            while n is not None and n.get("clickable") != "true" and parent.get(n) is not None and parent[n].tag == "node":
-                n = parent[n]
+        if (n.get("clickable") == "true" or n.get("focusable") == "true" and n.get("class") != "android.view.View") and n.get("enabled") == "true" \
+                and not texts(n) and "EditText" not in n.get("class", "") and n.get("scrollable") != "true":
             show(n)
-            sys.exit(0)
-    sys.exit(1)
+else:
+    hit = [n for n in root.iter("node") if re.search(arg, (n.get("text") or "") + "\n" + (n.get("content-desc") or ""), re.M)]
+    if not hit:
+        sys.exit(1)
+    if cmd == "has":
+        sys.exit(0)
+    # Steht der Text auch in einer Überschrift, zählt der Treffer, den man bedienen kann
+    usable = []
+    for n in hit:
+        while n is not None and n.get("clickable") != "true":
+            n = parent.get(n) if parent.get(n) is not None and parent[n].tag == "node" else None
+        if n is not None:
+            usable.append(n)
+    show((usable or hit)[-1 if cmd == "last" else 0])

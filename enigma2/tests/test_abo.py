@@ -32,7 +32,10 @@ for bad in ("31.02.2027", "13.13.2026", "morgen", "1.1.1999"):
 
 assert sdabo.from_xtream({"exp_date": "1798761599"}) == 1798761599
 assert sdabo.from_xtream({"exp_date": 1798761599}) == 1798761599
-for none in ({"exp_date": None}, {"exp_date": "null"}, {"exp_date": "0"}, {}, None):
+assert sdabo.from_xtream({"exp_date": "1798761599000"}) == 1798761599
+assert sdabo.from_xtream({"exp_date": "2027-01-31"}) == sdabo.parse("31.01.2027", now)
+for none in ({"exp_date": None}, {"exp_date": "null"}, {"exp_date": "0"}, {}, None, {"exp_date": "253402300799"}, {"exp_date": "1e300"},
+             {"exp_date": "0000-00-00 00:00:00"}, {"exp_date": [1]}, {"exp_date": True}):
     assert sdabo.from_xtream(none) is None, none
 assert "„X“" in sdabo.reminder("X", now + 3 * 86400, now) and "in 3 Tagen" in sdabo.reminder("X", now + 3 * 86400, now)
 assert "abgelaufen" in sdabo.reminder("", now - 10, now)

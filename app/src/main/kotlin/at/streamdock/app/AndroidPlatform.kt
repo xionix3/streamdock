@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import at.streamdock.app.data.CrashLog
 import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
@@ -14,10 +12,10 @@ import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Repository
 import at.streamdock.app.data.Settings
+import at.streamdock.app.net.HttpClient
 import at.streamdock.app.player.PlayerActivity
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.reminders.Reminders
-import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.Platform
 
 /** SharedPreferences als Speicher für die gemeinsamen Einstellungen. */
@@ -35,10 +33,10 @@ class AndroidKv(private val p: SharedPreferences) : KeyValueStore {
     override fun clear() = p.edit().clear().apply()
 }
 
-fun androidRepository(ctx: Context): Repository {
+fun androidRepository(ctx: Context, http: HttpClient): Repository {
     val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val device = listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" ").trim().take(60)
-    return Repository(ctx.filesDir.path, Settings(AndroidKv(prefs), device))
+    return Repository(ctx.filesDir.path, Settings(AndroidKv(prefs), device), http)
 }
 
 class AndroidPlatform(private val app: Application) : Platform {
@@ -57,6 +55,15 @@ class AndroidPlatform(private val app: Application) : Platform {
     override fun updateFile(build: Int): String = java.io.File(app.cacheDir, "updates/StreamDock-$build.apk").path
 
     override fun installUpdate(file: String): String? = UpdateInstaller.installApk(app, java.io.File(file))
+    override val store: String? get() = if (UpdateInstaller.SUPPORTED) null else "Google Play"
+
+    /** Läuft das kleine Bild und ist der Speicher knapp (TV-Sticks), bleibt es dabei – sonst könnte die Wiedergabe abreißen. */
+    override val canRefresh: Boolean
+        get() {
+            val rt = Runtime.getRuntime()
+            val free = rt.maxMemory() - (rt.totalMemory() - rt.freeMemory())
+            return at.streamdock.app.player.Playback.player == null || free > 170L * 1024 * 1024
+        }
 
     override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) {
         // Läuft genau dieser Sender schon im kleinen Bild: nur groß machen, nicht neu verbinden (außer er ist gestört)
@@ -71,9 +78,4 @@ class AndroidPlatform(private val app: Application) : Platform {
                 .putExtra(PlayerActivity.EXTRA_RESUME, same),
         )
     }
-}
-
-/** Hält die gemeinsame App-Logik über Bildschirmdrehungen hinweg. */
-class MainViewModel(app: Application) : AndroidViewModel(app) {
-    val vm = AppViewModel(viewModelScope, (app as StreamDockApp).repo, AndroidPlatform(app))
 }

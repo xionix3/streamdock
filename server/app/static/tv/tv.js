@@ -52,7 +52,8 @@
   var S = {
     token: store('sd.token'), source: store('sd.source'), sources: [], section: 'live', focus: 'list',
     groups: [], gi: 0, nn: {}, nnAsked: {}, playing: null, playList: [], playIdx: 0, watching: false,
-    marked: {}, markOrder: [], cats: [], cat: null, chans: [], results: [], query: '', railIdx: 1
+    marked: {}, markOrder: [], cats: [], cat: null, chans: [], results: [], query: '', railIdx: 1,
+    seen: [], since: 0      // die letzten beiden Sender (▶ springt zurück); seit wann der laufende spielt
   };
   var L = {};            // Listen des aktuellen Bereichs
   var player = null;
@@ -581,8 +582,10 @@
     allFocus('cats');
     drawMarked();
     busy('Lade Kategorien …');
-    api('GET', '/api/v1/tv/categories?' + qs({ s: S.source })).then(function (cats) {
+    var src = S.source;
+    api('GET', '/api/v1/tv/categories?' + qs({ s: src })).then(function (cats) {
       busy(false);
+      if (S.section !== 'all' || S.source !== src) { return; }        // inzwischen woanders
       S.cats = cats;
       var want = store('sd.cat'), idx = 0;
       for (var i = 0; i < cats.length; i++) { if (cats[i].n === want) { idx = i; } }
@@ -595,6 +598,7 @@
   }
   function loadCat() {
     clearTimeout(catTimer);
+    if (S.section !== 'all') { return; }
     var c = L.cats.cur();
     if (!c) { return; }
     $('ctitle').innerHTML = 'Kategorien <span class="dim">(' + S.cats.length + ')</span>';
@@ -731,7 +735,9 @@
     busy('Suche …');
     api('GET', '/api/v1/tv/search?' + qs({ s: S.source, q: text })).then(function (r) {
       busy(false);
+      if (S.query !== text) { return; }                               // schon etwas Neues gesucht
       S.results = r;
+      if (S.section !== 'search') { return; }                         // beim Zurückkommen stehen die Treffer da
       L.res.set(r);
       needNN(r);
       $('brand').textContent = 'STREAMDOCK  ·  SUCHE  ·  „' + text + '“  ·  ' + r.length + ' Treffer';
@@ -961,18 +967,81 @@
       player = null;
     }
     var v = $('video');
-    v.onplaying = null; v.onerror = null;
+    v.onplaying = null; v.onerror = null; v.onended = null;
+    W.on = false;
     try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* egal */ }
   }
+  // Bild bleibt stehen, ohne dass der Browser einen Fehler meldet (Anbieter schickt nichts mehr, HLS-Liste hängt): neu verbinden.
+  // Erst scharf, wenn die Zeit bei diesem Sender schon gelaufen ist – mancher TV-Browser zählt sie bei Live-Bildern nicht.
+  var W = { on: false, pos: -1, at: 0, moves: 0 };
+  function moved() {
+    var p = $('video').currentTime;
+    if (p !== W.pos) { W.pos = p; W.at = Date.now(); W.moves++; }
+  }
+  $('video').addEventListener('timeupdate', moved);
+  function watchdog() {
+    var v = $('video'), t = Date.now();
+    if (!W.on || !S.playing || v.paused || document[HIDDEN]) { W.at = t; return; }
+    moved();
+    if (W.moves >= 3 && t - W.at > 20000) { W.on = false; onDrop('Bild steht'); }
+  }
+  setInterval(watchdog, 3000);
+  // Fernseher aus oder Browser verlassen: Verbindung gleich freigeben. Viele Anbieter erlauben nur eine, und sie bliebe sonst noch
+  // minutenlang besetzt, während man am Handy weiterschauen will. Kommt man zurück, läuft der Sender wieder an. Am PC dagegen
+  // hört man gern weiter, während ein anderer Tab vorne ist.
+  var HIDDEN = document.hidden === undefined && document.webkitHidden !== undefined ? 'webkitHidden' : 'hidden', parked = null;
+  function onHidden() {
+    if (!IS_TV) { return; }
+    if (document[HIDDEN]) {
+      if (!S.playing || parked) { return; }
+      parked = S.playing;
+      clearTimeout(zapTimer); zapTimer = null;
+      noteSeen(); S.since = 0;
+      stopPlayer();
+    } else if (parked) {
+      var ch = parked;
+      parked = null;
+      if (S.playing === ch) { begin(ch, S.playList, S.playIdx, false, S.playGroup); }
+    }
+  }
+  document.addEventListener(HIDDEN === 'hidden' ? 'visibilitychange' : 'webkitvisibilitychange', onHidden);
   function play(ch, list, idx, auto) {
     if (S.playing && S.playing.i === ch.i && !S.watching) { watch(true); return; }
-    if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; S.lastDrop = 0; }
-    S.playGroup = S.section === 'live' ? S.groups[S.gi] : null;
+    begin(ch, list, idx, auto, S.section === 'live' ? S.groups[S.gi] : null);
+  }
+  function begin(ch, list, idx, auto, group) {
+    clearTimeout(zapTimer); zapTimer = null;
+    if (!auto) { S.altTried = {}; S.altCount = 0; S.altFrom = ch; S.lastDrop = 0; noteSeen(); S.since = 0; }
+    S.playGroup = group;
     S.playing = ch; S.playList = list || [ch]; S.playIdx = idx || 0;
     $('pvlabel').textContent = 'Läuft: ' + ch.n + '  ·  OK nochmal = Vollbild';
-    api('GET', '/api/v1/tv/playurl?' + qs({ s: S.source, i: ch.i })).then(function (r) { startStream(r); },
+    // Inzwischen schon ein anderer gewählt: dessen Antwort gilt
+    api('GET', '/api/v1/tv/playurl?' + qs({ s: S.source, i: ch.i })).then(function (r) { if (S.playing === ch) { startStream(r); } },
       function (e) { toast(e.message); });
     if (S.watching) { osd(); }
+  }
+  /** Umschalten im Vollbild: Name sofort, verbunden wird erst, wenn kurz keine Taste mehr kommt. Beim schnellen Durchblättern
+      entstünde sonst für jeden Sender eine Verbindung – viele Anbieter erlauben nur eine. */
+  var zapTimer = null;
+  function soon(ch, list, idx, group) {
+    noteSeen(); S.since = 0;
+    playGen++; W.on = false;                              // was der bisherige Sender jetzt noch meldet, zählt nicht mehr
+    S.playing = ch; S.playList = list; S.playIdx = idx; S.playGroup = group;
+    osd();
+    clearTimeout(zapTimer);
+    zapTimer = setTimeout(startNow, 450);
+  }
+  function startNow() { if (zapTimer) { begin(S.playing, S.playList, S.playIdx, false, S.playGroup); } }
+  /** Für den letzten Sender zählt, was länger als 10 s lief. */
+  function noteSeen() {
+    var ch = S.playing;
+    if (!ch || !S.since || Date.now() - S.since < 10000) { return; }
+    S.seen = [{ ch: ch, list: S.playList, idx: S.playIdx, group: S.playGroup, source: S.source }]
+      .concat(S.seen.filter(function (x) { return x.ch.i !== ch.i; })).slice(0, 2);
+  }
+  function lastSeen() {
+    noteSeen();
+    return S.seen.filter(function (x) { return x.source === S.source && S.playing && x.ch.i !== S.playing.i; })[0] || null;
   }
   function mseOk() {
     return !!(window.mpegts && window.mpegts.isSupported() && window.mpegts.getFeatureList().mseLivePlayback);
@@ -1001,6 +1070,7 @@
   }
   function startStream(r) {
     stopPlayer();
+    if (IS_TV && document[HIDDEN]) { parked = S.playing; return; }        // inzwischen im Hintergrund: erst beim Zurückkommen
     var c = playCandidates(r), gen = playGen;
     if (c.audioFix && c.proxyUrl && aacKnown(S.playing)) {
       c.list.unshift({ kind: 'mpegts', url: c.proxyUrl + '&a=aac', proxy: true, aac: true });
@@ -1079,11 +1149,19 @@
     v.onplaying = function () {
       if (gen !== playGen) { return; }
       settled = true;
+      if (!S.since) { S.since = Date.now(); }
+      if (!W.on) { W = { on: true, pos: -1, at: Date.now(), moves: 0 }; }
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
       S.playMode = cand.proxy ? 'proxy' : cand.kind;
       if (cand.noAudio) { toast('Ton im Dolby-Format kann der Browser nicht abspielen – Bild ohne Ton. Mit Ton: StreamDock-App.', 10); }
     };
-    v.onerror = function () { if (!settled) { fail(); } };
+    // Läuft es über den Browser selbst (HLS), meldet auch nur er einen späteren Abbruch; mpegts.js hat eigene Ereignisse
+    function broken(why) {
+      if (gen !== playGen) { return; }
+      if (!settled) { fail(); } else if (cand.kind === 'native') { onDrop(why); }
+    }
+    v.onerror = function () { broken('Abbruch'); };
+    v.onended = function () { if (settled) { broken('Stream beendet'); } };
     playTimer = setTimeout(fail, cand.aac ? 15000 : cand.kind === 'mpegts' ? 9000 : 12000);
     if (cand.kind === 'mpegts') {
       v.removeAttribute('src');
@@ -1127,6 +1205,7 @@
   var osdTimer = null;
   function watch(on) {
     S.watching = on;
+    if (!on) { startNow(); }                              // gerade umgeschaltet und gleich zurück
     document.body.className = on ? 'watching' : '';
     var v = $('video');
     if (S.playing) { v.className = on ? 'full' : 'preview'; }
@@ -1136,13 +1215,14 @@
   }
   function osdFill() {
     var ch = S.playing;
-    if (!ch) { return; }
+    if (!ch || typed) { return; }                         // gerade wird eine Nummer getippt
     $('ologo').innerHTML = logoHtml(ch);
-    $('otitle').textContent = ch.n;
+    $('otitle').textContent = (S.playList.length > 1 ? S.playIdx + 1 + ' \u00a0' : '') + ch.n;
     var cn = curNext(progs(ch)), p = cn[0], x = cn[1];
     $('onow').textContent = p ? hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ' + p[2] : '';
     $('obar').firstChild.style.width = p ? pct(p) + '%' : '0';
     $('onext').textContent = x ? 'Danach  ' + hhmm(x[0]) + '  ' + x[2] : '';
+    $('ohint').textContent = '▲▼ Sender wechseln · ' + (lastSeen() ? '▶ letzter Sender · ' : '') + 'OK Senderliste · Zurück = Übersicht';
   }
   function osd() {
     osdFill();
@@ -1155,9 +1235,38 @@
     var n = S.playList.length;
     if (n < 2) { return; }
     var i = (S.playIdx + d + n) % n;
-    play(S.playList[i], S.playList, i);
+    soon(S.playList[i], S.playList, i, S.playGroup);
   }
+  /** Sendernummer mit den Zifferntasten, gezählt wie in der Senderliste; 0 = letzter Sender. */
+  var typed = '', typedTimer = null;
+  function digit(d) {
+    var n = S.playList.length, l;
+    show('olist', false);
+    if (!typed && d === 0) { l = lastSeen(); if (l) { soon(l.ch, l.list, l.idx, l.group); } return; }
+    if (n < 2) { return; }
+    typed += d;
+    var ch = S.playList[+typed - 1];
+    show('oinfo', true);
+    clearTimeout(osdTimer);
+    $('ologo').innerHTML = ch ? logoHtml(ch) : '';
+    $('otitle').textContent = typed + ' \u00a0' + (ch ? ch.n : '–');
+    $('onow').textContent = ''; $('onext').textContent = ''; $('obar').firstChild.style.width = '0';
+    clearTimeout(typedTimer);
+    if (+typed * 10 > n) { goNumber(); } else { typedTimer = setTimeout(goNumber, 1800); }
+  }
+  function goNumber() {
+    var t = typed, i = +typed - 1, ch = S.playList[i];
+    dropNumber();
+    if (!ch) { toast(t + ' gibt es nicht – die Liste hat ' + S.playList.length + ' Sender'); osd(); return; }
+    if (i === S.playIdx) { osd(); } else { begin(ch, S.playList, i, false, S.playGroup); }
+  }
+  function dropNumber() { typed = ''; clearTimeout(typedTimer); }
   function watchKey(k) {
+    if (typed) {
+      if (k === 'ok') { goNumber(); return; }
+      dropNumber();
+      if (k === 'back') { osd(); return; }
+    }
     if (visible('olist')) {
       if (k === 'up') { L.osd.step(-1); } else if (k === 'down') { L.osd.step(1); }
       else if (k === 'pgup') { L.osd.page(-1); } else if (k === 'pgdn') { L.osd.page(1); }
@@ -1168,13 +1277,14 @@
     if (k === 'menu') { if (S.playing) { channelMenu(S.playing, S.playList, S.playIdx, S.playGroup); } return; }
     if (k === 'up' || k === 'pgup') { zap(-1); }
     else if (k === 'down' || k === 'pgdn') { zap(1); }
+    else if (k === 'right' && lastSeen()) { var l = lastSeen(); soon(l.ch, l.list, l.idx, l.group); }
     else if (k === 'info' || k === 'right') { osd(); }
     else if (k === 'ok') {
       if (S.playList.length > 1) {
         show('olist', true);
         L.osd = new List($('olist'), 64, function (ch, i) {
           return '<span class="lg logo" style="left:16px;top:5px">' + logoHtml(ch) + '</span><span class="nm" style="left:128px;top:13px;width:600px">' +
-            (i === S.playIdx ? '▶ ' : '') + esc(ch.n) + '</span>';
+            (i === S.playIdx ? '▶ ' : '') + (i + 1) + ' &nbsp;' + esc(ch.n) + '</span>';
         }, { height: 680, onClick: function (ch, i) { show('olist', false); if (ch) { play(ch, S.playList, i); } },
           onMenu: function (ch, i) { show('olist', false); channelMenu(ch, S.playList, i, S.playGroup); } });
         L.osd.el.style.paddingTop = '10px';
@@ -1189,6 +1299,7 @@
   // ---------------------------------------------------------------- Anmeldung
   var loginFocus = 0;
   function showLogin() {
+    clearTimeout(zapTimer); zapTimer = null; S.playing = null; S.seen = []; S.since = 0;
     stopPlayer();
     show('main', false); show('osd', false); show('video', false); show('login', true);
     $('lu').value = store('sd.user') || '';
@@ -1209,7 +1320,10 @@
       $('lqr').src = '/api/v1/pair/qr.svg?d=' + encodeURIComponent(url);
       $('lcode').textContent = r.code.slice(0, 3) + ' ' + r.code.slice(3);
       pairTimer = setTimeout(pairPoll, 2500);
-    }, function () { $('lcode').textContent = ''; });
+    }, function () {                                        // Server gerade nicht erreichbar: später nochmal
+      $('lcode').textContent = '';
+      if (visible('login')) { pairTimer = setTimeout(pairStart, 10000); }
+    });
   }
   function pairPoll() {
     pairTimer = null;
@@ -1390,6 +1504,12 @@
     lastKeyCode = code; lastKeyAt = now;
     // Im Textfeld: Buchstaben, Löschen und Cursor gehören dem Feld
     if (inInput && (code === 8 || code === 37 || code === 39 || (code >= 48 && code <= 90) || code === 32)) { return; }
+    var num = code >= 48 && code <= 57 ? code - 48 : code >= 96 && code <= 105 ? code - 96 : -1;
+    if (num >= 0 && !inInput && S.watching && !visible('modal') && !visible('login') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      if (!e.repeat) { digit(num); }
+      return;
+    }
     if (!k) { return; }
     e.preventDefault();
     if (k === 'ok' && !inInput && okUp && okHoldable()) {

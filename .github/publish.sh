@@ -7,13 +7,20 @@ TAG="v$STREAMDOCK_VERSION"
 R="$GITHUB_REPOSITORY"
 LATEST=0
 if [ "${1:-}" = "--latest" ]; then LATEST=1; shift; fi
-NOTES="Automatisch gebaut aus $GITHUB_SHA.
+# Was sich geändert hat, steht in der Beschreibung des Commits
+NEU="$(git log -1 --format=%b 2>/dev/null | grep -vE '^(Co-Authored-By:|Claude-Session:|🤖|https://claude\.ai/)|\[skip ci\]' | sed -e :a -e '/^[[:space:]]*$/{$d;N;ba' -e '}' || true)"
+NOTES="${NEU:+## Was ist neu
+$NEU
+
+## Dateien
+}Automatisch gebaut aus $GITHUB_SHA.
 - **StreamDock.apk** – Android / Google TV (aktualisiert sich selbst über den Sync-Server)
 - **StreamDock-GooglePlay.aab** – App-Bundle für Google Play
 - **StreamDock-Windows-Setup.msi** – Windows (Installer) · **StreamDock-Windows-portable.zip** – ohne Installation
 - **StreamDock-Linux-amd64.deb** – Debian/Ubuntu (braucht libmpv2) · **StreamDock-Linux.tar.gz** – andere Distributionen
 - **StreamDock-enigma2.ipk** – Enigma2-Plugin (OpenPLi)
-- **streamdock-sync-proxmox.sh** – Sync-Server für Proxmox (auf dem Host ausführen)"
+- **streamdock-sync-proxmox.sh** – Sync-Server für Proxmox (auf dem Host ausführen)
+- StreamDock-Diagnose.zip – nur zum Entschlüsseln von Fehlerberichten, nichts zum Installieren"
 for i in 1 2 3 4 5; do
   if gh release view "$TAG" -R "$R" >/dev/null 2>&1; then break; fi
   # Erst als Vorabversion anlegen: Scheitern Tests im Android-Job, bleibt sie sichtbar als unfertig markiert

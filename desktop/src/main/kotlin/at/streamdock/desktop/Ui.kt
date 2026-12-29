@@ -1,5 +1,8 @@
 package at.streamdock.desktop
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.LocalContextMenuRepresentation
+import androidx.compose.foundation.DefaultContextMenuRepresentation
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
@@ -98,8 +101,13 @@ fun StreamDockTheme(content: @Composable () -> Unit) {
             surfaceContainerHighest = Palette.PanelHigh, surfaceContainerLow = Palette.Panel,
             outline = Palette.Line, outlineVariant = Palette.Line, error = Palette.Error,
         ),
-        content = content,
-    )
+    ) {
+        // Rechtsklick-Menüs sind sonst weiß, mitten in der dunklen App
+        CompositionLocalProvider(
+            LocalContextMenuRepresentation provides DefaultContextMenuRepresentation(Palette.PanelHigh, Palette.Text, Palette.Accent.copy(alpha = 0.25f)),
+            content = content,
+        )
+    }
 }
 
 /** Menüeintrag: (Text, Aktion). */
@@ -182,10 +190,10 @@ fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier) {
+fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier, lines: Int = 1) {       // lines > 1: Erklärungen in den Einstellungen
     Column(modifier) {
-        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = minOf(lines, 2), overflow = TextOverflow.Ellipsis)
+        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = lines, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -242,7 +250,7 @@ fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Boolean = f
 @Composable
 fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composable ColumnScope.() -> Unit = {}) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 520.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, Modifier.size(56.dp), tint = Palette.Accent)
             Spacer(Modifier.height(16.dp))
             Text(title, color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
@@ -259,7 +267,7 @@ fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composa
 fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = { Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis) },
         text = { Column(Modifier.widthIn(min = 360.dp, max = 560.dp)) { content() } },
         confirmButton = { confirm?.invoke() ?: TextButton(onClick = onDismiss) { Text("Schließen") } },
         dismissButton = if (confirm != null) ({ TextButton(onClick = onDismiss) { Text("Abbrechen") } }) else null,

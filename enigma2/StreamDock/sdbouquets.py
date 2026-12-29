@@ -2,6 +2,7 @@
 """Bouquets (Senderlisten) und EPGImport-Quellen für Enigma2 schreiben."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import zlib
@@ -50,6 +51,43 @@ def bouquet_text(title, entries, stype):
     return "\n".join(lines) + "\n"
 
 
+def replace_file(path, text, keep=False):
+    """
+    Datei ersetzen: daneben schreiben, sicher auf den Speicher bringen, dann tauschen. Boxen werden oft einfach ausgesteckt – ohne
+    das zweite kann danach eine leere Datei dastehen (bei bouquets.tv wären alle Senderlisten der Box weg).
+    keep: voriger Stand bleibt als „.bak“ (für read_json).
+    """
+    tmp = path + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(text)
+            fh.flush()
+            try:
+                os.fsync(fh.fileno())
+            except OSError:
+                pass
+        if keep and os.path.exists(path) and os.path.getsize(path) > 0:
+            os.replace(path, path + ".bak")
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.remove(tmp)                               # Speicher voll: den angefangenen Rest nicht auch noch liegen lassen
+        except OSError:
+            pass
+        raise
+
+
+def read_json(path):
+    """Inhalt der Datei, sonst der vorige Stand; None = beides nicht lesbar."""
+    for p in (path, path + ".bak"):
+        try:
+            with open(p, encoding="utf-8") as fh:
+                return json.load(fh)
+        except (OSError, ValueError):
+            pass
+    return None
+
+
 def write_bouquets(groups, stype="4097", position="bottom", e2_dir=E2_DIR):
     """
     groups: [(title, [(name, url, stream_id)])]
@@ -60,11 +98,12 @@ def write_bouquets(groups, stype="4097", position="bottom", e2_dir=E2_DIR):
     for title, entries in groups:
         if not entries:
             continue
-        fname = PREFIX + slug(title) + ".tv"
-        tmp = os.path.join(e2_dir, fname + ".tmp")
-        with open(tmp, "w", encoding="utf-8") as fh:
-            fh.write(bouquet_text(title, entries, stype))
-        os.rename(tmp, os.path.join(e2_dir, fname))
+        base, n = slug(title), 1
+        fname = PREFIX + base + ".tv"
+        while fname in wanted:                # „Sport“ und „Sport!“ ergäben dieselbe Datei – die zweite Liste fehlte dann
+            n += 1
+            fname = "%s%s_%d.tv" % (PREFIX, base, n)
+        replace_file(os.path.join(e2_dir, fname), bouquet_text(title, entries, stype))
         wanted.append(fname)
 
     index = os.path.join(e2_dir, "bouquets.tv")
@@ -72,6 +111,9 @@ def write_bouquets(groups, stype="4097", position="bottom", e2_dir=E2_DIR):
     if os.path.exists(index):
         with open(index, encoding="utf-8", errors="replace") as fh:
             lines = fh.read().splitlines()
+        saved = index + ".vor-streamdock"
+        if lines and not os.path.exists(saved) and not any(PREFIX in ln for ln in lines):
+            replace_file(saved, "\n".join(lines) + "\n")            # Sicherung vor der ersten Änderung
     if not lines:
         lines = ["#NAME Bouquets (TV)"]
 
@@ -95,9 +137,7 @@ def write_bouquets(groups, stype="4097", position="bottom", e2_dir=E2_DIR):
             kept = kept[:head] + new + kept[head:]
         else:
             kept = kept + new
-    with open(index + ".tmp", "w", encoding="utf-8") as fh:
-        fh.write("\n".join(kept) + "\n")
-    os.rename(index + ".tmp", index)
+    replace_file(index, "\n".join(kept) + "\n")
 
     for f in os.listdir(e2_dir):
         if f.startswith(PREFIX) and f.endswith(".tv") and f not in wanted:

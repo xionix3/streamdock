@@ -7,10 +7,16 @@ from __future__ import absolute_import
 
 import hashlib
 import os
+import time
 from collections import OrderedDict
+from urllib.request import Request, urlopen
+
+import sdtls
 
 CACHE_DIR = "/tmp/streamdock-logos"
 MAX_BYTES = 600 * 1024
+CACHE_BYTES = 32 * 1024 * 1024     # /tmp liegt im Arbeitsspeicher der Box – beim Blättern durch tausende Sender begrenzen
+RETRY_SECONDS = 30 * 60            # nicht ladbares Logo: später nochmal (vielleicht war nur das Netz weg)
 BG_ARGB = "#FF0d0f13"      # Ränder bei anderem Seitenverhältnis: durchsichtig
 
 
@@ -104,23 +110,46 @@ class Decoder(object):
                 print("[StreamDock] Logo:", e)
 
 
+_downloads = [0]
+
+
 def _path_for(url):
     return os.path.join(CACHE_DIR, hashlib.md5(url.encode("utf-8")).hexdigest())
 
 
+def _prune(limit=None):
+    """Älteste Logos löschen, bis der Zwischenspeicher wieder höchstens drei Viertel der Grenze belegt."""
+    limit = CACHE_BYTES if limit is None else limit
+    files = []
+    for f in os.listdir(CACHE_DIR):
+        path = os.path.join(CACHE_DIR, f)
+        try:
+            st = os.stat(path)
+            files.append((st.st_mtime, st.st_size, path))
+        except OSError:
+            continue
+    total = sum(size for _, size, _ in files)
+    if total <= limit:
+        return
+    for _, size, path in sorted(files):
+        if total <= limit * 3 // 4:
+            break
+        try:
+            os.remove(path)
+            total -= size
+        except OSError:
+            pass
+
+
 def _download(url, base):
     """Im Hintergrund: Logo laden, nur JPEG/PNG behalten (ePicLoad kann kein WebP/SVG)."""
-    try:
-        from urllib.request import Request, urlopen
-    except ImportError:  # pragma: no cover
-        from urllib2 import Request, urlopen
     if not os.path.isdir(CACHE_DIR):
         try:
             os.makedirs(CACHE_DIR)
         except OSError:
             pass
     req = Request(url, headers={"User-Agent": "Mozilla/5.0 StreamDock-Enigma2"})
-    data = urlopen(req, timeout=8).read(MAX_BYTES + 1)
+    data = urlopen(req, timeout=8, context=sdtls.context()).read(MAX_BYTES + 1)
     if not data or len(data) < 64 or len(data) > MAX_BYTES:
         return None
     if data[:3] == b"\xff\xd8\xff":
@@ -132,6 +161,9 @@ def _download(url, base):
     with open(base + ".part", "wb") as fh:
         fh.write(data)
     os.rename(base + ".part", base + ext)
+    _downloads[0] += 1
+    if _downloads[0] % 50 == 0:
+        _prune()
     return base + ext
 
 
@@ -140,7 +172,7 @@ class Logos(object):
         self.cache = PixCache()
         self.decoder = None
         self.inflight = {}
-        self.failed = set()
+        self.failed = {}            # Adresse -> Zeitpunkt
 
     def _cached_file(self, base):
         for ext in (".png", ".jpg"):
@@ -150,7 +182,7 @@ class Logos(object):
 
     def pixmap(self, url, w, h, callback=None):
         """Logo in genau w x h Bildpunkten. Sofort, wenn schon im Speicher – sonst None und später callback(ptr)."""
-        if not url or not url.startswith("http") or url in self.failed:
+        if not url or not url.startswith("http") or time.time() - self.failed.get(url, 0) < RETRY_SECONDS:
             return None
         key = (url, int(w), int(h))
         ptr = self.cache.get(key)
@@ -165,7 +197,7 @@ class Logos(object):
 
         def have_file(path):
             if not path:
-                self.failed.add(url)
+                self.failed[url] = time.time()
                 if callback:
                     callback(None)
                 return

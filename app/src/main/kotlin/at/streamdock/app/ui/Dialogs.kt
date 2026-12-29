@@ -84,12 +84,15 @@ fun ActionDialog(title: String, actions: List<Pair<String, () -> Unit>>, onDismi
 @Composable
 fun ConfirmDialog(title: String, text: String, confirm: String, danger: Boolean = true, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     DialogFrame(title, onDismiss) {
+        // Fernbedienung: gleich auf dem Knopf, bei dem ein zweiter schneller Druck auf OK nichts anrichtet
+        val fr = remember { FocusRequester() }
         Hint(text)
         Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionButton(confirm, primary = !danger, danger = danger) { onDismiss(); onConfirm() }
-            ActionButton("Abbrechen", primary = false, onClick = onDismiss)
+        Buttons {
+            ActionButton(confirm, if (danger) Modifier else Modifier.focusRequester(fr), primary = !danger, danger = danger) { onDismiss(); onConfirm() }
+            ActionButton("Abbrechen", if (danger) Modifier.focusRequester(fr) else Modifier, primary = false, onClick = onDismiss)
         }
+        LaunchedEffect(Unit) { delay(80); runCatching { fr.requestFocus() } }
     }
 }
 
@@ -107,7 +110,7 @@ fun TextInputDialog(
         val fr = remember { FocusRequester() }
         Field(label, value, modifier = Modifier.focusRequester(fr), ime = ImeAction.Done) { value = it }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton(confirm) { onDismiss(); onConfirm(value) }
             ActionButton("Abbrechen", primary = false, onClick = onDismiss)
         }
@@ -166,7 +169,8 @@ fun PlaylistDialog(
             }
             Field("Benutzername", user) { user = it }
             Field("Passwort", pass, keyboard = KeyboardType.Password, hidden = !showPass,
-                trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, onClick = { showPass = !showPass }) }) { pass = it }
+                trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (showPass) "Passwort verbergen" else "Passwort anzeigen",
+                onClick = { showPass = !showPass }) }) { pass = it }
         } else {
             Field("M3U-Link", url, keyboard = KeyboardType.Uri) { url = it }
             Hint("Ein Xtream-Link (…/get.php?username=…) wird automatisch als Xtream-Zugang erkannt.")
@@ -181,7 +185,7 @@ fun PlaylistDialog(
         }
         error?.let { Spacer(Modifier.height(10.dp)); Hint(it, color = Palette.Error) }
         Spacer(Modifier.height(18.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton(if (busy) "Speichere …" else "Speichern & laden") {
                 if (busy) return@ActionButton
                 val id = existing?.id ?: AppViewModel.newId()
@@ -218,10 +222,11 @@ fun LoginDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         Field("Server-Adresse (z. B. http://192.168.1.50:8787)", server, keyboard = KeyboardType.Uri) { server = it }
         Field("Benutzername", user) { user = it }
         Field("Passwort", pass, keyboard = KeyboardType.Password, hidden = !showPass, ime = ImeAction.Done,
-            trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, onClick = { showPass = !showPass }) }) { pass = it }
+            trailing = { IconAction(if (showPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (showPass) "Passwort verbergen" else "Passwort anzeigen",
+                onClick = { showPass = !showPass }) }) { pass = it }
         error?.let { Spacer(Modifier.height(10.dp)); Hint(it, color = Palette.Error) }
         Spacer(Modifier.height(18.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Buttons {
             ActionButton(if (busy) "Melde an …" else "Anmelden") {
                 if (busy || server.isBlank() || user.isBlank() || pass.isEmpty()) return@ActionButton
                 busy = true; error = null
@@ -290,7 +295,7 @@ fun UnlockAdultDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
             FocusItem(onClick = { choice = i }, selected = choice == i) { Text(label, fontSize = 16.sp) }
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton("Freischalten") { if (vm.unlockAdult(pin, UNLOCK_TIMES[choice].second)) onDismiss() else pin = "" }
             ActionButton("Abbrechen", primary = false, onClick = onDismiss)
         }
@@ -308,7 +313,7 @@ fun PinDialog(title: String, text: String? = null, onDismiss: () -> Unit, onPin:
             pin = it.filter(Char::isDigit).take(8)
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton("OK") { if (onPin(pin)) onDismiss() else pin = "" }
             ActionButton("Abbrechen", primary = false, onClick = onDismiss)
         }
@@ -336,7 +341,7 @@ fun PinSetupDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
         Field("PIN wiederholen", new2, keyboard = KeyboardType.NumberPassword, hidden = true, ime = ImeAction.Done) { new2 = digits(it) }
         error?.let { Text(it, color = Palette.Error, fontSize = 14.sp) }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton("Speichern") {
                 error = when {
                     new1.length < 4 -> "Die PIN braucht 4 bis 8 Ziffern"
@@ -381,7 +386,7 @@ fun ChangePasswordDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         }
         error?.let { Text(it, color = Palette.Error, fontSize = 14.sp) }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton(if (busy) "Speichere …" else "Speichern") {
                 if (busy) return@ActionButton
                 error = when {

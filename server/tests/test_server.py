@@ -3,8 +3,10 @@ import hashlib
 import json
 import re
 import os
+import sqlite3
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -19,7 +21,7 @@ os.environ["STREAMDOCK_ABO"] = "0"          # Abo-Erinnerungen ebenso
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import abo, epg, main, picons, security, updates  # noqa: E402
+from app import abo, db, epg, main, picons, security, updates  # noqa: E402
 from app.security import totp_at  # noqa: E402
 from app import sdcore as _sdcore, tv as _tv  # noqa: E402
 
@@ -561,6 +563,29 @@ def run():
         check(web.get(purl, headers={"X-Forwarded-For": "8.8.8.8"}).status_code == 403 and len(srv.live_hits) == hits,
               "TV: Durchreichen von außen gesperrt")
         check(web.get("/api/v1/tv/playurl", headers=tk2, params={"s": S_, "i": "102"}).json().get("proxy"), "TV: im Heimnetz weiter")
+        # Fernseher nimmt nichts mehr ab (Standby, Leitung steht noch): Verbindung zum Anbieter wird frei
+        import asyncio
+        freed = []
+
+        async def stuck():
+            async def picture():
+                try:
+                    while True:
+                        yield b"G" * 1000
+                finally:
+                    freed.append(True)
+
+            got = []
+
+            async def send(message):
+                got.append(message)
+                if len(got) > 5:
+                    await asyncio.sleep(3600)
+            res = _tv.LiveResponse(picture(), media_type="video/mp2t")
+            res.stuck_seconds = 0.2
+            await asyncio.wait_for(res.stream_response(send), 10)
+            return len(got)
+        check(asyncio.run(stuck()) == 6 and freed == [True], "TV: hängende Verbindung wird getrennt")
         web.put("/api/admin/tv", headers=H, json={"relayAnywhere": True})
         with Peer("8.8.8.8"):
             check(web.get("/api/admin/state").status_code == 403, "Verwaltung von außen gesperrt")
@@ -744,7 +769,34 @@ def run():
         st = epg.run_once()
         check(st.get("retry") and web.get("/api/admin/epg").json()["stored"] > 0 and web.get("/api/admin/epg").json()["channelCount"] > 0,
               "Anbieter weg: Programm bleibt %r" % st)
+        gone = next((x for x in st["sources"] if x["id"] == central["id"]), {})
+        check(gone.get("kept") and gone["channels"] == 7 and st["programmes"] > 0 and st["matched"] >= 2, "letzte Senderliste gilt weiter: %r" % st)
+        st = epg.run_once()
+        check(not st.get("retry") and st["programmes"] > 0, "Anbieter länger weg: wieder im normalen Takt %r" % st)
+        old_ok = epg._status["sources"]
+        for x in old_ok:
+            x["okAt"] = x["okAt"] - 4 * 86400
+        st = epg.run_once()
+        check(not any(x["id"] == central["id"] for x in st["sources"]), "nach drei Tagen gilt die alte Senderliste nicht mehr: %r" % st)
         web.put("/api/admin/sources/" + central["id"], headers=H, json={"name": "Zentral", "type": "xtream", "server": base})
+        epg.run_once()
+        # Datei nicht ladbar: die letzte reicht noch ein paar Tage
+        notes, dest = [], os.path.join(epg.cache_dir(), "epgshare-DE1.xml.gz")
+        check(os.path.exists(dest) and epg._fetch_or_old("http://127.0.0.1:9/x", dest, 0, notes, "DE1") == dest and "nehme die Datei von" in notes[0],
+              "alte Programmdatei statt gar keiner: %r" % notes)
+        # Anderer Zugang beim Anbieter: altes Abo-Ende gilt nicht mehr, sonst schon
+        with main.db.tx() as c:
+            c.execute("UPDATE assignments SET expires_at = 1900000000, expires_auto = 1900000001 WHERE user_id = ? AND source_id = ?", (u2["id"], central["id"]))
+        who = next(x for x in web.get("/api/admin/sources/%s/users" % central["id"]).json() if x["userId"] == u2["id"])
+        put = lambda name: web.put("/api/admin/sources/%s/users" % central["id"], headers=H, json={"items": [
+            {"userId": u2["id"], "username": name, "password": "neu", "m3uUrl": ""}]})
+        until = lambda: tuple(main.db.connect().execute("SELECT expires_at, expires_auto FROM assignments WHERE user_id = ? AND source_id = ?",
+                                                   (u2["id"], central["id"])).fetchone())
+        put(who["username"])
+        check(until() == (1900000000, 1900000001), "gleicher Zugang: Abo-Ende bleibt %r" % (until(),))
+        put("ganz-anders")
+        check(until() == (None, None), "anderer Zugang: Abo-Ende weg %r" % (until(),))
+        put(who["username"])
         # Konsole: Status mit TV-Programm
         import contextlib
         from app import cli
@@ -795,6 +847,20 @@ def run():
         cr = web.get("/api/admin/crashes").json()
         check(len(cr) == 1 and cr[0]["user"] == "oma" and cr[0]["device"] == "Pixel", "Crash-Liste: %r" % cr)
         check(web.delete("/api/admin/crashes", headers=H).status_code == 204 and web.get("/api/admin/crashes").json() == [], "Crashes löschen")
+        # Rohdaten älterer Apps: Steuerzeichen und Zeichensalat bleiben draußen, der Rest bleibt lesbar; Mail nennt den Grund
+        roh = "Absturz im System-Code (nativ)\r\nZeit: 22:03 – Größe 3×4\n\x08\ufffd\x12FSTRONG\x00\n\ufffd\ufffd\n\n\n\tan Stelle 1\nMeldung: EGL_BAD_ALLOC\n"
+        main._crash_mailed[0] = 0.0
+        mailed.clear()
+        check(web.post("/api/v1/crash", headers=dict(tk2, **{"X-Device": "Stick"}), json={"text": roh, "version": "1.2.3"}).status_code == 204, "Bericht mit Rohdaten")
+        want = "Absturz im System-Code (nativ)\nZeit: 22:03 – Größe 3×4\nFSTRONG\n\n\tan Stelle 1\nMeldung: EGL_BAD_ALLOC"
+        cr = web.get("/api/admin/crashes").json()
+        check(cr[0]["text"] == want, "Bericht lesbar: %r" % cr[0]["text"])
+        for _ in range(50):
+            if mailed:
+                break
+            time.sleep(0.05)
+        check(mailed and "EGL_BAD_ALLOC" in mailed[0][0], "Betreff nennt den Grund: %r" % mailed)
+        web.delete("/api/admin/crashes", headers=H)
 
         # Favoriten-Sync mit Versionen
         check(web.get("/api/v1/data/favorites", headers=tok).json()["version"] == 0, "leer")
@@ -875,6 +941,39 @@ def run():
     p = security.NetworkPolicy("192.168.0.0/16", "10.9.9.9")
     check(p.client_ip("10.9.9.9", "8.8.8.8") == "8.8.8.8", "XFF vom Proxy")
     check(p.client_ip("192.168.1.5", "8.8.8.8") == "192.168.1.5", "XFF von Fremden ignoriert")
+
+    # Platte voll bzw. Datenbank gesperrt: verständliche Meldung, nichts bleibt hängen, danach geht es normal weiter
+    connect = db.connect
+
+    def no_room():
+        c = connect()
+        c.execute("PRAGMA max_page_count = %d" % c.execute("PRAGMA page_count").fetchone()[0])
+        return c
+
+    def locked():
+        raise sqlite3.OperationalError("database is locked")
+
+    def write(size):
+        with db.tx() as c:
+            c.execute("INSERT INTO settings (key, value) VALUES ('test_platte', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", ("x" * size,))
+
+    @main.app.get("/test-platte")
+    def _write_much():
+        write(3_000_000)
+        return {}
+
+    with TestClient(main.app, raise_server_exceptions=False) as web:
+        for broken, word in ((no_room, "Speicherplatz"), (locked, "beschäftigt")):
+            db.connect = broken
+            r = web.get("/test-platte")
+            check(r.status_code == 503 and word in r.json()["detail"], "Datenbankfehler: Meldung (%s %s)" % (r.status_code, r.text[:120]))
+            db.connect = connect
+            done = threading.Thread(target=write, args=(10,), daemon=True)
+            done.start()
+            done.join(5)
+            check(not done.is_alive(), "Datenbankfehler (%s): danach klemmt nichts" % word)
+        check(web.get("/test-platte").status_code == 200, "Platte wieder frei: Schreiben geht")
+    write(0)
 
     # Throttle
     t = security.Throttle(limit=2, lock_seconds=60)

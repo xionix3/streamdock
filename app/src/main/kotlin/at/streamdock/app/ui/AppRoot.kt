@@ -14,13 +14,16 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -52,6 +55,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -120,7 +125,7 @@ fun AppRoot(vm: AppViewModel) {
                     BottomBar(screen, visibleScreens(s)) { chosen = it }
                 }
                 else -> Row(Modifier.fillMaxSize()) {
-                    Rail(screen, s, compact = kind == UiKind.TABLET) { chosen = it }
+                    Rail(screen, s, compact = kind == UiKind.TABLET, low = lowHeight) { chosen = it }
                     Column(Modifier.weight(1f).fillMaxHeight().padding(start = ui.edge, end = ui.edge, top = if (ui.tv) 20.dp else 8.dp)) {
                         TopBar(screen, s, vm, showSettings = false, onBell = { showReminders = true }) {}
                         StatusBanner(s, vm)
@@ -132,6 +137,7 @@ fun AppRoot(vm: AppViewModel) {
             DueReminderWatcher(s, vm)
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             CrashNotice(s, vm)
+            s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
             if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
             else s.update?.let { UpdateOffer(s, it, vm) }
         }
@@ -154,7 +160,7 @@ private fun CrashNotice(s: UiState, vm: AppViewModel) {
             Text(report.take(3000), fontSize = 11.sp, color = Palette.Muted, lineHeight = 14.sp)
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Buttons {
             ActionButton("OK") { vm.dismissCrash() }
             ActionButton(if (details) "Kopieren" else "Details", primary = false) {
                 if (details) clipboard.setText(androidx.compose.ui.text.AnnotatedString(report)) else details = true
@@ -204,17 +210,19 @@ private fun TopBar(screen: Screen, s: UiState, vm: AppViewModel, showSettings: B
             }
         }
         if (s.account != null) {
-            SdIcon(if (s.syncing) Icons.Rounded.CloudSync else Icons.Rounded.Cloud, tint = if (s.syncing) Palette.Accent else Palette.Muted, size = 20.dp)
+            SdIcon(if (s.syncing) Icons.Rounded.CloudSync else Icons.Rounded.Cloud, tint = if (s.syncing) Palette.Accent else Palette.Muted, size = 20.dp,
+                label = if (s.syncing) "Wird abgeglichen" else "Mit Konto verbunden")
             Spacer(Modifier.width(6.dp))
         }
         BellAction(s, onBell)
-        if (screen != Screen.SETTINGS && screen != Screen.SEARCH) IconAction(Icons.Rounded.Refresh, onClick = { vm.load(force = true) })
-        if (showSettings) IconAction(Icons.Rounded.Settings, onClick = onSettings)
+        if (screen != Screen.SETTINGS && screen != Screen.SEARCH) IconAction(Icons.Rounded.Refresh, "Senderlisten neu laden", onClick = { vm.load(force = true) })
+        if (showSettings) IconAction(Icons.Rounded.Settings, "Einstellungen", onClick = onSettings)
     }
 }
 
 @Composable
 private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen) -> Unit) {
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350          // sonst fehlt „Programm“ ein Stück
     Row(
         Modifier.fillMaxWidth().background(Palette.Panel).padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceAround,
@@ -225,7 +233,7 @@ private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen)
                 onClick = { onSelect(sc) }, shape = RoundedCornerShape(14.dp),
                 contentColor = if (sel) Palette.Accent else Palette.Muted,
                 activeContainer = Palette.PanelHigh, activeContent = Palette.Accent,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).markSelected(sel),
             ) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     androidx.compose.foundation.layout.Box(
@@ -233,29 +241,33 @@ private fun BottomBar(current: Screen, visible: List<Screen>, onSelect: (Screen)
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                     ) { SdIcon(sc.icon, size = 22.dp) }
                     Spacer(Modifier.height(2.dp))
-                    Text(sc.short, fontSize = 11.sp, maxLines = 1, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                    Text(sc.short, fontSize = barText(if (narrow) 10 else 11), maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
         }
     }
 }
 
+/** Seitenleiste. [low]: Handy quer – für alle Bereiche samt Beschriftung fehlt die Höhe, daher nur Symbole (und zur Not scrollt sie). */
 @Composable
-private fun Rail(current: Screen, s: UiState, compact: Boolean, onSelect: (Screen) -> Unit) {
+private fun Rail(current: Screen, s: UiState, compact: Boolean, low: Boolean, onSelect: (Screen) -> Unit) {
     val ui = LocalUi.current
     val first = remember { FocusRequester() }
+    // Fernseher: nicht breiter als nötig – sonst bleiben daneben nur zwei Plakate und halbe Sendernamen
+    val gap = if (ui.tv) 12.dp else 14.dp
+    BoxWithConstraints(Modifier.width(if (compact) (if (low) 68.dp else 92.dp) else if (ui.tv) 208.dp else 228.dp).fillMaxHeight().background(Palette.Panel)) {
     Column(
-        Modifier.width(if (compact) 92.dp else 228.dp).fillMaxHeight().background(Palette.Panel)
-            .padding(horizontal = if (compact) 8.dp else 14.dp, vertical = if (ui.tv) 24.dp else 12.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+            .padding(horizontal = if (compact) 8.dp else gap, vertical = if (ui.tv) 24.dp else if (low) 4.dp else 12.dp),
     ) {
-        Row(Modifier.padding(start = if (compact) 10.dp else 12.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!(compact && low)) Row(Modifier.padding(start = if (compact) 10.dp else if (ui.tv) 8.dp else 12.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Box(
                 Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Palette.Accent, Palette.AccentDeep))),
                 contentAlignment = Alignment.Center,
             ) { SdIcon(Icons.Rounded.LiveTv, size = 20.dp, tint = Palette.OnAccent) }
             if (!compact) {
                 Spacer(Modifier.width(10.dp))
-                Text("StreamDock", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("StreamDock", fontSize = barText(20), maxLines = 1, softWrap = false, fontWeight = FontWeight.Bold)
             }
         }
         visibleScreens(s).forEachIndexed { i, sc ->
@@ -263,21 +275,25 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, onSelect: (Scree
             val sel = sc == current
             Pressable(
                 onClick = { onSelect(sc) },
-                modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().padding(vertical = 3.dp),
+                modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().padding(vertical = 3.dp).markSelected(sel),
                 container = if (sel) Palette.Accent.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent,
                 contentColor = if (sel) Palette.Accent else Palette.Text,
             ) {
-                if (compact) {
+                if (compact && low) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics { contentDescription = sc.label }, contentAlignment = Alignment.Center,
+                    ) { SdIcon(sc.icon, size = 24.dp) }
+                } else if (compact) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         SdIcon(sc.icon, size = 24.dp)
                         Spacer(Modifier.height(4.dp))
-                        Text(sc.short.take(12), fontSize = 11.sp, maxLines = 1)
+                        Text(sc.short, fontSize = barText(11), maxLines = 1, softWrap = false)
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = gap, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         SdIcon(sc.icon, size = 24.dp)
-                        Spacer(Modifier.width(14.dp))
-                        Text(sc.label, fontSize = 17.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                        Spacer(Modifier.width(gap))
+                        Text(sc.label, fontSize = barText(17), maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
                     }
                 }
             }
@@ -290,6 +306,7 @@ private fun Rail(current: Screen, s: UiState, compact: Boolean, onSelect: (Scree
             )
         }
     }
+    }
     if (ui.tv) LaunchedEffect(Unit) { delay(200); runCatching { first.requestFocus() } }
 }
 
@@ -299,6 +316,7 @@ private fun StatusBanner(s: UiState, vm: AppViewModel) {
         s.busy -> (s.status ?: "Lade …") to Palette.Accent
         s.error != null -> s.error.orEmpty() to Palette.Error
         s.notice != null -> s.notice.orEmpty() to Palette.Ok
+        s.allOff -> "Kein Anbieter eingeschaltet – deshalb gibt es hier nichts zu sehen." to Palette.Warn
         else -> return
     }
     Row(
@@ -313,7 +331,8 @@ private fun StatusBanner(s: UiState, vm: AppViewModel) {
                 FocusChip("Erneut", false) { vm.dismissError(); vm.load(force = true) }
                 FocusChip("✕", false) { vm.dismissError() }
             }
-            else -> FocusChip("OK", false) { vm.dismissNotice() }
+            s.notice != null -> FocusChip("OK", false) { vm.dismissNotice() }
+            else -> FocusChip("Einschalten", false) { vm.useSources(s.playlists.map { it.id }.toSet()) }
         }
     }
 }
@@ -325,39 +344,46 @@ private fun Welcome(vm: AppViewModel) {
     var qr by remember { mutableStateOf(false) }
     val fr = remember { FocusRequester() }
     val ui = LocalUi.current
+    // Handy quer: höher als der Bildschirm – dann scrollen statt oben und unten abschneiden
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val low = maxHeight < 640.dp                       // Fernseher (540 dp hoch): alles enger, damit es ohne Scrollen ganz da ist
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 24.dp, vertical = if (low) 14.dp else 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         androidx.compose.foundation.layout.Box(
-            Modifier.size(84.dp).clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(Palette.Accent, Palette.AccentDeep))),
+            Modifier.size(if (low) 60.dp else 84.dp).clip(RoundedCornerShape(if (low) 18.dp else 24.dp))
+                .background(Brush.linearGradient(listOf(Palette.Accent, Palette.AccentDeep))),
             contentAlignment = Alignment.Center,
-        ) { SdIcon(Icons.Rounded.LiveTv, size = 44.dp, tint = Palette.OnAccent) }
-        Spacer(Modifier.height(20.dp))
-        Text("StreamDock", fontSize = 34.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
+        ) { SdIcon(Icons.Rounded.LiveTv, size = if (low) 32.dp else 44.dp, tint = Palette.OnAccent) }
+        Spacer(Modifier.height(if (low) 10.dp else 20.dp))
+        Text("StreamDock", fontSize = if (low) 28.sp else 34.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(if (low) 4.dp else 8.dp))
         Text(
             "Favoriten, die bleiben – auch wenn dein Anbieter die Senderliste umbaut.",
-            color = Palette.Muted, fontSize = 16.sp, modifier = Modifier.widthIn(max = 520.dp),
+            color = Palette.Muted, fontSize = if (low) 15.sp else 16.sp, modifier = Modifier.widthIn(max = 620.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        Spacer(Modifier.height(32.dp))
+        val gap = if (low) 8.dp else 12.dp
+        Spacer(Modifier.height(if (low) 16.dp else 32.dp))
         Column(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
             ActionButton("Mit Handy anmelden (QR-Code)", Modifier.fillMaxWidth().focusRequester(fr), icon = Icons.Rounded.QrCode2) { qr = true }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(gap))
             ActionButton("Mit StreamDock-Konto anmelden", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.Cloud) { login = true }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(gap))
             ActionButton("Anbieter direkt eintragen", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.Dns) { adding = true }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(gap))
             ActionButton("Demo ansehen (freie Teststreams)", Modifier.fillMaxWidth(), primary = false, icon = Icons.Rounded.PlayCircle) { vm.startDemo() }
-            Spacer(Modifier.height(16.dp))
-            Hint(
-                "StreamDock enthält keine Sender – du brauchst den Zugang eines Anbieters (Xtream Codes oder M3U). " +
-                    "Mit Konto sind deine Anbieter und Favoriten auf allen Geräten gleich, ohne Konto bleiben sie auf diesem Gerät.",
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
         }
+        Spacer(Modifier.height(if (low) 10.dp else 16.dp))
+        Hint(
+            "StreamDock enthält keine Sender – du brauchst den Zugang eines Anbieters (Xtream Codes oder M3U). " +
+                "Mit Konto sind deine Anbieter und Favoriten auf allen Geräten gleich, ohne Konto bleiben sie auf diesem Gerät.",
+            modifier = Modifier.widthIn(max = 620.dp).padding(horizontal = 8.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+    }
     }
     if (ui.tv) LaunchedEffect(Unit) { delay(200); runCatching { fr.requestFocus() } }
     if (adding) PlaylistDialog(null, s = null, onDismiss = { adding = false }) { cfg, done -> vm.savePlaylist(cfg, done) }
@@ -403,7 +429,7 @@ private fun UpdateOffer(s: UiState, info: at.streamdock.app.data.SyncClient.Upda
             Hint("Wird von deinem StreamDock-Server geladen und danach installiert. Deine Daten bleiben erhalten.")
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Buttons {
             ActionButton(if (p != null) "Lädt …" else "Installieren") { vm.installUpdate() }
             ActionButton("Später", primary = false) { vm.laterUpdate() }
             ActionButton("Überspringen", primary = false) { vm.skipUpdate() }

@@ -36,6 +36,15 @@ class AboTest {
     }
 
     @Test
+    fun ablaufdatumVomAnbieter() {
+        for (t in listOf("1798761599", " 1798761599 ", "1798761599000", "1798761599.0", "1.798761599E9")) assertEquals(1_798_761_599L, Abo.fromProvider(t), t)
+        assertEquals(localMillis(2027, 1, 31, 23, 59) / 1000, Abo.fromProvider("2027-01-31"))
+        assertEquals(localMillis(2027, 1, 31, 12, 30) / 1000, Abo.fromProvider("2027-01-31 12:30:00"))
+        for (t in listOf(null, "", "null", "0", "-1", "Unlimited", "253402300799", "99999999999999999999999", "1e300", "NaN", "0000-00-00 00:00:00"))
+            assertNull(Abo.fromProvider(t), t)
+    }
+
+    @Test
     fun ablaufdatumImJson() {
         val p = PlaylistConfig("a", "A", PlaylistConfig.Type.XTREAM, expiresAt = 1_800_000_000L)
         assertEquals(1_800_000_000L, PlaylistConfig.fromJson(JSONObject(p.toJson().toString())).expiresAt)

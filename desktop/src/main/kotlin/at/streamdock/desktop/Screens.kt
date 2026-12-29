@@ -1,10 +1,16 @@
 package at.streamdock.desktop
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import kotlinx.coroutines.CancellationException
+import androidx.compose.foundation.ContextMenuArea
+import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -29,6 +35,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
@@ -66,12 +73,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import at.streamdock.app.data.MediaInfo
+import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.XtreamClient
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
+import at.streamdock.app.ui.groupDeleteText
 import at.streamdock.app.ui.groupFavorites
 import at.streamdock.app.ui.editableGroups
 import at.streamdock.app.ui.lockedGroups
@@ -90,7 +101,9 @@ import at.streamdock.core.Resolution
 import at.streamdock.core.SmartLists
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
 
 // ====================================================================== Gemeinsame Zeilen
 
@@ -98,8 +111,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, fallback: String?, favorite: Boolean = false) {
     val epgMap by vm.epg.collectAsState()
-    LaunchedEffect(c.channel.uid) { vm.requestEpg(c) }
-    val nowS = System.currentTimeMillis() / 1000
+    val nowS by vm.clock.collectAsState()
+    LaunchedEffect(c.channel.uid, nowS) { vm.requestEpg(c) }          // Sendung zu Ende: die nächsten holen
     val list = epgMap[c.channel.uid].orEmpty()
     val now = list.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }
     val next = list.firstOrNull { it.start > nowS }
@@ -124,6 +137,18 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
     if (favorite) Icon(Icons.Rounded.Star, null, Modifier.size(18.dp), tint = Palette.Warn)
 }
 
+/** Laufende Sendung eines Senders aus der Wiedergabeliste (null = unbekannt). */
+@Composable
+fun runningNow(vm: AppViewModel, item: PlayItem): String? {
+    if (!item.live) return null
+    val st by vm.state.collectAsState()
+    val c = remember(item, st.catalog) { vm.channelFor(item.sourceId, item.streamId) } ?: return null
+    val epgMap by vm.epg.collectAsState()
+    val nowS by vm.clock.collectAsState()
+    LaunchedEffect(c.channel.uid, nowS) { vm.requestEpg(c) }
+    return epgMap[c.channel.uid]?.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }?.title
+}
+
 @Composable
 private fun StatusBadge(r: Resolution?) {
     when {
@@ -140,11 +165,13 @@ private fun StatusBadge(r: Resolution?) {
 fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     var selected by remember { mutableStateOf("") }
     var renameGroup by remember { mutableStateOf<String?>(null) }
+    var deleteGroup by remember { mutableStateOf<String?>(null) }
     var newGroup by remember { mutableStateOf(false) }
     var altFor by remember { mutableStateOf<Favorite?>(null) }
     var moveFor by remember { mutableStateOf<Favorite?>(null) }
     var copyFor by remember { mutableStateOf<Favorite?>(null) }
     var programmeFor by remember { mutableStateOf<Pair<IndexedChannel, String>?>(null) }
+    var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var showHidden by remember { mutableStateOf(false) }
     var unlock by remember { mutableStateOf(false) }
     var unmarkAdult by remember { mutableStateOf<String?>(null) }
@@ -192,7 +219,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
                             } else "Als Erwachsene markieren (nur freigeschaltet sichtbar)" to { vm.setGroupAdult(g, true) },
                             "Nach oben" to { vm.moveGroup(g, -1) },
                             "Nach unten" to { vm.moveGroup(g, +1) },
-                            "Gruppe samt Favoriten löschen" to { vm.deleteGroup(g) },
+                            "Gruppe samt Favoriten löschen …" to { deleteGroup = g },
                         ),
                     ) {
                         Icon(
@@ -254,6 +281,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
                     val ch = r?.channel
                     buildList {
                         if (ch != null && ch.channel.kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = ch to f.label })
+                        if (ch != null && vm.hasInfo(ch)) add("Infos zum Film" to { infoFor = ch })
                         if (r != null && ch != null && !r.method.certain) add("Zuordnung bestätigen (${ch.channel.name})" to { vm.relink(f, ch, true) })
                         add("Andere Quelle wählen …" to { altFor = f })
                         add("Nach oben" to { vm.moveFavorite(f, -1) })
@@ -269,11 +297,15 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
 
     altFor?.let { f -> AlternativesDialog(s, vm, f) { altFor = null } }
     programmeFor?.let { (c, label) -> ProgrammeDialog(vm, c, label) { programmeFor = null } }
+    infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
     moveFor?.let { f ->
         ChooseGroupDialog("„${f.label}“ verschieben nach", editable.filter { it != f.group }, onDismiss = { moveFor = null }) { vm.changeGroup(f, it) }
     }
     copyFor?.let { f ->
         ChooseGroupDialog("„${f.label}“ kopieren nach", editable.filter { it != f.group }, onDismiss = { copyFor = null }) { vm.copyToGroup(f, it) }
+    }
+    deleteGroup?.let { g ->
+        ConfirmDialog("„$g“ löschen?", groupDeleteText(s, g), "Löschen", { deleteGroup = null }) { vm.deleteGroup(g) }
     }
     renameGroup?.let { g ->
         TextInputDialog("Gruppe umbenennen", "Name", initial = g, onDismiss = { renameGroup = null }) { n -> vm.renameGroup(g, n); selected = "g:$n" }
@@ -335,7 +367,7 @@ private fun GroupContent(s: UiState, vm: AppViewModel, group: String, menuFor: (
                 menu = menuFor(f),
                 leading = {
                     Icon(
-                        Icons.Rounded.DragIndicator, "Ziehen zum Sortieren", tint = Palette.Muted.copy(alpha = 0.7f),
+                        Icons.Rounded.DragIndicator, null, tint = Palette.Muted.copy(alpha = 0.7f),
                         modifier = with(item) {
                             Modifier.draggableHandle(
                                 onDragStarted = { dragging = true },
@@ -426,23 +458,29 @@ fun SelectMark(sel: Selection, c: IndexedChannel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
+    // Angefangene Filme/Serien bzw. zuletzt gesehene Sender als eigene Kategorie gleich nach „Alle“
+    val known by vm.positions.collectAsState()
+    val seen by vm.recents.collectAsState()
+    val again = remember(if (kind == MediaKind.LIVE) seen else known, s.catalog, s.adultHidden, s.sourceFilter, kind) { vm.againCategory(kind, known, seen, s.sourceFilter) }
     val all = s.categories[kind].orEmpty().filter { s.sourceFilter == null || it.source == null || it.source == s.sourceFilter }
+        .let { if (again == null || it.isEmpty()) it else it.take(1) + again + it.drop(1) }
     var catKey by remember(kind) { mutableStateOf<String?>(null) }
     var catFilter by remember(kind) { mutableStateOf("") }
     var favFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     val sel = remember(kind) { Selection() }
     var addMany by remember { mutableStateOf(false) }
     var query by remember(kind) { mutableStateOf("") }
-    var results by remember(kind) { mutableStateOf<List<IndexedChannel>>(emptyList()) }
+    var results by remember(kind) { mutableStateOf<List<IndexedChannel>?>(null) }          // null = (noch) nichts gesucht
     LaunchedEffect(query, s.index, s.sourceFilter, kind) {
         val index = s.index
-        if (query.isBlank() || index == null) { results = emptyList(); return@LaunchedEffect }
+        if (query.trim().length < 2 || index == null) { results = null; return@LaunchedEffect }
         delay(100)
         val src = s.sourceFilter
         results = withContext(Dispatchers.Default) {
-            index.search(query, limit = 300, kinds = setOf(kind),
+            index.search(query, limit = 300, kinds = setOf(kind), cancelled = { !isActive },
                 exclude = { (s.adultHidden && vm.isAdult(it)) || (src != null && it.channel.source != src) }).map { it.item }
                 .let { list -> at.streamdock.core.NaturalOrder.sort(list) { it.channel.name } }
         }
@@ -457,7 +495,9 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
         return
     }
     val selected = all.firstOrNull { it.key == catKey } ?: all.first()
-    val items = if (query.isNotBlank()) results else selected.items.filter { s.sourceFilter == null || it.channel.source == s.sourceFilter }
+    // Beim ersten Buchstaben bleibt die Liste stehen – gesucht wird ab zwei
+    val found = results?.takeIf { query.isNotBlank() }
+    val items = found ?: selected.items.filter { s.sourceFilter == null || it.channel.source == s.sourceFilter }
 
     Column(Modifier.fillMaxSize()) {
         if (s.multiSource) {
@@ -475,7 +515,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                 val cats = if (catFilter.isBlank()) all else all.filter { it.name.contains(catFilter.trim(), ignoreCase = true) || it.key == "*" }
                 LazyColumn(Modifier.weight(1f)) {
                     items(cats, key = { it.key }) { g ->
-                        ListRow(onClick = { catKey = g.key; query = "" }, selected = query.isBlank() && g.key == selected.key) {
+                        ListRow(onClick = { catKey = g.key; query = "" }, selected = found == null && g.key == selected.key) {
                             Text(g.name, color = Palette.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             if (s.multiSource && g.source != null) Text(s.sourceName(g.source).orEmpty(), color = Palette.Muted, fontSize = 11.sp, maxLines = 1)
                             Spacer(Modifier.width(6.dp))
@@ -496,7 +536,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                 }
               }
               SelectionBar(sel, items) { addMany = true }
-              if (query.isNotBlank() && items.isEmpty()) Hint("Keine Treffer.")
+              if (found?.isEmpty() == true) Hint("Nichts gefunden – anders schreiben oder kürzer suchen.")
               Box(Modifier.weight(1f).fillMaxWidth()) {
                 val open = { i: Int, c: IndexedChannel ->
                     if (sel.active) sel.toggle(c) else if (kind == MediaKind.SERIES) seriesFor = c else vm.play(items, i)
@@ -508,18 +548,29 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                                 onClick = { open(i, c) },
                                 selected = sel.active && c in sel,
                                 leading = if (sel.active) ({ SelectMark(sel, c) }) else null,
-                                menu = listOf(
+                                menu = listOfNotNull(
                                     "Zu Favoriten …" to { favFor = c },
                                     "Mehrere auswählen" to { sel.start(c) },
                                     "Programm & Erinnerungen …" to { programmeFor = c },
+                                    if (found == null && selected.key == "~zuletzt") "Aus dieser Liste entfernen" to { vm.forgetRecent(c) } else null,
                                 ),
                             ) { LiveRowContent(vm, c, c.channel.name, c.channel.categoryName, favorite = vm.isFavorite(c)) }
                         }
                     }
-                } else {
-                    LazyVerticalGrid(GridCells.Adaptive(160.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                } else BoxWithConstraints {
+                    LazyVerticalGrid(GridCells.Fixed(posterColumns(maxWidth, maxHeight)), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         itemsIndexed(items) { i, c ->
+                            val seen = if (kind == MediaKind.MOVIE) known[vm.resumeKey(c)] else null
+                            ContextMenuArea(items = {
+                                buildList {
+                                    add(ContextMenuItem(if (kind == MediaKind.SERIES) "Folgen anzeigen" else "Abspielen") { open(i, c) })
+                                    if (vm.hasInfo(c)) add(ContextMenuItem("Infos zum Film") { infoFor = c })
+                                    if (seen?.done == false) add(ContextMenuItem("Von vorn abspielen") { vm.forgetPosition(c); vm.play(listOf(c), 0) })
+                                    add(ContextMenuItem("Zu Favoriten …") { favFor = c })
+                                    if (vm.hasPosition(c, known)) add(ContextMenuItem("Als nicht angesehen markieren") { vm.forgetPosition(c) })
+                                }
+                            }) {
                             Column(Modifier.clip(RoundedCornerShape(10.dp))
                                 .background(if (sel.active && c in sel) Palette.Accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
                                 .clickable { open(i, c) }) {
@@ -527,14 +578,24 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                                     Poster(c.channel.logo, c.channel.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
                                     if (vm.isFavorite(c)) Icon(Icons.Rounded.Star, null, Modifier.padding(6.dp).size(20.dp).align(Alignment.TopEnd), tint = Palette.Warn)
                                     if (sel.active) Box(Modifier.padding(6.dp).align(Alignment.TopStart)) { SelectMark(sel, c) }
+                                    else if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, "Angesehen", Modifier.padding(6.dp).size(20.dp).align(Alignment.TopStart), tint = Palette.Ok)
+                                    if (seen != null && !seen.done && seen.share > 0f) {
+                                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(androidx.compose.ui.graphics.Color(0xAA000000))) {
+                                            Box(Modifier.fillMaxWidth(seen.share).fillMaxHeight().background(Palette.Accent))
+                                        }
+                                    }
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(c.channel.name, color = Palette.Text, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f).padding(top = 6.dp, start = 2.dp))
+                                    if (vm.hasInfo(c)) IconButton(onClick = { infoFor = c }, modifier = Modifier.size(30.dp)) {
+                                        Icon(Icons.Rounded.Info, "Infos zum Film", tint = Palette.Muted, modifier = Modifier.size(18.dp))
+                                    }
                                     IconButton(onClick = { favFor = c }, modifier = Modifier.size(30.dp)) {
                                         Icon(Icons.Rounded.StarBorder, "Zu Favoriten", tint = Palette.Muted, modifier = Modifier.size(18.dp))
                                     }
                                 }
+                            }
                             }
                         }
                     }
@@ -550,6 +611,13 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
     programmeFor?.let { c -> ProgrammeDialog(vm, c, c.channel.name) { programmeFor = null } }
+    infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
+}
+
+/** Spalten für Plakate: mindestens 160 dp breit, aber so schmal, dass eines samt Titel ganz in die Höhe passt (kleines Bild, iPhone quer). */
+private fun posterColumns(width: Dp, height: Dp): Int {
+    val fits = ((height - 50.dp) / 1.5f).coerceAtLeast(110.dp)
+    return maxOf(((width + 14.dp) / 174.dp).toInt(), ceil(width / fits).toInt(), 1)
 }
 
 // ====================================================================== Suche
@@ -566,21 +634,24 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
         if (s.prefs.loadSeries) add(MediaKind.SERIES)
     }
     var kind by remember { mutableStateOf<MediaKind?>(null) }
-    var results by remember { mutableStateOf<List<IndexedChannel>>(emptyList()) }
+    var found by remember { mutableStateOf<List<IndexedChannel>?>(null) }                  // null = (noch) nichts gesucht
+    val results = found.orEmpty()
     var favFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     val sel = remember { Selection() }
     var addMany by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     LaunchedEffect(q, kind, s.index) {
         val index = s.index
-        if (q.isBlank() || index == null) { results = emptyList(); return@LaunchedEffect }
+        if (q.trim().length < 2 || index == null) { found = null; return@LaunchedEffect }
         delay(120)
         val kinds = kind?.let { setOf(it) } ?: enabled.toSet()
-        results = withContext(Dispatchers.Default) {
-            at.streamdock.core.NaturalOrder.sort(index.search(q, limit = 300, kinds = kinds).map { it.item }.filter { !(s.adultHidden && vm.isAdult(it)) }) { it.channel.name }
+        found = withContext(Dispatchers.Default) {
+            val hits = index.search(q, limit = 300, kinds = kinds, cancelled = { !isActive }, exclude = { s.adultHidden && vm.isAdult(it) })
+            at.streamdock.core.NaturalOrder.sort(hits.map { it.item }) { it.channel.name }
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -601,7 +672,8 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                 enabled.forEach { k -> Chip(kindLabel(k), kind == k) { kind = k } }
             }
         }
-        if (q.isNotBlank() && results.isEmpty()) Hint("Keine Treffer.", Modifier.padding(top = 12.dp))
+        if (q.trim().length == 1) Hint("Mindestens 2 Zeichen eingeben …", Modifier.padding(top = 12.dp))
+        else if (found?.isEmpty() == true) Hint("Nichts gefunden – anders schreiben oder kürzer suchen.", Modifier.padding(top = 12.dp))
         Spacer(Modifier.height(6.dp))
         SelectionBar(sel, results) { addMany = true }
         LazyColumn(Modifier.fillMaxSize()) {
@@ -610,6 +682,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                     add("Zu Favoriten …" to { favFor = c })
                     add("Mehrere auswählen" to { sel.start(c) })
                     if (c.channel.kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = c })
+                    if (vm.hasInfo(c)) add("Infos zum Film" to { infoFor = c })
                 }
                 ListRow(
                     selected = sel.active && c in sel,
@@ -642,6 +715,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
     programmeFor?.let { c -> ProgrammeDialog(vm, c, c.channel.name) { programmeFor = null } }
+    infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
 }
 
 fun kindLabel(k: MediaKind) = when (k) { MediaKind.LIVE -> "Live"; MediaKind.MOVIE -> "Film"; MediaKind.SERIES -> "Serie" }
@@ -729,12 +803,54 @@ fun AlternativesDialog(s: UiState, vm: AppViewModel, f: Favorite, onDismiss: () 
     }
 }
 
+/** Was der Anbieter über einen Film weiß: Handlung, Jahr, Dauer, Mitwirkende. Abspielen geht gleich von hier, auch während es noch lädt. */
+@Composable
+fun FilmInfoDialog(vm: AppViewModel, c: IndexedChannel, onDismiss: () -> Unit) {
+    var info by remember { mutableStateOf<MediaInfo?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val known by vm.positions.collectAsState()
+    val started = known[vm.resumeKey(c)]?.takeIf { !it.done }
+    LaunchedEffect(c.channel.uid) {
+        try { info = vm.filmInfo(c) } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message ?: "Infos nicht verfügbar" }
+    }
+    SimpleDialog(c.channel.name, onDismiss) {
+        val i = info
+        Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+            Row {
+                Poster(c.channel.logo, "", Modifier.width(110.dp).aspectRatio(2f / 3f))
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    when {
+                        error != null -> Hint(error!!, color = Palette.Error)
+                        i == null -> Hint("Infos werden geladen …")
+                        i.isEmpty -> Hint("Der Anbieter liefert zu diesem Film keine Infos.")
+                        i.facts.isNotEmpty() -> Text(i.facts, color = Palette.Accent, fontSize = 14.sp)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    PrimaryButton(if (started != null) "Weiterschauen" else "Abspielen") { onDismiss(); vm.play(listOf(c), 0) }
+                    if (started != null) {
+                        Spacer(Modifier.height(8.dp))
+                        SecondaryButton("Von vorn") { onDismiss(); vm.forgetPosition(c); vm.play(listOf(c), 0) }
+                    }
+                }
+            }
+            if (i != null) {
+                if (i.plot.isNotEmpty()) { Spacer(Modifier.height(14.dp)); Text(i.plot, color = Palette.Text, fontSize = 14.sp) }
+                if (i.cast.isNotEmpty()) { Spacer(Modifier.height(10.dp)); Text("Mit ${i.cast}", color = Palette.Muted, fontSize = 13.sp) }
+                if (i.director.isNotEmpty()) Text("Regie: ${i.director}", color = Palette.Muted, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
 @Composable
 fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Unit) {
     var list by remember { mutableStateOf<List<XtreamClient.Episode>?>(null) }
+    var info by remember { mutableStateOf<MediaInfo?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    val known by vm.positions.collectAsState()
     LaunchedEffect(series.channel.uid) {
-        try { list = vm.loadEpisodes(series.channel) } catch (e: Exception) { error = e.message ?: "Folgen nicht verfügbar" }
+        try { list = vm.loadEpisodes(series.channel) { info = it } } catch (e: Exception) { error = e.message ?: "Folgen nicht verfügbar" }
     }
     SimpleDialog(series.channel.name, onDismiss) {
         val l = list
@@ -742,11 +858,24 @@ fun EpisodesDialog(vm: AppViewModel, series: IndexedChannel, onDismiss: () -> Un
             error != null -> Hint(error!!, color = Palette.Error)
             l == null -> Hint("Folgen werden geladen …")
             l.isEmpty() -> Hint("Keine Folgen gefunden.")
-            else -> LazyColumn(Modifier.heightIn(max = 480.dp)) {
-                itemsIndexed(l) { i, e ->
-                    ListRow(onClick = { onDismiss(); vm.playEpisodes(series.channel, l, i) }) {
-                        Text("S${e.season} E${e.number}", color = Palette.Accent, fontSize = 13.sp, modifier = Modifier.width(80.dp))
-                        Text(e.title, color = Palette.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            else -> {
+                // Dort anfangen, wo man aufgehört hat: letzte Folge bzw. (ist die fertig) die nächste
+                val next = remember(l) { vm.nextEpisode(series.channel, l) }
+                val about = info?.takeIf { !it.isEmpty }
+                if (about != null) {
+                    if (about.facts.isNotEmpty()) Text(about.facts, color = Palette.Accent, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (about.plot.isNotEmpty()) Text(about.plot, color = Palette.Muted, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(10.dp))
+                }
+                LazyColumn(Modifier.heightIn(max = if (about != null) 380.dp else 480.dp), state = rememberLazyListState((next - 2).coerceAtLeast(0))) {
+                    itemsIndexed(l) { i, e ->
+                        val seen = known[vm.episodeKey(series.channel, e)]
+                        ListRow(onClick = { onDismiss(); vm.playEpisodes(series.channel, l, i) }, selected = i == next && vm.hasPosition(series, known)) {
+                            Text("S${e.season} E${e.number}", color = Palette.Accent, fontSize = 13.sp, modifier = Modifier.width(80.dp))
+                            Text(e.title, color = Palette.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            if (seen?.done == true) Icon(Icons.Rounded.CheckCircle, "Angesehen", Modifier.size(18.dp), tint = Palette.Ok)
+                            else seen?.left?.let { Text(it, color = Palette.Muted, fontSize = 13.sp) }
+                        }
                     }
                 }
             }

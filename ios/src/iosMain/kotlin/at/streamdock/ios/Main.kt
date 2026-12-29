@@ -31,12 +31,14 @@ internal object IosApp {
     val vm: AppViewModel by lazy {
         val settings = Settings(UserDefaultsKv(), deviceName())
         val repo = Repository(dir, settings)
+        IosPlayer.positions = repo.positions
+        IosPlayer.recents = repo.recents
         val platform = IosPlatform(dir, settings)
         if (IosShots.active) platform.clearCrash()
         AppViewModel(scope, repo, platform).also { vm ->
             val center = NSNotificationCenter.defaultCenter
-            center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground() }
-            center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onBackground() }
+            center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground(); IosPlayer.onForeground() }
+            center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onBackground(); IosPlayer.onBackground() }
             if (IosShots.active) vm.startDemo()
             IosShots.xtream?.let { (url, user, pass) ->
                 if (vm.state.value.playlists.none { it.server == url }) vm.savePlaylist(
@@ -47,6 +49,9 @@ internal object IosApp {
                 )
             }
             if (IosShots.refresh) vm.load(force = true)
+            IosShots.login?.let { (url, user, pass) ->
+                if (vm.state.value.account == null) vm.login(url, user, pass) { e -> if (e != null) vm.showError(e) else vm.chooseSettingsSync("off") }
+            }
         }
     }
 

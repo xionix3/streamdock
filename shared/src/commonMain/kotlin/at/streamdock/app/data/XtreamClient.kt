@@ -6,6 +6,7 @@ import at.streamdock.app.sys.utf8Chars
 import at.streamdock.core.Channel
 import at.streamdock.core.Interner
 import at.streamdock.core.MediaKind
+import at.streamdock.json.JSONException
 import at.streamdock.json.JsonReader
 import at.streamdock.json.JsonToken
 import okio.ByteString.Companion.decodeBase64
@@ -22,7 +23,6 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
      * alle Einträge zweimal im Speicher (alte Liste + frisch gelesene) – auf TV-Sticks mit 384 MB fast an der Grenze.
      */
     var reuse: (Channel) -> Channel = { it }
-
 
     val base: String = normalizeBase(cfg.server)
 
@@ -42,11 +42,13 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             if (r.nextName() == "user_info" && r.peek() == JsonToken.BEGIN_OBJECT) {
                 val m = r.readObject(setOf("auth", "status", "exp_date", "max_connections"))
                 auth = m["auth"]
-                acc = Account(m["status"], m["exp_date"]?.toLongOrNull(), m["max_connections"])
+                acc = Account(m["status"], Abo.fromProvider(m["exp_date"]), m["max_connections"])
             } else r.skipValue()
         }
         r.endObject()
-        if (auth != "1") throw IOException("Anmeldung fehlgeschlagen – Benutzername/Passwort prüfen")
+        // Üblich ist 1, manche Panels schreiben true oder lassen es weg und nennen nur den Zustand des Zugangs
+        val ok = auth == "1" || auth.equals("true", ignoreCase = true) || auth == null && !acc.status.isNullOrBlank()
+        if (!ok) throw IOException("Anmeldung fehlgeschlagen – Benutzername/Passwort prüfen")
         acc
     }
 
@@ -62,53 +64,72 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     fun liveStreams(cats: Map<String, String>): List<Channel> = get(api("get_live_streams")) { r ->
         val out = ArrayList<Channel>()
+        val list = r.peek() == JsonToken.BEGIN_ARRAY
         val strings = Interner()
         r.forEachObject(setOf("num", "name", "stream_id", "stream_icon", "epg_channel_id", "category_id")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += reuse(Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.LIVE, source = cfg.id,
+                streamId = id, name = nameOf(m), kind = MediaKind.LIVE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 epgId = m["epg_channel_id"]?.takeIf { it.isNotBlank() },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 number = m["num"]?.toIntOrNull(),
             ))
         }
+        if (out.isEmpty() && !list) throw IOException(NONSENSE)
         out
     }
 
     fun vodStreams(cats: Map<String, String>): List<Channel> = get(api("get_vod_streams")) { r ->
         val out = ArrayList<Channel>()
+        val list = r.peek() == JsonToken.BEGIN_ARRAY
         val strings = Interner()
         r.forEachObject(setOf("name", "stream_id", "stream_icon", "category_id", "container_extension")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += reuse(Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.MOVIE, source = cfg.id,
+                streamId = id, name = nameOf(m), kind = MediaKind.MOVIE, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 extension = strings.ofOrNull(m["container_extension"]?.takeIf { it.isNotBlank() }),
             ))
         }
+        if (out.isEmpty() && !list) throw IOException(NONSENSE)
         out
     }
 
     fun series(cats: Map<String, String>): List<Channel> = get(api("get_series")) { r ->
         val out = ArrayList<Channel>()
+        val list = r.peek() == JsonToken.BEGIN_ARRAY
         val strings = Interner()
         r.forEachObject(setOf("name", "series_id", "cover", "category_id")) { m ->
             val id = m["series_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += reuse(Channel(
-                streamId = id, name = m["name"].orEmpty().trim(), kind = MediaKind.SERIES, source = cfg.id,
+                streamId = id, name = nameOf(m), kind = MediaKind.SERIES, source = cfg.id,
                 categoryId = cat, categoryName = cat?.let { cats[it] },
                 logo = m["cover"]?.takeIf { it.isNotBlank() },
             ))
         }
+        if (out.isEmpty() && !list) throw IOException(NONSENSE)
         out
     }
 
-    fun seriesEpisodes(seriesId: String): List<Episode> = get(api("get_series_info", "series_id" to seriesId)) { r ->
+    /** Handlung, Jahr, Dauer … zu einem Film. */
+    fun filmInfo(id: String): MediaInfo = get(api("get_vod_info", "vod_id" to id)) { r ->
+        var info = MediaInfo.NONE
+        if (r.peek() != JsonToken.BEGIN_OBJECT) { r.skipValue(); return@get info }
+        r.beginObject()
+        while (r.hasNext()) {
+            if (r.nextName() == "info" && r.peek() == JsonToken.BEGIN_OBJECT) info = MediaInfo.from(r.readObject(MediaInfo.KEYS)) else r.skipValue()
+        }
+        r.endObject()
+        info
+    }
+
+    /** [info]: Handlung, Jahr … der Serie, falls der Anbieter sie mitschickt. */
+    fun seriesEpisodes(seriesId: String, info: (MediaInfo) -> Unit = {}): List<Episode> = get(api("get_series_info", "series_id" to seriesId)) { r ->
         val out = ArrayList<Episode>()
         val keys = setOf("id", "episode_num", "title", "container_extension", "season")
         fun add(m: Map<String, String?>, seasonHint: Int) {
@@ -132,7 +153,9 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         if (r.peek() != JsonToken.BEGIN_OBJECT) { r.skipValue(); return@get out }
         r.beginObject()
         while (r.hasNext()) {
-            if (r.nextName() != "episodes") { r.skipValue(); continue }
+            val name = r.nextName()
+            if (name == "info" && r.peek() == JsonToken.BEGIN_OBJECT) { info(MediaInfo.from(r.readObject(MediaInfo.KEYS))); continue }
+            if (name != "episodes") { r.skipValue(); continue }
             when (r.peek()) {
                 JsonToken.BEGIN_OBJECT -> {
                     r.beginObject()
@@ -166,12 +189,14 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
             if (r.nextName() != "epg_listings") { r.skipValue(); continue }
             r.forEachObject(setOf("title", "start_timestamp", "stop_timestamp")) { m ->
                 val raw = m["title"].orEmpty()
-                val title = raw.decodeBase64()?.utf8() ?: raw
+                // Manche Panels schicken den Titel unverschlüsselt: „News“ ist zufällig auch gültiges Base64 und ergäbe Zeichensalat
+                val title = raw.decodeBase64()?.utf8()?.takeIf { t -> t.none { it == '\uFFFD' || it < ' ' && !it.isWhitespace() } } ?: raw
                 out += EpgEntry(title.trim(), m["start_timestamp"]?.toLongOrNull() ?: 0, m["stop_timestamp"]?.toLongOrNull() ?: 0)
             }
         }
         r.endObject()
-        out.sortedBy { it.start }
+        // Zweimal eingelesenes Programm: Gleiche Einträge brächten die Programmliste zum Absturz (gleicher Schlüssel)
+        out.sortedBy { it.start }.distinctBy { it.start to it.title }
     }
 
     fun liveUrl(id: String, format: String) = "$base/live/${cfg.username}/${cfg.password}/$id.$format"
@@ -189,12 +214,27 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     private fun <T> get(url: String, block: (JsonReader) -> T): T {
         return http.execute("GET", url).use { resp ->
-            if (!resp.isSuccessful) throw IOException("Server antwortet mit HTTP ${resp.code}")
-            JsonReader(utf8Chars(resp.body)).use { r -> block(r) }
+            if (!resp.isSuccessful) throw IOException(refusal(resp.code))
+            try {
+                JsonReader(utf8Chars(resp.body)).use { r -> block(r) }
+            } catch (e: JSONException) {
+                throw IOException("$NONSENSE (${e.message})")        // Hinweisseite, abgebrochene Übertragung … – kein Fehler der App
+            }
         }
     }
 
     companion object {
+        private const val NONSENSE = "Unerwartete Antwort vom Anbieter – bitte später nochmal versuchen"
+
+        /** Was eine Fehlernummer des Anbieters für den Benutzer heißt. */
+        fun refusal(code: Int): String = when (code) {
+            401, 403 -> "Der Anbieter lehnt den Zugang ab (HTTP $code) – Zugangsdaten und Abo prüfen"
+            404 -> "Dort antwortet kein Anbieter (HTTP 404) – Server-Adresse prüfen"
+            429 -> "Zu viele Anfragen beim Anbieter (HTTP 429) – in ein paar Minuten nochmal versuchen"
+            in 500..599 -> "Der Anbieter ist gerade gestört (HTTP $code) – später nochmal versuchen"
+            else -> "Der Anbieter antwortet mit HTTP $code"
+        }
+
         /** "server.tv:8080/" -> "http://server.tv:8080" (ohne player_api.php / get.php). */
         fun normalizeBase(raw: String): String {
             var s = raw.trim()
@@ -226,6 +266,9 @@ private fun JsonReader.readObject(keys: Set<String>): Map<String, String?> {
     endObject()
     return m
 }
+
+/** Name eines Eintrags; Überlanges (kaputte Daten) gekürzt, sonst dauerte das Aufbereiten der Namen Sekunden. */
+private fun nameOf(m: Map<String, String?>): String = m["name"].orEmpty().trim().take(300)
 
 /** Liest ein Array von Objekten – oder ein Objekt {"0":{…},"1":{…}}, wie es manche Panels liefern. */
 private fun JsonReader.forEachObject(keys: Set<String>, f: (Map<String, String?>) -> Unit) {

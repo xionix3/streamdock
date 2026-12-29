@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +47,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
+import at.streamdock.app.StreamDockApp
 import at.streamdock.app.data.XtreamClient
+import at.streamdock.app.player.Playback
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.reminders.Reminders
 import at.streamdock.core.IndexedChannel
@@ -63,14 +66,14 @@ fun hm(epochSeconds: Long): String = HM.format(Date(epochSeconds * 1000))
 @Composable
 fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, fallback: String?, favorite: Boolean, trailing: @Composable () -> Unit = {}) {
     val epgMap by vm.epg.collectAsStateWithLifecycle()
-    LaunchedEffect(c.channel.uid) { vm.requestEpg(c) }
-    val nowS = System.currentTimeMillis() / 1000
+    val nowS by vm.clock.collectAsStateWithLifecycle()
+    LaunchedEffect(c.channel.uid, nowS) { vm.requestEpg(c) }          // Sendung zu Ende: die nächsten holen
     val list = epgMap[c.channel.uid].orEmpty()
     val now = list.firstOrNull { it.start <= nowS && (it.end == 0L || it.end > nowS) }
     val next = list.firstOrNull { it.start > nowS }
     Logo(c.channel.logo, title)
     Column(Modifier.weight(1f)) {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = runningTitle())
         Spacer(Modifier.height(2.dp))
         val line = when {
             now != null -> "Jetzt: ${now.title}" + (next?.let { "  ·  ${hm(it.start)} ${it.title}" } ?: "")
@@ -86,32 +89,43 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
             }
         }
     }
-    if (favorite) SdIcon(Icons.Rounded.Star, size = 18.dp, tint = Palette.Warn)
+    if (favorite) SdIcon(Icons.Rounded.Star, size = 18.dp, tint = Palette.Warn, label = "Favorit")
     trailing()
+}
+
+/**
+ * Sendung vormerken (true = umschalten). Ab Android 13 fragt das Handy vorher nach der Erlaubnis für Benachrichtigungen –
+ * ohne sie käme bei geschlossener App kein Hinweis an.
+ */
+@Composable
+fun rememberReminderSetter(vm: AppViewModel, c: IndexedChannel, label: String, done: () -> Unit = {}): (XtreamClient.EpgEntry, Boolean) -> Unit {
+    val ctx = LocalContext.current
+    var pending by remember { mutableStateOf<Pair<XtreamClient.EpgEntry, Boolean>?>(null) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+        pending?.let { (e, switch) -> vm.addReminder(c, e, label, switch); pending = null; done() }
+    }
+    return { e, switch ->
+        val needsPermission = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) { pending = e to switch; ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        else { vm.addReminder(c, e, label, switch); done() }
+    }
 }
 
 /** Programm eines Senders mit Erinnerungen. */
 @Composable
 fun ProgrammeDialog(s: UiState, vm: AppViewModel, c: IndexedChannel, label: String, onDismiss: () -> Unit) {
-    val ctx = LocalContext.current
     var list by remember { mutableStateOf<List<XtreamClient.EpgEntry>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var pendingReminder by remember { mutableStateOf<Pair<XtreamClient.EpgEntry, Boolean>?>(null) }
     var choose by remember { mutableStateOf<XtreamClient.EpgEntry?>(null) }
-    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-        pendingReminder?.let { (e, switch) -> vm.addReminder(c, e, label, switch) }
-        pendingReminder = null
-    }
-    fun remind(e: XtreamClient.EpgEntry, switch: Boolean) {
-        val needsPermission = Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) { pendingReminder = e to switch; askPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
-        else vm.addReminder(c, e, label, switch)
-    }
+    val remind = rememberReminderSetter(vm, c, label)
+    val ctx = LocalContext.current
+    // Ein Fernseher blendet keine Benachrichtigungen ein und lässt Apps nicht von selbst nach vorne: geht nur in der offenen App
+    val open = remember { if (isTvDevice(ctx)) ", wenn StreamDock offen ist" else "" }
     choose?.let { e ->
         ActionDialog("${e.title} · ${hm(e.start)}", listOf(
-            "Erinnern – Hinweis 1 Minute vorher" to { remind(e, false) },
-            "Umschalten – 1 Minute vorher automatisch auf den Sender" to { remind(e, true) },
+            "Erinnern – Hinweis 1 Minute vorher$open" to { remind(e, false) },
+            "Umschalten – 1 Minute vorher automatisch auf den Sender$open" to { remind(e, true) },
         )) { choose = null }
     }
     LaunchedEffect(c.channel.uid) {
@@ -170,28 +184,36 @@ fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
     }
 }
 
-/** Ist die App offen (wichtig am TV), erscheint die Erinnerung direkt als Dialog. */
+/**
+ * Ist die App offen (wichtig am TV), erscheint die Erinnerung direkt als Dialog – läuft gerade ein Sender im Vollbild, dort.
+ * Umschalten geht ohne Nachfrage. Ist die App nicht vorne, meldet sich stattdessen [Reminders.notify].
+ */
 @Composable
 fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
     val ctx = LocalContext.current
     var due by remember { mutableStateOf<Reminder?>(null) }
     val shown = remember { HashSet<String>() }
+    DisposableEffect(Unit) { Reminders.watchers++; onDispose { Reminders.watchers-- } }
     LaunchedEffect(s.reminders) {
         while (true) {
             val nowS = System.currentTimeMillis() / 1000
-            s.reminders.firstOrNull { it.id !in shown && it.start - nowS in -120..70 }?.let {
-                shown += it.id
-                if (it.switch) vm.switchFor(it) else due = it      // Umschalten ohne Nachfrage
+            val visible = StreamDockApp.visibleActivities > 0
+            s.reminders.firstOrNull { it.id !in shown && it.start - nowS in -120..70 && (visible || !it.switch) }?.let { r ->
+                shown += r.id
+                val go = { if (r.switch) vm.switchFor(r) else vm.watch(r); Reminders.clear(ctx, r) }
+                val inPlayer = Playback.onReminder?.invoke(r) { yes -> if (yes) go() else vm.removeReminder(r.id) } == true
+                if (!inPlayer) { if (r.switch) go() else due = r }
             }
             delay(20_000)
             vm.refreshReminders()
         }
     }
-    due?.let { r ->
+    val nowS = System.currentTimeMillis() / 1000
+    due?.takeIf { nowS < maxOf(it.end, it.start + 120) }?.let { r ->        // App erst nach der Sendung wieder geöffnet: nichts mehr
         ConfirmDialog(
-            "Gleich: ${r.title}", "${Reminders.format(r)}", "Jetzt ansehen", danger = false,
-            onDismiss = { due = null },
-        ) { vm.requestPlay(r.source, r.streamId) }
+            r.headline(), Reminders.format(r), "Jetzt ansehen", danger = false,
+            onDismiss = { due = null; vm.removeReminder(r.id) },
+        ) { Reminders.clear(ctx, r); vm.watch(r) }
     }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 }
@@ -200,6 +222,6 @@ fun DueReminderWatcher(s: UiState, vm: AppViewModel) {
 fun BellAction(s: UiState, onClick: () -> Unit) {
     if (s.reminders.isEmpty()) return
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconAction(Icons.Rounded.NotificationsActive, onClick = onClick, tint = Palette.Warn)
+        IconAction(Icons.Rounded.NotificationsActive, "Erinnerungen", onClick = onClick, tint = Palette.Warn)
     }
 }

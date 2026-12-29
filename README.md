@@ -23,7 +23,7 @@ mehrere Merkmale des Senders:
 
 Zahlen müssen immer exakt übereinstimmen: Aus „ORF 1“ wird nie „ORF 2“.
 
-## Funktionen (Android / Google TV / Handy / Tablet)
+## Funktionen
 
 - **Senderpaket Österreich & Deutschland**: Bekannte österreichische und deutsche Sender aus deinem Zugang werden automatisch gefunden und als Favoriten-Gruppen angelegt. Neue Sender kommen automatisch dazu, selbst gelöschte nicht.
 - **Suche über alles** (Live, Filme, Serien): verzeiht Tippfehler („sport plsu“), Schreibweisen („Sport-Plus“, „sportplus“, „ORF eins“) und Wortanfänge („spo plu 1“).
@@ -34,11 +34,15 @@ Zahlen müssen immer exakt übereinstimmen: Aus „ORF 1“ wird nie „ORF 2“
 - **Mehrere Anbieter gleichzeitig**, mit Filter nach Anbieter. Fällt ein Anbieter aus oder wird er deaktiviert, zeigen Favoriten automatisch auf denselben Sender bei einem anderen.
 - **StreamDock-Konto (Sync)**: einmal anmelden, dann sind Anbieter und Favoriten auf allen Geräten gleich. Am Gerät wird nur gewählt, welche Anbieter aktiv sind. Passwort ändern, Abmelden und „Alle Daten löschen“ findest du in den Einstellungen (Konto); am Fernseher-Browser unter „Konto“, auf der Enigma2-Box per MENÜ → „Konto-Passwort ändern …“. Das erste Passwort erzeugt die Verwaltung; vergessen → dort zurücksetzen lassen.
 - **Mit Handy anmelden (QR-Code)**: Ein neues Gerät (Fernseher, Google TV, Enigma2-Box, PC, zweites Handy) zeigt bei der Anmeldung einen QR-Code. Am angemeldeten Handy in der StreamDock-App *Einstellungen → Konto → Gerät hinzufügen* → QR-Code scannen – das neue Gerät übernimmt Server und Konto, ohne Tippen. Beide müssen im selben WLAN sein (das neue Gerät öffnet dafür kurz Port 8790). Ohne App öffnet die Handy-Kamera eine Seite, auf der man Server, Benutzername und Passwort am Handy eingibt. Fernseher-Browser (`/tv`): QR-Code bzw. 6-stelligen Code zeigen, am Handy scannen oder am PC unter *Gerät hinzufügen* eintippen.
-- **Live-TV-Player**: ▲/▼ bzw. CH± schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht zügig durch die Liste). Hängt der Stream, lädt er zu lange oder steht das Bild, verbindet die App selbst neu (dann andere Quellen desselben Senders, danach immer wieder).
+- **Live-TV-Player**: ▲/▼ bzw. CH± schaltet um (Name sofort, Bild nach kurzer Pause – gedrückt halten geht zügig durch die Liste), am Handy nach oben/unten wischen. **◀** (Handy: Knopf oben rechts) öffnet die **Senderliste** über dem Bild (am PC daneben), jeweils mit der laufenden Sendung. Hängt der Stream, lädt er zu lange oder steht das Bild, verbindet die App selbst neu (dann andere Quellen desselben Senders, danach immer wieder). Ist am Android-Gerät das WLAN weg, geht es weiter, sobald es wieder da ist.
+- **Letzter Sender** (Android, PC, iPhone/iPad, Fernseher-Browser): **▶** auf der Fernbedienung, **→** am PC bzw. der Knopf ⇄ springt zum zuletzt gesehenen Sender und wieder zurück – praktisch bei zwei Spielen gleichzeitig. Bei Live-TV steht **„Zuletzt gesehen“** gleich nach „Alle“ (gilt je Gerät; Erwachsenen-Sender werden nicht gemerkt).
+- **Sendernummer** (Android TV, PC, Fernseher-Browser): Zifferntasten schalten zur Nummer in der laufenden Liste, 0 zum letzten Sender. **Einschlaf-Timer** (Android, PC, iPhone/iPad): beendet die Wiedergabe nach 15 Minuten bis 2 Stunden – am Fernseher und Handy über den Mond in der Steuerung, sonst unter „Ton & Bild“.
 - Ein Design für Handy (untere Leiste), Tablet und TV (Seitenleiste); Bedienung per Touch und Fernbedienung.
 - **Handy/Tablet**: Ton läuft bei gesperrtem Bildschirm weiter (Pause und ⏮/⏭ zum Umschalten am Sperrbildschirm bzw. in der Benachrichtigung); Home-Taste bzw. Wischgeste während der Wiedergabe → kleines Fenster (Bild im Bild, ab Android 8). Beides in den Einstellungen abschaltbar.
-- **Kleines Bild**: Zurück aus einem laufenden Live-Sender lässt ihn unten klein mit Ton weiterlaufen, während du einen anderen suchst (abschaltbar).
-- **Fernbedienung**: Listen laufen rundherum – ganz oben ▲ springt zum letzten Eintrag, ganz unten ▼ zum ersten.
+- **Kleines Bild** (Android, PC, iPhone/iPad): Zurück aus einem laufenden Live-Sender lässt ihn unten klein mit Ton weiterlaufen, während du einen anderen suchst (Android und PC: abschaltbar; iPhone: Knopf ⌄). Am PC gibt es dazu ein **kleines Fenster**, das über den anderen Programmen bleibt (Knopf im Player bzw. Taste P).
+- **Weiterschauen** (Android, PC, iPhone/iPad): Filme und Folgen gehen dort weiter, wo du aufgehört hast. Angefangenes steht bei Filmen und Serien gleich als eigene Kategorie, Folgen starten hintereinander, Gesehenes bekommt ein Häkchen. Mit StreamDock-Konto gilt das auf allen Geräten: am Fernseher anfangen, am Handy weiterschauen.
+- **Infos zum Film** (Android, PC, iPhone/iPad): Handlung, Jahr, Dauer und Mitwirkende, soweit der Anbieter sie liefert – über das Menü des Films (lange OK, lange tippen, Rechtsklick). Bei Serien steht über den Folgen, worum es geht.
+- **Fernbedienung**: Listen laufen rundherum – ganz oben ▲ springt zum letzten Eintrag, ganz unten ▼ zum ersten. Das Menü öffnet **lange OK**, ☰ oder INFO.
 
 ## Installieren
 
@@ -112,10 +116,10 @@ Der Sync-Server liefert StreamDock auch als Seite für den Browser des Fernseher
 - **Alle Sender**: Kategorien links, Sender daneben, rechts die Aktionen – OK markiert (auch über mehrere Kategorien), „Zu Favoriten …“ fügt alle markierten zu einer Gruppe oder neuen Gruppe hinzu (im Konto, also auf allen Geräten).
 - **Suche** mit seitenweisem Blättern (CH± bzw. Bild auf/ab), **Anbieter** wechseln, **Konto**: Passwort ändern, Abmelden.
 - **Anmelden ohne Tippen**: Der Anmeldebildschirm zeigt einen QR-Code und einen Code – mit der StreamDock-App am Handy scannen (oder Handy-Kamera → Seite mit Benutzername/Passwort am Handy) bzw. am PC unter „Gerät hinzufügen“ eintippen.
-- Bedienung nur mit Pfeiltasten, OK und Zurück; Farbtasten und CH± zusätzlich, wo der Browser sie durchreicht. Mit dem Zeiger der LG-Fernbedienung oder einer Maus geht es auch.
+- Bedienung nur mit Pfeiltasten, OK und Zurück; Farbtasten, CH± und Zifferntasten (Sendernummer im Vollbild) zusätzlich, wo der Browser sie durchreicht. Mit dem Zeiger der LG-Fernbedienung oder einer Maus geht es auch.
 - **Was über deinen Server läuft:** nur die Seite selbst, Senderliste, Favoriten, Suche und Programm (wenige KB). **Das Bild kommt direkt vom Anbieter auf den Fernseher** – über die Leitung dort, wo der Fernseher steht, genau wie bei den Apps. Dafür bekommt der Browser (wie jede App) die Stream-Adresse des Anbieters.
-- Abspielwege der Reihe nach: HLS (`.m3u8`, können die TV-Browser selbst) → MPEG-TS über Media Source Extensions (mpegts.js, braucht CORS beim Anbieter) → MPEG-TS eingebaut. Nur für Fernseher **im eigenen Heimnetz** des Servers reicht der Server den Stream als letzte Möglichkeit durch (signierte Adresse, 12 h gültig); von außen bzw. über den Reverse-Proxy ist das gesperrt.
-- Wird `/tv` über **https** geöffnet und der Anbieter sendet nur über **http**, blockiert der Browser das Bild (gemischte Inhalte). Dann im Heimnetz `http://<Server>:8787/tv` verwenden bzw. später die Fernseher-App.
+- Abspielwege der Reihe nach: HLS (`.m3u8`, können die TV-Browser selbst) → MPEG-TS über Media Source Extensions (mpegts.js, braucht CORS beim Anbieter) → MPEG-TS eingebaut. Geht nichts davon, reicht der Server den Stream durch (signierte Adresse, 12 h gültig) – in der Verwaltung unter „Hilfe“ lässt sich das auf das Heimnetz beschränken.
+- Wird `/tv` über **https** geöffnet und der Anbieter sendet nur über **http**, blockiert der Browser das direkte Bild (gemischte Inhalte); dann kommt es ebenfalls über den Server.
 
 ## Aufbau
 

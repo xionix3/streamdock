@@ -13,9 +13,12 @@ from __future__ import absolute_import
 
 import json
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
+from urllib.request import Request, urlopen
 
 import sdbouquets
+import sdtls
 import sdupdate
 
 CANDIDATES = ["/media/hdd/picon", "/media/usb/picon", "/media/mmc/picon", "/usr/share/enigma2/picon", "/picon"]
@@ -23,6 +26,7 @@ DEFAULT_DIR = "/usr/share/enigma2/picon"
 MIN_FREE = 20 * 1024 * 1024
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 MAX_BYTES = 600 * 1024
+RETRY_SECONDS = 3 * 86400       # Logos, die nicht gingen, erst nach ein paar Tagen wieder versuchen
 
 
 def picon_name(stream_id):
@@ -90,12 +94,8 @@ def wanted(state_dir=None):
 
 
 def _download(url):
-    try:
-        from urllib.request import Request, urlopen
-    except ImportError:  # pragma: no cover
-        from urllib2 import Request, urlopen
     req = Request(url, headers={"User-Agent": "StreamDock-Enigma2"})
-    data = urlopen(req, timeout=10).read(MAX_BYTES + 1)
+    data = urlopen(req, timeout=10, context=sdtls.context()).read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise IOError("Logo zu groß")
     return data
@@ -127,7 +127,7 @@ def _free_bytes(d):
         return MIN_FREE * 10
 
 
-def sync(fetch, picon_dir, state_dir=None, limit=600, workers=4):
+def sync(fetch, picon_dir, state_dir=None, limit=600, workers=4, now=None):
     """
     Picons anlegen/erneuern/aufräumen. -> {"dir", "new", "kept", "removed", "failed"}
     Nur Dateien aus der eigenen Liste werden überschrieben oder gelöscht.
@@ -135,7 +135,11 @@ def sync(fetch, picon_dir, state_dir=None, limit=600, workers=4):
     want = wanted(state_dir)
     man = load_manifest(state_dir)
     files = dict(man.get("files") or {})
-    failed = dict(man.get("failed") or {})      # Logos, die nicht gingen – erst bei neuer Adresse wieder versuchen
+    now = now or time.time()
+    # Logos, die nicht gingen: {Name: [Adresse, Zeitpunkt]} – bei neuer Adresse gleich, sonst nach RETRY_SECONDS wieder
+    # versuchen (war nur das Netz weg, fehlten die Picons sonst für immer). Ältere Einträge ohne Zeitpunkt: jetzt.
+    failed = dict((n, f) for n, f in (man.get("failed") or {}).items()
+                  if isinstance(f, list) and len(f) == 2 and 0 <= now - f[1] < RETRY_SECONDS)
     old_dir = man.get("dir")
     stats = {"dir": picon_dir, "new": 0, "kept": 0, "removed": 0, "failed": 0}
     if not want and not files:
@@ -166,7 +170,7 @@ def sync(fetch, picon_dir, state_dir=None, limit=600, workers=4):
             stats["kept"] += 1
         elif os.path.exists(path) and name not in files:
             stats["kept"] += 1               # fremdes Picon (z. B. eigenes Paket) nicht überschreiben
-        elif failed.get(name) == url:
+        elif failed.get(name, [None])[0] == url:
             stats["failed"] += 1
         else:
             todo.append((name, url, path))
@@ -190,7 +194,7 @@ def sync(fetch, picon_dir, state_dir=None, limit=600, workers=4):
                 failed.pop(name, None)
                 stats["new"] += 1
             else:
-                failed[name] = url
+                failed[name] = [url, int(now)]
                 stats["failed"] += 1
     failed = dict((n, u) for n, u in failed.items() if n in want)
     save_manifest({"dir": picon_dir, "files": files, "failed": failed}, state_dir)

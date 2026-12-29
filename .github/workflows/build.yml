@@ -27,6 +27,7 @@ jobs:
   # scheiterte mit „tag_name already exists“). Bei Pull-Requests passiert hier nichts, die Jobs danach laufen trotzdem.
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     steps:
@@ -44,6 +45,7 @@ jobs:
   build:
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       # Veröffentlicht wird nur mit Release-Schlüssel (Secrets fehlen bei Pull-Requests aus Forks)
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
@@ -75,11 +77,17 @@ jobs:
       - name: Tests Kernlogik (Kotlin)
         run: ./gradlew :core:jvmTest :shared:jvmTest --stacktrace
 
+      - name: Keine Aufrufe, die es auf alten Android-Fassungen nicht gibt
+        run: |
+          ./gradlew :app:lintDirectDebug :app:lintPlayDebug --stacktrace > /tmp/lint.txt 2>&1 || {
+            cat app/build/reports/lint-results-*.txt 2>/dev/null || tail -80 /tmp/lint.txt; exit 1; }
+
       - name: Tests Sync-Server
         run: |
           python3 -m venv /tmp/sv
           /tmp/sv/bin/pip install -q -r server/requirements.txt httpx
           /tmp/sv/bin/python server/tests/test_server.py
+          /tmp/sv/bin/python server/tests/test_unsinn.py 4 $(( ${{ github.run_number }} % 1000 ))
 
       - name: Tests Enigma2-Plugin (Python)
         run: |
@@ -88,9 +96,12 @@ jobs:
           python3 enigma2/tests/test_account.py
           python3 enigma2/tests/test_release.py
           python3 enigma2/tests/test_abo.py
+          python3 enigma2/tests/test_robust.py
+          python3 enigma2/tests/test_tls.py
           python3 -m venv /tmp/e2
           /tmp/e2/bin/pip install -q pillow pyflakes
           /tmp/e2/bin/python enigma2/tests/test_ui.py
+          /tmp/e2/bin/python enigma2/tests/test_affe.py 1500 $(( ${{ github.run_number }} % 1000 ))
           /tmp/e2/bin/python -m pyflakes enigma2/StreamDock enigma2/tests/*.py enigma2/scripts/make_assets.py
           /tmp/e2/bin/python enigma2/tests/screenshots.py /tmp/enigma2-screens
 
@@ -128,6 +139,8 @@ jobs:
           bash -n dist/streamdock-sync-proxmox.sh
           cp app/build/outputs/apk/direct/release/app-direct-release.apk dist/StreamDock.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab dist/StreamDock-GooglePlay.aab
+          # Zuordnung der gekürzten Namen: damit lassen sich Fehlerberichte dieser Version entschlüsseln (scripts/fehlerbericht.py)
+          (cd app/build/outputs/mapping && zip -q -9 "$GITHUB_WORKSPACE/dist/StreamDock-Diagnose.zip" directRelease/mapping.txt playRelease/mapping.txt)
           ls -la dist
 
       - name: Veröffentlichen (Android, Enigma2, Sync-Server) und als neueste markieren
@@ -135,7 +148,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STREAMDOCK_NOTIFY_URL: ${{ vars.STREAMDOCK_NOTIFY_URL }}
-        run: bash .github/publish.sh --latest dist/StreamDock.apk dist/StreamDock-GooglePlay.aab dist/StreamDock-enigma2.ipk dist/streamdock-sync-proxmox.sh
+        run: bash .github/publish.sh --latest dist/StreamDock.apk dist/StreamDock-GooglePlay.aab dist/StreamDock-enigma2.ipk dist/streamdock-sync-proxmox.sh dist/StreamDock-Diagnose.zip
 
       - name: Aufräumen
         if: always()
@@ -145,6 +158,7 @@ jobs:
   desktop-windows:
     needs: release
     runs-on: windows-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     defaults:
@@ -210,6 +224,7 @@ jobs:
   desktop-linux:
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     steps:
@@ -230,7 +245,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Werkzeuge
-        run: sudo apt-get update -q && sudo apt-get install -y -q fakeroot libmpv2
+        # Die Paketserver hängen gelegentlich minutenlang: dann abbrechen und neu versuchen
+        run: |
+          O="-o Acquire::Retries=3 -o Acquire::http::Timeout=20"
+          for i in 1 2 3 4 5; do
+            timeout 150 sudo apt-get $O update -q && timeout 240 sudo apt-get $O install -y -q fakeroot libmpv2 && exit 0
+            sudo dpkg --configure -a || true; sleep 10
+          done
+          exit 1
 
       - name: Selbsttest Bildausgabe in den Speicher (wie am Mac)
         continue-on-error: true
@@ -269,6 +291,7 @@ jobs:
   desktop-mac:
     needs: release
     runs-on: macos-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     steps:

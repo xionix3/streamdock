@@ -144,6 +144,10 @@ class Box(object):
         self._nn = {}            # Stream-ID -> (Zeitpunkt, [Sendung, Sendung])
         self._load()
 
+    def allowed(self, c):
+        """Sender zeigen? Erwachsenen-Kategorien nur, wenn in den Einstellungen freigeschaltet (wie in den Apps)."""
+        return bool(self.settings.get("adult")) or not sdcore.is_adult(c.category_name)
+
     # ------------------------------------------------------------ Senderliste
     def _load(self):
         self.meta, self.channels, self.catalog = sdupdate.load_catalog_fast(self.state_dir)
@@ -184,7 +188,10 @@ class Box(object):
 
     def refresh_catalog(self):
         prov = self.provider()
-        sdupdate.save_catalog(prov, prov.live_channels(), self.state_dir, self.settings.get("stype", "4097"))
+        channels = prov.live_channels()
+        if not channels:
+            raise IOError("Der Anbieter liefert gerade keine Sender – die bisherigen bleiben")
+        sdupdate.save_catalog(prov, channels, self.state_dir, self.settings.get("stype", "4097"))
         self._load()
         return len(self.channels)
 
@@ -200,7 +207,7 @@ class Box(object):
         seen, out = set(), []
         for c in self.channels:
             cid = self._cat_id(c)
-            if cid not in seen:
+            if cid not in seen and self.allowed(c):
                 seen.add(cid)
                 out.append((cid, c.category_name or "Ohne Kategorie"))
         return out
@@ -235,7 +242,7 @@ class Box(object):
 
     # ------------------------------------------------------------ Suche
     def search_channels(self, query, limit=300):
-        return sdcore.search(self.catalog, query)[:limit]
+        return [c for c in sdcore.search(self.catalog, query) if self.allowed(c)][:limit]
 
     def search_programmes(self, query, limit=150):
         """Sendungen (nur mit StreamDock-Konto): [(programm, channel)] nach Beginn sortiert"""
@@ -246,7 +253,7 @@ class Box(object):
             if h.get("s") != self.source_id:
                 continue
             c = self.by_id.get(str(h.get("i")))
-            if c is not None:
+            if c is not None and self.allowed(c):
                 out.append((h, c))
         return sorted(out, key=lambda x: x[0]["start"])
 
@@ -522,20 +529,12 @@ def _reminder_path(state_dir=None):
 
 
 def load_reminders(state_dir=None):
-    try:
-        with open(_reminder_path(state_dir), encoding="utf-8") as fh:
-            return [r for r in json.load(fh) if isinstance(r, dict) and r.get("start")]
-    except Exception:
-        return []
+    items = sdupdate.sdbouquets.read_json(_reminder_path(state_dir))
+    return [r for r in items if isinstance(r, dict) and r.get("start")] if isinstance(items, list) else []
 
 
 def save_reminders(items, state_dir=None):
-    path = _reminder_path(state_dir)
-    if not os.path.isdir(os.path.dirname(path)):
-        os.makedirs(os.path.dirname(path))
-    with open(path + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump(items, fh, ensure_ascii=False)
-    os.rename(path + ".tmp", path)
+    sdupdate._write_json("reminders.json", items, state_dir)
 
 
 def add_hint(ref, channel, title, start, stop=0, state_dir=None):

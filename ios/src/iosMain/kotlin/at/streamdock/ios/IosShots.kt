@@ -24,7 +24,8 @@ internal object IosShots {
     val query: String? = d.stringForKey("sdShotQuery")?.takeIf { it.isNotBlank() }
     /** CI-Prüfung im Simulator (`-sdShotPlay YES`): gleich den ersten Demo-Sender im Player starten. */
     val play: Boolean = d.boolForKey("sdShotPlay")
-    val active: Boolean get() = screen != null
+    /** Store-Bilder mit der Demo. Mit eigenem Testanbieter ([xtream]) bzw. Konto ([login]) wählt [screen] nur den Bereich beim Start. */
+    val active: Boolean get() = screen != null && xtream == null && login == null
 
     /** UI-Test (Review-Video, `-sdUiTest YES`): Bedienungshilfen-Baum immer aufbauen, damit XCTest die Elemente findet. */
     val uiTest: Boolean = d.boolForKey("sdUiTest")
@@ -33,4 +34,8 @@ internal object IosShots {
      *  (wie sd_xtream auf Android), `-sdRefresh YES` lädt die Senderliste neu. */
     val xtream: List<String>? = d.stringForKey("sdXtream")?.split('|')?.takeIf { it.size == 3 }
     val refresh: Boolean = d.boolForKey("sdRefresh")
+    /** Bedienungstest (.github/workflows/ios-test.yml): `-sdLogin "http://…|benutzer|passwort"` meldet am Testserver an. */
+    val login: List<String>? = d.stringForKey("sdLogin")?.split('|')?.takeIf { it.size == 3 }
+    /** `-sdRemind YES`: merkt eine Sendung vor, die in gut einer Minute beginnt. */
+    val remind: Boolean = d.boolForKey("sdRemind")
 }

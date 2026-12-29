@@ -8,12 +8,12 @@ from __future__ import annotations
 import json
 import os
 import socket
-import ssl
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 import sdcore
+import sdtls
 
 USER_AGENT = "StreamDock-Enigma2/1.0"
 
@@ -54,16 +54,7 @@ class Account(object):
 
     # ------------------------------------------------------------ HTTP
     def _open(self, req, timeout):
-        try:
-            return urlopen(req, timeout=timeout)
-        except URLError as e:
-            # Ältere Boxen haben oft veraltete Zertifikatslisten
-            if isinstance(getattr(e, "reason", None), ssl.SSLError):
-                ctx = ssl.create_default_context()
-                ctx.check_hostname = False
-                ctx.verify_mode = ssl.CERT_NONE
-                return urlopen(req, timeout=timeout, context=ctx)
-            raise
+        return sdtls.open_url(req, timeout, own=True)
 
     def call(self, method, path, body=None, timeout=60):
         data = json.dumps(body).encode("utf-8") if body is not None else None

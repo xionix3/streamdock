@@ -8,9 +8,11 @@ wo der Fernseher steht. Nur für Geräte im eigenen Heimnetz kann der Server den
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -32,6 +34,8 @@ from pydantic import BaseModel
 from . import db, epg, sdcore
 from .security import Throttle
 
+log = logging.getLogger("streamdock.tv")
+
 PLAY_HOURS = 12
 UPSTREAM_UA = "VLC/3.0.20 LibVLC/3.0.20"
 
@@ -47,6 +51,22 @@ def close_upstream(resp) -> None:
         resp.close()
     except Exception:
         pass
+
+
+class LiveResponse(StreamingResponse):
+    """Bild zum Browser durchreichen. Nimmt er eine Minute lang nichts mehr ab, ist Schluss: Ein Fernseher im Standby hält die
+    Leitung oft offen, und der Zugang beim Anbieter (meist nur eine Verbindung) bliebe stundenlang besetzt."""
+    stuck_seconds = 60.0
+
+    async def stream_response(self, send) -> None:
+        async def patient(message):
+            await asyncio.wait_for(send(message), self.stuck_seconds)
+        try:
+            await super().stream_response(patient)
+        except asyncio.TimeoutError:
+            log.info("Fernseher nimmt kein Bild mehr ab – Verbindung zum Anbieter getrennt")
+        finally:
+            await self.body_iterator.aclose()                # gibt den Anbieter frei (finally in body())
 
 
 def ffmpeg_path() -> Optional[str]:
@@ -114,7 +134,15 @@ def catalog(src_row, src: dict) -> dict:
             from_db = bool(rows)
             if not rows:
                 user, pw, m3u = _creds(src)
-                chans, _ = epg.load_channels(src_row, user, pw, m3u)
+                try:
+                    chans, _ = epg.load_channels(src_row, user, pw, m3u)
+                    if not chans and hit:
+                        raise IOError("leere Senderliste")
+                except Exception:
+                    if not hit:
+                        raise
+                    hit["stamp"], hit["time"] = stamp, time.time() - CACHE_SECONDS + 600     # die bisherige gilt weiter, in 10 min neuer Versuch
+                    return hit
                 rows = [(ch.stream, ch.name, ch.category, ch.epg, ch.logo, ch.num) for ch in chans]
             chans = [sdcore.Channel(r[0], r[1] or "", sdcore.LIVE, None, r[2] or None, r[3], r[4] or None, r[5])
                      for r in rows]
@@ -351,6 +379,8 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             return catalog(row, src)
         except HTTPException:
             raise
+        except ValueError:                             # Hinweisseite, abgerissene Antwort …
+            raise HTTPException(502, "Der Anbieter schickt gerade keine gültige Senderliste – bitte später nochmal versuchen")
         except Exception as e:
             raise HTTPException(502, "Senderliste vom Anbieter nicht erreichbar: %s" % e)
 
@@ -599,7 +629,7 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
             finally:
                 close_upstream(resp)
 
-        return StreamingResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
+        return LiveResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
 
     def _audio_fixed(url: str):
         """Durchreichen mit umgewandeltem Ton (AC-3/E-AC-3 spielt kein Browser): ffmpeg, Bild bleibt unverändert."""
@@ -633,6 +663,6 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
                 except Exception:
                     pass
 
-        return StreamingResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
+        return LiveResponse(body(), media_type="video/mp2t", headers={"Cache-Control": "no-store"})
 
     return r

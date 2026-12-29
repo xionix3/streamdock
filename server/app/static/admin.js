@@ -1081,7 +1081,7 @@
         el("h3", { style: "margin-top:0" }, "Quellen"),
         (st.files || []).length ? el("ul", {}, st.files.map((f) => el("li", {}, f.name + " – " + f.channels + " Kanäle"))) : el("p", { class: "muted" }, "Noch keine."),
         countries ? el("p", { class: "muted" }, "Erkannte Länder: " + countries) : null,
-        (st.sources || []).length ? el("p", { class: "muted" }, "Senderlisten: " + st.sources.map((x) => x.name + " (" + x.channels + ")").join(", ")) : null,
+        (st.sources || []).length ? el("p", { class: "muted" }, "Senderlisten: " + st.sources.map((x) => x.name + " (" + x.channels + (x.kept ? ", gerade nicht erreichbar – Liste vom letzten Mal" : "") + ")").join(", ")) : null,
         (st.errors || []).length ? el("div", {}, el("h3", {}, "Hinweise"), el("ul", {}, st.errors.map((e) => el("li", { class: "muted" }, e)))) : null,
         st.error ? el("p", { class: "msg err" }, st.error) : null),
     );
@@ -1520,7 +1520,11 @@
       el("thead", {}, el("tr", {}, el("th", {}, "Zeit"), el("th", {}, "Benutzer"), el("th", {}, "Gerät"), el("th", {}, "Fehler"), el("th", {}))),
       el("tbody", {}, state.crashes.map((c) => {
         const lines = (c.text || "").split("\n");
-        const first = (lines.find((l) => /Exception|Error/.test(l)) || lines[0] || "").trim().slice(0, 120);
+        const why = lines.find((l) => l.startsWith("Meldung: "));                        // Absturz im System-Code
+        const part = (name) => (lines.find((l) => l.startsWith(name + ": ")) || "").slice(name.length + 2);
+        const native = lines[0].startsWith("Absturz im System-Code");
+        const first = (native ? [lines[0], why ? why.slice(9) : part("Signal"), part("Lief gerade")].filter(Boolean).join(" · ")
+          : lines.find((l) => /Exception|Error/.test(l)) || lines[0] || "").trim().slice(0, 200);
         return el("tr", {},
           el("td", {}, fmtTime(c.createdAt)),
           el("td", {}, c.user || "–"),
@@ -1545,6 +1549,11 @@
     loadCrashes();
   });
   $("dcr-close").addEventListener("click", () => $("d-crash").close());
+  $("dcr-copy").addEventListener("click", async () => {
+    const b = $("dcr-copy");
+    try { await navigator.clipboard.writeText($("dcr-text").textContent); b.textContent = "Kopiert"; } catch (e) { b.textContent = "Geht hier nicht"; }
+    setTimeout(() => { b.textContent = "Kopieren"; }, 1500);
+  });
 
   // ------------------------------------------------------------ Passwort
   $("b-pass").addEventListener("click", () => { $("f-pass").reset(); msg("dp-msg", ""); $("d-pass").showModal(); });

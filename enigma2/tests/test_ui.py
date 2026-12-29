@@ -68,6 +68,11 @@ class FakeAccount(object):
     def download_update(self, dest):
         raise IOError("kein Download im Test")
 
+    pin = None
+
+    def favorites(self):
+        return {"groups": [], "favorites": [], "parentalPin": FakeAccount.pin}
+
     changed = []
 
     def change_password(self, old, new, logout_others=False):
@@ -225,6 +230,37 @@ for n, v in keep.items():
 plugin.set_sources(json.loads(keep["acc_sources"]))
 plugin.cfg.acc_source.value = keep["acc_source"]
 
+# Jugendschutz: neu eingeschaltet gilt erst mit der PIN des Kontos – auch über GELB (synchronisieren), nicht nur über GRÜN
+import hashlib  # noqa: E402
+FakeAccount.pin = "s1:salz:" + hashlib.sha256(b"salz:1234").hexdigest()
+setup = s.open(plugin.StreamDockSetup)
+assert plugin.cfg.source.value == "account" and plugin.cfg.acc_token.value and not plugin.cfg.adult.value
+assert "Erwachsenen-Inhalte zeigen (Jugendschutz-PIN)" in [e[0] for e in setup["config"].list]
+n = len(runs)
+plugin.cfg.adult.value = True
+press(setup, "yellow")
+settle(lambda: s.top is not setup)
+type_text(s, "9999")
+assert not plugin.cfg.adult.value and "Falsche PIN" in setup["status"].getText() and len(runs) == n, setup["status"].getText()
+plugin.cfg.adult.value = True
+press(setup, "yellow")
+settle(lambda: s.top is not setup)
+type_text(s, "1234")
+settle(lambda: len(runs) > n and not plugin._running[0])
+assert runs[-1]["adult"] and plugin.cfg.adult.value
+settle(lambda: s.top is not setup)
+answer(s, True)
+press(setup, "cancel")
+plugin.cfg.adult.value = False
+plugin.cfg.adult.save()
+setup = s.open(plugin.StreamDockSetup)
+plugin.cfg.adult.value = True
+press(setup, "blue")                       # neu anmelden: Freischalten erst danach mit der PIN
+settle(lambda: s.top is None)
+assert not plugin.cfg.adult.value, "Anmelden schaltet Erwachsenen-Inhalte nicht ohne PIN frei"
+settle(lambda: not plugin._running[0])
+FakeAccount.pin = None
+
 # ------------------------------------------------------------------ Live-TV
 box = demo.DemoBox()
 plugin._box["box"], plugin._box["key"] = box, plugin._box_key()
@@ -296,6 +332,38 @@ d = rows(main)[0]
 assert d["slot"]["start"] <= main.guide_slots()[2][1] < d["slot"]["stop"]
 press(main, "cancel")
 settle(lambda: main.section == "live" and rows(main))
+
+# Antwort kommt erst, wenn schon ein anderer Bereich offen ist -> verworfen (keine Programm-Zeilen unter Live-TV)
+slow = box.programmes_many
+box.programmes_many = lambda chans, hours=30: time.sleep(0.6) or slow(chans, hours)
+main.open_section("guide")
+assert main.section == "guide"
+press(main, "cancel")
+settle(lambda: main.section == "live" and rows(main))
+pump(timeout=1.0)
+assert "LIVE-TV" in main["brand"].getText() and main.tabs == main.groups and "slot" not in rows(main)[0], main["brand"].getText()
+assert not main["status"].visible
+box.programmes_many = slow
+
+# Liste lange offen: Jede Minute kommt für vorbeie Sendungen die nächste nach – beim selben Sender höchstens alle fünf Minuten
+settle(lambda: all(d.get("progs") for d in main.rows if d.get("t") == "ch"))
+assert main.clock_timer.isActive()
+asked, holen = [], box.nownext
+box.nownext = lambda chans: asked.append([c.stream_id for c in chans]) or holen(chans)
+vorhin = [{"start": time.time() - 3600, "stop": time.time() - 5, "title": "Vorhin"}]
+main["list"].moveToIndex(0)
+main.rows[0]["progs"] = vorhin
+main.renew()
+settle(lambda: main.rows[0]["progs"] is not vorhin)
+assert asked == [[main.rows[0]["c"].stream_id]] and main["hero_when"].getText().startswith("JETZT"), asked
+assert main.rows[0]["progs"][0]["title"] in texts(main["list"].list[0]), texts(main["list"].list[0])
+main.rows[0]["progs"] = vorhin
+main.renew()
+pump(timeout=0.3)
+assert len(asked) == 1 and main.rows[0]["progs"] is vorhin, "altes Programm vom Anbieter: nicht jede Minute fragen"
+box.nownext = holen
+main.show_live(main.group)
+settle(lambda: main.rows and main.rows[0].get("progs") and main.rows[0]["progs"] is not vorhin)
 
 # Umschalten: 1× OK Live-Bild, 2× OK Vollbild
 main["list"].moveToIndex(1)
@@ -440,8 +508,29 @@ press(cat, "green")
 answer(s, False)
 assert s.top is main
 assert sdupdate.load_selection()["SERIES"] == ["4"], sdupdate.load_selection()
-plugin.StreamDockCategories.load = orig_load
 assert "1 gewählt" in rows(main)[4]["hint"], rows(main)[4]
+# Erwachsenen-Kategorien fehlen in der Auswahl, eine früher gewählte bleibt beim Speichern erhalten
+sdupdate.save_selection({"LIVE": [], "MOVIE": [], "SERIES": ["4", "9"]})
+plugin.StreamDockCategories.load = lambda self: self.loaded([("4", "DE | Netflix Serien"), ("9", "XXX | Adult")])
+main["list"].moveToIndex(4)
+pump(timeout=0.1)
+press(main, "ok")
+cat = s.top
+assert [d["name"] for d in rows(cat)] == ["DE | Netflix Serien"] and "1 von 1" in cat["subtitle"].getText(), rows(cat)
+press(cat, "ok")
+press(cat, "green")
+answer(s, False)
+assert sdupdate.load_selection()["SERIES"] == ["9"], sdupdate.load_selection()
+plugin.cfg.adult.value = True
+main["list"].moveToIndex(4)
+pump(timeout=0.1)
+press(main, "ok")
+assert "XXX | Adult" in [d["name"] for d in rows(s.top)]
+press(s.top, "cancel")
+plugin.cfg.adult.value = False
+sdupdate.save_selection({"LIVE": [], "MOVIE": [], "SERIES": ["4"]})
+plugin.StreamDockCategories.load = orig_load
+main.show_lists()
 
 # Senderlisten synchronisieren
 n = len(runs)
@@ -491,6 +580,11 @@ br["list"].setList = orig_set
 press(br, "down")
 settle(lambda: br.cur_cid == "DE| Deutschland HD")
 assert [c.stream_id for c in br.chans] == ["203", "201", "202"] and plugin.cfg.last_cat.value == "DE| Deutschland HD"
+settle(lambda: all(br.nn.get(c.stream_id) for c in br.chans))
+br.nn["203"] = vorhin
+br.renew()
+settle(lambda: br.nn["203"] is not vorhin)
+assert br.nn["203"][0]["title"] in texts(br["list"].list[0]) and br.clock_timer.isActive(), texts(br["list"].list[0])
 assert br["list_title"].getText() == "DE| Deutschland HD" and br["list_count"].getText() == "3 Sender"
 press(br, "right")
 assert br.focus == "list" and br["list"].sel_enabled and not br["cats"].sel_enabled
@@ -663,6 +757,40 @@ up.check_abo()
 pump(timeout=0.3)
 assert not Notifications.notifications, "Erinnerung abgeschaltet"
 plugin.cfg.abo_remind.value = True
+
+# Automatischer Abgleich: nach einem Fehler nicht jede Minute wieder beim Anbieter anklopfen
+tries = []
+
+
+def failing_run(settings, *a, **k):
+    tries.append(1)
+    raise IOError("Anbieter nicht erreichbar")
+
+
+good_run, sdupdate.run = sdupdate.run, failing_run
+plugin.cfg.autoupdate.value = "6"
+plugin.cfg.lastrun.value = "0"
+plugin._failed_at[0] = 0.0
+up.check_lists()
+settle(lambda: tries and not plugin._running[0])
+assert "nicht erreichbar" in plugin.cfg.laststatus.value
+up.check_lists()
+pump(timeout=0.3)
+assert len(tries) == 1, "gleich nach einem Fehler kein neuer Versuch"
+plugin._failed_at[0] -= plugin.RETRY_SECONDS + 1
+up.check_lists()
+settle(lambda: len(tries) == 2 and not plugin._running[0])
+sdupdate.run = good_run
+plugin._failed_at[0] -= plugin.RETRY_SECONDS + 1
+up.check_lists()
+settle(lambda: not plugin._running[0])
+assert plugin._failed_at[0] == 0.0 and int(plugin.cfg.lastrun.value) > 0
+# Ein Fehler in einem Schritt hält die anderen nicht auf (und reißt die Oberfläche der Box nicht mit)
+seen = []
+up.check_hints = lambda: 1 / 0
+up.check_lists = lambda: seen.append(1)
+up.check()
+assert seen, "nach einem Fehler geht es mit dem nächsten Schritt weiter"
 
 # eigener Zugang: Datum vom Anbieter (nach dem Synchronisieren), an der Box eingetragenes hat Vorrang
 plugin.cfg.source.value = "xtream"

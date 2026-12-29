@@ -7,11 +7,14 @@ import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ColorInfo
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -19,9 +22,13 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import at.streamdock.app.StreamDockApp
+import at.streamdock.app.data.CrashLog
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.data.Positions
+import at.streamdock.app.data.Recents
+import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.isTvDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -68,6 +75,8 @@ object Playback {
     private var pausedAt = 0L
     private val scope = MainScope()
     private var epgJob: Job? = null
+    /** Ende der Sendung, deren Name gerade am Sperrbildschirm steht (Sekunden, 0 = keine). */
+    private var epgEnds = 0L
     private val time = SimpleDateFormat("HH:mm", Locale.GERMANY)
 
     // Überwachung (Live): hängt der Stream, lädt er zu lange, steht das Bild oder endet er, wird neu verbunden –
@@ -75,15 +84,28 @@ object Playback {
     private var watchJob: Job? = null
     private var retryJob: Job? = null
     private var zapJob: Job? = null
+    private var ticks = 0
     private var urlRetries = 0
     private var rounds = 0
     private var bufferingSince = 0L
     private var lastPos = -1L
     private var lastProgressAt = 0L
     private var stableSince = 0L
+    /** Schon als „zuletzt gesehen“ gemerkt. */
+    private var counted: PlayItem? = null
     private const val BUFFERING_LIMIT_MS = 15_000L
     private const val FROZEN_LIMIT_MS = 12_000L
     private const val STABLE_MS = 30_000L
+    private const val NO_NETWORK = "Kein Netz – sobald es wieder da ist, geht es weiter"
+
+    // Steht nur das Bild, läuft die Uhr des Players mit dem Ton weiter – deshalb zählen hier die gezeigten Bilder
+    private var lastFrames = -1
+    private var lastFrameAt = 0L
+    private var pictureTries = 0
+    /** Ab so vielen gezeigten Bildern (~2 s) gilt das Bild als bewegt; Radiosender mit Standbild kommen nie dorthin. */
+    private const val MOVING_FRAMES = 50
+    /** Beim Verlassen war gerade ein anderer Sender gewählt, aber noch nicht gestartet. */
+    private var freshOnReturn = false
 
     /** Läuft gerade im kleinen Bild in der App (nach Zurück aus dem Player, während man einen anderen Sender sucht). */
     var mini by mutableStateOf(false)
@@ -96,6 +118,9 @@ object Playback {
         private set
     var trouble by mutableStateOf<String?>(null)
         private set
+    /** Was dieses Gerät am laufenden Sender/Film nicht kann (z. B. Dolby-Ton) – null = alles in Ordnung. */
+    var limit by mutableStateOf<String?>(null)
+        private set
     /** Die App öffnet gerade den Player – beim Verlassen des Hauptfensters deshalb nicht anhalten. */
     @Volatile var opening = false
     /**
@@ -103,6 +128,22 @@ object Playback {
      * auf langsamen Geräten nach dem Öffnen des nächsten. Das alte darf dem neuen dann nichts mehr abdrehen.
      */
     var window: Any? = null
+
+    /** Nur für den Bedienungstest: Die Steuerung bleibt stehen, bis der Test sie abgelesen hat. */
+    var holdControls = false
+
+    /** Einschlaf-Timer – beendet auch das kleine Bild bzw. den Ton bei gesperrtem Bildschirm. */
+    val sleep = SleepTimer()
+
+    private fun checkSleep() {
+        when (sleep.check(playing = true)) {
+            SleepTimer.Event.SOON -> onMessage?.invoke("${current()?.title.orEmpty()}\n${SleepTimer.SOON_TEXT}", 10_000)
+            // Gleich still sein und die Verbindung freigeben. Das Vollbild schließt sich selbst und beendet dabei alles – ist der
+            // Bildschirm gesperrt, lässt sich Android damit manchmal Zeit. Sonst läuft nur das kleine Bild in der App
+            SleepTimer.Event.OVER -> { leave(); onFinished.let { if (it != null) it() else stop(app) } }
+            SleepTimer.Event.NONE -> Unit
+        }
+    }
 
     fun showMini() { miniSeq++; mini = true }
     fun hideMini() { mini = false }
@@ -126,11 +167,19 @@ object Playback {
     var onChannelChanged: (() -> Unit)? = null
     /** Jetzt/Danach des laufenden Senders. */
     var onEpg: ((PlayItem, List<String>) -> Unit)? = null
+    /** Film bzw. letzte Folge zu Ende: Das Fenster schließt sich. */
+    var onFinished: (() -> Unit)? = null
+    /** Fällige Erinnerung samt Antwort (true = umschalten, false = hier bleiben); true = das Vollbild ist vorne und kümmert sich darum. */
+    var onReminder: ((Reminder, (Boolean) -> Unit) -> Boolean)? = null
 
     val items: List<PlayItem> get() = PlaybackQueue.items
     val index: Int get() = PlaybackQueue.index.coerceIn(0, (items.size - 1).coerceAtLeast(0))
     fun current(): PlayItem? = items.getOrNull(index)
     fun canZap() = items.size > 1 && current()?.live == true
+    /** Gibt es in dieser Richtung noch etwas? Sender gehen rundherum, Folgen nicht. */
+    fun canSkip(delta: Int) = if (current()?.live == true) canZap() else index + delta in items.indices
+    private fun positions() = (app as StreamDockApp).repo.positions
+    private fun recents() = (app as StreamDockApp).repo.recents
 
     fun ensure(ctx: Context): ExoPlayer {
         app = ctx.applicationContext
@@ -139,6 +188,7 @@ object Playback {
 
     private fun build(ctx: Context): ExoPlayer {
         val repo = (ctx as StreamDockApp).repo
+        sleep.check(playing = false)                 // inzwischen abgelaufen: nicht gleich wieder ausschalten
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
@@ -157,13 +207,23 @@ object Playback {
             .build()
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = handleError(error)
+            override fun onTracksChanged(tracks: Tracks) = checkTracks(tracks)
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY) trouble = null
                 // Live-Stream „zu Ende“ heißt: Anbieter hat die Verbindung geschlossen
                 if (state == Player.STATE_ENDED && current()?.live == true && player?.playWhenReady == true) recover("Stream unterbrochen")
+                // Folge zu Ende: gleich die nächste. Film bzw. letzte Folge: zurück in die App
+                val film = current()?.takeIf { !it.live }
+                if (state == Player.STATE_ENDED && film != null) {
+                    val dur = player?.duration?.takeIf { it != C.TIME_UNSET } ?: 0L
+                    // Mitten im Film „zu Ende“ heißt: Der Anbieter hat die Verbindung getrennt
+                    if (dur - (player?.currentPosition ?: 0L) > maxOf(60_000L, dur / 10) && filmAgain(film)) return
+                    notePosition(ended = true)
+                    if (!skip(+1)) onFinished?.invoke()
+                }
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (!playWhenReady) { pausedAt = SystemClock.elapsedRealtime(); return }
+                if (!playWhenReady) { pausedAt = SystemClock.elapsedRealtime(); notePosition(now = true); return }
                 // Live nach längerer Pause: neu verbinden statt alten Puffer abzuspielen (bzw. an der toten Verbindung zu hängen)
                 val item = current()
                 if (pausedAt > 0 && item?.live == true && SystemClock.elapsedRealtime() - pausedAt > 10_000) {
@@ -173,8 +233,27 @@ object Playback {
             }
         })
         watchJob?.cancel()
-        watchJob = scope.launch { while (isActive) { delay(2_000); watch() } }
+        watchJob = scope.launch { while (isActive) { delay(2_000); watch(); noteState(); if (++ticks % 5 == 0 && player?.isPlaying == true) notePosition(); checkSleep(); renewEpg() } }
         return p
+    }
+
+    /** Für Fehlerberichte: wo das Bild gerade läuft und in welchem Format. */
+    private fun noteState() {
+        val p = player ?: return
+        val where = when { mini -> "kleines Bild"; p.surfaceSize.width > 0 -> "Vollbild"; else -> "ohne Bild" }
+        val v = p.videoFormat
+        val picture = v?.let { " · ${it.width}×${it.height} ${it.sampleMimeType?.substringAfter('/')}" + if (ColorInfo.isTransferHdr(it.colorInfo)) " HDR" else "" }
+        CrashLog.state(app, where + picture.orEmpty() + if (p.playWhenReady) "" else " · angehalten")
+    }
+
+    /** Stand von Film bzw. Folge merken (für „Weiterschauen“). */
+    private fun notePosition(ended: Boolean = false, now: Boolean = ended) {
+        val p = player ?: return
+        val item = current() ?: return
+        // Nur, wenn dieser Eintrag wirklich geladen ist – nicht gerade beim Wechsel zum nächsten
+        if (item.live || p.currentMediaItem?.mediaId != currentUrl) return
+        val dur = p.duration.takeIf { it != C.TIME_UNSET && it > 0 }?.div(1000) ?: 0L
+        positions().note(item, if (ended && dur > 0) dur else p.currentPosition / 1000, dur, last = index == items.lastIndex, now = now)
     }
 
     fun playCurrent() {
@@ -184,19 +263,35 @@ object Playback {
         altIndex = 0
         urlRetries = 0
         rounds = 0
+        pictureTries = 0
+        freshOnReturn = false
+        filmTries = 0
+        tornAt = 0
         nowPlaying = item.title
         trouble = null
-        start(item, item.url)
+        limit = null
+        epgEnds = 0
+        val from = positions().startAt(item)
+        start(item, item.url, from)
         onChannelChanged?.invoke()
+        if (from > 0) onMessage?.invoke("${item.title}\nWeiter ab ${Positions.clock(from)}  ·  ⏮ = von vorn", 7_000)
         loadEpg()
     }
 
-    /** Sofort umschalten (Sperrbildschirm, Benachrichtigung). */
-    fun zap(delta: Int): Boolean {
-        if (items.size < 2) return false
+    /** Sofort zum nächsten bzw. vorigen Sender oder zur nächsten bzw. vorigen Folge (Sperrbildschirm, Benachrichtigung, Ende einer Folge). */
+    fun skip(delta: Int): Boolean {
+        if (!canSkip(delta)) return false
+        notePosition(now = true)
         PlaybackQueue.index = (index + delta).mod(items.size)
         playCurrent()
         return true
+    }
+
+    /** Bestimmten Sender starten (Senderliste im Vollbild). Läuft er schon, bleibt alles, wie es ist. */
+    fun zapTo(i: Int) {
+        if (i !in items.indices || (i == index && !switching() && healthy())) return
+        PlaybackQueue.index = i
+        playCurrent()
     }
 
     /**
@@ -206,11 +301,26 @@ object Playback {
     fun zapDeferred(delta: Int): Boolean {
         if (items.size < 2) return false
         PlaybackQueue.index = (index + delta).mod(items.size)
+        startSoon()
+        return true
+    }
+
+    private fun startSoon() {
         retryJob?.cancel()
         zapJob?.cancel()
         nowPlaying = current()?.title.orEmpty()
         onChannelChanged?.invoke()
         zapJob = scope.launch { delay(450); zapJob = null; playCurrent() }
+    }
+
+    fun hasLast() = current()?.live == true && recents().last(current()) != null
+
+    /** Zurück zum letzten Sender (Fernseher ▶) und samt der Liste, aus der er kam – nochmal drücken wechselt hin und her. */
+    fun toLast(): Boolean {
+        val s = current()?.takeIf { it.live }?.let { recents().last(it) } ?: return false
+        PlaybackQueue.items = s.items
+        PlaybackQueue.index = s.index
+        startSoon()
         return true
     }
 
@@ -221,7 +331,7 @@ object Playback {
         val p = player ?: return
         val now = SystemClock.elapsedRealtime()
         if (current()?.live != true || !p.playWhenReady || switching() || retryJob?.isActive == true) {
-            bufferingSince = 0; lastProgressAt = now; stableSince = 0
+            bufferingSince = 0; lastProgressAt = now; stableSince = 0; lastFrameAt = now
             return
         }
         when (p.playbackState) {
@@ -233,11 +343,13 @@ object Playback {
             Player.STATE_READY -> {
                 bufferingSince = 0
                 val pos = p.currentPosition
-                if (!p.isPlaying) { lastProgressAt = now; return }       // z. B. Ton kurz an andere App abgegeben
+                if (!p.isPlaying) { lastProgressAt = now; lastFrameAt = now; return }       // z. B. Ton kurz an andere App abgegeben
                 if (pos != lastPos) {
                     lastPos = pos
                     lastProgressAt = now
                     if (stableSince == 0L) stableSince = now
+                    if (pictureStuck(p, now)) { pictureTries++; recover("Bild steht"); return }
+                    if (now - stableSince > Recents.STAY_MS && current() !== counted) { counted = current(); recents().watched(items, index) }
                     if (now - stableSince > STABLE_MS) { urlRetries = 0; rounds = 0 }
                 } else if (now - lastProgressAt > FROZEN_LIMIT_MS) recover("Bild steht")
             }
@@ -245,15 +357,102 @@ object Playback {
         }
     }
 
+    /**
+     * Steht das Bild, während der Ton weiterläuft (z. B. springt beim Anbieter nur die Zeit der Bildspur)? Ohne Bildspur oder
+     * wenn gerade kein Fenster das Bild zeigt (Bildschirm gesperrt), gibt es nichts zu prüfen. Neu verbunden wird, wenn vorher
+     * ein bewegtes Bild da war, höchstens zweimal hintereinander, bzw. einmal, wenn gar keins kam: Hilft es nicht, soll
+     * wenigstens der Ton ungestört weiterlaufen.
+     */
+    private fun pictureStuck(p: ExoPlayer, now: Long): Boolean {
+        val frames = if (p.videoFormat == null || p.surfaceSize.width <= 0) -1
+        else p.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount } ?: -1
+        if (frames < 0 || frames != lastFrames) {
+            if (frames > MOVING_FRAMES && now - stableSince > STABLE_MS) pictureTries = 0
+            lastFrames = frames
+            lastFrameAt = now
+            return false
+        }
+        if (now - lastFrameAt <= FROZEN_LIMIT_MS) return false
+        return if (frames >= MOVING_FRAMES) pictureTries < 2 else frames == 0 && pictureTries == 0
+    }
+
+    /** Ton- oder Bildformat, das dieses Gerät nicht wiedergeben kann: sagen, statt einfach stumm bzw. schwarz zu bleiben. */
+    private fun checkTracks(tracks: Tracks) {
+        fun missing(type: Int): String? {
+            if (!tracks.containsType(type) || tracks.isTypeSupported(type, true)) return null
+            return when (tracks.groups.first { it.type == type }.getTrackFormat(0).sampleMimeType) {
+                MimeTypes.AUDIO_AC3 -> "Dolby Digital"
+                MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC -> "Dolby Digital Plus"
+                MimeTypes.AUDIO_AC4 -> "Dolby AC-4"
+                MimeTypes.AUDIO_TRUEHD -> "Dolby TrueHD"
+                MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_DTS_EXPRESS -> "DTS"
+                MimeTypes.AUDIO_MPEG_L2 -> "MPEG-2-Ton"
+                MimeTypes.VIDEO_H265 -> "HEVC"
+                MimeTypes.VIDEO_AV1 -> "AV1"
+                MimeTypes.VIDEO_MPEG2 -> "MPEG-2"
+                else -> "dieses Format"
+            }
+        }
+        val text = missing(C.TRACK_TYPE_VIDEO)?.let { "Kein Bild: Dieses Gerät kann $it nicht abspielen" }
+            ?: missing(C.TRACK_TYPE_AUDIO)?.let { "Kein Ton: Dieses Gerät kann $it nicht abspielen" }
+        if (text == limit) return
+        limit = text
+        if (text != null) current()?.let { onMessage?.invoke(it.title, 8_000) }
+    }
+
+    /**
+     * Player nicht mehr zu sehen und kein Ton im Hintergrund (Home-Taste oder Standby am Fernseher): anhalten und die Verbindung
+     * freigeben. Viele Anbieter erlauben nur eine, und der Fernseher hielte sie sonst besetzt, während man am Handy
+     * weiterschauen will. Beim Zurückkommen geht es mit einer neuen weiter ([comeBack]), ein Film an derselben Stelle.
+     */
+    fun leave() {
+        val p = player ?: return
+        freshOnReturn = switching()
+        zapJob?.cancel()
+        notePosition(now = true)
+        p.playWhenReady = false
+        retryJob?.cancel()
+        p.stop()
+    }
+
+    /** Wieder zu sehen: dort weiter, wo man war – Live neu verbunden, ein Film an derselben Stelle. */
+    fun comeBack() {
+        val p = player ?: return
+        val item = current() ?: return
+        when {
+            freshOnReturn -> playCurrent()
+            item.live && p.playbackState == Player.STATE_IDLE -> start(item, currentUrl ?: item.url)
+            else -> { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.playWhenReady = true }
+        }
+    }
+
+    /** Netz wieder da: gleich neu verbinden statt die Pause bis zum nächsten Versuch abzuwarten; ein Film geht an derselben Stelle weiter. */
+    fun networkBack() {
+        val p = player ?: return
+        val item = current() ?: return
+        if (!p.playWhenReady || switching() || (retryJob?.isActive != true && p.playerError == null)) return
+        val at = if (item.live) 0 else maxOf(p.currentPosition, 0) / 1000
+        retryJob?.cancel()
+        retryJob = null
+        urlRetries = 0; rounds = 0; altIndex = 0; filmTries = 0
+        start(item, if (item.live) item.url else currentUrl ?: item.url, at)
+    }
+
     /** Neu verbinden: dieselbe Adresse (2×), dann Alternativen, dann immer wieder mit wachsender Pause (max. 30 s). */
     private fun recover(reason: String) {
         val item = current() ?: return
         if (!item.live || switching()) return
         retryJob?.cancel()
-        bufferingSince = 0; stableSince = 0; lastPos = -1; lastProgressAt = SystemClock.elapsedRealtime()
+        bufferingSince = 0; stableSince = 0; lastPos = -1; lastProgressAt = SystemClock.elapsedRealtime(); lastFrameAt = lastProgressAt
         val url: String
         val wait: Long
         when {
+            // Ohne Netz helfen keine anderen Quellen. Ist es wieder da, meldet sich [networkBack] – zur Sicherheit trotzdem nachsehen
+            StreamDockApp.offline -> {
+                url = item.url
+                wait = 15_000L
+                notice(item, NO_NETWORK, wait)
+            }
             urlRetries < 2 -> {
                 urlRetries++
                 url = currentUrl ?: item.url
@@ -283,22 +482,49 @@ object Playback {
         }
     }
 
-    private fun metadata(item: PlayItem, subtitle: String?): MediaMetadata =
-        MediaMetadata.Builder()
+    private fun metadata(item: PlayItem, show: String?): MediaMetadata {
+        val line = show ?: if (item.live) "Live-TV · StreamDock" else "StreamDock"
+        return MediaMetadata.Builder()
             .setTitle(item.title)
             .setDisplayTitle(item.title)
-            .setArtist(subtitle ?: if (item.live) "Live-TV · StreamDock" else "StreamDock")
+            .setArtist(line)                 // Sperrbildschirm und Benachrichtigung
+            .setSubtitle(line)               // Uhr, Auto und andere, die nur die Beschreibung lesen
             .apply { item.logo?.takeIf { it.startsWith("http") }?.let { setArtworkUri(Uri.parse(it)) } }
             .build()
+    }
 
-    private fun start(item: PlayItem, url: String) {
+    private fun start(item: PlayItem, url: String, from: Long = 0) {
         val p = player ?: return
         currentUrl = url
         pausedAt = 0
         bufferingSince = 0; lastPos = -1; stableSince = 0; lastProgressAt = SystemClock.elapsedRealtime()
-        p.setMediaItem(MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null)).build())
+        lastFrames = -1; lastFrameAt = lastProgressAt
+        val media = MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null)).build()
+        if (from > 0) p.setMediaItem(media, from * 1000) else p.setMediaItem(media)
         p.prepare()
         p.playWhenReady = true
+    }
+
+    /** Film: Versuche nach einem Abbruch mittendrin und die Stelle (ms), an der er abriss. */
+    private var filmTries = 0
+    private var tornAt = 0L
+
+    /** Film mittendrin abgerissen: gleich dort weiter statt mit einer Fehlermeldung stehen zu bleiben (höchstens dreimal hintereinander). */
+    private fun filmAgain(item: PlayItem): Boolean {
+        val at = player?.currentPosition ?: return false
+        if (at > tornAt + 60_000) filmTries = 0
+        if (at < 10_000 || filmTries >= 3) return false
+        filmTries++
+        tornAt = at
+        notice(item, "Verbindung unterbrochen – weiter ab ${Positions.clock(at / 1000)}", 5000)
+        val url = currentUrl ?: item.url
+        retryJob?.cancel()
+        retryJob = scope.launch {
+            delay(2_000L * filmTries)
+            retryJob = null
+            if (current() === item && player?.playWhenReady == true) start(item, url, at / 1000)
+        }
+        return true
     }
 
     private fun handleError(e: PlaybackException) {
@@ -311,6 +537,8 @@ object Playback {
         if (switching()) return                      // gleich startet ohnehin ein anderer Sender
         val item = current() ?: return
         if (item.live) { recover("Verbindung unterbrochen (${e.errorCodeName.removePrefix("ERROR_CODE_")})"); return }
+        if (StreamDockApp.offline) { notice(item, NO_NETWORK, 15_000); return }
+        if (filmAgain(item)) return
         if (altIndex < item.alternatives.size) {
             val url = item.alternatives[altIndex++]
             notice(item, "Quelle gestört – versuche Alternative $altIndex …", 4000)
@@ -320,8 +548,16 @@ object Playback {
         notice(item, "Stream nicht verfügbar (${e.errorCodeName})", 8000)
     }
 
-    /** Jetzt/Danach holen – fürs Fenster und für Sperrbildschirm/Benachrichtigung. */
-    fun loadEpg() {
+    /** Sendung zu Ende: am Sperrbildschirm und in der Benachrichtigung die nächste zeigen (im Bild nicht von selbst). */
+    private fun renewEpg() {
+        val now = System.currentTimeMillis() / 1000
+        if (epgEnds !in 1..now) return
+        epgEnds = now + 300                       // klappt es nicht, in fünf Minuten wieder
+        loadEpg(show = false)
+    }
+
+    /** Jetzt/Danach holen – fürs Fenster ([show]) und für Sperrbildschirm/Benachrichtigung. */
+    fun loadEpg(show: Boolean = true) {
         val item = current() ?: return
         val pl: PlaylistConfig = PlaybackQueue.playlists[item.sourceId] ?: return
         val id = item.streamId ?: return
@@ -332,12 +568,14 @@ object Playback {
             val epg = withContext(Dispatchers.IO) { runCatching { repo.xtream(pl).shortEpg(id) }.getOrNull() }
             if (epg.isNullOrEmpty() || current() !== item) return@launch
             val now = System.currentTimeMillis() / 1000
-            val lines = epg.filter { it.end == 0L || it.end > now }.take(2).mapIndexed { i, e ->
+            val coming = epg.filter { it.end == 0L || it.end > now }.take(2)
+            val lines = coming.mapIndexed { i, e ->
                 val span = if (e.start > 0) "${time.format(Date(e.start * 1000))}–${time.format(Date(e.end * 1000))}  " else ""
                 (if (i == 0) "Jetzt: " else "Danach: ") + span + e.title
             }
             if (lines.isEmpty()) return@launch
-            onEpg?.invoke(item, lines)
+            epgEnds = coming.first().end
+            if (show) onEpg?.invoke(item, lines)
             // Sendung auch am Sperrbildschirm zeigen (gleiche Adresse → läuft ohne Unterbrechung weiter)
             val p = player ?: return@launch
             val mi = p.currentMediaItem ?: return@launch
@@ -349,8 +587,10 @@ object Playback {
 
     /** Wiedergabe ganz beenden: Player freigeben, Hintergrund-Dienst und Benachrichtigung weg. */
     fun stop(ctx: Context) {
+        notePosition(now = true)
         mini = false
         trouble = null
+        limit = null
         opening = false
         epgJob?.cancel()
         watchJob?.cancel()
@@ -359,32 +599,51 @@ object Playback {
         player?.let { it.stop(); it.release() }
         player = null
         currentUrl = null
+        CrashLog.state(ctx, "kein Player")
         ctx.applicationContext.stopService(Intent(ctx.applicationContext, PlaybackService::class.java))
     }
 }
 
-/** Für Sperrbildschirm, Benachrichtigung und Bild-im-Bild: ⏮/⏭ schalten bei Live-TV den Sender um. */
+/**
+ * ⏮/⏭ in der Steuerung im Bild, am Sperrbildschirm, in der Benachrichtigung und bei Bild-im-Bild: anderer Sender bzw. andere
+ * Folge. [deferred]: Sender erst starten, wenn kurz nichts mehr kommt (mehrmals schnell hintereinander gedrückt).
+ */
 @OptIn(UnstableApi::class)
-class ZapPlayer(player: Player) : ForwardingPlayer(player) {
-    private val zapCommands = intArrayOf(
-        Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,
-        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-    )
-
-    override fun getAvailableCommands(): Player.Commands {
-        val c = super.getAvailableCommands()
-        return if (Playback.canZap()) c.buildUpon().addAll(*zapCommands).build() else c
+class SkipPlayer(player: Player, private val deferred: Boolean = false) : ForwardingPlayer(player) {
+    private fun can(command: Int): Boolean = when (command) {
+        Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> Playback.canSkip(+1)
+        Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> Playback.canSkip(-1)
+        else -> false
     }
 
-    override fun isCommandAvailable(command: Int): Boolean =
-        (Playback.canZap() && command in zapCommands) || super.isCommandAvailable(command)
+    private fun go(delta: Int): Boolean = if (deferred && Playback.canZap()) Playback.zapDeferred(delta) else Playback.skip(delta)
 
-    override fun hasNextMediaItem() = Playback.canZap() || super.hasNextMediaItem()
-    override fun hasPreviousMediaItem() = Playback.canZap() || super.hasPreviousMediaItem()
-    override fun seekToNext() { if (!Playback.zap(+1)) super.seekToNext() }
-    override fun seekToPrevious() { if (!Playback.zap(-1)) super.seekToPrevious() }
-    override fun seekToNextMediaItem() { if (!Playback.zap(+1)) super.seekToNextMediaItem() }
-    override fun seekToPreviousMediaItem() { if (!Playback.zap(-1)) super.seekToPreviousMediaItem() }
+    override fun getAvailableCommands(): Player.Commands {
+        val b = super.getAvailableCommands().buildUpon()
+        COMMANDS.forEach { b.addIf(it, can(it)) }
+        return b.build()
+    }
+
+    override fun isCommandAvailable(command: Int): Boolean = can(command) || super.isCommandAvailable(command)
+    override fun hasNextMediaItem() = Playback.canSkip(+1)
+    override fun hasPreviousMediaItem() = Playback.canSkip(-1)
+    override fun seekToNext() { go(+1) }
+    override fun seekToNextMediaItem() { go(+1) }
+    override fun seekToPreviousMediaItem() { go(-1) }
+
+    /** Film bzw. Folge: erst an den Anfang, ganz am Anfang zur vorigen Folge. */
+    override fun seekToPrevious() {
+        val live = Playback.current()?.live == true
+        if (live || currentPosition <= maxSeekToPreviousPosition) { if (go(-1)) return }
+        if (!live) seekTo(0)
+    }
+
+    private companion object {
+        val COMMANDS = intArrayOf(
+            Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,
+            Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+        )
+    }
 }
 
 /**

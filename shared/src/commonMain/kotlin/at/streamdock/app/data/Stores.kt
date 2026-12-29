@@ -12,20 +12,13 @@ import at.streamdock.json.JSONArray
 import at.streamdock.json.JSONObject
 import okio.Path
 
-/**
- * Eigener Name je Schreibvorgang: Zwei gleichzeitige Speicherungen (z. B. zwei Favoriten-Gruppen der Demo)
- * schrieben sonst in dieselbe .tmp-Datei – die zweite Umbenennung scheiterte mit „No such file or directory“.
- */
-private fun tmpSuffix(): String = kotlin.random.Random.nextLong().toULong().toString(36)
-
 /** Zwischenspeicher der Senderliste (schnelles TSV statt JSON – startet auch bei 100k Einträgen flott). */
 class CatalogStore(private val dir: Path) {
 
     private fun file(id: String) = dir / "catalog_$id.tsv"
 
     fun save(id: String, channels: List<Channel>) {
-        val tmp = dir / "catalog_$id.${tmpSuffix()}.tmp"
-        fileSystem.write(tmp) {
+        SafeFile.write(file(id)) {
             writeUtf8(VERSION); writeUtf8("\n")
             for (c in channels) {
                 val fields = arrayOf(
@@ -36,7 +29,6 @@ class CatalogStore(private val dir: Path) {
                 writeUtf8("\n")
             }
         }
-        fileSystem.atomicMove(tmp, file(id))
     }
 
     /** [source]: Kennung der Quelle gleich mit eintragen (spart eine Kopie jedes Eintrags). */
@@ -123,24 +115,14 @@ data class FavoritesData(
  */
 class FavoriteStore(private val file: Path) {
 
-    private fun readText(): String = fileSystem.read(file) { readUtf8() }
+    fun load(): FavoritesData = loadOrNull() ?: FavoritesData()
 
-    fun load(): FavoritesData {
-        if (!fileSystem.exists(file)) return FavoritesData()
-        return runCatching { fromJson(JSONObject(readText())) }.getOrElse { FavoritesData() }
-    }
+    /** null = Datei fehlt bzw. unlesbar (und der vorige Stand auch). */
+    fun loadOrNull(): FavoritesData? = SafeFile.read(file) { fromJson(JSONObject(it)) }
 
-    /** null = Datei fehlt bzw. unlesbar. */
-    fun loadOrNull(): FavoritesData? =
-        if (!fileSystem.exists(file)) null else runCatching { fromJson(JSONObject(readText())) }.getOrNull()
+    fun save(d: FavoritesData) = SafeFile.write(file, keep = true) { writeUtf8(toJson(d).toString()) }
 
-    fun save(d: FavoritesData) {
-        val tmp = file.parent!! / (file.name + "." + tmpSuffix() + ".tmp")
-        fileSystem.write(tmp) { writeUtf8(toJson(d).toString()) }
-        fileSystem.atomicMove(tmp, file)
-    }
-
-    fun delete() { runCatching { fileSystem.delete(file) } }
+    fun delete() = SafeFile.delete(file)
 
     /** Gleiches Format lokal und auf dem Sync-Server. */
     fun toJson(d: FavoritesData): JSONObject = JSONObject()
@@ -154,11 +136,12 @@ class FavoriteStore(private val file: Path) {
         .put("parentalPin", d.parentalPin ?: JSONObject.NULL)
 
     fun fromJson(o: JSONObject): FavoritesData {
-        val favs = o.optJSONArray("favorites").objects().map { fav(it) }
-        val groups = o.optJSONArray("groups").strings().toMutableList()
+        // Ein unbrauchbarer Eintrag darf nicht alle anderen mitnehmen, und doppelte Kennungen brächten die Listen zum Absturz
+        val favs = o.optJSONArray("favorites").objects().mapNotNull { runCatching { fav(it) }.getOrNull() }.distinctBy { it.id }
+        val groups = o.optJSONArray("groups").strings().distinct().toMutableList()
         for (f in favs) if (f.group !in groups) groups += f.group
         if (groups.isEmpty()) groups += Favorite.DEFAULT_GROUP
-        val smart = o.optJSONArray("smartLists").objects().map { smart(it) }
+        val smart = o.optJSONArray("smartLists").objects().mapNotNull { runCatching { smart(it) }.getOrNull() }.distinctBy { it.id }
         val custom = o.optJSONArray("customOrder").strings().filter { it in groups }.toSet()
         val hidden = o.optJSONArray("hiddenGroups").strings().filter { it in groups }.toSet()
         val adult = o.optJSONArray("adultGroups").strings().filter { it in groups }.toSet()
@@ -221,4 +204,4 @@ private fun JSONArray?.objects(): List<JSONObject> =
     if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 
 private fun JSONArray?.strings(): List<String> =
-    if (this == null) emptyList() else (0 until length()).mapNotNull { optString(it).takeIf { s -> s.isNotEmpty() } }
+    if (this == null) emptyList() else (0 until length()).mapNotNull { if (isNull(it)) null else optString(it).takeIf { s -> s.isNotEmpty() } }

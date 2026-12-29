@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import androidx.compose.foundation.horizontalScroll
@@ -65,8 +66,10 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     var moveFor by remember { mutableStateOf<Favorite?>(null) }
     var copyFor by remember { mutableStateOf<Favorite?>(null) }
     var renameGroup by remember { mutableStateOf<String?>(null) }
+    var deleteGroup by remember { mutableStateOf<String?>(null) }
     var newGroup by remember { mutableStateOf(false) }
     var programmeFor by remember { mutableStateOf<Pair<IndexedChannel, String>?>(null) }
+    var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var showHidden by rememberSaveable { mutableStateOf(false) }
     var unlock by remember { mutableStateOf(false) }
     var unmarkAdult by remember { mutableStateOf<String?>(null) }
@@ -99,9 +102,9 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         ) {
             ActionButton("Österreich & Deutschland einrichten", icon = Icons.Rounded.AutoAwesome) { vm.setupDachPreset() }
             Spacer(Modifier.height(10.dp))
-            Hint("ORF, ServusTV, ATV, PULS 4, ARD/ZDF, Private, Sky, DAZN, Eurosport … – was dein Anbieter davon hat.")
+            Hint("ORF, ServusTV, ATV, PULS 4, ARD/ZDF, Private, Sky, DAZN, Eurosport … – was dein Anbieter davon hat.", textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Hint("Oder in Live-TV / Suche einen Sender lange drücken → „Zu Favoriten“.")
+            Hint("Oder in Live-TV / Suche einen Sender lange drücken → „Zu Favoriten“.", textAlign = TextAlign.Center)
         }
     } else if (ui.phone) {
         Column(Modifier.fillMaxSize()) {
@@ -190,6 +193,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         val ch = r?.channel
         val actions = buildList<Pair<String, () -> Unit>> {
             if (ch != null && ch.channel.kind == at.streamdock.core.MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = ch to f.label })
+            if (ch != null && vm.hasInfo(ch)) add("Infos zum Film" to { infoFor = ch })
             if (r != null && ch != null && !r.method.certain) add("Zuordnung bestätigen (${ch.channel.name})" to { vm.relink(f, ch, true) })
             add("Andere Quelle wählen …" to { altFor = f })
             add("Nach oben" to { vm.moveFavorite(f, -1) })
@@ -202,6 +206,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     }
     altFor?.let { f -> AlternativesDialog(s, vm, f) { altFor = null } }
     programmeFor?.let { (c, label) -> ProgrammeDialog(s, vm, c, label) { programmeFor = null } }
+    infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
     moveFor?.let { f ->
         ChooseGroupDialog("„${f.label}“ verschieben nach", editable.filter { it != f.group }, onDismiss = { moveFor = null }) { g ->
             vm.changeGroup(f, g)
@@ -230,7 +235,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
                     } else "Als Erwachsene markieren (nur freigeschaltet sichtbar)" to { vm.setGroupAdult(g, true) },
                     "Nach oben" to { vm.moveGroup(g, -1) },
                     "Nach unten" to { vm.moveGroup(g, +1) },
-                    "Gruppe samt Favoriten löschen" to { vm.deleteGroup(g) },
+                    "Gruppe samt Favoriten löschen …" to { deleteGroup = g },
                 ),
             ) { groupMenu = null }
         }
@@ -240,6 +245,9 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         PinDialog("„$g“ für alle freigeben", "Die Gruppe ist dann auch ohne Freischalten sichtbar.", onDismiss = { unmarkAdult = null }) { pin ->
             vm.setGroupAdult(g, false, pin)
         }
+    }
+    deleteGroup?.let { g ->
+        ConfirmDialog("„$g“ löschen?", groupDeleteText(s, g), "Löschen", onDismiss = { deleteGroup = null }) { vm.deleteGroup(g) }
     }
     renameGroup?.let { g ->
         TextInputDialog("Gruppe umbenennen", "Name", initial = g, onDismiss = { renameGroup = null }) { n ->

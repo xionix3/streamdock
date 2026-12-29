@@ -115,7 +115,7 @@ fun AddDeviceDialog(vm: AppViewModel, initial: String? = null, onDismiss: () -> 
         if (r != null) {
             Hint(r.second, color = if (r.first) Palette.Accent else Palette.Error)
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Buttons {
                 ActionButton("Fertig", onClick = onDismiss)
                 if (!r.first) ActionButton("Nochmal", primary = false) { result = null }
             }
@@ -125,7 +125,7 @@ fun AddDeviceDialog(vm: AppViewModel, initial: String? = null, onDismiss: () -> 
             val host = runCatching { java.net.URI(initial).host }.getOrNull() ?: "dem Gerät"
             Hint("Das Gerät unter $host mit deinem StreamDock-Konto anmelden? Es bekommt dieselben Anbieter und Favoriten.")
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Buttons {
                 ActionButton(if (busy) "Melde an …" else "Anmelden") { run(initial) }
                 ActionButton("Abbrechen", primary = false, onClick = onDismiss)
             }
@@ -148,7 +148,7 @@ fun AddDeviceDialog(vm: AppViewModel, initial: String? = null, onDismiss: () -> 
         Spacer(Modifier.height(6.dp))
         Field("Code, z. B. K7Q 4MZ", code, ime = ImeAction.Done) { code = it }
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Buttons {
             ActionButton(if (busy) "Melde an …" else "Freigeben", primary = tv) {
                 if (PairReceiver.codeOf(code) == null) result = false to "Der Code hat 6 Zeichen (Buchstaben und Ziffern)" else run(code)
             }

@@ -88,8 +88,9 @@ class NSUrlHttpClient : HttpClient {
         task.resume()
         dispatch_semaphore_wait(sem, DISPATCH_TIME_FOREVER)
 
-        val http = response as? NSHTTPURLResponse
-            ?: throw IOException(failure?.localizedDescription ?: "Keine Antwort vom Server")
+        // Reißt die Verbindung mittendrin ab, gibt es eine Antwort und einen Fehler – der zählt (sonst käme eine leere Antwort an)
+        val http = (response as? NSHTTPURLResponse)?.takeIf { failure == null }
+            ?: throw NetworkException(failure?.localizedDescription ?: "Keine Antwort vom Server")
         val names = HashMap<String, String>()
         for ((k, v) in http.allHeaderFields) names[k.toString().lowercase()] = v.toString()
         val path = file

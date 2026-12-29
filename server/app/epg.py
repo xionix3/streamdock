@@ -13,6 +13,7 @@ Nebenbei entsteht die Senderliste je Anbieter (für die Suche in der Verwaltung)
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import logging
 import os
@@ -35,6 +36,7 @@ INTERVAL = int(os.environ.get("STREAMDOCK_EPG_INTERVAL", str(6 * 3600)))
 RETRY = int(os.environ.get("STREAMDOCK_EPG_RETRY", str(30 * 60)))      # nach einem Lauf ohne Programm früher nochmal
 KEEP_BEFORE = 3 * 3600          # laufende Sendungen
 KEEP_AFTER = 4 * 86400          # so weit reichen die Länderdateien
+KEEP_LIST = 3 * 86400           # Anbieter nicht erreichbar: so lange gilt seine letzte Senderliste weiter
 MAX_DOWNLOAD = 600 * 1024 * 1024
 MAX_FILES = 14
 UA = "Mozilla/5.0 (StreamDock Sync EPG)"
@@ -105,6 +107,17 @@ def _fetch(url: str, dest: str, max_age: int = 0) -> str:
         if os.path.exists(tmp):
             os.remove(tmp)
     return dest
+
+
+def _fetch_or_old(url: str, dest: str, max_age: int, notes: List[str], label: str) -> str:
+    """Wie _fetch. Klappt es gerade nicht, tut es die letzte Datei auch: Sie reicht mehrere Tage voraus."""
+    try:
+        return _fetch(url, dest, max_age)
+    except Exception as e:
+        if not os.path.exists(dest):
+            raise
+        notes.append("%s: %s – nehme die Datei von %s" % (label, e, time.strftime("%d.%m. %H:%M", time.localtime(os.path.getmtime(dest)))))
+        return dest
 
 
 def _open(path: str):
@@ -183,6 +196,18 @@ class Chan:
         self.countries = countries_of(name, category)
 
 
+def _last_channels(c, sid: str) -> List[Chan]:
+    """Senderliste dieses Anbieters vom letzten Lauf."""
+    return [Chan(sid, r["stream_id"], r["name"], r["epg_id"], r["category"], r["logo"], r["num"])
+            for r in c.execute("SELECT * FROM channels WHERE source_id = ?", (sid,))]
+
+
+def _provider_guide(src, user: str, pw: str) -> List[str]:
+    if src["type"] != "xtream":
+        return []
+    return ["%s/xmltv.php?%s" % (xtream_base(src["server"]), urllib.parse.urlencode({"username": user, "password": pw}))]
+
+
 def _credentials(c, s) -> Tuple[str, str, str]:
     """Zugangsdaten zum Abrufen: eigener Zugang oder die erste Zuweisung mit Daten."""
     if s["owner_id"] is not None:
@@ -198,6 +223,14 @@ def _credentials(c, s) -> Tuple[str, str, str]:
 
 def sdcore_fill(url: str, user: str, pw: str) -> str:
     return (url or "").replace("{username}", user).replace("{password}", pw)
+
+
+def _text(v) -> str:
+    """Angabe des Anbieters als Text. Steht in einem Eintrag Unsinn (eine Liste, true …), soll nur der leer bleiben –
+    nicht die ganze Senderliste unbrauchbar sein."""
+    if isinstance(v, bool) or not isinstance(v, (str, int, float)):
+        return ""
+    return str(v).replace("\x00", "").encode("utf-8", "replace").decode("utf-8").strip()
 
 
 def xtream_base(server: str) -> str:
@@ -223,18 +256,19 @@ def load_channels(src, user: str, pw: str, m3u: str) -> Tuple[List[Chan], List[s
         try:
             for c in _get_json("%s/player_api.php?%s&action=get_live_categories" % (base, q)) or []:
                 if isinstance(c, dict):
-                    cats[str(c.get("category_id"))] = c.get("category_name") or ""
+                    cats[_text(c.get("category_id"))] = _text(c.get("category_name"))
         except Exception as e:  # Kategorien sind nur Beiwerk
             log.info("Kategorien %s: %s", src["name"], e)
         data = _get_json("%s/player_api.php?%s&action=get_live_streams" % (base, q))
-        rows = data.values() if isinstance(data, dict) else (data or [])
+        rows = data.values() if isinstance(data, dict) else data if isinstance(data, list) else []
         out = []
         for r in rows:
-            if not isinstance(r, dict) or r.get("stream_id") is None:
+            stream = _text(r.get("stream_id")) if isinstance(r, dict) else ""
+            if not stream:
                 continue
-            out.append(Chan(sid, str(r.get("stream_id")), (r.get("name") or "").strip(), (r.get("epg_channel_id") or "").strip() or None,
-                            cats.get(str(r.get("category_id"))), r.get("stream_icon") or None, r.get("num")))
-        return out, ["%s/xmltv.php?%s" % (base, q)]
+            out.append(Chan(sid, stream, _text(r.get("name"))[:300], _text(r.get("epg_channel_id")) or None,
+                            cats.get(_text(r.get("category_id"))), _text(r.get("stream_icon")) or None, _text(r.get("num"))))
+        return out, _provider_guide(src, user, pw)
     # M3U
     if not m3u:
         return [], []
@@ -360,6 +394,8 @@ def run_once() -> Dict:
                             % time.strftime("%d.%m. %H:%M", time.localtime(prev["startedAt"])))
     _housekeeping(st["errors"])
     _set_status(st)
+    seen_ok = {x["id"]: x.get("okAt") or 0 for x in prev.get("sources") or [] if isinstance(x, dict) and x.get("id")}
+    lost = False                                       # ein Anbieter, der beim letzten Mal noch ging, ist weg
     c = db.connect()
     try:
         srcs = c.execute("SELECT * FROM sources").fetchall()
@@ -371,11 +407,22 @@ def run_once() -> Dict:
                 continue
             try:
                 ch, urls = load_channels(s, user, pw, m3u)
+                if not ch:
+                    raise IOError("leer")                # fast immer eine Störung beim Anbieter: unten gilt die letzte Liste weiter
                 channels += ch
                 provider_urls += [(s["name"], u) for u in urls]
-                st["sources"].append({"id": s["id"], "name": s["name"], "channels": len(ch)})
+                st["sources"].append({"id": s["id"], "name": s["name"], "channels": len(ch), "okAt": int(started)})
             except Exception as e:
                 st["errors"].append("%s: Senderliste – %s" % (s["name"], e))
+                # Anbieter gerade nicht erreichbar: mit seiner letzten Senderliste weiter – sonst wäre sein Programm bis zum
+                # nächsten Lauf (Stunden) auf allen Geräten weg
+                ok_at = seen_ok.get(s["id"], 0)
+                old = _last_channels(c, s["id"]) if started - ok_at < KEEP_LIST else []
+                if old:
+                    channels += old
+                    provider_urls += [(s["name"], u) for u in _provider_guide(s, user, pw)]
+                    st["sources"].append({"id": s["id"], "name": s["name"], "channels": len(old), "okAt": ok_at, "kept": True})
+                    lost = lost or not any(x.get("id") == s["id"] and x.get("kept") for x in prev.get("sources") or [])
     finally:
         c.close()
 
@@ -400,9 +447,11 @@ def run_once() -> Dict:
     st["countries"] = counts
 
     guides: List[Guide] = []
-    for i, (label, url) in enumerate(provider_urls):
+    for label, url in provider_urls:
         try:
-            p = _fetch(url, os.path.join(cache_dir(), "provider-%d.xml" % i), max_age=INTERVAL - 600)
+            # Dateiname aus der Adresse: Mit der laufenden Nummer bekam ein Anbieter nach einer Änderung das Programm eines anderen
+            name = "provider-%s.xml" % hashlib.sha1(url.encode("utf-8")).hexdigest()[:16]
+            p = _fetch_or_old(url, os.path.join(cache_dir(), name), INTERVAL - 600, st["errors"], "%s: EPG des Anbieters" % label)
             g = Guide(label, p, True)
             g.read_channels()
             if g.ids:
@@ -412,7 +461,8 @@ def run_once() -> Dict:
             st["errors"].append("%s: EPG des Anbieters – %s" % (label, e))
     for f in _country_files(counts, specials, len(channels), st["errors"]):
         try:
-            p = _fetch(EPGSHARE + "epg_ripper_%s.xml.gz" % f, os.path.join(cache_dir(), "epgshare-%s.xml.gz" % f), max_age=20 * 3600)
+            p = _fetch_or_old(EPGSHARE + "epg_ripper_%s.xml.gz" % f, os.path.join(cache_dir(), "epgshare-%s.xml.gz" % f),
+                              20 * 3600, st["errors"], "epgshare01 %s" % f)
             g = Guide("epgshare01 %s" % f, p, False)
             g.read_channels()
             guides.append(g)
@@ -464,7 +514,7 @@ def run_once() -> Dict:
         st["errors"].append("Kein Programm gefunden (%d von %d Sendern zugeordnet, %d Quellen) – neuer Versuch in %d Minuten"
                             % (matched, len(channels), len(guides), RETRY // 60))
     st.update(state="done", finishedAt=int(time.time()), matched=matched, channels=len(channels), programmes=count,
-              retry=count == 0)
+              retry=count == 0 or lost)
     _set_status(st)
     log.info("EPG: %d/%d Sender zugeordnet, %d Sendungen", matched, len(channels), count)
     return st
@@ -564,6 +614,9 @@ def _swap_programmes() -> None:
     with db.tx() as c:
         c.execute("DROP TABLE IF EXISTS epg")            # nimmt den alten Index mit
         c.execute("CREATE INDEX epg_by_channel ON epg_new (source_id, stream_id, start)")
+        # Manche Anbieter schicken Sendungen doppelt – daran stürzten die Apps beim Öffnen des Programms ab
+        c.execute("DELETE FROM epg_new WHERE rowid IN (SELECT b.rowid FROM epg_new a JOIN epg_new b ON a.source_id = b.source_id "
+                  "AND a.stream_id = b.stream_id AND a.start = b.start AND a.title = b.title AND a.rowid < b.rowid)")
         c.execute("ALTER TABLE epg_new RENAME TO epg")
         c.execute("INSERT INTO settings (key, value) VALUES ('epg_generated', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                   (str(int(time.time())),))

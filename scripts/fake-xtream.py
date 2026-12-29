@@ -5,17 +5,38 @@
 
 Antwortet auf player_api.php (Anmeldung, Kategorien, Listen, Kurz-EPG). Namen, Kategorien und
 Bild-Adressen wie bei echten großen Anbietern; Bilder gibt es nicht (404), Streams nur mit STREAM_FILE (Testbild).
+
+Steuerung im Test: /control?bad=1 (alle Streams gestört, bad=0 wieder gut), /control?next=<Datei> (die nächste
+Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?all=<Datei> (alle; all= wieder normal),
+/control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen), /control?cut=1 (alle offenen Streams abbrechen),
+/control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1), /control?epg=60 (jeder Sender hat ein
+Programm mit so langen Sendungen in Sekunden, epg=0 wieder keines).
+STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
+HLS_DIR=<Ordner mit seg*.ts zu je 4 s>: Live-Sender auch als HLS (…/123.m3u8), wie ihn das iPhone bevorzugt.
+FILM_DIR=<Ordner mit film.mkv und film.mp4>: Filme als richtige Filmdateien statt als MPEG-TS (VLC kennt sonst die Länge nicht).
+Jede Serie hat drei kurze Folgen (EPISODE_SECONDS, sonst 15 s – nur wenn STREAM_SECONDS bekannt ist, sonst volle Länge).
+UNSINN=<Startzahl>: Antworten zufällig verfälscht (Werte fehlen, falsch, doppelt, überlang; abgeschnitten, Fehlerseiten) – die App muss das aushalten.
 """
+import base64
+import glob
 import json
 import os
 import random
 import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 PORT, LIVE, MOVIES, SERIES = (int(a) for a in (sys.argv[1:5] + ["8080", "20000", "140000", "40000"][len(sys.argv[1:5]):])[:4])
 EPG_FILE = sys.argv[5] if len(sys.argv) > 5 else None
 STREAM = os.environ.get("STREAM_FILE")
+SECONDS = float(os.environ.get("STREAM_SECONDS") or 0)
+REALTIME = os.environ.get("REALTIME") == "1"
+EPISODE = float(os.environ.get("EPISODE_SECONDS") or 15)
+SEGMENTS = sorted(glob.glob(os.path.join(os.environ["HLS_DIR"], "seg*.ts"))) if os.environ.get("HLS_DIR") else []
+FILMS = {e: f for e in ("mkv", "mp4") for f in [os.path.join(os.environ.get("FILM_DIR") or "", "film." + e)] if os.environ.get("FILM_DIR") and os.path.exists(f)}
+T0 = time.time() - 40
 rnd = random.Random(7)
 WORDS = ("der die das und mit von im am zum the of and a in on to love night day man woman house war king queen dark "
          "light last first secret story world life death city road girl boy home time dead lost black white red blue star "
@@ -100,6 +121,21 @@ def series():
     return out
 
 
+def episodes(series_id):
+    e = lambda season, n, i: {"id": "%s%d" % (series_id, i), "episode_num": n, "season": season, "title": "Folge %d" % i, "container_extension": "ts"}
+    return {"seasons": [], "info": {"name": "Serie " + series_id, "plot": "Worum es in dieser Serie geht: um alles Mögliche, und das in drei Folgen.",
+                                    "releaseDate": "2020-09-01", "genre": "Drama", "rating": "7"}, "episodes": {"1": [e(1, 1, 1), e(1, 2, 2)], "2": [e(2, 1, 3)]}}
+
+
+def film(vod_id):
+    """Angaben zu einem Film; jeder dritte ohne (dann schicken die Panels eine leere Liste)."""
+    if int(vod_id) % 3 == 2:
+        return {"info": [], "movie_data": {"stream_id": int(vod_id)}}
+    return {"info": {"plot": "Handlung von Film %s: Ein Dorf in den Bergen, ein altes Geheimnis &amp; ein Sommer, der alles ändert. " % vod_id * 3, "releasedate": "2021-06-01",
+                     "duration_secs": 7080, "duration": "01:58:00", "genre": "Drama, Krimi", "rating": "7.1", "country": "Österreich",
+                     "director": "Eva Muster", "cast": "Hans Beispiel, Ute Probe, Karl Test"}, "movie_data": {"stream_id": int(vod_id)}}
+
+
 def epg_file(path, streams):
     """Programm wie vom Sync-Server (/api/v1/epg): je Stream eine Liste, HD/FHD/4K-Varianten (je 3 Streams) mit
     gleichem Programm, 70 % der Sender mit Programm, -3 h bis +36 h."""
@@ -137,50 +173,173 @@ if EPG_FILE:
 print("Größen:", {k: "%.1f MB" % (len(v) / 1e6) for k, v in BODY.items() if len(v) > 100000}, flush=True)
 
 
+UNSINN = random.Random(int(os.environ["UNSINN"])) if os.environ.get("UNSINN") else None
+MUELL = [None, "", "abc", " ", "0", -1, 1e300, "99999999999999999999999", True, False, [], {}, "\u0000\u001f\t\n", "🏈 ÄÖÜ مباراة كرة القدم", "x" * 3000, "W" * 180, "'\"<b>&amp;\\", [1, [2]], {"a": None}]
+
+
+def verfaelscht(v):
+    r = UNSINN
+    if r.random() < 0.02:
+        return r.choice(MUELL)
+    if isinstance(v, dict):
+        return {k: verfaelscht(x) for k, x in v.items() if r.random() > 0.02}
+    if isinstance(v, list):
+        return [y for x in v for y in ([verfaelscht(x), x, x] if r.random() < 0.08 else [verfaelscht(x)])]
+    return v
+
+
+def unsinn(action, body):
+    """-> (Code, Inhalt)"""
+    r = UNSINN
+    if action == "get_short_epg":
+        t = int(time.time()) - 600
+        body = json.dumps({"epg_listings": [{"title": base64.b64encode(("Sendung %d " % i + title(3)).encode()).decode(), "start_timestamp": str(t + i * 1800),
+                                             "stop_timestamp": str(t + i * 1800 + 1800)} for i in range(8)]}).encode()
+    body = json.dumps(verfaelscht(json.loads(body))).encode()
+    if r.random() < (0.05 if action is None else 0.15):
+        kind = r.randrange(5)
+        if kind == 0:
+            return 200, body[:r.randrange(len(body) + 1)]
+        if kind == 1:
+            b = bytearray(body)
+            for _ in range(1 + len(b) // 200):
+                b[r.randrange(len(b))] = r.randrange(256)
+            return 200, bytes(b)
+        return [(200, b"<html><body>Wartungsarbeiten</body></html>"), (200, b""), (r.choice([401, 403, 404, 429, 500, 503]), b"")][kind - 2]
+    return 200, body
+
+
+EPG_LEN = 0                                  # Länge der Sendungen in Sekunden, 0 = kein Programm
+
+
+def programm():
+    k = int(time.time()) // EPG_LEN
+    return json.dumps({"epg_listings": [{"title": base64.b64encode(("Sendung %d" % n).encode()).decode(), "start_timestamp": str(n * EPG_LEN),
+                                         "stop_timestamp": str((n + 1) * EPG_LEN)} for n in range(k, k + 4)]}).encode()
+
+
 BAD = False
+NEXT = None                                  # Datei für die nächste Live-Verbindung
+ALL = None                                   # Datei für alle Live-Verbindungen
+OPEN = set()                                 # gerade offene Stream-Verbindungen
+TOTAL = MOST = CUT = 0                       # Verbindungen insgesamt und höchstens gleichzeitig; Nummer des letzten Abbruchs
+LOCK = threading.Lock()
 
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        global BAD
+        global BAD, NEXT, ALL, TOTAL, MOST, CUT, EPG_LEN
         u = urlparse(self.path)
-        if u.path == "/control":                     # Test: /control?bad=1 → alle Streams gestört (404), bad=0 → wieder gut
-            BAD = parse_qs(u.query).get("bad", ["0"])[0] == "1"
-            self.send_response(200); self.end_headers(); print("CONTROL bad=%s" % BAD, flush=True); return
+        if u.path == "/control":
+            q = parse_qs(u.query, keep_blank_values=True)
+            if "bad" in q:
+                BAD = q["bad"][0] == "1"
+            if "next" in q:
+                NEXT = q["next"][0] or None
+            if "all" in q:
+                ALL = q["all"][0] or None
+            if "cut" in q:
+                CUT += 1
+            if "epg" in q:
+                EPG_LEN = int(q["epg"][0] or 0)
+            if "reset" in q:
+                TOTAL, MOST = 0, len(OPEN)
+            self.send_response(200); self.end_headers()
+            self.wfile.write(("%d %d %d" % (len(OPEN), TOTAL, MOST) if "stats" in q else str(len(OPEN))).encode())
+            print("CONTROL %s · offen: %d" % (u.query, len(OPEN)), flush=True); return
         if BAD and u.path.startswith("/live/"):
             print("STREAM-GESTOERT", self.path.rsplit("/", 1)[-1], flush=True)
             self.send_response(404); self.end_headers(); return
-        if STREAM and (u.path.startswith("/live/") or u.path.startswith("/movie/")):
+        if SEGMENTS and u.path.startswith("/live/") and (u.path.endswith(".m3u8") or "/seg" in u.path):
+            self.hls(u.path); return
+        if STREAM and u.path.startswith(("/live/", "/movie/", "/series/")):
             self.stream(); return
         if not u.path.endswith("player_api.php"):
             self.send_response(404); self.end_headers(); return
-        action = parse_qs(u.query).get("action", [None])[0]
-        body = BODY.get(action, b"[]")
-        self.send_response(200)
+        q = parse_qs(u.query)
+        action = q.get("action", [None])[0]
+        body = json.dumps(episodes(q.get("series_id", ["0"])[0])).encode() if action == "get_series_info" else \
+            json.dumps(film(q.get("vod_id", ["0"])[0])).encode() if action == "get_vod_info" else BODY.get(action, b"[]")
+        if EPG_LEN and action == "get_short_epg":
+            body = programm()
+        code, body = unsinn(action, body) if UNSINN else (200, body)
+        self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
         print("GET", action, len(body), flush=True)
 
-    def stream(self):
-        # Testbild mit Ton (STREAM_FILE, MPEG-TS) für jeden Sender und Film
-        size = os.path.getsize(STREAM)
+    def hls(self, path):
+        """Laufender HLS-Stream: Liste mit den letzten fünf Abschnitten, das Testbild beginnt am Ende wieder von vorn."""
+        if path.endswith(".m3u8"):
+            n, name = int((time.time() - T0) / 4), path.rsplit("/", 1)[-1][:-5]
+            out = ["#EXTM3U", "#EXT-X-VERSION:3", "#EXT-X-TARGETDURATION:4", "#EXT-X-MEDIA-SEQUENCE:%d" % (n - 5),
+                   "#EXT-X-DISCONTINUITY-SEQUENCE:%d" % ((n - 6) // len(SEGMENTS))]
+            for k in range(n - 5, n):
+                out += (["#EXT-X-DISCONTINUITY"] if k % len(SEGMENTS) == 0 else []) + ["#EXTINF:4.0,", "%s/seg%d.ts" % (name, k)]
+            body, kind = ("\n".join(out) + "\n").encode(), "application/vnd.apple.mpegurl"
+        else:
+            k = int(path.rsplit("/seg", 1)[-1][:-3])
+            with open(SEGMENTS[k % len(SEGMENTS)], "rb") as f:
+                body, kind = f.read(), "video/mp2t"
+            print("HLS", "/".join(path.split("/")[-2:]), flush=True)
         self.send_response(200)
-        self.send_header("Content-Type", "video/mp2t")
-        if not self.path.startswith("/live/"):       # Live hat wie beim echten Anbieter keine Länge (sonst sucht der Player das Ende)
-            self.send_header("Content-Length", str(size))
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        print("STREAM", self.path.rsplit("/", 1)[-1], flush=True)
+        self.wfile.write(body)
+
+    def stream(self):
+        global NEXT, TOTAL, MOST
+        # Testbild mit Ton (STREAM_FILE, MPEG-TS) für jeden Sender und Film
+        file, is_live, start = STREAM, self.path.startswith("/live/"), 0
+        if is_live:
+            file, NEXT = NEXT or ALL or STREAM, None
+        ending = self.path.rsplit(".", 1)[-1]
+        if self.path.startswith("/movie/"):
+            file = FILMS.get(ending, file)
+        size = os.path.getsize(file)
+        if self.path.startswith("/series/") and SECONDS:
+            size = int(size * min(1, EPISODE / SECONDS)) // 188 * 188
+        if is_live:                                  # hat wie beim echten Anbieter keine Länge (sonst sucht der Player das Ende)
+            self.send_response(200)
+        else:                                        # Film: Spulen über „Range“
+            r, _, to = (self.headers.get("Range") or "").replace("bytes=", "").partition("-")
+            start, whole = min(int(r), size) if r.isdigit() else 0, size
+            if r.isdigit() and to.isdigit():
+                size = min(size, int(to) + 1)
+            self.send_response(206 if r.isdigit() else 200)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(size - start))
+            if r.isdigit():
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (start, size - 1, whole))
+        self.send_header("Content-Type", {"film.mkv": "video/x-matroska", "film.mp4": "video/mp4"}.get(os.path.basename(file), "video/mp2t"))
+        self.end_headers()
+        print("STREAM" if not start else "STREAM-AB-%d%%" % (100 * start // size), self.path.rsplit("/", 1)[-1], os.path.basename(file), flush=True)
+        me, cut, t0, sent = object(), CUT, time.time(), 0
+        rate = size / SECONDS if SECONDS and REALTIME and is_live else 0
+        with LOCK:
+            OPEN.add(me)
+            TOTAL += 1
+            MOST = max(MOST, len(OPEN))
         try:
-            with open(STREAM, "rb") as f:
+            with open(file, "rb") as f:
+                f.seek(start)
                 while True:
-                    b = f.read(188 * 700)
-                    if not b:
+                    b = f.read(min(188 * (70 if rate else 700), size - start - sent))
+                    if not b or cut != CUT:
                         break
-                    self.wfile.write(b)
-        except (BrokenPipeError, ConnectionResetError):
+                    self.wfile.write(b)              # wartet, solange der Player nichts abnimmt; bricht ab, wenn er zumacht
+                    sent += len(b)
+                    if rate:                         # Echtzeit, mit 4 s Vorsprung
+                        time.sleep(max(0, sent / rate - (time.time() - t0) - 4))
+        except ConnectionError:
             pass
+        finally:
+            with LOCK:
+                OPEN.discard(me)
+            print("STREAM-ZU", self.path.rsplit("/", 1)[-1], flush=True)
 
     def log_message(self, *a):
         pass

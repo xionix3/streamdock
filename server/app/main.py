@@ -23,6 +23,7 @@ from contextlib import asynccontextmanager
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -657,16 +658,27 @@ def delete_source(sid: str, u=Depends(current_user)):
     return Response(status_code=204)
 
 
+def _readable(text: str) -> str:
+    """Nur lesbare Zeichen: Ältere Apps hängten bei Abstürzen im System-Code Rohdaten an den Bericht."""
+    out: List[str] = []
+    for ln in re.split(r"\r\n|\r|\n", text or ""):
+        ln = "".join(ch for ch in ln if ch == "\t" or (ch.isprintable() and ch != "\ufffd")).rstrip()
+        if ln or (out and out[-1]):
+            out.append(ln)
+    return "\n".join(out).strip()
+
+
 @app.post("/api/v1/crash", status_code=204)
 def upload_crash(body: CrashIn, u=Depends(current_user), x_device: Optional[str] = Header(default=None)):
+    text = _readable(body.text)
     with db.tx() as c:
         c.execute("INSERT INTO crash_reports (user_id, device, version, text, created_at) VALUES (?,?,?,?,?)",
-                  (u["id"], (x_device or "")[:80], (body.version or "")[:40], body.text, db.now()))
+                  (u["id"], (x_device or "")[:80], (body.version or "")[:40], text, db.now()))
         c.execute("DELETE FROM crash_reports WHERE id NOT IN (SELECT id FROM crash_reports ORDER BY id DESC LIMIT 200)")
         s = abo.settings(c)
     if s["crash_mail"] == "1" and s["smtp_host"].strip() and s["abo_mail_to"].strip():
         user = u["display_name"] if "display_name" in u.keys() and u["display_name"] else u["username"]
-        threading.Thread(target=_crash_mail, args=(s, user, (x_device or "")[:80], (body.version or "")[:40], body.text),
+        threading.Thread(target=_crash_mail, args=(s, user, (x_device or "")[:80], (body.version or "")[:40], text),
                          daemon=True).start()
     return Response(status_code=204)
 
@@ -680,6 +692,9 @@ def _crash_mail(s, user: str, device: str, version: str, text: str) -> None:
         return
     _crash_mailed[0] = time.time()
     first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "Absturz")
+    why = next((ln[9:].strip() for ln in text.splitlines() if ln.startswith("Meldung: ")), "")      # Absturz im System-Code
+    if why:
+        first = why
     body = ("Neuer Absturzbericht aus einer StreamDock-App.\n\nBenutzer: %s\nGerät: %s\nVersion: %s\n\n%s\n\n"
             "Alle Berichte: Verwaltung → Fehlerberichte. Weitere Berichte in den nächsten 10 Minuten kommen ohne Mail dazu.\n"
             % (user, device or "?", version or "?", text[:8000]))
@@ -1588,9 +1603,12 @@ def admin_set_source_users(sid: str, body: SourceUsersIn, _a=Depends(admin_user)
             if it.userId not in plain or it.userId in keep:
                 continue
             keep.add(it.userId)
+            # Anderer Zugang beim Anbieter: Das bisherige Abo-Ende gilt für den nicht mehr
+            same = "CASE WHEN assignments.username = excluded.username THEN assignments.%s END"
             c.execute("INSERT INTO assignments (user_id, source_id, username, password, m3u_url) VALUES (?,?,?,?,?) "
-                      "ON CONFLICT(user_id, source_id) DO UPDATE SET username = excluded.username, password = excluded.password, "
-                      "m3u_url = excluded.m3u_url", (it.userId, sid, it.username.strip(), it.password, it.m3uUrl.strip()))
+                      "ON CONFLICT(user_id, source_id) DO UPDATE SET expires_at = " + same % "expires_at" + ", expires_auto = " +
+                      same % "expires_auto" + ", expires_checked = " + same % "expires_checked" + ", username = excluded.username, "
+                      "password = excluded.password, m3u_url = excluded.m3u_url", (it.userId, sid, it.username.strip(), it.password, it.m3uUrl.strip()))
         for (uid,) in c.execute("SELECT user_id FROM assignments WHERE source_id = ?", (sid,)).fetchall():
             if uid not in keep:
                 c.execute("DELETE FROM assignments WHERE user_id = ? AND source_id = ?", (uid, sid))
@@ -1923,7 +1941,7 @@ def admin_crashes(_a=Depends(admin_user)):
     c = db.connect()
     try:
         return [{"id": r["id"], "user": r["username"], "device": r["device"], "version": r["version"],
-                 "createdAt": r["created_at"], "text": r["text"]}
+                 "createdAt": r["created_at"], "text": _readable(r["text"])}
                 for r in c.execute("SELECT cr.*, u.username FROM crash_reports cr LEFT JOIN users u ON u.id = cr.user_id "
                                    "ORDER BY cr.id DESC LIMIT 200")]
     finally:
@@ -1992,6 +2010,31 @@ def _ui_hash() -> str:
 
 
 UI_HASH = _ui_hash()
+
+
+@app.exception_handler(RequestValidationError)
+async def _bad_input(_request: Request, exc: RequestValidationError):
+    """Unbrauchbare Angaben: sagen, welches Feld. Die Eingabe selbst (auch Passwörter) geht nicht zurück."""
+    wo = sorted({str(e["loc"][-1]) for e in exc.errors() if len(e.get("loc") or ()) > 1})
+    text = "Ungültige Angabe" + (": " + ", ".join(wo)[:200] if wo else "")
+    return JSONResponse({"detail": text.encode("utf-8", "replace").decode("utf-8")}, status_code=422)
+
+
+@app.exception_handler(OverflowError)
+async def _too_big(_request: Request, _exc: OverflowError):
+    """Zahl, die nicht in die Datenbank passt (z. B. als Kennung) – kein Fehler im Programm."""
+    return JSONResponse({"detail": "Ungültige Zahl"}, status_code=400)
+
+
+@app.exception_handler(sqlite3.OperationalError)
+async def _database(_request: Request, exc: sqlite3.OperationalError):
+    """Platte voll, Datenbank gerade gesperrt (Sicherung …): sagen, was los ist, statt „Internal Server Error“."""
+    log.error("Datenbank: %s", exc)
+    t = str(exc).lower()
+    text = ("Am StreamDock-Server ist kein Speicherplatz mehr frei – bitte dem Betreiber Bescheid geben" if "full" in t or "readonly" in t else
+            "Der StreamDock-Server ist gerade beschäftigt – bitte gleich nochmal versuchen" if "locked" in t or "busy" in t else
+            "Der StreamDock-Server hat ein Problem mit seiner Datenbank – bitte dem Betreiber Bescheid geben")
+    return JSONResponse({"detail": text}, status_code=503)
 
 
 @app.middleware("http")

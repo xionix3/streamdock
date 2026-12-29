@@ -1,5 +1,9 @@
 package at.streamdock.ios
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import at.streamdock.app.data.XtreamClient.EpgEntry
 import at.streamdock.app.sys.currentTimeMillis
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,9 +74,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import at.streamdock.app.reminders.Reminder
@@ -114,8 +120,9 @@ internal fun IosRoot(vm: AppViewModel) {
         while (true) {
             val now = currentTimeMillis() / 1000
             vm.refreshReminders()
-            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && now >= it.start - Reminder.LEAD_SECONDS && now < it.end }
-            if (r != null && r.switch) {
+            if ((due?.until ?: now + 1) <= now) due = null               // niemand da gewesen, Sendung vorbei: Frage weg
+            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && it.due(now) }
+            if (r != null && r.switchNow(now)) {
                 shown += r.id
                 vm.switchFor(r)
             } else if (r != null && due == null) {
@@ -130,12 +137,30 @@ internal fun IosRoot(vm: AppViewModel) {
     LaunchedEffect(s.catalog) {
         val live = s.catalog?.items?.filter { it.channel.kind == MediaKind.LIVE }.orEmpty()
         if (IosShots.play && !shotPlayed && live.isNotEmpty()) { shotPlayed = true; vm.play(live.take(10), 0) }
+        if (IosShots.remind && !shotPlayed && live.size > 3) {
+            shotPlayed = true
+            val now = currentTimeMillis() / 1000
+            vm.addReminder(live[3], EpgEntry("Testsendung", now + 80, now + 1800))
+        }
     }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 
+    // Platz für das kleine Bild (Streifen über der unteren Leiste) – das Bild selbst liegt darüber, siehe PlayerOverlay
+    var miniSlot by remember { mutableStateOf<Rect?>(null) }
+    val miniPlace: @Composable () -> Unit = {
+        if (IosPlayer.mini) Box(Modifier.fillMaxWidth().height(miniHeight).onGloballyPositioned { miniSlot = it.boundsInRoot() })
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Background)) {
         val wide = maxWidth >= 700.dp
+        val low = maxHeight < 500.dp
         CompositionLocalProvider(LocalWide provides wide) {
+            // Unter dem großen Player ist die App nicht zu sehen – dann soll VoiceOver sie auch nicht vorlesen
+            val covered = IosPlayer.session != null && !IosPlayer.mini
+            // Aus der Suche gestartet: Die Tastatur läge sonst über dem Bild
+            val typing = LocalFocusManager.current
+            LaunchedEffect(covered) { if (covered) typing.clearFocus() }
+            Box(Modifier.fillMaxSize().closesKeyboard().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
             if (s.playlists.isEmpty() && s.account == null) {
                 WelcomeScreen(s, vm)
             } else {
@@ -158,24 +183,30 @@ internal fun IosRoot(vm: AppViewModel) {
                 if (wide) {
                     Row(Modifier.fillMaxSize()) {
                         NavigationRail(containerColor = Palette.Panel, modifier = Modifier.fillMaxHeight()) {
-                            Spacer(Modifier.height(12.dp))
+                            // iPhone quer: weniger Höhe als Bereiche – dann scrollt die Leiste
+                            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+                            Spacer(Modifier.height(if (low) 2.dp else 12.dp))
                             screens.forEach { sc ->
                                 NavigationRailItem(
                                     selected = current == sc,
                                     onClick = { screen = sc },
                                     icon = { Icon(sc.icon, sc.label) },
-                                    label = { Text(sc.label, fontSize = 12.sp) },
+                                    label = if (low) null else ({ Text(sc.shortLabel, fontSize = 11.sp, maxLines = 1, softWrap = false) }),
                                     colors = NavigationRailItemDefaults.colors(
                                         selectedIconColor = Palette.OnAccent, indicatorColor = Palette.Accent,
                                         unselectedIconColor = Palette.Muted, unselectedTextColor = Palette.Muted, selectedTextColor = Palette.Accent,
                                     ),
                                 )
                             }
+                            }
                         }
-                        Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp)) {
-                            TopBar(s, vm, current) { showReminders = true }
-                            Banners(s, vm)
-                            Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+                        Column(Modifier.weight(1f).fillMaxHeight()) {
+                            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp)) {
+                                TopBar(s, vm, current) { showReminders = true }
+                                Banners(s, vm)
+                                Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+                            }
+                            miniPlace()
                         }
                     }
                 } else {
@@ -189,6 +220,7 @@ internal fun IosRoot(vm: AppViewModel) {
                             Banners(s, vm)
                             Box(Modifier.weight(1f).fillMaxWidth()) { content() }
                         }
+                        miniPlace()
                         NavigationBar(containerColor = Palette.Panel) {
                             val colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Palette.OnAccent, indicatorColor = Palette.Accent,
@@ -219,7 +251,12 @@ internal fun IosRoot(vm: AppViewModel) {
                                             }
                                         }
                                     },
-                                    label = { Text(if (current in more) current.shortLabel else "Mehr", fontSize = 11.sp, maxLines = 1) },
+                                    label = {
+                                        val name = if (current in more) current.shortLabel else "Mehr"
+                                        // „Einstellungen“ passt am kleinsten iPhone nur ohne den weiten Buchstabenabstand
+                                        val long = name.length > 10
+                                        Text(name, fontSize = if (long) 9.sp else 11.sp, letterSpacing = if (long) 0.sp else TextUnit.Unspecified, maxLines = 1, softWrap = false)
+                                    },
                                     colors = colors,
                                 )
                             }
@@ -227,17 +264,19 @@ internal fun IosRoot(vm: AppViewModel) {
                     }
                 }
             }
+            }
 
             s.crashReport?.let { report -> CrashDialog(report, s.crashSent) { vm.dismissCrash() } }
+            s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
             due?.let { r ->
                 SimpleDialog(
-                    "Gleich: ${r.title}", onDismiss = { due = null },
-                    confirm = { TextButton(onClick = { due = null; vm.requestPlay(r.source, r.streamId) }) { Text("Jetzt ansehen") } },
-                ) { Hint("${r.label} – beginnt in Kürze.") }
+                    r.headline(), onDismiss = { due = null; vm.removeReminder(r.id) },
+                    confirm = { TextButton(onClick = { due = null; vm.watch(r) }) { Text("Jetzt ansehen") } },
+                ) { Hint(r.label) }
             }
             if (showReminders) RemindersDialog(s, vm) { showReminders = false }
             if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
-            if (IosPlayer.session != null) PlayerOverlay()
+            if (IosPlayer.session != null) PlayerOverlay(s, vm, miniSlot)
         }
     }
 }
@@ -265,14 +304,16 @@ private fun SettingsSyncQuestion(s: UiState, vm: AppViewModel) {
 
 @Composable
 private fun TopBar(s: UiState, vm: AppViewModel, screen: Screen, onReminders: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = if (LocalWide.current) 18.dp else 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(screen.label, color = Palette.Text, fontSize = if (LocalWide.current) 26.sp else 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Spacer(Modifier.width(if (LocalWide.current) 18.dp else 10.dp))
-        if (s.busy) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = Palette.Accent)
-            Spacer(Modifier.width(8.dp))
-        }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+    val wide = LocalWide.current
+    val title: @Composable () -> Unit = {
+        Text(screen.label, color = Palette.Text, fontSize = if (wide) 26.sp else 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+    val info: @Composable (Modifier) -> Unit = { m ->
+        Row(m, verticalAlignment = Alignment.CenterVertically) {
+            if (s.busy) {
+                CircularProgressIndicator(Modifier.size(if (wide) 16.dp else 12.dp), strokeWidth = 2.dp, color = Palette.Accent)
+                Spacer(Modifier.width(8.dp))
+            }
             val source = if (s.multiSource) "${s.activeIds.size} Anbieter" else s.active.firstOrNull()?.name
             Text(
                 s.status ?: listOfNotNull(s.catalog?.items?.size?.let { "$it Einträge" }, source.takeIf { s.playlists.size <= 1 })
@@ -301,6 +342,11 @@ private fun TopBar(s: UiState, vm: AppViewModel, screen: Screen, onReminders: ()
                 }
             }
         }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = if (wide) 18.dp else 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Am iPhone hochkant untereinander: Neben dem Titel blieb für den Anbieter kein Platz
+        if (wide) { title(); Spacer(Modifier.width(18.dp)); info(Modifier.weight(1f)) }
+        else Column(Modifier.weight(1f)) { title(); info(Modifier) }
         IconButton(onClick = onReminders) {
             Icon(if (s.reminders.isEmpty()) Icons.Rounded.NotificationsNone else Icons.Rounded.Notifications, "Erinnerungen",
                 tint = if (s.reminders.isEmpty()) Palette.Muted else Palette.Warn)
@@ -321,17 +367,21 @@ private fun TopBar(s: UiState, vm: AppViewModel, screen: Screen, onReminders: ()
 private fun Banners(s: UiState, vm: AppViewModel) {
     s.error?.let { Banner(it, Palette.Error) { vm.dismissError() } }
     s.notice?.let { Banner(it, Palette.Accent) { vm.dismissNotice() } }
+    if (s.allOff) Banner("Kein Anbieter eingeschaltet – deshalb gibt es hier nichts zu sehen.", Palette.Warn, "Einschalten") {
+        vm.useSources(s.playlists.map { it.id }.toSet())
+    }
 }
 
 @Composable
-private fun Banner(text: String, color: Color, onClose: () -> Unit) {
+private fun Banner(text: String, color: Color, button: String? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(10.dp)).background(color.copy(alpha = 0.14f))
             .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, color = color, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Schließen", tint = color) }
+        if (button != null) TextButton(onClick = onClick) { Text(button, color = color) }
+        else IconButton(onClick = onClick) { Icon(Icons.Rounded.Close, "Schließen", tint = color) }
     }
 }
 
@@ -344,7 +394,7 @@ private fun WelcomeScreen(s: UiState, vm: AppViewModel) {
         "Melde dich an deinem StreamDock-Server an – dann sind Anbieter und Favoriten sofort da. " +
             "Oder trag deinen IPTV-Anbieter direkt ein. StreamDock enthält keine Sender – du brauchst einen eigenen Zugang.",
     ) {
-        Column(Modifier.widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.widthIn(max = 360.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
             PrimaryButton("Am Server anmelden", Icons.Rounded.Cloud) { login = true }
             SecondaryButton("Anbieter eintragen", Icons.Rounded.Dns) { provider = true }
             SecondaryButton("Demo ansehen", Icons.Rounded.PlayCircle) { vm.startDemo() }
@@ -377,12 +427,13 @@ internal fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit
     LaunchedEffect(Unit) { vm.refreshReminders() }
     SimpleDialog("Erinnerungen", onDismiss) {
         if (s.reminders.isEmpty()) {
-            Hint("Keine Erinnerungen. Im Programm eines Senders (lange drücken → Programm) kannst du dich an Sendungen erinnern lassen.")
+            Hint("Keine Erinnerungen. Im TV-Programm oder im Programm eines Senders (lange drücken → Programm) kannst du dich an Sendungen erinnern lassen.")
         } else {
             LazyColumn(Modifier.heightIn(max = 420.dp)) {
                 items(s.reminders, key = { it.id }) { r ->
                     ListRow(onClick = {}, menu = listOf("Entfernen" to { vm.removeReminder(r.id) })) {
                         TwoLines(r.title, r.label + if (r.switch) " · Umschalten" else "", Modifier.weight(1f))
+                        TextButton(onClick = { vm.removeReminder(r.id) }) { Text("Entfernen") }
                     }
                 }
             }

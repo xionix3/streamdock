@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import at.streamdock.app.data.PlaylistConfig
+import at.streamdock.app.ui.DEVICE_REMOVE_TEXT
+import at.streamdock.app.ui.providerDeleteText
 import at.streamdock.app.ui.AppViewModel
 import at.streamdock.app.ui.UiState
 import at.streamdock.core.Languages
@@ -53,12 +55,14 @@ import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> Unit) {
+fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, player: PlayerController, onReminders: () -> Unit) {
     var login by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<PlaylistConfig?>(null) }
     var expiryFor by remember { mutableStateOf<PlaylistConfig?>(null) }
     var add by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<PlaylistConfig?>(null) }
+    var removing by remember { mutableStateOf<at.streamdock.app.data.SyncClient.Device?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
     var languages by remember { mutableStateOf(false) }
     var unlockAdult by remember { mutableStateOf(false) }
@@ -99,7 +103,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                         onClick = { aboMail = true },
                         menu = if (acc.aboMail) listOf("E-Mail-Adresse ändern" to { aboMail = true }) else emptyList(),
                     ) {
-                        TwoLines(
+                        Explained(
                             "Vor Abo-Ablauf per Mail erinnern",
                             if (acc.aboMail) "an ${acc.email}" else "aus – dein Server schickt dir rechtzeitig eine Mail",
                             Modifier.weight(1f),
@@ -123,9 +127,9 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                 val seen = if (d.lastSeen > 0) SimpleDateFormat("dd.MM. HH:mm", Locale.GERMANY).format(Date(d.lastSeen * 1000)) else "–"
                 ListRow(
                     onClick = { vm.setDeviceSync(d, !on) },
-                    menu = listOf(if (d.current) "Abmelden" to { vm.removeDevice(d) } else "Gerät entfernen (abmelden)" to { vm.removeDevice(d) }),
+                    menu = listOf(if (d.current) "Abmelden …" to { confirmLogout = true } else "Gerät entfernen (abmelden) …" to { removing = d }),
                 ) {
-                    TwoLines(
+                    Explained(
                         d.name + if (d.current) " (dieses Gerät)" else "",
                         when {
                             d.current -> if (on) "Abgleich an" else "nur lokal"
@@ -150,7 +154,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                     onClick = { vm.toggleActive(pl) },
                     menu = (if (pl.managed) emptyList() else listOf(
                         "Bearbeiten …" to { edit = pl },
-                        "Löschen" to { vm.deletePlaylist(pl) },
+                        "Löschen …" to { deleting = pl },
                     )) + listOfNotNull(
                         "Abo gültig bis …" to { expiryFor = pl },
                         if (pl.expiresAt != null) ("Abo-Datum löschen" to { vm.setExpiry(pl, null) { err -> if (err != null) vm.showError(err) } }) else null,
@@ -159,7 +163,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                     Checkbox(checked = on, onCheckedChange = { vm.toggleActive(pl) })
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
-                        TwoLines(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
+                        Explained(pl.name, pl.subtitle + (if (s.account != null && !pl.synced) " · nur auf diesem Gerät" else "") +
                             lastRefreshText(vm, s, pl), Modifier.fillMaxWidth())
                         AboLine(pl)
                     }
@@ -185,14 +189,14 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
             SwitchRow("Serien", p.loadSeries) { vm.setLoad(MediaKind.SERIES, it) }
             Spacer(Modifier.height(6.dp))
             ListRow(onClick = { liveLanguages = true }) {
-                TwoLines(
+                Explained(
                     "Sprachen bei Live-TV",
                     if (p.liveLanguages.isEmpty()) "Alle Sprachen" else p.liveLanguages.mapNotNull { Languages.NAMES[it] }.joinToString(", "),
                     Modifier.weight(1f),
                 )
             }
             ListRow(onClick = { languages = true }) {
-                TwoLines(
+                Explained(
                     "Sprachen bei Filmen & Serien",
                     if (p.languages.isEmpty()) "Alle Sprachen" else p.languages.mapNotNull { Languages.NAMES[it] }.joinToString(", "),
                     Modifier.weight(1f),
@@ -200,7 +204,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
             }
             // Jugendschutz: Ausblenden geht immer, Zeigen mit PIN (wahlweise nur für eine Zeit lang)
             ListRow(onClick = { if (s.adultHidden) unlockAdult = true else vm.lockAdult() }) {
-                TwoLines(
+                Explained(
                     "Erwachsenen-Inhalte",
                     "Erwachsenen-Kategorien und als „Erwachsene“ markierte Favoriten-Gruppen · " + when {
                         !p.hideAdult -> "sichtbar (klicken = ausblenden)"
@@ -214,7 +218,7 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                 Switch(checked = !s.adultHidden, onCheckedChange = { if (it) unlockAdult = true else vm.lockAdult() })
             }
             ListRow(onClick = { pinSetup = true }) {
-                TwoLines("Jugendschutz-PIN", if (s.parentalPin != null) "festgelegt – gilt auf allen Geräten des Kontos" else "keine – jeder kann Erwachsenen-Inhalte zeigen", Modifier.weight(1f))
+                Explained("Jugendschutz-PIN", if (s.parentalPin != null) "festgelegt – gilt auf allen Geräten des Kontos" else "keine – jeder kann Erwachsenen-Inhalte zeigen", Modifier.weight(1f))
             }
         }
 
@@ -247,6 +251,10 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
             FlowRow {
                 listOf(6, 12, 24, 48).forEach { h -> Chip("alle $h h", p.refreshHours == h) { vm.setRefreshHours(h) } }
             }
+            SwitchRow(
+                "Kleines Bild beim Zurückgehen", player.miniOnBack,
+                "Live-TV läuft nach Zurück aus dem Player unten klein mit Ton weiter, während du einen anderen Sender suchst",
+            ) { player.changeMiniOnBack(it) }
             Spacer(Modifier.height(6.dp))
             Hint("Engine: ${MpvLib.versionText}" + (MpvLib.error?.let { " – $it" } ?: ""))
         }
@@ -265,7 +273,8 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
                     else -> " · neueste am Server: Build $latest"
                 })
             Spacer(Modifier.height(6.dp))
-            SecondaryButton("Nach Update suchen", Icons.Rounded.Refresh) { vm.checkForUpdate() }
+            vm.updateStore?.let { Hint("Updates kommen über $it.") }
+                ?: SecondaryButton("Nach Update suchen", Icons.Rounded.Refresh) { vm.checkForUpdate() }
             Spacer(Modifier.height(10.dp))
             SecondaryButton("Alles zurücksetzen", Icons.Rounded.DeleteForever, danger = true) { confirmReset = true }
         }
@@ -281,6 +290,12 @@ fun SettingsScreen(s: UiState, vm: AppViewModel, dir: File, onReminders: () -> U
     edit?.let { ProviderDialog(it, vm) { edit = null } }
     if (languages) LanguageDialog(s, vm) { languages = false }
     if (liveLanguages) LanguageDialog(s, vm, live = true) { liveLanguages = false }
+    deleting?.let { pl ->
+        ConfirmDialog("„${pl.name}“ löschen?", providerDeleteText(pl), "Löschen", { deleting = null }) { vm.deletePlaylist(pl) }
+    }
+    removing?.let { d ->
+        ConfirmDialog("„${d.name}“ abmelden?", DEVICE_REMOVE_TEXT, "Abmelden", { removing = null }) { vm.removeDevice(d) }
+    }
     if (confirmLogout) ConfirmDialog(
         "Abmelden?", "Anbieter und Favoriten des Kontos verschwinden von diesem Gerät (am Server bleiben sie).",
         "Abmelden", { confirmLogout = false },
@@ -305,7 +320,7 @@ private fun Label(text: String) = Text(text, color = Palette.Muted, fontSize = 1
 @Composable
 private fun SwitchRow(title: String, on: Boolean, sub: String? = null, onChange: (Boolean) -> Unit) {
     ListRow(onClick = { onChange(!on) }) {
-        TwoLines(title, sub, Modifier.weight(1f))
+        Explained(title, sub, Modifier.weight(1f))
         Switch(checked = on, onCheckedChange = onChange)
     }
 }
@@ -421,7 +436,7 @@ private fun LanguageDialog(s: UiState, vm: AppViewModel, live: Boolean = false, 
                 ListRow(onClick = { unknown = !unknown }) {
                     Checkbox(checked = unknown, onCheckedChange = { unknown = it })
                     Spacer(Modifier.width(8.dp))
-                    TwoLines("Ohne erkennbare Sprache", "z. B. Kategorien wie „4K Movies“", Modifier.weight(1f))
+                    Explained("Ohne erkennbare Sprache", "z. B. Kategorien wie „4K Movies“", Modifier.weight(1f))
                 }
             }
         }
@@ -510,3 +525,7 @@ fun AboLine(pl: PlaylistConfig) {
     val due = Abo.status(pl.expiresAt) != Abo.Status.OK
     Text(text, color = if (due) Palette.Error else Palette.Muted, fontSize = 12.sp, fontWeight = if (due) FontWeight.Bold else FontWeight.Normal)
 }
+
+/** Eintrag mit Erklärung: Sie darf umbrechen, am schmalen Bildschirm wäre sie sonst abgeschnitten. */
+@Composable
+private fun Explained(title: String, sub: String?, modifier: Modifier = Modifier) = TwoLines(title, sub, modifier, lines = 4)

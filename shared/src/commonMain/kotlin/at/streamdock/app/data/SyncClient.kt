@@ -9,9 +9,6 @@ import at.streamdock.json.JSONArray
 import at.streamdock.json.JSONObject
 import okio.IOException
 import okio.Path
-import okio.Path.Companion.toPath
-import okio.buffer
-import okio.use
 
 /** Spricht mit dem eigenen StreamDock-Sync-Server (siehe server/). */
 class SyncClient(private val http: HttpClient, serverUrl: String, private val token: String?, private val device: String) {
@@ -131,8 +128,21 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
     private fun headers(): Map<String, String> =
         if (token != null) mapOf("X-Device" to deviceHeader, "Authorization" to "Bearer $token") else mapOf("X-Device" to deviceHeader)
 
-    private fun get(path: String, readTimeout: Int = 120): HttpResponse =
-        http.execute("GET", base + path, headers(), followRedirects = false, readTimeoutSeconds = readTimeout)
+    private fun get(path: String, readTimeout: Int = 120, redirects: Int = 0): HttpResponse {
+        val resp = http.execute("GET", base + path, headers(), followRedirects = false, readTimeoutSeconds = readTimeout)
+        if (redirects >= 3 || !moved(resp, path)) return resp
+        resp.close()
+        return get(path, readTimeout, redirects + 1)
+    }
+
+    /** Leitet der Server auf eine andere Adresse um (z. B. http://domain/api/… → https://domain/api/…)? Dann gilt ab jetzt die. */
+    private fun moved(resp: HttpResponse, path: String): Boolean {
+        if (resp.code !in 300..399) return false
+        val loc = resp.header("Location") ?: return false
+        if (!loc.startsWith("http", ignoreCase = true) || path !in loc) return false
+        base = normalize(loc.substringBefore(path))
+        return true
+    }
 
     private fun callArray(path: String): JSONArray {
         get(path).use { resp ->
@@ -148,9 +158,7 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
     fun downloadEpg(dest: Path, hours: Int = 36) {
         get("/api/v1/epg?hours=$hours", readTimeout = 180).use { resp ->
             if (!resp.isSuccessful) throw HttpError(resp.code, "Programm nicht verfügbar (HTTP ${resp.code})")
-            val tmp = (dest.toString() + ".part").toPath()
-            fileSystem.sink(tmp).buffer().use { out -> out.writeAll(resp.body) }
-            fileSystem.atomicMove(tmp, dest)
+            SafeFile.write(dest) { writeAll(resp.body) }
         }
     }
 
@@ -188,25 +196,25 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
         get("/api/v1/update/$platform/file", readTimeout = 300).use { resp ->
             if (!resp.isSuccessful) throw HttpError(resp.code, "Update nicht verfügbar (HTTP ${resp.code})")
             val total = resp.contentLength
-            dest.parent?.let { fileSystem.createDirectories(it) }
-            val tmp = (dest.toString() + ".part").toPath()
-            fileSystem.sink(tmp).buffer().use { out ->
+            dest.parent?.let { dir ->
+                fileSystem.createDirectories(dir)
+                // ältere Update-Dateien weg (am PC je rund 150 MB)
+                runCatching { fileSystem.list(dir).filter { it.name.startsWith("StreamDock-") }.forEach { fileSystem.delete(it) } }
+            }
+            runCatching { fileSystem.delete(dest) }
+            SafeFile.write(dest) {
                 val buf = ByteArray(1 shl 16)
                 var done = 0L
                 var last = 0L
                 while (true) {
                     val n = resp.body.read(buf, 0, buf.size)
                     if (n < 0) break
-                    out.write(buf, 0, n)
+                    write(buf, 0, n)
                     done += n
                     if (total > 0 && done - last > total / 100) { last = done; progress(done.toFloat() / total) }
                 }
-            }
-            runCatching { fileSystem.delete(dest) }
-            try {
-                fileSystem.atomicMove(tmp, dest)
-            } catch (e: IOException) {
-                throw IOException("Datei konnte nicht gespeichert werden")
+                // Abgerissen: nicht installieren lassen (der Rest fehlt)
+                if (total in (done + 1)..Long.MAX_VALUE) throw IOException("Übertragung abgebrochen – bitte nochmal versuchen")
             }
         }
     }
@@ -227,16 +235,10 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
             else -> body?.toString() ?: "{}"
         }
         http.execute(method, base + path, headers(), body = sendBody, followRedirects = false).use { resp ->
-            if (resp.code in 300..399 && redirects < 3) {
-                val loc = resp.header("Location")
-                if (loc != null && loc.startsWith("http", ignoreCase = true) && loc.contains(path)) {
-                    // z. B. http://domain/api/... -> https://domain/api/...: neue Basis übernehmen und erneut senden
-                    base = normalize(loc.substringBefore(path))
-                    return call(method, path, body, redirects + 1)
-                }
-            }
+            if (redirects < 3 && moved(resp, path)) return call(method, path, body, redirects + 1)
             val text = resp.text()
-            val json = runCatching { JSONObject(text) }.getOrNull() ?: JSONObject()
+            val parsed = runCatching { JSONObject(text) }.getOrNull()
+            val json = parsed ?: JSONObject()
             if (resp.code == 409) throw Conflict409(json)
             if (!resp.isSuccessful) {
                 val detail = json.opt("detail")
@@ -250,6 +252,8 @@ class SyncClient(private val http: HttpClient, serverUrl: String, private val to
                 }
                 throw HttpError(resp.code, msg)
             }
+            // Hinweisseite eines Hotel-WLANs, eines Proxys …: nicht für einen leeren Stand des Kontos halten
+            if (parsed == null && text.isNotBlank()) throw IOException("Unerwartete Antwort – das ist nicht der StreamDock-Server")
             return json
         }
     }

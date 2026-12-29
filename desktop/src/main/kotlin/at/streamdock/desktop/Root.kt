@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -61,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,10 +76,10 @@ import at.streamdock.core.MediaKind
 import kotlinx.coroutines.delay
 import java.io.File
 
-enum class Screen(val label: String, val icon: ImageVector) {
+enum class Screen(val label: String, val icon: ImageVector, val short: String = label) {
     FAVORITES("Favoriten", Icons.Rounded.Star),
     LIVE("Live-TV", Icons.Rounded.LiveTv),
-    GUIDE("TV-Programm", Icons.Rounded.CalendarMonth),
+    GUIDE("TV-Programm", Icons.Rounded.CalendarMonth, "Programm"),
     MOVIES("Filme", Icons.Rounded.Movie),
     SERIES("Serien", Icons.Rounded.VideoLibrary),
     SEARCH("Suche", Icons.Rounded.Search),
@@ -107,14 +110,24 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis() / 1000
+            val inPlayer = player.session != null && !player.mini
             vm.refreshReminders()
-            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && now >= it.start - Reminder.LEAD_SECONDS && now < it.end }
-            if (r != null && r.switch) {
+            if ((due?.until ?: now + 1) <= now) due = null               // niemand da gewesen, Sendung vorbei: Frage weg
+            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && it.due(now) }
+            if (r != null && r.switchNow(now)) {
                 // Umschalten: ohne Nachfrage auf den Sender wechseln und das Fenster nach vorne holen
                 shown += r.id
                 vm.switchFor(r)
                 onAttention()
-            } else if (r != null && due == null) {
+            } else if (r != null && inPlayer && player.question == null) {
+                // Im Player neben dem Bild fragen: Ein Dialog läge hinter dem Video
+                shown += r.id
+                val item = player.current
+                if (item?.live != true || item.streamId != r.streamId || (r.source != null && item.sourceId != r.source))
+                    player.question = PlayerController.Question(r.headline(), r.label, "Jetzt ansehen", onDecline = { vm.removeReminder(r.id) }) { vm.watch(r) }
+                else vm.removeReminder(r.id)
+                onAttention()
+            } else if (r != null && !inPlayer && due == null) {
                 shown += r.id
                 due = r
                 onAttention()
@@ -124,16 +137,22 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
     }
     LaunchedEffect(s.pendingPlay, s.catalog) { if (s.pendingPlay != null && s.catalog != null) vm.consumePendingPlay() }
 
+    // Hinter dem Player bleibt alles, wie es war: Nach dem Zurückgehen steht man wieder bei derselben Gruppe und an derselben Stelle
+    val playing = player.session != null
+    val big = playing && !player.mini
+    val focus = LocalFocusManager.current
+    LaunchedEffect(big) { if (big) focus.clearFocus() }
     Box(Modifier.fillMaxSize().background(Palette.Background)) {
-        if (player.session != null) {
-            if (player.fullscreen) FullscreenPlaceholder(player) else PlayerScreen(player, vm)
-        } else if (s.playlists.isEmpty() && s.account == null) {
+        Box(Modifier.fillMaxSize().padding(bottom = if (playing && player.mini) MINI_HEIGHT else 0.dp)) {
+        if (s.playlists.isEmpty() && s.account == null) {
             WelcomeScreen(s, vm)
         } else {
             val screens = visibleScreens(s)
             val current = if (screen in screens) screen else Screen.FAVORITES
             Row(Modifier.fillMaxSize()) {
                 NavigationRail(containerColor = Palette.Panel, modifier = Modifier.fillMaxHeight()) {
+                    // Kleines Fenster mit kleinem Bild: Die Leiste ist höher als der Platz – dann scrollt sie
+                    Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(12.dp))
                     Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Accent), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.PlayArrow, null, tint = Palette.OnAccent, modifier = Modifier.size(28.dp))
@@ -144,12 +163,13 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
                             selected = current == sc,
                             onClick = { screen = sc },
                             icon = { Icon(sc.icon, sc.label) },
-                            label = { Text(sc.label, fontSize = 12.sp) },
+                            label = { Text(sc.short, fontSize = 11.sp, maxLines = 1, softWrap = false) },
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = Palette.OnAccent, indicatorColor = Palette.Accent,
                                 unselectedIconColor = Palette.Muted, unselectedTextColor = Palette.Muted, selectedTextColor = Palette.Accent,
                             ),
                         )
+                    }
                     }
                 }
                 Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 24.dp)) {
@@ -163,23 +183,30 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
                             Screen.MOVIES -> BrowseScreen(s, vm, MediaKind.MOVIE)
                             Screen.SERIES -> BrowseScreen(s, vm, MediaKind.SERIES)
                             Screen.SEARCH -> SearchScreen(s, vm)
-                            Screen.SETTINGS -> SettingsScreen(s, vm, dir) { showReminders = true }
+                            Screen.SETTINGS -> SettingsScreen(s, vm, dir, player) { showReminders = true }
                         }
                     }
                 }
             }
         }
 
-        s.crashReport?.let { report -> CrashDialog(report, s.crashSent) { vm.dismissCrash() } }
-        due?.let { r ->
-            SimpleDialog(
-                "Gleich: ${r.title}", onDismiss = { due = null },
-                confirm = { TextButton(onClick = { due = null; vm.requestPlay(r.source, r.streamId) }) { Text("Jetzt ansehen") } },
-            ) { Hint("${r.label} – beginnt in Kürze.") }
         }
-        if (showReminders) RemindersDialog(s, vm) { showReminders = false }
-        if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
-        else s.update?.let { UpdateOffer(s, it, vm) }
+        if (playing) PlayerScreen(player, vm)
+
+        // Dialoge lägen hinter dem Video – sie warten, bis der große Player zu ist
+        if (!big) {
+            s.crashReport?.let { report -> CrashDialog(report, s.crashSent) { vm.dismissCrash() } }
+            s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
+            due?.let { r ->
+                SimpleDialog(
+                    r.headline(), onDismiss = { due = null; vm.removeReminder(r.id) },
+                    confirm = { TextButton(onClick = { due = null; vm.watch(r) }) { Text("Jetzt ansehen") } },
+                ) { Hint(r.label) }
+            }
+            if (showReminders) RemindersDialog(s, vm) { showReminders = false }
+            if (s.askSettingsSync) SettingsSyncQuestion(s, vm)
+            else s.update?.let { UpdateOffer(s, it, vm) }
+        }
     }
 }
 
@@ -285,20 +312,25 @@ private fun TopBar(s: UiState, vm: AppViewModel, screen: Screen, onReminders: ()
 private fun Banners(s: UiState, vm: AppViewModel) {
     s.error?.let { Banner(it, Palette.Error) { vm.dismissError() } }
     s.notice?.let { Banner(it, Palette.Accent) { vm.dismissNotice() } }
+    if (s.allOff) Banner("Kein Anbieter eingeschaltet – deshalb gibt es hier nichts zu sehen.", Palette.Warn, "Einschalten") {
+        vm.useSources(s.playlists.map { it.id }.toSet())
+    }
 }
 
 @Composable
-private fun Banner(text: String, color: Color, onClose: () -> Unit) {
+private fun Banner(text: String, color: Color, button: String? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(10.dp)).background(color.copy(alpha = 0.14f))
             .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, color = color, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Schließen", tint = color) }
+        if (button != null) TextButton(onClick = onClick) { Text(button, color = color) }
+        else IconButton(onClick = onClick) { Icon(Icons.Rounded.Close, "Schließen", tint = color) }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WelcomeScreen(s: UiState, vm: AppViewModel) {
     var login by remember { mutableStateOf(false) }
@@ -309,7 +341,10 @@ private fun WelcomeScreen(s: UiState, vm: AppViewModel) {
         "Melde dich an deinem StreamDock-Server an – dann sind Anbieter und Favoriten sofort da. " +
             "Oder trag deinen IPTV-Anbieter direkt ein. StreamDock enthält keine Sender – du brauchst einen eigenen Zugang.",
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Nebeneinander ist nur für zwei Platz – in einer Zeile wären die letzten beiden gar nicht zu sehen
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             PrimaryButton("Mit Handy anmelden (QR-Code)", Icons.Rounded.QrCode2) { qr = true }
             SecondaryButton("Am Server anmelden", Icons.Rounded.Cloud) { login = true }
             SecondaryButton("Anbieter eintragen", Icons.Rounded.Dns) { provider = true }
@@ -339,20 +374,26 @@ private fun CrashDialog(report: String, sent: Boolean, onDismiss: () -> Unit) {
     }
 }
 
+/** Am PC gibt es keinen Dienst im Hintergrund: Ohne StreamDock meldet sich nichts. */
+const val REMINDERS_NEED_APP = "Erinnern und Umschalten funktionieren, solange StreamDock läuft – auch, wenn das Fenster verkleinert ist."
+
 @Composable
 fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { vm.refreshReminders() }
     SimpleDialog("Erinnerungen", onDismiss) {
         if (s.reminders.isEmpty()) {
-            Hint("Keine Erinnerungen. Im Programm eines Senders (Rechtsklick → Programm) kannst du dich an Sendungen erinnern lassen.")
+            Hint("Keine Erinnerungen. Im TV-Programm oder im Programm eines Senders (Rechtsklick → Programm) kannst du dich an Sendungen erinnern lassen.")
         } else {
             LazyColumn(Modifier.heightIn(max = 420.dp).widthIn(min = 420.dp)) {
                 items(s.reminders, key = { it.id }) { r ->
                     ListRow(onClick = {}, menu = listOf("Entfernen" to { vm.removeReminder(r.id) })) {
                         TwoLines(r.title, r.label + if (r.switch) " · Umschalten" else "", Modifier.weight(1f))
+                        TextButton(onClick = { vm.removeReminder(r.id) }) { Text("Entfernen") }
                     }
                 }
             }
         }
+        Spacer(Modifier.height(10.dp))
+        Hint(REMINDERS_NEED_APP)
     }
 }

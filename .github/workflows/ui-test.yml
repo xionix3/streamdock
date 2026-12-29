@@ -3,6 +3,16 @@ name: Bedienungstest
 # Bedienung am Emulator (Fernseher und Handy) mit nachgemachtem Anbieter und Testbild (scripts/tv-uitest.sh):
 # Filme mit fremden Ziffern, Listen rundherum, kleines Bild mit Ton beim Zurückgehen.
 # Starten: Actions → Bedienungstest → Run workflow, oder Push auf einen Branch test/ui…
+# Branch test/ui-rundgang…: stattdessen Bilder von jedem Bereich, Menü und Dialog (scripts/rundgang.sh).
+# Branch test/ui-affe…: zufällige Bedienung, findet Abstürze und Hänger (scripts/affentest.sh).
+# Branch test/ui-leck…: bleiben geschlossene Fenster im Speicher? (scripts/lecktest.sh)
+# Branch test/ui-fertig…: die verkleinerte Fassung, wie sie in die Stores geht (scripts/fertigtest.sh)
+# Branch test/ui-neustart…: Android beendet die App im Hintergrund, baut Fenster ab, startet neu (scripts/neustarttest.sh)
+# Branch test/ui-update…: Update über die vorige öffentliche Fassung, alle Daten noch da? (scripts/updatetest.sh)
+# Branch test/ui-nur-…: nur einzelne Teile des Bedienungstests, z. B. test/ui-nur-erinnerung-jetzt
+#   (liste erinnerung player absturz jetzt netz), verkürzt gut 40 Minuten auf wenige.
+# Zusatz -alte-geraete im Branchnamen (z. B. test/ui-fertig-alte-geraete): auf Android 5.1, 7.1 und 8 statt 11 bis 14,
+# Zusatz -neue-geraete: Fernseher mit Android 12 und 14, Handys mit 15 und 16
 # Ergebnis (Protokolle + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 on:
   workflow_dispatch:
@@ -19,11 +29,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: tv-android11, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { name: tv-android13, api: 33, target: android-tv, arch: x86, profile: tv_1080p }
-          - { name: handy-android11, api: 30, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { name: handy-android14, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+        # Branchname mit „-alte-geraete“: die ältesten unterstützten Android-Fassungen (Fire TV Sticks haben 5.1 bzw. 7.1)
+        include: >-
+          ${{ fromJSON(contains(github.ref_name, '-alte-geraete') && '[
+            { "name": "tv-android5", "api": 22, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "tv-android7", "api": 25, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "handy-android5", "api": 21, "target": "google_apis", "arch": "x86", "profile": "pixel" },
+            { "name": "handy-android8", "api": 26, "target": "google_apis", "arch": "x86", "profile": "pixel_2" } ]' || contains(github.ref_name, '-neue-geraete') && '[
+            { "name": "tv-android12", "api": 31, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "tv-android14", "api": 34, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "handy-android15", "api": 35, "target": "google_apis", "arch": "x86_64", "profile": "pixel_6" },
+            { "name": "handy-android16", "api": 36, "target": "google_apis", "arch": "x86_64", "profile": "pixel_6" } ]' || '[
+            { "name": "tv-android11", "api": 30, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "tv-android13", "api": 33, "target": "android-tv", "arch": "x86", "profile": "tv_1080p" },
+            { "name": "handy-android11", "api": 30, "target": "google_apis", "arch": "x86_64", "profile": "pixel_6" },
+            { "name": "handy-android14", "api": 34, "target": "google_apis", "arch": "x86_64", "profile": "pixel_6" } ]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -35,21 +55,37 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Debug-APK bauen
-        run: ./gradlew :app:assembleDirectDebug --stacktrace
+        run: ./gradlew :app:assembleDirect${{ startsWith(github.ref_name, 'test/ui-fertig') && 'Release' || 'Debug' }} --stacktrace
+      - name: Vorige öffentliche Fassung bauen (gleich unterschrieben)
+        if: startsWith(github.ref_name, 'test/ui-update')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ALT="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"; echo "vorige Fassung: $ALT"
+          git fetch -q --depth 1 origin "refs/tags/$ALT:refs/tags/$ALT"
+          git worktree add -q "$RUNNER_TEMP/alt" "$ALT"
+          (cd "$RUNNER_TEMP/alt" && ./gradlew :app:assembleDirectDebug --stacktrace)
+          cp "$RUNNER_TEMP/alt/app/build/outputs/apk/direct/debug/app-direct-debug.apk" alt.apk
       - name: Testbild und nachgemachter Anbieter
         run: |
           which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packages pillow
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
             -t 300 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -b:a 96k -f mpegts "$RUNNER_TEMP/stream.ts"
-          ls -l "$RUNNER_TEMP/stream.ts"
+          # Bild steht ab Sekunde 12, der Ton läuft weiter; und derselbe Sender mit Dolby-Ton
+          python3 scripts/freeze-ts.py "$RUNNER_TEMP/stream.ts" "$RUNNER_TEMP/steht.ts" 12
+          ffmpeg -loglevel error -i "$RUNNER_TEMP/stream.ts" -t 120 -c:v copy -c:a ac3 -b:a 192k -f mpegts "$RUNNER_TEMP/dolby.ts"
+          echo "STEHT=$RUNNER_TEMP/steht.ts" >> "$GITHUB_ENV"; echo "DOLBY=$RUNNER_TEMP/dolby.ts" >> "$GITHUB_ENV"
+          ls -l "$RUNNER_TEMP"/*.ts
           # 10 Live-Sender (Kategorie „Alle“ = 10 Einträge), 6000 Filme mit arabischen/breiten Ziffern
-          STREAM_FILE="$RUNNER_TEMP/stream.ts" nohup python3 scripts/fake-xtream.py 8080 10 6000 50 > fake-xtream.log 2>&1 &
+          STREAM_FILE="$RUNNER_TEMP/stream.ts" STREAM_SECONDS=300 nohup python3 scripts/fake-xtream.py 8080 10 6000 50 > fake-xtream.log 2>&1 &
+          # … und einer, der zufällig Unsinn schickt (für affentest.sh)
+          UNSINN=3 STREAM_FILE="$RUNNER_TEMP/stream.ts" STREAM_SECONDS=300 nohup python3 scripts/fake-xtream.py 8081 60 600 50 > fake-unsinn.log 2>&1 &
           for i in $(seq 1 60); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
           curl -s -o /dev/null -w "Stream: %{http_code} %{size_download}\n" --max-time 3 "http://127.0.0.1:8080/live/t/t/100000.ts" || true
       - name: Emulator und Test
         id: test
         continue-on-error: true
+        env: { NUR: "${{ contains(github.ref_name, 'ui-nur-') && github.ref_name || '' }}" }
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -58,8 +94,8 @@ jobs:
           profile: ${{ matrix.profile }}
           ram-size: 2048M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          script: bash scripts/tv-uitest.sh out/${{ matrix.name }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
+          script: bash scripts/${{ startsWith(github.ref_name, 'test/ui-rundgang') && 'rundgang.sh' || startsWith(github.ref_name, 'test/ui-affe') && 'affentest.sh' || startsWith(github.ref_name, 'test/ui-leck') && 'lecktest.sh' || startsWith(github.ref_name, 'test/ui-fertig') && 'fertigtest.sh' || startsWith(github.ref_name, 'test/ui-neustart') && 'neustarttest.sh' || startsWith(github.ref_name, 'test/ui-update') && 'updatetest.sh' || 'tv-uitest.sh' }} out/${{ matrix.name }}
       - name: Anbieter-Protokoll
         if: always()
         run: cp fake-xtream.log out/${{ matrix.name }}-anbieter.txt 2>/dev/null || true
@@ -85,9 +121,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SRC: ${{ github.ref_name }}
         run: |
-          git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res 2>/dev/null \
-            || { git init -q res && git -C res checkout -q -b tv-test-ergebnis && git -C res remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; }
           D="res/${SRC//\//_}"
-          rm -rf "$D" && mkdir -p "$D"
-          for a in in/ui-*; do n="${a#in/ui-}"; mkdir -p "$D/$n"; cp -r "$a"/. "$D/$n/"; done
-          cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Bedienungstest $SRC ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis
+          for i in 1 2 3 4 5 6; do                                   # mehrere Läufe legen gleichzeitig ab: dann noch einmal
+            rm -rf res
+            git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res 2>/dev/null \
+              || { git init -q res && git -C res checkout -q -b tv-test-ergebnis && git -C res remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; }
+            rm -rf "$D" && mkdir -p "$D"
+            for a in in/ui-*; do n="${a#in/ui-}"; mkdir -p "$D/$n"; cp -r "$a"/. "$D/$n/"; done
+            (cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Bedienungstest $SRC ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis) && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

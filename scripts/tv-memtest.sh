@@ -49,7 +49,7 @@ gcprobe() {
 crashed() {
   local c
   # nur Abstürze dieser App (Systemdienste des Emulators stürzen manchmal selbst ab)
-  c="$(adb logcat -d -b crash 2>/dev/null | grep -A12 -E "Process: $P" | head -16)"
+  c="$(adb logcat -d -b crash 2>/dev/null | grep -A12 -E "Process: $P|>>> $P" | head -16)"
   c="$c$(adb shell run-as $P cat files/crash-last.txt 2>/dev/null | head -12)"
   [ -n "$c" ] && { say "ABSTURZ/FEHLER:"; echo "$c" | tee -a "$LOG"; adb shell run-as $P rm -f files/crash-last.txt 2>/dev/null; return 0; }
   return 1

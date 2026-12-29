@@ -54,6 +54,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.automirrored.rounded.List
@@ -64,6 +70,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -130,6 +140,8 @@ internal fun ListRow(
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
     var open by remember { mutableStateOf(false) }
+    val typing = LocalFocusManager.current                // Tastatur eines Suchfelds zu: Sie läge sonst über Bild, Menü und Dialog
+    val showMenu = { typing.clearFocus(); open = true }
     val row = @Composable {
         Row(
             modifier.fillMaxWidth().padding(vertical = 1.dp)
@@ -142,7 +154,8 @@ internal fun ListRow(
                     },
                 )
                 .hoverable(hover)
-                .combinedClickable(onClick = onClick, onLongClick = if (menu.isNotEmpty()) ({ open = true }) else null)
+                .combinedClickable(onClick = { typing.clearFocus(); onClick() }, onLongClick = if (menu.isNotEmpty()) showMenu else null)
+                .semantics { if (selected) this.selected = true }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -150,7 +163,7 @@ internal fun ListRow(
             content()
             if (menu.isNotEmpty()) {
                 Box {
-                    IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = showMenu, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Rounded.MoreVert, "Menü", tint = if (hovered || open) Palette.Text else Palette.Muted.copy(alpha = 0.5f))
                     }
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -171,7 +184,8 @@ internal fun Logo(url: String?, name: String, size: Dp = 44.dp) {
         Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(Palette.PanelHigh),
         contentAlignment = Alignment.Center,
     ) {
-        Text(initials(name), color = Palette.Muted, fontSize = (size.value * 0.32f).sp, fontWeight = FontWeight.SemiBold)
+        // Anfangsbuchstaben bzw. Titel im leeren Bild nicht vorlesen – der Name steht daneben
+        Text(initials(name), color = Palette.Muted, fontSize = (size.value * 0.32f).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clearAndSetSemantics { })
         if (!url.isNullOrBlank()) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
         }
@@ -185,18 +199,18 @@ internal fun initials(name: String): String =
 @Composable
 internal fun Poster(url: String?, name: String, modifier: Modifier = Modifier) {
     Box(modifier.clip(RoundedCornerShape(10.dp)).background(Palette.PanelHigh), contentAlignment = Alignment.Center) {
-        Text(name, color = Palette.Muted, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 4, modifier = Modifier.padding(8.dp))
+        Text(name, color = Palette.Muted, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 4, modifier = Modifier.padding(8.dp).clearAndSetSemantics { })
         if (!url.isNullOrBlank()) {
-            AsyncImage(model = url, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
     }
 }
 
 @Composable
-internal fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier) {
+internal fun TwoLines(title: String, sub: String?, modifier: Modifier = Modifier, lines: Int = 1) {       // lines > 1: Erklärungen in den Einstellungen
     Column(modifier) {
-        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = minOf(lines, 2), overflow = TextOverflow.Ellipsis)
+        if (!sub.isNullOrBlank()) Text(sub, color = Palette.Muted, fontSize = 13.sp, maxLines = lines, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -253,7 +267,8 @@ internal fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Bo
 @Composable
 internal fun EmptyState(icon: ImageVector, title: String, text: String, actions: @Composable ColumnScope.() -> Unit = {}) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 520.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // iPhone quer: höher als der Platz – dann scrollen statt die Knöpfe abzuschneiden
+        Column(Modifier.widthIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, Modifier.size(56.dp), tint = Palette.Accent)
             Spacer(Modifier.height(16.dp))
             Text(title, color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
@@ -270,8 +285,8 @@ internal fun EmptyState(icon: ImageVector, title: String, text: String, actions:
 internal fun SimpleDialog(title: String, onDismiss: () -> Unit, confirm: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        text = { Column(Modifier.widthIn(max = 560.dp)) { content() } },
+        title = { Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis) },
+        text = { Column(Modifier.widthIn(max = 560.dp).closesKeyboard()) { content() } },
         confirmButton = { confirm?.invoke() ?: TextButton(onClick = onDismiss) { Text("Schließen") } },
         dismissButton = if (confirm != null) ({ TextButton(onClick = onDismiss) { Text("Abbrechen") } }) else null,
         containerColor = Palette.Panel,
@@ -368,14 +383,14 @@ internal fun SplitPane(
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(10.dp)).background(Palette.PanelHigh)
-                .clickable { open = !open }.padding(horizontal = 14.dp, vertical = 10.dp),
+                .clickable { open = !open }.semantics { stateDescription = if (open) "offen" else "zu" }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.AutoMirrored.Rounded.List, null, Modifier.size(18.dp), tint = Palette.Accent)
             Spacer(Modifier.width(10.dp))
             Text(label.ifBlank { "Auswählen" }, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (open) "Zuklappen" else "Aufklappen", tint = Palette.Muted)
+            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = Palette.Muted)
         }
         if (open) Column(Modifier.fillMaxWidth().weight(1f), content = side)
         else Box(Modifier.fillMaxWidth().weight(1f)) { main() }
@@ -389,4 +404,22 @@ internal val SearchKeyboard = KeyboardOptions(imeAction = ImeAction.Search)
 internal fun searchActions(): KeyboardActions {
     val focus = LocalFocusManager.current
     return KeyboardActions(onSearch = { focus.clearFocus() }, onDone = { focus.clearFocus() })
+}
+
+/**
+ * Wie in iOS üblich: Scrollen oder ein Tipp daneben schließt die Tastatur. Sonst lägen die untere Leiste, das kleine Bild und
+ * die letzten Treffer dahinter, bis man die Taste „Suchen“ findet.
+ */
+@Composable
+internal fun Modifier.closesKeyboard(): Modifier {
+    val focus = LocalFocusManager.current
+    val scroll = remember(focus) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) focus.clearFocus()
+                return Offset.Zero
+            }
+        }
+    }
+    return nestedScroll(scroll).pointerInput(focus) { detectTapGestures { focus.clearFocus() } }
 }
