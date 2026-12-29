@@ -1,6 +1,6 @@
-12-29 01:36:29.934  8193  8193 I ExoPlayerImpl: Release 3ce124b [AndroidXMedia3/1.5.1] [generic_x86_arm, AOSP TV on x86, Google, 33] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
-12-29 01:36:35.606 12227 12227 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-29 01:36:35.609 12227 12227 I AndroidRuntime: Using default boot image
-12-29 01:36:35.609 12227 12227 I AndroidRuntime: Leaving lock profiling enabled
-12-29 01:36:35.681 12227 12227 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-29 01:36:36.725 12227 12227 D AndroidRuntime: Shutting down VM
+12-29 02:54:42.827  9850  9850 I ExoPlayerImpl: Release 8bbfae3 [AndroidXMedia3/1.5.1] [generic_x86_arm, AOSP TV on x86, Google, 33] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-29 02:54:46.965 12139 12139 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 02:54:46.967 12139 12139 I AndroidRuntime: Using default boot image
+12-29 02:54:46.967 12139 12139 I AndroidRuntime: Leaving lock profiling enabled
+12-29 02:54:47.036 12139 12139 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 02:54:48.079 12139 12139 D AndroidRuntime: Shutting down VM
