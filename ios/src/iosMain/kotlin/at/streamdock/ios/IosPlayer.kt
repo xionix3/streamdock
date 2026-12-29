@@ -255,6 +255,7 @@ internal object IosPlayer {
         pausedAt = now()
         if (retryJob?.isActive == true) { retryJob?.cancel(); retryJob = null; pausedAt = 0 }       // später gleich neu verbinden
         held = true
+        left = false
         paused = true
         e.pause()
         notePosition(now = true)
@@ -263,7 +264,7 @@ internal object IosPlayer {
     private fun goOn(e: VideoEngine) {
         held = false
         cutOff = false
-        left = false                                 // z. B. am Sperrbildschirm ausdrücklich wieder gestartet
+        left = false
         paused = false
         // Live nach längerer Pause: neu verbinden statt an der toten Verbindung zu hängen
         val r = recovery
@@ -272,31 +273,36 @@ internal object IosPlayer {
 
     // ------------------------------------------------ iPhone gesperrt bzw. andere App vorne
     private var hidden = false
-    /** Beim Weggehen lief etwas, das im Hintergrund nicht weiterlaufen soll: beim Zurückkommen geht es weiter. */
+    /** Lief beim Weggehen und wurde seither nicht vom Benutzer angehalten: Steht es beim Zurückkommen, geht es von selbst weiter. */
     private var left = false
     private var leftAt = 0L
+    /** Lief so lange als Bild-in-Bild oder über AirPlay – dort angehalten bzw. geschlossen heißt angehalten. */
+    private var outside = false
 
     fun onBackground() {
         val e = engine ?: return
         if (session == null) return
         hidden = true
+        outside = false
         notePosition(now = true)                     // iOS darf die App ab jetzt jederzeit beenden
-        if (background) { e.setHidden(true); return }
         left = !held && !paused
         leftAt = now()
         if (left) pausedAt = leftAt
+        if (background) e.setHidden(true)
     }
 
     /** Kein Ton im Hintergrund gewünscht: AVPlayer hält iOS meist selbst an, VLC nie. Nicht bei Bild-in-Bild – ob das aufgeht, zeigt sich erst hier. */
     private fun quiet(e: VideoEngine) {
-        if (left && !held && !e.isPaused() && now() - leftAt > 1_500 && !e.isElsewhere()) hold(e)
+        if (background || !left || held || e.isPaused() || now() - leftAt < 1_500 || e.isElsewhere()) return
+        hold(e)
+        left = true
     }
 
     fun onForeground() {
         val e = engine
         if (hidden && e != null && session != null) {
             e.setHidden(false)
-            if (left && (held || e.isPaused())) goOn(e)
+            if (left && !outside && (held || e.isPaused())) goOn(e)
         }
         hidden = false
         left = false
@@ -503,8 +509,11 @@ internal object IosPlayer {
         val length = e.duration()
         if (length > 0) duration = length
         buffering = e.isBuffering() || pos < 0
-        if (hidden && background) e.setHidden(true)              // auch nach dem Umschalten am Sperrbildschirm
-        quiet(e)
+        if (hidden) {
+            if (background) e.setHidden(true)                // auch nach dem Umschalten am Sperrbildschirm
+            if (e.isElsewhere()) outside = true
+            quiet(e)
+        }
         // Über das kleine System-Fenster (Bild-in-Bild) wieder gestartet
         if (held && pos >= 0 && !e.isPaused() && now() - pausedAt > 3_000) { held = false; cutOff = false }
         paused = held || e.isPaused()
