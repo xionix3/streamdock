@@ -48,8 +48,8 @@ STREAM-GESTOERT 100034.ts
 STREAM-GESTOERT 100034.ts
 CONTROL reset=1 · offen: 0
 CONTROL bad=0 · offen: 0
-CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
+CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 1
 STREAM 100010.ts stream.ts
 STREAM-ZU 100034.ts
@@ -83,7 +83,6 @@ STREAM 100046.ts stream.ts
 STREAM-ZU 100026.ts
 STREAM 100058.ts stream.ts
 STREAM-ZU 100046.ts
-CONTROL stats=1 · offen: 1
 STREAM-ZU 100058.ts
 CONTROL stats=1 · offen: 0
 STREAM 500190.mkv stream.ts
@@ -101,6 +100,8 @@ STREAM-ZU 500190.mkv
 STREAM 500190.mkv stream.ts
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
+STREAM-ZU 500190.mkv
+STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-99% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
