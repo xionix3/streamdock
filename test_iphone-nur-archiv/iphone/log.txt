@@ -1,0 +1,9 @@
+== Startseite
+== Anmelden, Favoriten
+OK     angemeldet, Favoriten mit Sendern da
+== Vergangene Sendung (HLS, über AVPlayer)
+FEHLER kein Sender mit Archiv in der Liste
+== Vergangene Sendung (Strom ohne Spulen, über VLC)
+FEHLER kein Sender mit Archiv in der Liste
+== Laufende Sendung von Anfang an
+== Ergebnis: FEHLER (2)
