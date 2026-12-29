@@ -127,7 +127,11 @@ crashed() {
   local c
   c="$(adb logcat -d -b crash 2>/dev/null | grep -A12 -E "Process: $P|>>> $P" | head -16)"
   c="$c$(adb shell run-as $P cat files/crash-last.txt 2>/dev/null | head -14)"
-  [ -n "$c" ] && { say "ABSTURZ/FEHLER:"; echo "$c" | tee -a "$LOG"; adb shell run-as $P rm -f files/crash-last.txt 2>/dev/null; return 0; }
+  [ -n "$c" ] && {
+    say "ABSTURZ/FEHLER:"; echo "$c" | tee -a "$LOG"; adb shell run-as $P rm -f files/crash-last.txt 2>/dev/null
+    # was davor geschah
+    adb logcat -d -v time 2>/dev/null | grep -B1500 "FATAL EXCEPTION" | grep -E "ActivityManager|ActivityTaskManager|ExoPlayer|Media|Playback|Service|Notification|streamdock|AndroidRuntime" | tail -250 | cut -c1-260 > "$OUT-absturz-logcat.txt"
+    return 0; }
   return 1
 }
 
@@ -682,7 +686,7 @@ zum_archiv() {                                         # Sender mit Archiv suche
     if [ "${1:-}" = menue ]; then adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 2; else key KEYCODE_DPAD_CENTER; fi
   else
     read -r l t r b <<< "$(tree bounds '^Vergangene Sendungen abrufbar$')"; x=$(((${l:-0} + ${r:-0}) / 2)); y=$(((${t:-0} + ${b:-0}) / 2))
-    if [ "${1:-}" = menue ]; then adb shell input swipe $x $y $x $y 900; else adb shell input tap $x $y; fi; sleep 2
+    if [ "${1:-}" = menue ]; then adb shell input swipe $x $y $x $y 1500; else adb shell input tap $x $y; fi; sleep 2
   fi
 }
 eintrag() {                                            # in einer offenen Liste: am Fernseher mit ▼ hin, am Handy antippen
