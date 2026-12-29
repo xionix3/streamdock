@@ -13,17 +13,17 @@ GET get_simple_data_table 38212
 GET get_simple_data_table 38212
 CONTROL reset=1 · offen: 0
 CONTROL archiv=hls · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-4261 s)
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-4261 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:13-00 (-3953 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:13-00 (-3953 s)
 CONTROL archiv=ts · offen: 0
 CONTROL reset=1 · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-00 (-6065 s)
-ARCHIV 100036.ts 40 min ab 2026-12-29:12-00 (-6065 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-5757 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:12-30 (-5757 s)
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 30 min ab 2026-12-29:12-10 (-5468 s)
+ARCHIV 100036.ts 30 min ab 2026-12-29:12-40 (-5160 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
-ARCHIV 100036.ts 31 min ab 2026-12-29:12-09 (-5529 s)
+ARCHIV 100036.ts 31 min ab 2026-12-29:12-39 (-5222 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 CONTROL cut=1 · offen: 1
@@ -32,14 +32,14 @@ CONTROL stats=1 · offen: 0
 CONTROL archiv=hls · offen: 0
 CONTROL reset=1 · offen: 0
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 70 min ab 2026-12-29:13-00 (-2473 s)
+ARCHIV 100036.ts 70 min ab 2026-12-29:13-30 (-2165 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 CONTROL archiv=aus · offen: 1
-ARCHIV 100036.ts 40 min ab 2026-12-29:11-00 (-9675 s)
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:11-00 (-9675 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:11-30 (-9367 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:11-30 (-9367 s)
 STREAM-ZU 100036.ts
 CONTROL archiv=hls · offen: 0
 CONTROL stats=1 · offen: 0
