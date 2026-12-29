@@ -126,7 +126,7 @@ sound() { adb shell dumpsys audio 2>/dev/null | grep -E "u/pid:$UID_APP/" | grep
 crashed() {
   local c
   c="$(adb logcat -d -b crash 2>/dev/null | grep -A12 -E "Process: $P|>>> $P" | head -16)"
-  c="$c$(adb shell run-as $P cat files/crash-last.txt 2>/dev/null | head -14)"
+  c="$c$(adb shell run-as $P cat files/crash-last.txt 2>/dev/null | grep -v "No such file" | head -14)"
   [ -n "$c" ] && {
     say "ABSTURZ/FEHLER:"; echo "$c" | tee -a "$LOG"; adb shell run-as $P rm -f files/crash-last.txt 2>/dev/null
     # was davor geschah
