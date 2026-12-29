@@ -48,6 +48,8 @@ OK     Film: Bild ist zu sehen
 OK     ziehen am Balken springt weiter (185 s)
 OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
+       laut System nicht antippbar: Infos zum Film
+OK     Infos zum Film
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
 OK     Film geht dort weiter (186 s)

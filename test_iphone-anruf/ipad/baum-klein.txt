@@ -1,146 +1,146 @@
-Attributes: Application, 0x105c51900, pid: 53793, label: 'StreamDock'
+Attributes: Application, 0x1068b17c0, pid: 62232, label: 'StreamDock'
 Element subtree:
- →Application, 0x105c51900, pid: 53793, label: 'StreamDock'
-    Window, 0x105c526c0, {{0.0, 0.0}, {0.0, 0.0}}
-      Other, 0x105c52800, {{0.0, 0.0}, {0.0, 0.0}}
-        Other, 0x105c52940, {{0.0, 0.0}, {0.0, 0.0}}
-          Other, 0x105c52a80, {{0.0, 0.0}, {0.0, 0.0}}
-            Other, 0x105c52bc0, {{0.0, 0.0}, {0.0, 0.0}}
-    Window (Main), 0x105c52d00, {{0.0, 0.0}, {744.0, 1133.0}}
-      Other, 0x105c52e40, {{0.0, 0.0}, {744.0, 1133.0}}
-        Other, 0x105c52f80, {{0.0, 0.0}, {744.0, 1133.0}}
-          Other, 0x105c530c0, {{0.0, 0.0}, {744.0, 1133.0}}
-            Other, 0x105c53200, {{0.0, 0.0}, {744.0, 1133.0}}
-              Other, 0x105c52580, {{0.0, 0.0}, {744.0, 1133.0}}
-                Other, 0x105c50b40, {{0.0, 32.0}, {744.0, 1081.0}}
-                  Other, 0x105c50a00, {{0.0, 32.0}, {744.0, 1081.0}}
-                    Other, 0x105c508c0, {{0.0, 32.0}, {744.0, 1081.0}}
-                      Other, 0x105c50780, {{0.0, 32.0}, {744.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=1)'
-                      Other, 0x105c50640, {{0.0, 32.0}, {80.0, 1081.0}}
-                        Other, 0x105c50500, {{0.0, 32.0}, {80.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=8)'
-                        Other, 0x105c503c0, {{0.0, 36.0}, {80.0, 1073.0}}
-                          Other, 0x105c50280, {{0.0, 36.0}, {80.0, 1073.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=9)'
-                          Other, 0x105c51a40, {{0.0, 36.0}, {80.0, 432.0}}
-                            Other, 0x105c51b80, {{0.0, 36.0}, {80.0, 432.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=10)'
-                            Button, 0x105c51cc0, {{0.0, 52.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=12)', label: 'Favoriten'
-                            Button, 0x105c51e00, {{0.0, 112.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=21)', label: 'Live-TV'
-                            Button, 0x105c51f40, {{0.0, 172.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=30)', label: 'Programm'
-                            Button, 0x105c52080, {{0.0, 232.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=39)', label: 'Filme'
-                            Button, 0x105c521c0, {{0.0, 292.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=48)', label: 'Serien'
-                            Button, 0x105c52300, {{0.0, 352.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=57)', label: 'Suche'
-                            Button, 0x105c52440, {{0.0, 412.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=66)', label: 'Einstellungen'
-                      Button, 0x105c53480, {{584.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=84)', label: 'Erinnerungen'
-                      Button, 0x105c535c0, {{632.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=86)', label: 'Mit Server abgleichen'
-                      Button, 0x105c53700, {{680.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=88)', label: 'Senderlisten neu laden'
-                      Other, 0x105c53840, {{100.0, 58.5}, {101.5, 31.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=78)', label: 'Live-TV'
-                      Other, 0x105c53980, {{219.5, 62.0}, {180.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=83)', label: '380 Einträge · Testanbieter'
-                      Button, 0x105c53ac0, {{676.0, 114.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=92)', label: 'Schließen'
-                      Other, 0x105c53c00, {{114.0, 122.0}, {558.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=91)', label: 'Testanbieter: Abo läuft in 12 Tagen ab (09.01.2027)'
-                      Button, 0x105c53d40, {{100.0, 172.0}, {264.0, 57.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=106)'
-                      Button, 0x105c53e80, {{380.0, 172.0}, {296.0, 57.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=119)'
-                      Button, 0x105f4d400, {{680.0, 184.5}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=130)', label: 'Mehrere auswählen'
-                      Other, 0x105f4e6c0, {{100.0, 237.0}, {264.0, 788.0}}
-                        Other, 0x105f4fc00, {{100.0, 237.0}, {264.0, 788.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=115)'
-                        Button, 0x105f4fd40, {{100.0, 238.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=135)', label: 'Alle
+ →Application, 0x1068b17c0, pid: 62232, label: 'StreamDock'
+    Window, 0x1068b2580, {{0.0, 0.0}, {0.0, 0.0}}
+      Other, 0x1068b26c0, {{0.0, 0.0}, {0.0, 0.0}}
+        Other, 0x1068b2800, {{0.0, 0.0}, {0.0, 0.0}}
+          Other, 0x1068b2940, {{0.0, 0.0}, {0.0, 0.0}}
+            Other, 0x1068b2a80, {{0.0, 0.0}, {0.0, 0.0}}
+    Window (Main), 0x1068b2bc0, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x1068b2d00, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x1068b2e40, {{0.0, 0.0}, {744.0, 1133.0}}
+          Other, 0x1068b2f80, {{0.0, 0.0}, {744.0, 1133.0}}
+            Other, 0x1068b30c0, {{0.0, 0.0}, {744.0, 1133.0}}
+              Other, 0x1068b2440, {{0.0, 0.0}, {744.0, 1133.0}}
+                Other, 0x1068b08c0, {{0.0, 32.0}, {744.0, 1081.0}}
+                  Other, 0x1068b0780, {{0.0, 32.0}, {744.0, 1081.0}}
+                    Other, 0x1068b0640, {{0.0, 32.0}, {744.0, 1081.0}}
+                      Other, 0x1068b0500, {{0.0, 32.0}, {744.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=1)'
+                      Other, 0x1068b03c0, {{0.0, 32.0}, {80.0, 1081.0}}
+                        Other, 0x1068b0280, {{0.0, 32.0}, {80.0, 1081.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=8)'
+                        Other, 0x1068b0140, {{0.0, 36.0}, {80.0, 1073.0}}
+                          Other, 0x1068b1900, {{0.0, 36.0}, {80.0, 1073.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=9)'
+                          Other, 0x1068b1a40, {{0.0, 36.0}, {80.0, 432.0}}
+                            Other, 0x1068b1b80, {{0.0, 36.0}, {80.0, 432.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=10)'
+                            Button, 0x1068b1cc0, {{0.0, 52.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=12)', label: 'Favoriten'
+                            Button, 0x1068b1e00, {{0.0, 112.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=21)', label: 'Live-TV'
+                            Button, 0x1068b1f40, {{0.0, 172.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=30)', label: 'Programm'
+                            Button, 0x1068b2080, {{0.0, 232.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=39)', label: 'Filme'
+                            Button, 0x1068b21c0, {{0.0, 292.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=48)', label: 'Serien'
+                            Button, 0x1068b2300, {{0.0, 352.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=57)', label: 'Suche'
+                            Button, 0x1068b3340, {{0.0, 412.0}, {80.0, 56.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=66)', label: 'Einstellungen'
+                      Button, 0x1068b3480, {{584.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=84)', label: 'Erinnerungen'
+                      Button, 0x1068b35c0, {{632.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=86)', label: 'Mit Server abgleichen'
+                      Button, 0x1068b3700, {{680.0, 54.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=88)', label: 'Senderlisten neu laden'
+                      Other, 0x1068b3840, {{100.0, 58.5}, {101.5, 31.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=78)', label: 'Live-TV'
+                      Other, 0x1068b3980, {{219.5, 62.0}, {180.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=83)', label: '380 Einträge · Testanbieter'
+                      Button, 0x1068b3ac0, {{676.0, 114.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=92)', label: 'Schließen'
+                      Other, 0x1068b3c00, {{114.0, 122.0}, {558.0, 24.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=91)', label: 'Testanbieter: Abo läuft in 12 Tagen ab (09.01.2027)'
+                      Button, 0x1068b3d40, {{100.0, 172.0}, {264.0, 57.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=106)'
+                      Button, 0x1068b3e80, {{380.0, 172.0}, {296.0, 57.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=119)'
+                      Button, 0x106b512c0, {{680.0, 184.5}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=130)', label: 'Mehrere auswählen'
+                      Other, 0x106b53ac0, {{100.0, 237.0}, {264.0, 788.0}}
+                        Other, 0x106b53c00, {{100.0, 237.0}, {264.0, 788.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=115)'
+                        Button, 0x106b53d40, {{100.0, 238.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=135)', label: 'Alle
 40'
-                        Button, 0x105f4d040, {{100.0, 280.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=467)', label: 'Zuletzt gesehen
+                        Button, 0x106b50f00, {{100.0, 280.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=467)', label: 'Zuletzt gesehen
 1'
-                        Button, 0x105f4cb40, {{100.0, 322.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=140)', label: 'AR| Burgber Das 34
+                        Button, 0x106b50a00, {{100.0, 322.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=140)', label: 'AR| Burgber Das 34
 1'
-                        Button, 0x105f4cdc0, {{100.0, 364.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=145)', label: 'AR| Dead Steinmanra 10
+                        Button, 0x106b50c80, {{100.0, 364.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=145)', label: 'AR| Dead Steinmanra 10
 1'
-                        Button, 0x105f4cc80, {{100.0, 406.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=150)', label: 'AR| War Mit 22
+                        Button, 0x106b50b40, {{100.0, 406.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=150)', label: 'AR| War Mit 22
 1'
-                        Button, 0x105f4c780, {{100.0, 448.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=155)', label: 'AT| Day Am 37
+                        Button, 0x106b50640, {{100.0, 448.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=155)', label: 'AT| Day Am 37
 1'
-                        Button, 0x105f4ca00, {{100.0, 490.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=160)', label: 'AT| House Doku 13
+                        Button, 0x106b508c0, {{100.0, 490.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=160)', label: 'AT| House Doku 13
 1'
-                        Button, 0x105f4c8c0, {{100.0, 532.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=165)', label: 'AT| Manmanrich Am 25
+                        Button, 0x106b50780, {{100.0, 532.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=165)', label: 'AT| Manmanrich Am 25
 1'
-                        Button, 0x105f4e580, {{100.0, 574.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=170)', label: 'AT| Secret Woman 1
+                        Button, 0x106b52580, {{100.0, 574.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=170)', label: 'AT| Secret Woman 1
 1'
-                        Button, 0x105f4c3c0, {{100.0, 616.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=175)', label: 'CH| Dermi Miburg 2
+                        Button, 0x106b50280, {{100.0, 616.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=175)', label: 'CH| Dermi Miburg 2
 1'
-                        Button, 0x105f4c640, {{100.0, 658.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=180)', label: 'CH| Lintonor Serie 38
+                        Button, 0x106b50500, {{100.0, 658.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=180)', label: 'CH| Lintonor Serie 38
 1'
-                        Button, 0x105f4e440, {{100.0, 700.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=185)', label: 'CH| Lorarich Mit 14
+                        Button, 0x106b52440, {{100.0, 700.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=185)', label: 'CH| Lorarich Mit 14
 1'
-                        Button, 0x105f4e300, {{100.0, 742.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=190)', label: 'CH| Manburg Mit 26
+                        Button, 0x106b52300, {{100.0, 742.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=190)', label: 'CH| Manburg Mit 26
 1'
-                        Button, 0x105f4e1c0, {{100.0, 784.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=195)', label: 'DE| Achachiasu Black 24
+                        Button, 0x106b521c0, {{100.0, 784.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=195)', label: 'DE| Achachiasu Black 24
 1'
-                        Button, 0x105f4e080, {{100.0, 826.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=200)', label: 'DE| Derex Steinion 12
+                        Button, 0x106b52080, {{100.0, 826.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=200)', label: 'DE| Derex Steinion 12
 1'
-                        Button, 0x105f4df40, {{100.0, 868.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=205)', label: 'DE| Ice Film 0
+                        Button, 0x106b51f40, {{100.0, 868.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=205)', label: 'DE| Ice Film 0
 1'
-                        Button, 0x105f4de00, {{100.0, 910.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=210)', label: 'DE| Steintowaldrich Dead 36
+                        Button, 0x106b51e00, {{100.0, 910.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=210)', label: 'DE| Steintowaldrich Dead 36
 1'
-                        Button, 0x105f4dcc0, {{100.0, 952.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=215)', label: 'EN| House Ratonne 27
+                        Button, 0x106b51cc0, {{100.0, 952.0}, {264.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=215)', label: 'EN| House Ratonne 27
 1'
-                        Button, 0x105f4db80, {{100.0, 994.0}, {264.0, 31.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=220)', label: 'EN| Star Mirich 15
+                        Button, 0x106b51b80, {{100.0, 994.0}, {264.0, 31.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=220)', label: 'EN| Star Mirich 15
 1'
-                      Other, 0x105f4da40, {{380.0, 237.0}, {344.0, 788.0}}
-                        Other, 0x105f4d900, {{380.0, 237.0}, {344.0, 788.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=133)'
-                        Other, 0x105f4c140, {{380.0, 238.0}, {344.0, 72.0}}
-                          Button, 0x105f4c280, {{380.0, 238.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=240)', label: 'AR: Netoia Nederia HD
-Jetzt: Wetter  ·  00:15 Der Bergdoktor'
-                          Button, 0x105f4c000, {{680.0, 258.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=249)', label: 'Menü'
-                        Other, 0x105f4c500, {{380.0, 312.0}, {344.0, 64.0}}
-                          Button, 0x105f4d540, {{380.0, 312.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=252)', label: 'AR: Tonsu Tontoexton On Ionheit Ionor
+                      Other, 0x106b51a40, {{380.0, 237.0}, {344.0, 788.0}}
+                        Other, 0x106b51900, {{380.0, 237.0}, {344.0, 788.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=133)'
+                        Other, 0x106b517c0, {{380.0, 238.0}, {344.0, 72.0}}
+                          Button, 0x106b50000, {{380.0, 238.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=240)', label: 'AR: Netoia Nederia HD
+Jetzt: Wetter  ·  01:15 Der Bergdoktor'
+                          Button, 0x106b50140, {{680.0, 258.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=249)', label: 'Menü'
+                        Other, 0x106b503c0, {{380.0, 312.0}, {344.0, 64.0}}
+                          Button, 0x106b51400, {{380.0, 312.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=252)', label: 'AR: Tonsu Tontoexton On Ionheit Ionor
 AR| War Mit 22'
-                          Button, 0x105f4d680, {{680.0, 328.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=261)', label: 'Menü'
-                        Other, 0x105f4d2c0, {{380.0, 378.0}, {344.0, 64.0}}
-                          Button, 0x105f4cf00, {{380.0, 378.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=264)', label: 'AR: Tonungionlo In SD
+                          Button, 0x106b51540, {{680.0, 328.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=261)', label: 'Menü'
+                        Other, 0x106b51180, {{380.0, 378.0}, {344.0, 64.0}}
+                          Button, 0x106b50dc0, {{380.0, 378.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=264)', label: 'AR: Tonungionlo In SD
 AR| Burgber Das 34'
-                          Button, 0x105f4d180, {{680.0, 394.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=273)', label: 'Menü'
-                        Other, 0x105f4e800, {{380.0, 444.0}, {344.0, 64.0}}
-                          Button, 0x105f4fe80, {{380.0, 444.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=276)', label: 'AT: Dream Steinach Lolin Serie 4K
+                          Button, 0x106b51040, {{680.0, 394.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=273)', label: 'Menü'
+                        Other, 0x106b526c0, {{380.0, 444.0}, {344.0, 64.0}}
+                          Button, 0x106b53e80, {{380.0, 444.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=276)', label: 'AT: Dream Steinach Lolin Serie 4K
 AT| Day Am 37'
-                          Button, 0x1025fb700, {{680.0, 460.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=285)', label: 'Menü'
-                        Other, 0x1025fb840, {{380.0, 510.0}, {344.0, 64.0}}
-                          Button, 0x1025fb980, {{380.0, 510.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=288)', label: 'AT: The Loto Neungster SD
+                          Button, 0x10324f5c0, {{680.0, 460.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=285)', label: 'Menü'
+                        Other, 0x10324f700, {{380.0, 510.0}, {344.0, 64.0}}
+                          Button, 0x10324f840, {{380.0, 510.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=288)', label: 'AT: The Loto Neungster SD
 AT| Manmanrich Am 25'
-                          Button, 0x1025fbac0, {{680.0, 526.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=297)', label: 'Menü'
-                        Other, 0x1025fbc00, {{380.0, 576.0}, {344.0, 64.0}}
-                          Button, 0x1025fbd40, {{380.0, 576.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=300)', label: 'AT: Tostersuheit Heart SD
+                          Button, 0x10324f980, {{680.0, 526.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=297)', label: 'Menü'
+                        Other, 0x10324fac0, {{380.0, 576.0}, {344.0, 64.0}}
+                          Button, 0x10324fc00, {{380.0, 576.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=300)', label: 'AT: Tostersuheit Heart SD
 AT| House Doku 13'
-                          Button, 0x1025fbe80, {{680.0, 592.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=309)', label: 'Menü'
-                        Other, 0x1025fb200, {{380.0, 642.0}, {344.0, 72.0}}
-                          Button, 0x1025fb340, {{380.0, 642.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=312)', label: 'AT: Water Waldrich Steinburgkaung Sport Light HD
-Jetzt: Sport am Sonntag  ·  23:45 Wetter'
-                          Button, 0x1025fb480, {{680.0, 662.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=322)', label: 'Menü'
-                        Other, 0x1025fb5c0, {{380.0, 716.0}, {344.0, 72.0}}
-                          Button, 0x105c44000, {{380.0, 716.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=325)', label: 'CH: Family Ionber Night Story Heitberex HD
-Jetzt: Tatort  ·  00:30 Sport am Sonntag'
-                          Button, 0x105c44140, {{680.0, 736.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=334)', label: 'Menü'
-                        Other, 0x105c44280, {{380.0, 790.0}, {344.0, 64.0}}
-                          Button, 0x105c443c0, {{380.0, 790.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=337)', label: 'CH: Girl Tonra HD
+                          Button, 0x10324fe80, {{680.0, 592.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=309)', label: 'Menü'
+                        Other, 0x10324fd40, {{380.0, 642.0}, {344.0, 72.0}}
+                          Button, 0x10324f0c0, {{380.0, 642.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=312)', label: 'AT: Water Waldrich Steinburgkaung Sport Light HD
+Jetzt: Sport am Sonntag  ·  00:45 Wetter'
+                          Button, 0x10324f200, {{680.0, 662.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=322)', label: 'Menü'
+                        Other, 0x10324f340, {{380.0, 716.0}, {344.0, 72.0}}
+                          Button, 0x10324f480, {{380.0, 716.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=325)', label: 'CH: Family Ionber Night Story Heitberex HD
+Jetzt: Tatort  ·  01:30 Sport am Sonntag'
+                          Button, 0x106898000, {{680.0, 736.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=334)', label: 'Menü'
+                        Other, 0x106898140, {{380.0, 790.0}, {344.0, 64.0}}
+                          Button, 0x106898280, {{380.0, 790.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=337)', label: 'CH: Girl Tonra HD
 CH| Manburg Mit 26'
-                          Button, 0x105c44500, {{680.0, 806.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=346)', label: 'Menü'
-                        Other, 0x105c44640, {{380.0, 856.0}, {344.0, 72.0}}
-                          Button, 0x105c44780, {{380.0, 856.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=349)', label: 'CH: Night Exsu First Waldkaachion HD
-Jetzt: Wetter  ·  00:30 Der Bergdoktor'
-                          Button, 0x105c448c0, {{680.0, 876.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=359)', label: 'Menü'
-                        Other, 0x105c44a00, {{380.0, 930.0}, {344.0, 64.0}}
-                          Button, 0x105c44b40, {{380.0, 930.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=362)', label: 'CH: Steinka Zum Heitnederor Tonton Blood FHD
+                          Button, 0x1068983c0, {{680.0, 806.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=346)', label: 'Menü'
+                        Other, 0x106898500, {{380.0, 856.0}, {344.0, 72.0}}
+                          Button, 0x106898640, {{380.0, 856.0}, {344.0, 72.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=349)', label: 'CH: Night Exsu First Waldkaachion HD
+Jetzt: Wetter  ·  01:30 Der Bergdoktor'
+                          Button, 0x106898780, {{680.0, 876.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=359)', label: 'Menü'
+                        Other, 0x1068988c0, {{380.0, 930.0}, {344.0, 64.0}}
+                          Button, 0x106898a00, {{380.0, 930.0}, {344.0, 64.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=362)', label: 'CH: Steinka Zum Heitnederor Tonton Blood FHD
 CH| Lintonor Serie 38'
-                          Button, 0x105c44c80, {{680.0, 946.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=371)', label: 'Menü'
-                        Other, 0x105c44dc0, {{380.0, 996.0}, {344.0, 29.0}}
-                          Button, 0x105c44f00, {{380.0, 996.0}, {344.0, 29.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=374)', label: 'DE: Doku Derberor Nederia HD
+                          Button, 0x106898b40, {{680.0, 946.0}, {32.0, 32.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=371)', label: 'Menü'
+                        Other, 0x106898c80, {{380.0, 996.0}, {344.0, 29.0}}
+                          Button, 0x106898dc0, {{380.0, 996.0}, {344.0, 29.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=374)', label: 'DE: Doku Derberor Nederia HD
 DE| Steintowaldrich Dead 36'
-                          Button, 0x105c45040, {{680.0, 1012.0}, {32.0, 13.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=383)', label: 'Menü'
-                      Other, 0x105c45180, {{80.0, 1025.0}, {664.0, 88.0}}
-                        Button, 0x105c452c0, {{80.0, 1025.0}, {664.0, 88.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=461)', label: 'AR: Netoia Nederia HD
+                          Button, 0x106898f00, {{680.0, 1012.0}, {32.0, 13.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=383)', label: 'Menü'
+                      Other, 0x106899040, {{80.0, 1025.0}, {664.0, 88.0}}
+                        Button, 0x106899180, {{80.0, 1025.0}, {664.0, 88.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=461)', label: 'AR: Netoia Nederia HD
 Wetter'
-                        Button, 0x105c45400, {{696.0, 1049.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=465)', label: 'Kleines Bild beenden'
-                  Other, 0x105c45540, {{0.0, 32.0}, {744.0, 1081.0}}
-    Window, 0x105c45680, {{0.0, 0.0}, {744.0, 1133.0}}
-      Other, 0x105c457c0, {{0.0, 0.0}, {744.0, 1133.0}}
-        Other, 0x105c45900, {{0.0, 0.0}, {744.0, 1133.0}}
+                        Button, 0x1068992c0, {{696.0, 1049.0}, {40.0, 40.0}}, identifier: 'AccessibilityElement for SemanticsNode(id=465)', label: 'Kleines Bild beenden'
+                  Other, 0x106899400, {{0.0, 32.0}, {744.0, 1081.0}}
+    Window, 0x106899540, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x106899680, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x1068997c0, {{0.0, 0.0}, {744.0, 1133.0}}
 Path to element:
- →Application, 0x105c51900, pid: 53793, label: 'StreamDock'
+ →Application, 0x1068b17c0, pid: 62232, label: 'StreamDock'
 Query chain:
  →Find: Target Application 'at.streamdock.app'
   Output: {
-    Application, 0x105c45a40, pid: 53793, label: 'StreamDock'
+    Application, 0x106899900, pid: 62232, label: 'StreamDock'
   }

@@ -44,12 +44,14 @@ OK     „Zuletzt gesehen“ ist da
 == Film: spulen, später dort weiter
 OK     Filme da
 OK     Film: Bild ist zu sehen
-OK     ziehen am Balken springt weiter (189 s)
+OK     ziehen am Balken springt weiter (186 s)
 OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
+       laut System nicht antippbar: Infos zum Film
+OK     Infos zum Film
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-OK     Film geht dort weiter (189 s)
+OK     Film geht dort weiter (184 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
