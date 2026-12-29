@@ -1,0 +1,12 @@
+Gerät: AOSP TV on x86 · Android 13
+installiert
+Benutzer-Nummer der App: 10093
+== 1. Start, Anbieter eintragen, laden
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+Ton vorher 1, zu 0 · Prozess 2915 → 2915 · vorne com.google.android.tvlauncher/.MainActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+== Ergebnis: bestanden
