@@ -1,1 +1,1 @@
-12-28 18:28:21.373 10149 10149 D AndroidRuntime: Shutting down VM
+12-29 03:38:22.077 11436 11436 D AndroidRuntime: Shutting down VM
