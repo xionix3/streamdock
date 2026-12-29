@@ -16,7 +16,7 @@ OK     Suche: 1 Treffer
 OK     Menü: ['Öffnen', 'Zu Favoriten …']
 == Serien
 OK     Staffeln und erste Folge
-OK     Folge 2: läuft (mp4, 1 s von 15)
+OK     Folge 2: läuft (mp4, 2 s von 15)
 OK     die gewählte Folge: S1 E2  ·  Folge 2
 OK     nächste Folge: läuft (mp4, 1 s von 15)
 == Vergangene Sendungen
@@ -58,7 +58,7 @@ OK     gilt als angesehen
 OK     steht nicht unter „Weiterschauen“
 == Film mit Dolby-Ton, Fernseher im Standby
 OK     umgewandelt: läuft (mp4, 3 s von 240)
-OK     Ton ist da (42265 Bytes)
+OK     Ton ist da (42764 Bytes)
 OK     Länge bekannt (240 s)
 OK     nach dem Spulen: läuft (mp4, 35 s von 240)
 OK     gespult (35 s)
