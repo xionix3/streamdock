@@ -83,7 +83,8 @@ steht() {
 # Kleines Bild prüfen: Leiste da, Bild läuft (nicht schwarz), Fokus vollständig darüber. $1 = Name des Fotos
 mini_ok() {
   local bar f pic; shot "$1"
-  bar="$(tree bounds "$BAR")" || { say "  keine Leiste mit kleinem Bild"; return 1; }
+  for f in 1 2 3; do bar="$(tree bounds "$BAR")" && break; sleep 1; done               # läuft ein langer Name durch, geht das Ablesen nicht immer
+  [ -n "$bar" ] || { say "  keine Leiste mit kleinem Bild"; return 1; }
   read -r l t r b <<< "$bar"
   local h=$((b - t)) in; in=$((h / 12))
   local box="$((l + in * 2)) $((t + in * 2)) $((l + h * 16 / 9 - in * 4)) $((b - in * 2))"
@@ -380,7 +381,7 @@ for i in $(seq 1 15); do
     schwarz=$((schwarz + 1)); adb logcat -d | tail -4000 > "$OUT-6b-$i-logcat.txt"; adb shell dumpsys SurfaceFlinger > "$OUT-6b-$i-flinger.txt"
     sleep 5; mini_ok "6b-$i-spaeter" && say "  $i: nach 5 s doch da" || say "  $i: bleibt schwarz"
   fi
-  [ $((i % 3)) = 0 ] && key KEYCODE_DPAD_DOWN                                        # jedes dritte Mal ein anderer Sender
+  [ $((i % 5)) = 0 ] || key KEYCODE_DPAD_DOWN                                        # meist ein anderer Sender: Der Decoder fängt neu an
 done
 [ $schwarz = 0 ] && ok "15-mal groß und klein: immer ein Bild" || bad "kleines Bild $schwarz von 15 Mal nicht da"
 adb shell input keyevent KEYCODE_BACK
@@ -685,6 +686,7 @@ start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENT
 adb shell run-as $P kill -9 $p1; sleep 4; t="$(prozess)"; tasten; p2="$(prozess)"
 say "im Hintergrund Ton $s · beendet: $p1 → ${t:-keiner} · nach der Taste: ${p2:-keiner} · vorne $(top)"
 crashed && bad "Absturz: Wiedergabetaste, nachdem Android die App beendet hat" || ok "Wiedergabetaste, nachdem Android die App beendet hat"
+start --es sd_screen LIVE; sleep 15                                                  # wieder ganz da, bevor es weitergeht
 fi
 
 if teil netz; then
