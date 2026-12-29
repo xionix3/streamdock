@@ -20,8 +20,8 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 STREAM 501666.mkv stream.ts
-STREAM-ZU 501666.mkv
 STREAM-AB-99% 501666.mkv stream.ts
+STREAM-ZU 501666.mkv
 STREAM-ZU 501666.mkv
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
