@@ -78,6 +78,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import at.streamdock.app.reminders.Reminder
@@ -251,7 +252,9 @@ internal fun IosRoot(vm: AppViewModel) {
                                     },
                                     label = {
                                         val name = if (current in more) current.shortLabel else "Mehr"
-                                        Text(name, fontSize = if (name.length > 10) 9.sp else 11.sp, maxLines = 1, softWrap = false)      // „Einstellungen“
+                                        // „Einstellungen“ passt am kleinsten iPhone nur ohne den weiten Buchstabenabstand
+                                        val long = name.length > 10
+                                        Text(name, fontSize = if (long) 9.sp else 11.sp, letterSpacing = if (long) 0.sp else TextUnit.Unspecified, maxLines = 1, softWrap = false)
                                     },
                                     colors = colors,
                                 )
