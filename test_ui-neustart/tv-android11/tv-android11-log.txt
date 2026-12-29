@@ -15,10 +15,10 @@ OK     Erinnerung: Sender startet nicht noch einmal
 OK     Erinnerung aus „Letzte Apps“: startet nicht noch einmal
 OK     QR-Link: Frage nur einmal
 == 4. Umbau des Fensters, während ein Sender läuft
-OK     größere Schrift: läuft weiter (verändert 1.1 %)
-OK     andere Auflösung: läuft weiter (verändert 1.9 %)
-OK     Nachtmodus: läuft weiter (verändert 6.1 %)
-OK     Nachtmodus aus: läuft weiter (verändert 10.7 %)
+OK     größere Schrift: läuft weiter (verändert 5.4 %)
+OK     andere Auflösung: läuft weiter (verändert 2.6 %)
+OK     Nachtmodus: läuft weiter (verändert 6.0 %)
+OK     Nachtmodus aus: läuft weiter (verändert 2.5 %)
 OK     kleines Bild übersteht den Umbau
 == 5. Gerät neu gestartet
 OK     Erinnerung wieder geplant
