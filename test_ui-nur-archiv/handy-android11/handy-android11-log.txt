@@ -3,22 +3,23 @@ installiert
 Benutzer-Nummer der App: 10167
 == 1. Start, Anbieter eintragen, laden
 == 22. Vergangene Sendungen
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-2449 s) 
-  Bild: verändert 1.4 %
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-00 (-1985 s) 
+  Bild: verändert 10.6 %
 OK     gespeicherte Sendung läuft (HLS)
 nach dem Spulen: Ton 1
 vorne .MainActivity · gemerkt: 148 s
 OK     gespult, Stelle gemerkt
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4320 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4320 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4321 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4324 s) ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-4324 s) 
-  Bild: verändert 8.6 %
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3856 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3857 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3858 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3860 s) ARCHIV 100000.ts 40 min ab 2026-12-29:13-30 (-3860 s) 
+  Bild: verändert 6.4 %
 OK     läuft auch als Strom ohne Spulen
-Spulen: beginnt 4320 s, dann 3873 s zurück · Ton 1
+Spulen: beginnt 3856 s, dann 3409 s zurück · Ton 1
 OK     Spulen verbindet neu, ab der richtigen Minute
-  blind auf 2060 937
-Anbieter:  · Ton 0 · seit Beginn 812 s
-FEHLER laufende Sendung von Anfang an (siehe Foto 28-knopf)
-  blind auf 2060 937
-Verbindungen 11 → 11 → 11 · Ton 0
-FEHLER zurück zum laufenden Bild (siehe Foto 28-knopf-live)
+  blind auf 1934 1002
+Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:14-30 (-336 s)  · Ton 1 · seit Beginn 349 s
+OK     laufende Sendung von Anfang an
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  blind auf 1934 1002
+Verbindungen 11 → 12 → 13 · Ton 1
+OK     und zurück zum laufenden Bild
 OK     nicht mehr gespeichert: sagt es
-== Ergebnis: FEHLER
+== Ergebnis: bestanden

@@ -3,23 +3,23 @@ installiert
 Benutzer-Nummer der App: 10192
 == 1. Start, Anbieter eintragen, laden
 == 22. Vergangene Sendungen
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-2432 s) 
-  Bild: verändert 4.1 %
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-00 (-1985 s) 
+  Bild: verändert 3.8 %
 OK     gespeicherte Sendung läuft (HLS)
 nach dem Spulen: Ton 1
 vorne .MainActivity · gemerkt: 148 s
 OK     gespult, Stelle gemerkt
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4297 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4297 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4298 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4301 s) ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-4301 s) 
-  Bild: verändert 2.7 %
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3851 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3851 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3852 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-3854 s) ARCHIV 100000.ts 40 min ab 2026-12-29:13-30 (-3854 s) 
+  Bild: verändert 9.5 %
 OK     läuft auch als Strom ohne Spulen
-Spulen: beginnt 4297 s, dann 4145 s zurück · Ton 1
+Spulen: beginnt 3851 s, dann 3700 s zurück · Ton 1
 OK     Spulen verbindet neu, ab der richtigen Minute
   blind auf 2060 937
-Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:14-00 (-769 s)  · Ton 1 · seit Beginn 783 s
+Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:14-30 (-325 s)  · Ton 1 · seit Beginn 339 s
 OK     laufende Sendung von Anfang an
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
   blind auf 2060 937
-Verbindungen 5 → 6 → 6 · Ton 0
-FEHLER zurück zum laufenden Bild (siehe Foto 28-knopf-live)
+Verbindungen 4 → 5 → 6 · Ton 1
+OK     und zurück zum laufenden Bild
 OK     nicht mehr gespeichert: sagt es
-== Ergebnis: FEHLER
+== Ergebnis: bestanden
