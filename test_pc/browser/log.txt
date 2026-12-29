@@ -10,8 +10,8 @@ OK     nach dem Spulen: läuft (direkt, 146 s von 240.021333)
 OK     gehalten immer schneller (146 s)
 OK     OK = Pause
 OK     Zurück → ▶  Weiter ab 2:26Von vornZu Favoriten …Als ungesehen markieren
-OK     Weiterschauen: läuft (direkt, 142 s von 240.021333)
-OK     an der gemerkten Stelle (142 s)
+OK     Weiterschauen: läuft (direkt, 143 s von 240.021333)
+OK     an der gemerkten Stelle (143 s)
 OK     Suche: 1 Treffer
 OK     Menü: ['Öffnen', 'Zu Favoriten …']
 == Serien
@@ -25,21 +25,21 @@ OK     Sendung (hls): läuft (hls, 1 s von 2400)
 OK     nach dem Spulen: läuft (hls, 124 s von 2400)
 OK     gespult (1 → 124)
 OK     Menü: ['Ansehen', 'Sendung von Anfang an  ·  Tatort', 'Vergangene Sendungen …']
-OK     Sendung (ts): läuft (mp4, 62 s von 2400)
-OK     nach dem Spulen: läuft (mp4, 182 s von 2400)
-OK     gespult (62 → 182)
+OK     Sendung (ts): läuft (mp4, 61 s von 2400)
+OK     nach dem Spulen: läuft (mp4, 181 s von 2400)
+OK     gespult (61 → 181)
        Wege: ['hls', 'mp4']
 OK     von Anfang an: läuft (mp4, 1 s von 3300)
 OK     beginnt vorne (1 s)
 == Vergangene Sendungen über https
 OK     Menü: ['Ansehen', 'Sendung von Anfang an  ·  Tatort', 'Vergangene Sendungen …']
-OK     Sendung (hls): läuft (mp4, 121 s von 2400)
-OK     nach dem Spulen: läuft (mp4, 242 s von 2400)
-OK     gespult (121 → 242)
+OK     Sendung (hls): läuft (mp4, 122 s von 2400)
+OK     nach dem Spulen: läuft (mp4, 241 s von 2400)
+OK     gespult (122 → 241)
 OK     Menü: ['Ansehen', 'Sendung von Anfang an  ·  Tatort', 'Vergangene Sendungen …']
-OK     Sendung (ts): läuft (mp4, 182 s von 2400)
-OK     nach dem Spulen: läuft (mp4, 302 s von 2400)
-OK     gespult (182 → 302)
+OK     Sendung (ts): läuft (mp4, 181 s von 2400)
+OK     nach dem Spulen: läuft (mp4, 301 s von 2400)
+OK     gespult (181 → 301)
        Wege: ['mp4', 'mp4']
 OK     von Anfang an: läuft (mp4, 1 s von 3300)
 OK     beginnt vorne (1 s)
@@ -51,14 +51,14 @@ OK     Klick auf den Balken springt (146 s)
 OK     Klick ins Bild = Pause
 == Über https (alles über den Server)
 OK     Bilder über den Server
-OK     Film: läuft (server, 142 s von 240.021333)
+OK     Film: läuft (server, 141 s von 240.021333)
 OK     über den Server
 OK     Spulen auch dort (218 s)
 OK     gilt als angesehen
 OK     steht nicht unter „Weiterschauen“
 == Film mit Dolby-Ton, Fernseher im Standby
 OK     umgewandelt: läuft (mp4, 3 s von 240)
-OK     Ton ist da (41732 Bytes)
+OK     Ton ist da (42265 Bytes)
 OK     Länge bekannt (240 s)
 OK     nach dem Spulen: läuft (mp4, 35 s von 240)
 OK     gespult (35 s)
