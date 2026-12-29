@@ -8,6 +8,18 @@ Benutzer-Nummer der App: 10167
   Fokus: Sender suchen …
   (Tastatur offen)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-Ton vorher 1, zu 0 · Prozess 3407 → 3407 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+Ton vorher 1, zu 0 · Prozess 2949
+2949 → 2949
+2949 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
 OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 1 · beendet: 2949
+2949 → 2949
+2949 · nach der Taste: 2949
+2949 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste, nachdem Android die App beendet hat
 == Ergebnis: bestanden
