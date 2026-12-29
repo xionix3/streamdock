@@ -90,7 +90,7 @@ say "== 3. Alte Absichten"
 adb shell am force-stop $P; sleep 1
 start --es play_source testanbieter --es play_stream 100003
 if player 45; then
-  vor="$(streams)"; beenden; kachel; sleep 25
+  sleep 6; vor="$(streams)"; beenden; kachel; sleep 25              # erst zählen, wenn die Verbindung steht
   [ "$(fenster)" = MainActivity ] && [ "$(streams)" = "$vor" ] && ok "Erinnerung: Sender startet nicht noch einmal" || bad "Erinnerung startet noch einmal ($(fenster), Verbindungen $vor → $(streams))"
   adb shell am force-stop $P; sleep 1; vor="$(streams)"
   adb shell am start -f 0x10100000 -n $P/.MainActivity --es play_source testanbieter --es play_stream 100003 >/dev/null 2>&1; sleep 30
