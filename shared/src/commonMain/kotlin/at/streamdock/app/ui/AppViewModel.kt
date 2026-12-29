@@ -669,6 +669,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     }
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
+    fun tell(text: String) = _state.update { it.copy(notice = text) }
     fun dismissError() = _state.update { it.copy(error = null) }
     fun showError(text: String) = _state.update { it.copy(error = text) }
 
@@ -1936,21 +1937,34 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     /** Gespeicherte Sendung abspielen – die laufende von Anfang an. */
     fun playPast(c: IndexedChannel, show: PastShow) {
-        val p = _state.value.playlist(c.channel.source) ?: return
-        viewModelScope.launch(safe) {
-            val build = archiveUrls(p, c.channel, show) ?: run {
-                _state.update { it.copy(error = "Zu dieser Sendung fehlt die Adresse beim Anbieter.") }
-                return@launch
-            }
-            val now = currentTimeMillis() / 1000
-            val archive = ArchiveShow(
-                start = show.start, end = show.end + Archive.RESERVE, endsAt = show.end, form = settings.archiveForm(p.id),
-                live = if (show.end > now) livePlayItem(c) else null, onForm = { settings.setArchiveForm(p.id, it) }, build = build,
-            )
-            val at = "${Guide.dayLabel(show.start)}, ${hhmm(show.start * 1000)}"
-            startPlayer(listOf(PlayItem("${show.title}  ·  ${c.channel.name}  ·  $at", build(show.start, 1).first(), live = false, sourceId = p.id,
-                logo = c.channel.logo, key = "a|${c.channel.uid}|${show.start}", adult = isAdult(c), archive = archive)), 0)
+        viewModelScope.launch(safe) { pastItem(c, show)?.let { startPlayer(listOf(it), 0) } }
+    }
+
+    /** Gespeicherte Sendung für den Player; null = dazu fehlt die Adresse (die Meldung steht dann in der App). */
+    suspend fun pastItem(c: IndexedChannel, show: PastShow): PlayItem? {
+        val p = _state.value.playlist(c.channel.source) ?: return null
+        val build = archiveUrls(p, c.channel, show) ?: run {
+            _state.update { it.copy(error = "Zu dieser Sendung fehlt die Adresse beim Anbieter.") }
+            return null
         }
+        val now = currentTimeMillis() / 1000
+        val archive = ArchiveShow(
+            start = show.start, end = show.end + Archive.RESERVE, endsAt = show.end, form = settings.archiveForm(p.id),
+            live = if (show.end > now) livePlayItem(c) else null, onForm = { settings.setArchiveForm(p.id, it) }, build = build,
+        )
+        val at = "${Guide.dayLabel(show.start)}, ${hhmm(show.start * 1000)}"
+        return PlayItem("${show.title}  ·  ${c.channel.name}  ·  $at", build(show.start, 1).first(), live = false, sourceId = p.id,
+            logo = c.channel.logo, key = pastKey(c, show.start), adult = isAdult(c), archive = archive)
+    }
+
+    /** Unter diesem Schlüssel steht in [positions], wie weit man eine gespeicherte Sendung gesehen hat. */
+    fun pastKey(c: IndexedChannel, start: Long): String = "a|${c.channel.uid}|$start"
+
+    /** Laufende Sendung dieses Senders von Anfang an – für den Player, der ihn gerade zeigt; null = geht nicht. */
+    suspend fun fromStart(item: PlayItem): PlayItem? {
+        val c = channelFor(item.sourceId, item.streamId) ?: return null
+        val e = runningShow(c) ?: return null
+        return pastItem(c, PastShow(e.title, e.start, e.end, e.desc))
     }
 
     /** -> Adressen ab einem Zeitpunkt; null = für diesen Sender geht es nicht. */
@@ -1972,7 +1986,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         return { from, minutes -> x.archiveUrls(c.streamId, from, minutes, shift) }
     }
 
-    private fun livePlayItem(c: IndexedChannel): PlayItem? {
+    fun livePlayItem(c: IndexedChannel): PlayItem? {
         val p = _state.value.playlist(c.channel.source) ?: return null
         val url = repo.playUrl(p, c.channel) ?: return null
         return PlayItem(c.channel.name, url, live = true, c.channel.streamId, c.channel.source, logo = c.channel.logo, adult = isAdult(c))
@@ -1980,14 +1994,15 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
 
     // ================================================================ Erinnerungen
 
-    /** switch = true: kurz vor Beginn automatisch umschalten (sonst nur erinnern). */
-    fun addReminder(c: IndexedChannel, e: XtreamClient.EpgEntry, channelLabel: String = c.channel.name, switch: Boolean = false) {
+    /** switch = true: kurz vor Beginn automatisch umschalten (sonst nur erinnern), record = true: aufnehmen (nur am PC). */
+    fun addReminder(c: IndexedChannel, e: XtreamClient.EpgEntry, channelLabel: String = c.channel.name, switch: Boolean = false, record: Boolean = false) {
         val r = Reminder(
             id = "${c.channel.uid}@${e.start}", title = e.title, channel = channelLabel,
-            source = c.channel.source, streamId = c.channel.streamId, start = e.start, end = e.end, switch = switch,
+            source = c.channel.source, streamId = c.channel.streamId, start = e.start, end = e.end, switch = switch, record = record,
         )
         platform.addReminder(r)
-        val text = if (switch) "Umschalten eingestellt: ${e.title} (${r.label}) – 1 Minute vorher wird umgeschaltet"
+        val text = if (record) "Aufnahme vorgemerkt: ${e.title} (${r.label}) – StreamDock muss dann laufen"
+        else if (switch) "Umschalten eingestellt: ${e.title} (${r.label}) – 1 Minute vorher wird umgeschaltet"
         else "Erinnerung gesetzt: ${e.title} (${r.label})"
         _state.update { it.copy(reminders = platform.upcomingReminders(), notice = text) }
     }

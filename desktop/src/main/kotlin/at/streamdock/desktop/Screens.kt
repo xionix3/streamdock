@@ -55,6 +55,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -86,6 +87,8 @@ import at.streamdock.app.ui.groupDeleteText
 import at.streamdock.app.ui.groupFavorites
 import at.streamdock.app.ui.editableGroups
 import at.streamdock.app.ui.lockedGroups
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -134,6 +137,7 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
             }
         }
     }
+    if (vm.hasArchive(c)) Icon(Icons.Rounded.History, "Vergangene Sendungen abrufbar", Modifier.padding(end = if (favorite) 8.dp else 0.dp).size(18.dp), tint = Palette.Muted)
     if (favorite) Icon(Icons.Rounded.Star, null, Modifier.size(18.dp), tint = Palette.Warn)
 }
 
@@ -171,6 +175,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     var moveFor by remember { mutableStateOf<Favorite?>(null) }
     var copyFor by remember { mutableStateOf<Favorite?>(null) }
     var programmeFor by remember { mutableStateOf<Pair<IndexedChannel, String>?>(null) }
+    var pastFor by remember { mutableStateOf<Pair<IndexedChannel, String>?>(null) }
     var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var showHidden by remember { mutableStateOf(false) }
     var unlock by remember { mutableStateOf(false) }
@@ -281,6 +286,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
                     val ch = r?.channel
                     buildList {
                         if (ch != null && ch.channel.kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = ch to f.label })
+                        if (ch != null && vm.hasArchive(ch)) add("Vergangene Sendungen …" to { pastFor = ch to f.label })
                         if (ch != null && vm.hasInfo(ch)) add("Infos zum Film" to { infoFor = ch })
                         if (r != null && ch != null && !r.method.certain) add("Zuordnung bestätigen (${ch.channel.name})" to { vm.relink(f, ch, true) })
                         add("Andere Quelle wählen …" to { altFor = f })
@@ -297,6 +303,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
 
     altFor?.let { f -> AlternativesDialog(s, vm, f) { altFor = null } }
     programmeFor?.let { (c, label) -> ProgrammeDialog(vm, c, label) { programmeFor = null } }
+    pastFor?.let { (c, label) -> ArchiveDialog(vm, c, label) { pastFor = null } }
     infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
     moveFor?.let { f ->
         ChooseGroupDialog("„${f.label}“ verschieben nach", editable.filter { it != f.group }, onDismiss = { moveFor = null }) { vm.changeGroup(f, it) }
@@ -469,6 +476,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     var favFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    var pastFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     val sel = remember(kind) { Selection() }
     var addMany by remember { mutableStateOf(false) }
@@ -552,6 +560,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                                     "Zu Favoriten …" to { favFor = c },
                                     "Mehrere auswählen" to { sel.start(c) },
                                     "Programm & Erinnerungen …" to { programmeFor = c },
+                                    if (vm.hasArchive(c)) "Vergangene Sendungen …" to { pastFor = c } else null,
                                     if (found == null && selected.key == "~zuletzt") "Aus dieser Liste entfernen" to { vm.forgetRecent(c) } else null,
                                 ),
                             ) { LiveRowContent(vm, c, c.channel.name, c.channel.categoryName, favorite = vm.isFavorite(c)) }
@@ -611,6 +620,7 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
     programmeFor?.let { c -> ProgrammeDialog(vm, c, c.channel.name) { programmeFor = null } }
+    pastFor?.let { c -> ArchiveDialog(vm, c, c.channel.name) { pastFor = null } }
     infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
 }
 
@@ -639,6 +649,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     var favFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var seriesFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    var pastFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
     val sel = remember { Selection() }
     var addMany by remember { mutableStateOf(false) }
@@ -682,6 +693,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
                     add("Zu Favoriten …" to { favFor = c })
                     add("Mehrere auswählen" to { sel.start(c) })
                     if (c.channel.kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = c })
+                    if (vm.hasArchive(c)) add("Vergangene Sendungen …" to { pastFor = c })
                     if (vm.hasInfo(c)) add("Infos zum Film" to { infoFor = c })
                 }
                 ListRow(
@@ -715,6 +727,7 @@ fun SearchScreen(s: UiState, vm: AppViewModel) {
     }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
     programmeFor?.let { c -> ProgrammeDialog(vm, c, c.channel.name) { programmeFor = null } }
+    pastFor?.let { c -> ArchiveDialog(vm, c, c.channel.name) { pastFor = null } }
     infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
 }
 
@@ -730,9 +743,12 @@ fun ProgrammeDialog(vm: AppViewModel, c: IndexedChannel, label: String, onDismis
     LaunchedEffect(c.channel.uid) {
         try { list = vm.programme(c) } catch (e: Exception) { error = e.message ?: "Programm nicht verfügbar" }
     }
+    var past by remember { mutableStateOf(false) }
+    if (past) { ArchiveDialog(vm, c, label, onDismiss); return }
     SimpleDialog(label, onDismiss) {
         val l = list
         val nowS = System.currentTimeMillis() / 1000
+        if (vm.hasArchive(c)) { Chip("Vergangene Sendungen", false, Icons.Rounded.History) { past = true }; Spacer(Modifier.height(4.dp)) }
         when {
             error != null -> Hint(error!!, color = Palette.Error)
             l == null -> Hint("Programm wird geladen …")
@@ -744,6 +760,7 @@ fun ProgrammeDialog(vm: AppViewModel, c: IndexedChannel, label: String, onDismis
                         Text("${hm(e.start)}–${hm(e.end)}", color = if (running) Palette.Accent else Palette.Muted, fontSize = 13.sp, modifier = Modifier.width(96.dp))
                         Text(e.title, color = Palette.Text, fontSize = 14.sp, fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        if (running && vm.canReplay(c, e)) TextButton(onClick = { onDismiss(); vm.playPast(c, e) }) { Text("Von Anfang an") }
                         if (running) Badge("läuft", Palette.Ok)
                         else ReminderButtons(s, vm, c, e, label)
                     }
@@ -762,8 +779,8 @@ fun ReminderButtons(s: UiState, vm: AppViewModel, c: IndexedChannel, e: XtreamCl
     val r = s.reminders.firstOrNull { it.id == "${c.channel.uid}@${e.start}" }
     if (r != null) {
         IconButton(onClick = { vm.removeReminder(r.id) }) {
-            Icon(if (r.switch) Icons.Rounded.LiveTv else Icons.Rounded.Notifications,
-                if (r.switch) "Umschalten entfernen" else "Erinnerung entfernen", tint = Palette.Warn)
+            Icon(if (r.record) Icons.Rounded.FiberManualRecord else if (r.switch) Icons.Rounded.LiveTv else Icons.Rounded.Notifications,
+                r.removeText, tint = if (r.record) Palette.Error else Palette.Warn)
         }
     } else {
         IconButton(onClick = { vm.addReminder(c, e, label) }) {
@@ -771,6 +788,9 @@ fun ReminderButtons(s: UiState, vm: AppViewModel, c: IndexedChannel, e: XtreamCl
         }
         IconButton(onClick = { vm.addReminder(c, e, label, switch = true) }) {
             Icon(Icons.Rounded.LiveTv, "Umschalten", tint = Palette.Muted)
+        }
+        if (Recordings.available) IconButton(onClick = { vm.addReminder(c, e, label, record = true) }) {
+            Icon(Icons.Rounded.FiberManualRecord, "Aufnehmen", tint = Palette.Muted)
         }
     }
 }

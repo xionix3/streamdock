@@ -227,6 +227,31 @@ def unsinn(action, body):
     return 200, body
 
 
+ROUNDS = 80                                  # so oft läuft das Testbild im Archiv, bis dessen Zeiten wieder bei null beginnen (6,7 Stunden)
+
+
+def later(ts, seconds):
+    """Alle Zeiten eines MPEG-TS um so viele Sekunden nach hinten schieben."""
+    b, add, top = bytearray(ts), seconds * 90000, (1 << 33) - 1
+
+    def stamp(i):
+        t = ((b[i] >> 1 & 7) << 30 | b[i + 1] << 22 | (b[i + 2] >> 1) << 15 | b[i + 3] << 7 | b[i + 4] >> 1) + add & top
+        b[i:i + 5] = bytes([b[i] & 0xF0 | (t >> 30) << 1 | 1, t >> 22 & 255, (t >> 15 & 127) << 1 | 1, t >> 7 & 255, (t & 127) << 1 | 1])
+    for p in range(0, len(b) - 187, 188):
+        i, kind = p + 4, b[p + 3] >> 4 & 3
+        if kind & 2:
+            if b[i] and b[i + 1] & 0x10:             # Uhr des Senders (PCR)
+                t = (int.from_bytes(b[i + 2:i + 6], "big") << 1 | b[i + 6] >> 7) + add & top
+                b[i + 2:i + 7] = (t >> 1).to_bytes(4, "big") + bytes([(t & 1) << 7 | b[i + 6] & 127])
+            i += 1 + b[i]
+        if kind & 1 and b[p + 1] & 0x40 and i < p + 170 and b[i:i + 3] == b"\0\0\1" and (0xC0 <= b[i + 3] < 0xF0 or b[i + 3] == 0xBD):
+            if b[i + 7] & 0x80:
+                stamp(i + 9)
+            if b[i + 7] & 0x40:
+                stamp(i + 14)
+    return bytes(b)
+
+
 EPG_LEN = 0                                  # Länge der Sendungen in Sekunden, 0 = kein Programm
 
 
@@ -296,9 +321,10 @@ class H(BaseHTTPRequestHandler):
 
     def timeshift(self, path):
         """Vergangene Sendung: /timeshift/<Benutzer>/<Passwort>/<Minuten>/<2026-12-28:20-15>/<Sender>.m3u8 (fertige HLS-Liste) bzw. .ts (Strom ohne Länge)."""
-        if len(path) > 7:                            # Abschnitt der HLS-Liste
-            with open(SEGMENTS[int(path[7][3:-3]) % len(SEGMENTS)], "rb") as f:
-                self.answer(f.read(), "video/mp2t")
+        if len(path) > 7:                            # Abschnitt der HLS-Liste – die Zeiten laufen weiter, obwohl das Testbild von vorn beginnt
+            k = int(path[7][3:-3])
+            with open(SEGMENTS[k % len(SEGMENTS)], "rb") as f:
+                self.answer(later(f.read(), k // len(SEGMENTS) % ROUNDS * len(SEGMENTS) * 4), "video/mp2t")
             return
         minutes, at, ending = int(path[4]), path[5], path[6].rsplit(".", 1)[-1]
         begin = calendar.timegm(time.strptime(at, "%Y-%m-%d:%H-%M")) - ZONE
@@ -309,7 +335,7 @@ class H(BaseHTTPRequestHandler):
         if ending == "m3u8":
             out = ["#EXTM3U", "#EXT-X-VERSION:3", "#EXT-X-TARGETDURATION:4", "#EXT-X-MEDIA-SEQUENCE:0", "#EXT-X-PLAYLIST-TYPE:VOD"]
             for k in range(begin // 4, begin // 4 + seconds // 4):
-                out += (["#EXT-X-DISCONTINUITY"] if k % len(SEGMENTS) == 0 else []) + ["#EXTINF:4.0,", "%s/seg%d.ts" % (path[6], k)]
+                out += (["#EXT-X-DISCONTINUITY"] if k % (len(SEGMENTS) * ROUNDS) == 0 else []) + ["#EXTINF:4.0,", "%s/seg%d.ts" % (path[6], k)]
             self.answer(("\n".join(out) + "\n#EXT-X-ENDLIST\n").encode(), "application/vnd.apple.mpegurl")
         else:
             self.stream()

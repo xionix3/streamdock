@@ -35,7 +35,7 @@ object PcTest {
         PcHook.ready = { vm, player, window ->
             Thread({
                 val run = PcRun(out, vm, player, window)
-                Thread({ Thread.sleep(15 * 60_000L); run.stuck(); exitProcess(2) }, "pc-test-zeit").apply { isDaemon = true }.start()
+                Thread({ Thread.sleep(24 * 60_000L); run.stuck(); exitProcess(2) }, "pc-test-zeit").apply { isDaemon = true }.start()
                 try { run.all() } catch (e: Throwable) { run.bad("Test abgebrochen: " + e.stackTraceToString().take(3000)) }
                 exitProcess(if (run.failed) 1 else 0)
             }, "pc-test").start()
@@ -174,6 +174,13 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
             vm.addFavorites(live.takeLast(2), "Kinder")
         }
         pause(1_500)
+        // Nur einzelne Teile: -Dnur=archiv,aufnahme
+        System.getProperty("nur")?.split(',')?.let { only ->
+            if ("archiv" in only) archive(live)
+            if ("aufnahme" in only) recording(live)
+            say(if (failed) "== Ergebnis: FEHLER" else "== Ergebnis: OK")
+            return
+        }
         areas()
         val before = group(live)
         if (inWindow()) {
@@ -186,6 +193,8 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         }
         films()
         episodes()
+        archive(live)
+        recording(live)
         whileMinimized()
         secondStart()
         say("Maus: ${MouseInfo.getPointerInfo()?.location} · Schirme: ${Toolkit.getDefaultToolkit().screenSize}")
@@ -196,7 +205,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         say("== Bereiche")
         ui { vm.dismissNotice() }
         for ((s, name) in listOf(Screen.LIVE to "03-live", Screen.GUIDE to "04-programm", Screen.MOVIES to "05-filme", Screen.SERIES to "06-serien",
-            Screen.SEARCH to "07-suche", Screen.SETTINGS to "08-einstellungen", Screen.FAVORITES to "09-favoriten")) {
+            Screen.SEARCH to "07-suche", Screen.SETTINGS to "08-einstellungen", Screen.RECORDINGS to "08b-aufnahmen", Screen.FAVORITES to "09-favoriten")) {
             if (s == Screen.SEARCH) Shots.query.value = "de"
             Shots.screen.value = s
             pause(2_500)
@@ -550,5 +559,182 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         shot("25-folgen-gesehen")
         ui { vm.closeSeries() }
         check(until(8) { streams().first == 0 }, "keine Verbindung mehr offen")
+    }
+
+    private fun pos(): Double = read { player.position } ?: -1.0
+
+    private fun archive(live: List<at.streamdock.core.IndexedChannel>) {
+        say("== Vergangene Sendungen")
+        val c = live.first { vm.hasArchive(it) }
+        val list = runBlocking { vm.pastShows(c) }
+        val now = System.currentTimeMillis() / 1000
+        check(list.size > 40 && list.first().running(now) && list.drop(1).none { it.running(now) }, "${list.size} Sendungen, zuoberst die laufende (${list.firstOrNull()?.title})")
+        Shots.query.value = c.channel.name
+        Shots.screen.value = Screen.SEARCH
+        ui { vm.dismissNotice() }
+        pause(2_500)
+        // Rechtsklick auf den ersten Treffer, vierter Eintrag: „Vergangene Sendungen …“
+        val (x, y) = at(700, 225)
+        robot.mouseMove(x, y); pause(300)
+        robot.mousePress(InputEvent.BUTTON3_DOWN_MASK); pause(60); robot.mouseRelease(InputEvent.BUTTON3_DOWN_MASK); pause(900)
+        shot("27-archiv-menue")
+        robot.mouseMove(x + 40, y + 120); pause(200)
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK); pause(60); robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK); pause(2_500)
+        shot("27b-archiv-liste")
+        key(KeyEvent.VK_ESCAPE); pause(500)
+
+        control("reset=1"); control("archiv=hls")
+        ui { vm.playPast(c, list[2]) }
+        check(until(20) { pos() > 1 }, "Sendung von vorhin läuft (HLS)")
+        plays("gespeicherte Sendung")
+        shot("28-archiv-player")
+        check(read { player.track?.seekable } == true && read { player.track?.length } == list[2].end - list[2].start + 600, "Länge steht fest, spulen kann der Player selbst")
+        val a = pos()
+        key(KeyEvent.VK_RIGHT, times = 3, gap = 400)
+        check(until(8) { pos() > a + 28 }, "3× → springt 30 s vor (von ${a.toInt()} auf ${pos().toInt()} s)")
+        ui { player.seekTo(1200) }
+        check(until(10) { pos() in 1195.0..1215.0 }, "direkt zu Minute 20 (${pos().toInt()} s)")
+        plays("nach dem Spulen")
+        key(KeyEvent.VK_ESCAPE)
+        check(until(5) { read { player.session == null } }, "Esc beendet die Sendung")
+        ui { player.close() }
+        vm.positions.value[vm.pastKey(c, list[2].start)]?.pos.let { check((it ?: 0) > 1_190, "Stelle gemerkt ($it s)") }
+
+        say("== Anbieter liefert nur einen Strom ohne Spulen")
+        control("archiv=ts"); control("reset=1")
+        ui { vm.playPast(c, list[3]) }
+        check(until(25) { pos() > 1 && read { player.track?.seekable } == false }, "läuft trotzdem (andere Form der Adresse)")
+        plays("Strom")
+        ui { player.seekTo(605) }
+        check(until(12) { read { player.message == null && player.track?.base == 600L } && pos() > 600 }, "Spulen verbindet neu ab der Minute (${pos().toInt()} s)")
+        plays("nach dem Spulen im Strom")
+        val b = pos()
+        key(KeyEvent.VK_LEFT)
+        check(until(12) { pos() in 0.0..(b - 5) && read { player.track?.base } == (b.toLong() - 10) / 60 * 60 }, "← geht zurück (von ${b.toInt()} auf ${pos().toInt()} s)")
+        until(8) { read { player.message == null } && pos() > 0 }
+        shot("29-archiv-strom")
+        control("cut=1")
+        pause(1_000)
+        plays("nach einem Abbruch geht es weiter", 30)
+        ui { player.close() }
+        until(8) { streams().first == 0 }
+
+        say("== Laufende Sendung von Anfang an")
+        control("archiv=hls"); control("reset=1")
+        ui { vm.play(live, live.indexOf(c)) }
+        plays("live")
+        ui { player.fromStart(vm) }
+        check(until(20) { read { player.track != null } && pos() in 0.5..60.0 }, "Von Anfang an: beginnt vorne (${pos().toInt()} s)")
+        check(read { player.session?.items?.size } == live.size, "Senderliste bleibt")
+        plays("von Anfang an")
+        shot("30-von-anfang-an")
+        ui { player.goLive() }
+        check(until(15) { read { player.track == null && player.current?.live == true } }, "Zum Live-Bild")
+        plays("wieder live")
+
+        say("== Nicht mehr gespeichert")
+        control("archiv=aus")
+        ui { vm.playPast(c, list[5]) }
+        check(until(25) { read { player.message }?.startsWith("Diese Sendung hat dein Anbieter nicht") == true }, "sagt, dass es sie nicht mehr gibt (${read { player.message }})")
+        shot("31-archiv-weg")
+        control("archiv=hls")
+        ui { player.close() }
+        check(until(8) { streams().first == 0 }, "keine Verbindung mehr offen (${streams().first})")
+    }
+
+    private fun recording(live: List<at.streamdock.core.IndexedChannel>) {
+        if (!Recordings.available) return
+        say("== Aufnehmen")
+        val folder = File(out, "aufnahmen")
+        val r = read { player.recorder }
+        read { r.files.changeFolder(folder) }?.let { bad(it) }
+        fun files() = folder.listFiles().orEmpty().filter { it.length() > 0 }.sortedBy { it.name }
+        control("reset=1")
+        ui { vm.play(live, 1) }
+        if (!plays("Sender für die Aufnahme")) return
+        pause(1_500)
+        key(KeyEvent.VK_R)
+        check(until(3) { read { r.take != null && r.inPlayer } }, "R beginnt die Aufnahme (${read { r.take?.title }})")
+        pause(12_000)
+        shot("32-aufnahme")
+        check(read { r.bytes } > 1_000_000, "es wird mitgeschrieben (${read { r.bytes } / 1024} KB)")
+        plays("Bild läuft dabei weiter")
+        check(streams().second == 1, "über dieselbe Verbindung (${streams().second})")
+        key(KeyEvent.VK_SPACE)
+        pause(800)
+        check(!read { player.paused }, "Pause geht dabei nicht")
+
+        key(KeyEvent.VK_DOWN)
+        check(until(3) { read { player.question != null } } && read { player.index } == 1, "Umschalten fragt vorher nach")
+        pause(700)
+        shot("33-aufnahme-frage")
+        ui { player.question = null }
+
+        say("== Verbindung reißt während der Aufnahme ab")
+        control("cut=1")
+        check(until(25) { files().size == 2 && files().last().length() > 100_000 }, "danach geht es in einer zweiten Datei weiter (${files().joinToString { it.name }})")
+        plays("nach dem Abbruch")
+        pause(3_000)
+        key(KeyEvent.VK_R)
+        check(until(3) { read { r.take == null } }, "R beendet sie")
+        pause(2_500)
+        val first = read { r.files.list() }.first()
+        check(first.parts.size == 2 && first.bytes > 1_500_000 && first.channel.isNotBlank() && first.at != null, "steht bei den Aufnahmen: ${first.title} · ${first.channel} · ${first.at} · ${Recordings.size(first.bytes)}")
+
+        say("== Player zu, Aufnahme läuft weiter")
+        ui { vm.play(live, 2) }
+        plays("anderer Sender")
+        pause(1_000)
+        ui { player.toggleRecord() }
+        pause(5_000)
+        control("reset=1")
+        ui { player.close() }
+        check(until(15) { read { r.background && r.bytes > 300_000 } && files().any { it.name.endsWith("(Teil 2).ts") && it.name != first.parts.last().name && it.length() > 200_000 } }, "ohne Bild weiter (${read { r.bytes } / 1024} KB)")
+        streams().let { check(it.first == 1 && it.third <= 2, "mit einer Verbindung (offen ${it.first}, höchstens ${it.third})") }
+        Shots.screen.value = Screen.RECORDINGS
+        pause(2_000)
+        shot("34-aufnahmen")
+
+        say("== Sender wieder öffnen: Der Player übernimmt")
+        ui { vm.play(live, 2) }
+        plays("wieder geöffnet")
+        check(until(10) { read { r.inPlayer } && streams().first == 1 }, "eine Verbindung für beides (offen ${streams().first})")
+        val before = read { r.bytes }
+        check(until(12) { read { r.bytes } > before + 100_000 }, "es wird weiter aufgenommen")
+        ui { r.stop(); player.close() }
+        check(until(10) { streams().first == 0 }, "beendet: keine Verbindung mehr offen (${streams().first})")
+
+        say("== Aufnahme abspielen")
+        pause(1_500)
+        ui { player.open(r.files.items(first), 0, emptyMap()) }
+        check(until(10) { pos() > 1 }, "Aufnahme läuft")
+        plays("Aufnahme")
+        shot("35-aufnahme-abspielen")
+        ui { player.close() }
+
+        say("== Vorgemerkte Aufnahme")
+        ui {
+            val t = System.currentTimeMillis() / 1000
+            vm.addReminder(live[4], XtreamClient.EpgEntry("Nachtfilm: \"Größe\" / Teil 1?", t + 70, t + 3600), record = true)
+        }
+        pause(1_000)
+        shot("36-vorgemerkt")
+        check(until(40) { read { r.take != null && r.background } }, "beginnt von selbst, ohne Player")
+        check(until(20) { read { r.bytes } > 300_000 }, "nimmt auf (${read { r.bytes } / 1024} KB)")
+        check(vm.state.value.reminders.isEmpty(), "ist dann nicht mehr vorgemerkt")
+        check(files().any { it.name.startsWith("Nachtfilm Größe Teil 1") }, "Dateiname ohne verbotene Zeichen (${files().map { it.name }.firstOrNull { it.startsWith("Nacht") }})")
+        var gone = false
+        ui { player.quit(emptyList()) { gone = true } }
+        check(read { player.question != null } && !gone, "Beenden fragt während der Aufnahme nach")
+        pause(900)
+        shot("37-beenden-frage")
+        ui { player.question = null; r.stop() }
+        pause(2_500)
+        val all = read { r.files.list() }
+        shot("38-aufnahmen-liste")
+        ui { all.forEach { r.files.delete(it) } }
+        check(files().isEmpty(), "Löschen entfernt die Dateien (${files().size} übrig)")
+        check(until(8) { streams().first == 0 }, "keine Verbindung mehr offen (${streams().first})")
+        folder.deleteRecursively()
     }
 }

@@ -2,6 +2,7 @@ package at.streamdock.app.player
 
 import at.streamdock.app.data.ArchiveShow
 import at.streamdock.app.sys.currentTimeMillis
+import kotlin.math.abs
 
 /**
  * Wiedergabe einer gespeicherten Sendung (für alle Player). Manche Anbieter liefern sie als HLS – darin kann der Player selbst
@@ -28,6 +29,9 @@ class ArchiveTrack(val show: ArchiveShow, private val now: () -> Long = { curren
     private var tried = 0
     private var failures = 0
     private var openedAt = 0L
+    private var seen = 0.0
+    private var seenAt = 0L
+    private var slip = 0.0
 
     /**
      * Öffnen ab der Stelle [at] -> um so viele Sekunden muss der Player danach noch vorspulen. Kann er das selbst (HLS), gibt es gleich
@@ -48,6 +52,23 @@ class ArchiveTrack(val show: ArchiveShow, private val now: () -> Long = { curren
         forms = urls.size
         form = form.coerceIn(0, urls.lastIndex)
         url = urls[form]
+        seen = 0.0
+        slip = 0.0
+        seenAt = now()
+    }
+
+    /**
+     * Stelle in der Sendung, wenn der Player bei [raw] Sekunden steht. In einem Strom ohne Anfang und Ende springen die Zeitstempel,
+     * sobald der Sender während der Aufzeichnung neu gestartet ist – hier zählt es dann einfach weiter.
+     */
+    fun position(raw: Double): Double {
+        if (seekable) return base + raw
+        val t = now()
+        val at = raw + slip
+        if (at < seen - 90 || at > seen + (t - seenAt) + 90) slip = seen - raw
+        seen = raw + slip
+        seenAt = t
+        return base + seen
     }
 
     /** Läuft: Diese Form der Adresse nimmt der Anbieter – gleich merken. */

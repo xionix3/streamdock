@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.VideoFile
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -82,6 +83,7 @@ enum class Screen(val label: String, val icon: ImageVector, val short: String = 
     GUIDE("TV-Programm", Icons.Rounded.CalendarMonth, "Programm"),
     MOVIES("Filme", Icons.Rounded.Movie),
     SERIES("Serien", Icons.Rounded.VideoLibrary),
+    RECORDINGS("Aufnahmen", Icons.Rounded.VideoFile),
     SEARCH("Suche", Icons.Rounded.Search),
     SETTINGS("Einstellungen", Icons.Rounded.Settings),
 }
@@ -92,6 +94,7 @@ fun visibleScreens(s: UiState): List<Screen> = Screen.entries.filter {
         Screen.LIVE, Screen.GUIDE -> s.prefs.loadLive
         Screen.MOVIES -> s.prefs.loadMovies
         Screen.SERIES -> s.prefs.loadSeries
+        Screen.RECORDINGS -> Recordings.available
         else -> true
     }
 }
@@ -101,6 +104,7 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
     val s by vm.state.collectAsState()
     var screen by remember { mutableStateOf(Screen.FAVORITES) }
     var showReminders by remember { mutableStateOf(false) }
+    remember { player.recorder.onNote = { vm.tell(it) } }
     val shot by Shots.screen.collectAsState()
     LaunchedEffect(shot) { shot?.let { screen = it; Shots.screen.value = null } }
 
@@ -113,7 +117,8 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
             val inPlayer = player.session != null && !player.mini
             vm.refreshReminders()
             if ((due?.until ?: now + 1) <= now) due = null               // niemand da gewesen, Sendung vorbei: Frage weg
-            val r = vm.state.value.reminders.firstOrNull { it.id !in shown && it.due(now) }
+            vm.state.value.reminders.firstOrNull { it.record && it.due(now) }?.let { recordPlanned(vm, player, it, shown) }
+            val r = vm.state.value.reminders.firstOrNull { !it.record && it.id !in shown && it.due(now) }
             if (r != null && r.switchNow(now)) {
                 // Umschalten: ohne Nachfrage auf den Sender wechseln und das Fenster nach vorne holen
                 shown += r.id
@@ -175,13 +180,17 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
                 Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 24.dp)) {
                     TopBar(s, vm, current) { showReminders = true }
                     Banners(s, vm)
+                    player.recorder.take?.takeIf { current != Screen.RECORDINGS }?.let { t ->
+                        Box(Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(10.dp))) { RecordStrip(player.recorder, t) }
+                    }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when (current) {
                             Screen.FAVORITES -> FavoritesScreen(s, vm)
                             Screen.LIVE -> BrowseScreen(s, vm, MediaKind.LIVE)
-                            Screen.GUIDE -> GuideScreen(s, vm)
+                            Screen.GUIDE -> GuideScreen(s, vm, player)
                             Screen.MOVIES -> BrowseScreen(s, vm, MediaKind.MOVIE)
                             Screen.SERIES -> BrowseScreen(s, vm, MediaKind.SERIES)
+                            Screen.RECORDINGS -> RecordingsScreen(s, vm, player)
                             Screen.SEARCH -> SearchScreen(s, vm)
                             Screen.SETTINGS -> SettingsScreen(s, vm, dir, player) { showReminders = true }
                         }
@@ -197,6 +206,14 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
         if (!big) {
             s.crashReport?.let { report -> CrashDialog(report, s.crashSent) { vm.dismissCrash() } }
             s.openSeries?.let { c -> EpisodesDialog(vm, c) { vm.closeSeries() } }
+            player.question?.let { q ->
+                SimpleDialog(q.title, onDismiss = { player.question = null; q.onDecline() }, confirm = {
+                    Row {
+                        q.other?.let { (label, go) -> TextButton(onClick = { player.question = null; go() }) { Text(label) } }
+                        TextButton(onClick = { player.question = null; q.onConfirm() }) { Text(q.confirm) }
+                    }
+                }) { Hint(q.text) }
+            }
             due?.let { r ->
                 SimpleDialog(
                     r.headline(), onDismiss = { due = null; vm.removeReminder(r.id) },
@@ -208,6 +225,23 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
             else s.update?.let { UpdateOffer(s, it, vm) }
         }
     }
+}
+
+/** Vorgemerkte Aufnahme ist dran. Läuft noch eine andere, wartet sie – außer die hat nur mehr die Reserve nach ihrem Ende übrig. */
+private fun recordPlanned(vm: AppViewModel, player: PlayerController, r: Reminder, told: MutableSet<String>) {
+    if (vm.state.value.catalog == null) return                              // lädt noch
+    player.recorder.take?.let { t ->
+        if ((t.showEnd ?: Long.MAX_VALUE) > System.currentTimeMillis() / 1000 + Reminder.LEAD_SECONDS) {
+            if (told.add("wartet " + r.id)) vm.tell("„${r.title}“ wird erst aufgenommen, wenn „${t.title}“ fertig ist – es geht immer nur eine Aufnahme auf einmal.")
+            return
+        }
+    }
+    val item = vm.channelFor(r.source, r.streamId)?.let { vm.livePlayItem(it) }
+    vm.removeReminder(r.id)
+    vm.tell(
+        if (item == null) "„${r.title}“ lässt sich nicht aufnehmen: ${r.channel} gibt es bei deinem Anbieter nicht mehr."
+        else player.record(item, r.title, r.until) ?: "Aufnahme gestartet: ${r.title} (${r.channel})",
+    )
 }
 
 /** Neue Version am eigenen Server: laden, installieren, neu starten. */
@@ -387,7 +421,7 @@ fun RemindersDialog(s: UiState, vm: AppViewModel, onDismiss: () -> Unit) {
             LazyColumn(Modifier.heightIn(max = 420.dp).widthIn(min = 420.dp)) {
                 items(s.reminders, key = { it.id }) { r ->
                     ListRow(onClick = {}, menu = listOf("Entfernen" to { vm.removeReminder(r.id) })) {
-                        TwoLines(r.title, r.label + if (r.switch) " · Umschalten" else "", Modifier.weight(1f))
+                        TwoLines(r.title, r.label + if (r.record) " · Aufnahme" else if (r.switch) " · Umschalten" else "", Modifier.weight(1f))
                         TextButton(onClick = { vm.removeReminder(r.id) }) { Text("Entfernen") }
                     }
                 }

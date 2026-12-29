@@ -97,6 +97,8 @@ tasks.register<JavaExec>("pcTest") {
     jvmArgs("-Xss2m", "-Dfile.encoding=UTF-8")
     // Wie unter Windows mit 150 % Skalierung: -Pscale=1.5
     (findProperty("scale") as String?)?.takeIf { it != "1" }?.let { jvmArgs("-Dsun.java2d.uiScale=$it") }
+    // Nur einzelne Teile: -Pnur=archiv,aufnahme
+    (findProperty("nur") as String?)?.let { systemProperty("nur", it) }
     systemProperty("compose.application.resources.dir", file("resources/" + (findProperty("mpvDir") as String? ?: "common")).absolutePath)
 }
 

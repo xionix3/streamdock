@@ -300,19 +300,43 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             m cycle mute
             a cycle audio
             u cycle sub
-            LEFT seek -10
+            LEFT script-message sd left
             RIGHT script-message sd right
-            SPACE cycle pause
-            MBTN_RIGHT cycle pause
-            PLAYPAUSE cycle pause
-            PLAY cycle pause
-            PAUSE cycle pause
+            HOME script-message sd start
+            r script-message sd record
+            SPACE script-message sd pause
+            MBTN_RIGHT script-message sd pause
+            PLAYPAUSE script-message sd pause
+            PLAY script-message sd pause
+            PAUSE script-message sd pause
             NEXT script-message sd next
             PREV script-message sd prev
             MUTE cycle mute
         """.trimIndent() + (0..9).joinToString("") { "\n$it script-message sd digit $it\nKP$it script-message sd digit $it" } +
             listOf("q", "Q", "Ctrl+w", "Ctrl+c", "STOP", "POWER", "CLOSE_WIN", "s", "S", "Ctrl+s", "[", "]", "{", "}", "d", "`", "T", "<", ">", ".", ",")
                 .joinToString("") { "\n$it ignore" }
+
+        /**
+         * Ohne Bild und Ton, nur zum Mitschreiben (siehe [Recorder]). Vom Bild wird nur entschlüsselt, was nötig ist, damit es
+         * weitergeht – das braucht kaum Rechenzeit. Ganz ohne bliebe es stehen, und der Ton stapelte sich im Speicher.
+         */
+        fun createUnseen(userAgent: String?, listener: MpvListener): MpvPlayer {
+            val lib = MpvLib.lib ?: throw IllegalStateException(MpvLib.error ?: "libmpv nicht verfügbar")
+            val h = lib.mpv_create() ?: throw IllegalStateException("mpv konnte nicht gestartet werden")
+            val opts = mapOf(
+                "vo" to "null", "ao" to "null", "hwdec" to "no", "vd-lavc-skipframe" to "nonkey", "vd-lavc-threads" to "1", "osc" to "no", "input-default-bindings" to "no",
+                "idle" to "yes", "keep-open" to "no", "ytdl" to "no", "cache" to "yes", "demuxer-max-bytes" to "64MiB", "demuxer-max-back-bytes" to "4MiB",
+                "network-timeout" to "20", "terminal" to "no",
+            )
+            opts.forEach { (k, v) -> lib.mpv_set_option_string(h, k, v) }
+            if (!userAgent.isNullOrBlank()) lib.mpv_set_option_string(h, "user-agent", userAgent)
+            val rc = lib.mpv_initialize(h)
+            if (rc < 0) {
+                lib.mpv_terminate_destroy(h)
+                throw IllegalStateException("mpv: " + lib.mpv_error_string(rc))
+            }
+            return MpvPlayer(lib, h, listener).also { it.thread.start() }
+        }
 
         /**
          * Erzeugt mpv und bindet es an das native Fenster [wid]. wid = 0: kein Fenster (macOS) – mpv zeichnet über die

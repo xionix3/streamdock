@@ -40,6 +40,12 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -83,10 +89,12 @@ import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Positions
 import at.streamdock.app.data.Recents
 import at.streamdock.app.data.XtreamClient.EpgEntry
+import at.streamdock.app.player.ArchiveTrack
 import at.streamdock.app.player.ChannelNumber
 import at.streamdock.app.player.LiveRecovery
 import at.streamdock.app.player.SleepTimer
 import at.streamdock.app.player.StallDetector
+import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.AppViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,8 +113,11 @@ class PlayerController(
     private val userAgent: () -> String?,
 ) : MpvListener {
 
-    /** Frage über dem Bild (fällige Erinnerung) – ein Dialog der App läge am PC hinter dem Videofenster. */
-    class Question(val title: String, val text: String, val confirm: String, val onDecline: () -> Unit, val onConfirm: () -> Unit)
+    /** Frage über dem Bild (fällige Erinnerung, laufende Aufnahme) – ein Dialog der App läge am PC hinter dem Videofenster. */
+    class Question(
+        val title: String, val text: String, val confirm: String, val onDecline: () -> Unit = {}, val decline: String = "Hier bleiben",
+        val other: Pair<String, () -> Unit>? = null, val onConfirm: () -> Unit,
+    )
 
     data class Session(val items: List<PlayItem>, val playlists: Map<String, PlaylistConfig>)
 
@@ -159,6 +170,15 @@ class PlayerController(
     private var savedVolume = volume.toInt()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
+    val recorder = Recorder(scope, Recordings(kv), userAgent)
+    /** Gespeicherte Sendung des Anbieters, null = Sender, Film oder Folge. */
+    var track by mutableStateOf<ArchiveTrack?>(null)
+        private set
+    /** Der geöffnete Abschnitt läuft; dorthin wird gerade gespult (Sekunden seit Beginn der Sendung). */
+    private var opened = false
+    private var goal by mutableStateOf<Long?>(null)
+    private var seekJob: Job? = null
+
     // Überwachung (Live) wie in der Android-App: hängt der Stream, lädt er zu lange, steht das Bild oder bricht er ab,
     // wird neu verbunden – dieselbe Adresse, dann andere Quellen, danach immer wieder mit wachsender Pause.
     private var recovery: LiveRecovery? = null
@@ -186,7 +206,9 @@ class PlayerController(
                 delay(2_000)
                 X11Errors.restore()
                 watch()
+                recorder.tick(playing = healthy() && opened)
                 StayAwake.set(session != null && mpv != null && !paused)
+                StayAwake.record(recorder.take != null)
                 when (sleep.check(playing = session != null)) {
                     SleepTimer.Event.SOON -> mpv?.osd(SleepTimer.SOON_TEXT, 10_000)
                     SleepTimer.Event.OVER -> close()
@@ -199,8 +221,9 @@ class PlayerController(
     }
 
     val current: PlayItem? get() = session?.items?.getOrNull(index)
-    /** Stelle im Film (Sekunden), null = lädt noch. */
-    val position: Double? get() = mpv?.get("time-pos")?.toDoubleOrNull()
+    /** Stelle im Film bzw. in der gespeicherten Sendung (Sekunden), null = lädt noch. */
+    val position: Double? get() = goal?.toDouble() ?: mpv?.get("time-pos")?.toDoubleOrNull()?.let { track?.position(it) ?: it }
+    private val length: Double? get() = track?.length?.toDouble() ?: mpv?.get("duration")?.toDoubleOrNull()
     val available: Boolean get() = MpvLib.lib != null
 
     /** macOS: mpv lässt sich nicht ins Fenster einbetten – das Bild kommt über die Render-API und Compose zeichnet es. */
@@ -225,6 +248,7 @@ class PlayerController(
     fun wheel(up: Boolean) = mpv?.command("keypress", if (up) "WHEEL_UP" else "WHEEL_DOWN")
 
     fun open(items: List<PlayItem>, start: Int, playlists: Map<String, PlaylistConfig>) {
+        if (recorder.inPlayer && items.getOrNull(start)?.url != current?.url) { leaving { open(items, start, playlists) }; return }
         notePosition(now = true)
         resumeAt = 0.0
         // Läuft genau dieser Sender schon klein: nur groß machen, nicht neu verbinden (außer er ist gestört)
@@ -241,14 +265,32 @@ class PlayerController(
     /** Klein bzw. groß. Die Bedienleiste, die mpv ins Bild zeichnet, stört im kleinen nur. */
     private fun changeSize(small: Boolean) {
         mini = small
-        mpv?.command("script-message", "osc-visibility", if (small) "never" else "auto", "no-osd")
+        showControls()
+    }
+
+    /** Kann mpv in der gespeicherten Sendung nicht selbst spulen, zeigte seine Leiste nur Falsches – dann gilt die unter dem Bild. */
+    private fun showControls() = mpv?.command("script-message", "osc-visibility", if (mini || track?.seekable == false) "never" else "auto", "no-osd")
+
+    /** Nimmt der Player gerade auf, vorher fragen: Weg von diesem Sender geht nur ohne die Aufnahme oder mit einer zweiten Verbindung. */
+    private fun leaving(go: () -> Unit) {
+        val t = recorder.take
+        if (t == null || !recorder.inPlayer) { go(); return }
+        question = Question(
+            "„${t.title}“ wird gerade aufgenommen", "Im Hintergrund weiter aufnehmen geht nur, wenn dein Anbieter zwei Verbindungen zugleich erlaubt.",
+            "Aufnahme beenden", decline = "Hier bleiben", other = "Im Hintergrund weiter" to { recorder.toBackground(); go() },
+        ) { recorder.stop(); go() }
     }
 
     fun close() {
         notePosition(now = true)
+        recorder.toBackground()
         StayAwake.set(false)
         retryJob?.cancel()
         zapJob?.cancel()
+        seekJob?.cancel()
+        goal = null
+        track = null
+        opened = false
         dropNumber()
         recovery = null
         session = null
@@ -263,6 +305,19 @@ class PlayerController(
         tracks = emptyList()
     }
 
+    /** Programm beenden – läuft eine Aufnahme oder ist bald eine dran, erst fragen. */
+    fun quit(planned: List<Reminder>, exit: () -> Unit) {
+        val end = { recorder.stop(); close(); exit() }
+        val t = recorder.take
+        val next = planned.firstOrNull { it.record && it.start < System.currentTimeMillis() / 1000 + 12 * 3600 }
+        when {
+            t != null -> question = Question("„${t.title}“ wird gerade aufgenommen", "Beendest du StreamDock, hört die Aufnahme hier auf.", "Beenden", decline = "Weiter aufnehmen") { end() }
+            next != null -> question = Question("Vorgemerkte Aufnahme: ${next.title} (${next.label})", "Aufgenommen wird nur, solange StreamDock läuft – das Fenster darf dabei verkleinert sein.",
+                "Trotzdem beenden", decline = "Offen lassen") { end() }
+            else -> end()
+        }
+    }
+
     /** Läuft normal: kein Neuverbinden, keine Störung. */
     fun healthy(): Boolean = mpv != null && message == null && retryJob?.isActive != true
     fun enlarge() = changeSize(small = false)
@@ -273,14 +328,14 @@ class PlayerController(
         val item = current ?: return
         val pos = position?.toLong() ?: return
         if (item.live) return
-        positions.note(item, pos, mpv?.get("duration")?.toDoubleOrNull()?.toLong() ?: 0, last = index == session?.items?.lastIndex, now = now)
+        positions.note(item, pos, length?.toLong() ?: 0, last = index == session?.items?.lastIndex, now = now)
     }
 
     /** Natives Videofenster ist da -> mpv starten. Entsteht ein neues, machen laufende Filme an derselben Stelle weiter. */
     fun attach(wid: Long, canvas: Any) {
         try {
             mpv?.let { old ->
-                if (current?.live == false) resumeAt = old.get("time-pos")?.toDoubleOrNull() ?: 0.0
+                if (current?.live == false) resumeAt = position ?: 0.0
                 old.destroy()
             }
             mpv = MpvPlayer.create(wid, dataDir, userAgent(), this, volume.toInt(), hwdec)
@@ -305,7 +360,7 @@ class PlayerController(
     fun detach(canvas: Any) {
         if (owner !== canvas) return
         notePosition(now = true)
-        mpv?.let { if (current?.live == false) resumeAt = it.get("time-pos")?.toDoubleOrNull() ?: resumeAt }
+        if (mpv != null && current?.live == false) resumeAt = position ?: resumeAt
         mpv?.destroy()
         mpv = null
         owner = null
@@ -315,6 +370,7 @@ class PlayerController(
     fun select(i: Int) {
         val s = session ?: return
         if (i !in s.items.indices) return
+        if (recorder.inPlayer && i != index) { leaving { select(i) }; return }
         notePosition(now = true)
         zapJob?.cancel()
         index = i
@@ -356,6 +412,7 @@ class PlayerController(
     fun toLast() {
         val s = session ?: return
         val to = last ?: run { mpv?.osd("Noch kein letzter Sender", 2_000); return }
+        if (recorder.inPlayer) { leaving { toLast() }; return }
         session = s.copy(items = to.items)
         index = to.index
         showList = showList && to.items.size > 1
@@ -371,8 +428,9 @@ class PlayerController(
      */
     private fun step(delta: Int) {
         val s = session ?: return
-        if (current?.live != true) { mpv?.command("seek", (delta * 60).toString()); return }
+        if (current?.live != true) { seek(delta * 60); return }
         if (s.items.size < 2) return
+        if (recorder.inPlayer) { leaving { step(delta) }; return }
         index = (index + delta).mod(s.items.size)
         startSoon()
     }
@@ -387,8 +445,142 @@ class PlayerController(
         zapJob = scope.launch { delay(450); zapJob = null; startCurrent() }
     }
 
-    fun seek(seconds: Int) { if (current?.live == false) mpv?.command("seek", seconds.toString()) }
-    fun togglePause() = mpv?.command("cycle", "pause")
+    fun seek(seconds: Int) {
+        if (current?.live != false) return
+        val t = track
+        if (t == null || t.seekable && opened && goal == null) mpv?.command("seek", seconds.toString())
+        else seekTo((position?.toLong() ?: return) + seconds)
+    }
+
+    /** Zu dieser Stelle (Sekunden). Muss dafür neu verbunden werden, erst, wenn kurz keine Taste mehr kommt. */
+    fun seekTo(to: Long) {
+        val t = track ?: run { mpv?.command("seek", to.toString(), "absolute"); return }
+        val from = goal ?: position?.toLong() ?: 0L
+        val at = to.coerceIn(0L, maxOf(t.available - 30, 0L))
+        val inside = at - t.base
+        if (t.seekable && opened && inside >= 0 && inside < (mpv?.get("duration")?.toDoubleOrNull() ?: 0.0) - 5) {
+            mpv?.command("seek", inside.toString(), "absolute")
+            return
+        }
+        goal = at
+        seekJob?.cancel()
+        mpv?.osd("${Positions.clock(at)} / ${Positions.clock(t.length)}", 3_000)
+        seekJob = scope.launch { delay(600); seekJob = null; if (track === t) openShow(t.target(from, at)) }
+    }
+
+    /** Film bzw. Sendung von vorn. */
+    fun restart() { if (current?.live == false) seekTo(0) }
+
+    fun togglePause() {
+        if (recorder.inPlayer && !paused) mpv?.osd("Während einer Aufnahme geht keine Pause", 3_000) else mpv?.command("cycle", "pause")
+    }
+
+    // ------------------------------------------------ Gespeicherte Sendung (Archiv des Anbieters)
+    /** Statt des laufenden Senders dessen gespeicherte Sendung zeigen – die Senderliste daneben bleibt. */
+    fun replace(old: PlayItem, new: PlayItem) {
+        val s = session ?: return
+        if (current != old) return
+        if (recorder.inPlayer) { leaving { replace(old, new) }; return }
+        session = s.copy(items = s.items.toMutableList().also { it[index] = new })
+        startCurrent()
+    }
+
+    /** Laufende Sendung von Anfang an, soweit sie der Anbieter gespeichert hat. */
+    fun fromStart(vm: AppViewModel) {
+        val item = current ?: return
+        scope.launch { vm.fromStart(item)?.let { replace(item, it) } ?: mpv?.osd("Diese Sendung hat dein Anbieter nicht von Anfang an gespeichert", 4_000) }
+    }
+
+    /** Vom Archiv zum laufenden Bild des Senders. */
+    fun goLive() {
+        val live = track?.show?.live ?: return
+        notePosition(now = true)
+        replace(current ?: return, live)
+    }
+
+    /** Öffnen ab dieser Stelle (Sekunden seit Beginn der Sendung). */
+    private fun openShow(at: Long) {
+        val t = track ?: return
+        val m = mpv ?: return
+        opened = false
+        val ahead = t.open(at)
+        goal = t.base + ahead
+        seenPos = (t.base + ahead).toDouble()
+        message = null
+        m.set("start", if (ahead > 0) "+$ahead" else "none")
+        m.set("demuxer-lavf-o", "live_start_index=0")          // läuft die Sendung noch, finge HLS sonst am Ende an
+        m.load(t.url)
+        showControls()
+    }
+
+    /** Der geöffnete Abschnitt ist zu Ende oder ging gar nicht erst auf. */
+    private fun showEnded(t: ArchiveTrack, item: PlayItem) {
+        if (!opened) {
+            if (t.next()) openShow(seenPos.toLong())
+            else fail("Diese Sendung hat dein Anbieter nicht (mehr) gespeichert.")
+            return
+        }
+        when (t.ended(seenPos.toLong())) {
+            ArchiveTrack.End.ON -> openShow(seenPos.toLong())
+            ArchiveTrack.End.LIVE -> if (t.show.live != null) goLive() else close()
+            ArchiveTrack.End.BROKEN -> fail("Hier endet, was dein Anbieter gespeichert hat.")
+            ArchiveTrack.End.OVER -> { positions.note(item, t.length, t.length, last = true, now = true); close() }
+        }
+    }
+
+    private fun fail(text: String) {
+        goal = null
+        message = text
+        mpv?.osd(text, 6_000)
+    }
+
+    // ------------------------------------------------ Aufnehmen
+    /** R bzw. ●: was gerade läuft, aufnehmen – bis zum Ende der Sendung, wenn das Programm eines kennt. */
+    fun toggleRecord() {
+        if (!Recordings.available) return
+        val t = recorder.take
+        if (t != null) {
+            if (recorder.inPlayer) { recorder.stop(); mpv?.osd("Aufnahme beendet", 3_000) }
+            else question = Question("Es läuft schon eine Aufnahme: „${t.title}“", "${t.item.title} – es geht immer nur eine auf einmal.", "Diese beenden", decline = "Weiterlaufen lassen") { recorder.stop() }
+            return
+        }
+        val item = current ?: return
+        if (!item.live) return
+        val m = mpv
+        if (m == null || !opened || !healthy()) { mpv?.osd("Aufnehmen geht erst, wenn der Sender läuft", 3_000); return }
+        recorder.obstacle()?.let { mpv?.osd(it, 6_000); recorder.onNote?.invoke(it); return }
+        val nowS = System.currentTimeMillis() / 1000
+        val show = epg.firstOrNull { it.start <= nowS && it.end > nowS }
+        recorder.start(m, item, show?.title ?: item.title, show?.end)
+        m.osd("● Aufnahme läuft: ${show?.title ?: item.title}" + (recorder.take?.until?.let { "\nEndet von selbst um ${hm(it)}  ·  R beendet sie jetzt" } ?: "\nR beendet sie"), 6_000)
+    }
+
+    /** Diesen Sender aufnehmen, auch wenn niemand zusieht: Läuft er gerade im Player, über dessen Verbindung. -> Hindernis */
+    fun record(item: PlayItem, title: String, showEnd: Long?): String? {
+        recorder.obstacle()?.let { return it }
+        val m = mpv
+        if (m != null && opened && healthy() && current?.live == true && current?.url == item.url) recorder.start(m, item, title, showEnd)
+        else recorder.startUnseen(item, title, showEnd)
+        return null
+    }
+
+    /** Laufende Sendung aus dem Programm heraus aufnehmen. */
+    fun recordShow(vm: AppViewModel, c: at.streamdock.core.IndexedChannel, e: EpgEntry) {
+        val t = recorder.take
+        if (t != null) { vm.tell("Es läuft schon eine Aufnahme: „${t.title}“ – es geht immer nur eine auf einmal."); return }
+        val item = vm.livePlayItem(c) ?: return
+        vm.tell(record(item, e.title, e.end.takeIf { it > 0 }) ?: "Aufnahme gestartet: ${e.title}")
+    }
+
+    /** Anbieter lässt wohl nur eine Verbindung zu: Wer gerade fernsieht, muss sich entscheiden. */
+    private fun blocked(t: Recorder.Take) {
+        if (session == null) return
+        question = Question("Die Aufnahme von „${t.title}“ kommt nicht zustande", "Dein Anbieter lässt wohl nur eine Verbindung zu. Zum Aufnehmen auf ${t.item.title} umschalten?",
+            "Umschalten", decline = "Weiter ansehen") { open(listOf(t.item), 0, session?.playlists.orEmpty()) }
+    }
+
+    init { recorder.onBlocked = ::blocked }
+
     private var lastToggle = 0L
     private var lastClick = 0L
 
@@ -490,7 +682,12 @@ class PlayerController(
     private fun startCurrent(keepPosition: Boolean = false) {
         val item = current ?: return
         retryJob?.cancel()
+        seekJob?.cancel()
+        goal = null
+        opened = false
         dropNumber()
+        if (item.live && item.url == recorder.take?.item?.url) recorder.handOver()
+        track = item.archive?.let { a -> track?.takeIf { it.show === a } ?: ArchiveTrack(a) }
         recovery = LiveRecovery(listOf(item.url) + item.alternatives)
         stall.reset(System.currentTimeMillis())
         pausedAt = 0
@@ -502,8 +699,11 @@ class PlayerController(
         resumedAt = 0
         if (!item.live && resumeAt <= 5) positions.startAt(item).takeIf { it > 0 }?.let { resumeAt = it.toDouble(); resumedAt = it }
         val m = mpv ?: return
+        if (track != null) { val at = resumeAt.toLong(); resumeAt = 0.0; openShow(at); applyAspect(); return }
         m.set("start", if (resumeAt > 5 && !item.live) "+%.1f".format(java.util.Locale.ROOT, resumeAt) else "none")
+        m.set("demuxer-lavf-o", "")
         m.load(item.url)
+        showControls()
         applyAspect()
         refreshEpg()
     }
@@ -558,7 +758,8 @@ class PlayerController(
             KeyEvent.VK_A -> cycleAudio()
             KeyEvent.VK_U -> cycleSubtitles()
             KeyEvent.VK_I -> showInfo()
-            KeyEvent.VK_HOME -> if (current?.live == false) mpv?.command("seek", "0", "absolute") else return false
+            KeyEvent.VK_R -> toggleRecord()
+            KeyEvent.VK_HOME -> if (current?.live == false) restart() else return false
             KeyEvent.VK_E, KeyEvent.VK_G -> toggleGuide()
             in KeyEvent.VK_0..KeyEvent.VK_9 -> digit(e.keyCode - KeyEvent.VK_0)
             in KeyEvent.VK_NUMPAD0..KeyEvent.VK_NUMPAD9 -> digit(e.keyCode - KeyEvent.VK_NUMPAD0)
@@ -577,9 +778,16 @@ class PlayerController(
     // ------------------------------------------------ Ereignisse aus mpv
     override fun onFileLoaded() {
         message = null
+        val again = track != null && goal != null && resumedAt == 0L && (goal ?: 0L) > 0L
+        opened = true
+        goal = null
+        track?.works()
         if (resumeAt > 0) { mpv?.set("start", "none"); resumeAt = 0.0 }
         refreshTracks()
+        if (current?.live == true) mpv?.let { recorder.continueIn(it) }
+        if (again) return                                                  // nur gespult
         val from = resumedAt
+        resumedAt = 0
         current?.let { item ->
             scope.launch {
                 delay(700)
@@ -591,6 +799,7 @@ class PlayerController(
     override fun onEndFile(reason: Int, error: Int) {
         val item = current ?: return
         if (reason == 2 || reason == 3 || reason == 5) return          // neu geladen / beendet / Weiterleitung
+        track?.let { if (seekJob?.isActive != true) showEnded(it, item); return }
         if (item.live) {
             recover(if (reason == 4) "Verbindung unterbrochen" else "Stream unterbrochen")
             return
@@ -629,7 +838,7 @@ class PlayerController(
         if (item != null && !item.live && m != null) {
             position?.let { seenPos = it }
             if (filmTries > 0 && seenPos > tornAt + 60) filmTries = 0
-            m.get("duration")?.toDoubleOrNull()?.let { seenDur = it }
+            length?.let { seenDur = it }
         }
         if (item == null || !item.live || m == null || paused || retryJob?.isActive == true || zapJob?.isActive == true) {
             stall.reset(now)
@@ -681,6 +890,10 @@ class PlayerController(
             "next" -> next()
             "prev" -> prev()
             "right" -> if (current?.live == true) toLast() else seek(10)
+            "left" -> if (current?.live == true) mpv?.command("seek", "-10") else seek(-10)
+            "start" -> restart()
+            "pause" -> togglePause()
+            "record" -> toggleRecord()
             "back" -> back()
             "list" -> toggleList()
             "digit" -> args.getOrNull(2)?.toIntOrNull()?.let { digit(it) }
@@ -701,6 +914,7 @@ class PlayerController(
     }
 
     override fun onPause(paused: Boolean) {
+        if (paused && recorder.inPlayer) { mpv?.set("pause", "no"); mpv?.osd("Während einer Aufnahme geht keine Pause", 3_000); return }
         this.paused = paused
         if (paused) { pausedAt = System.currentTimeMillis(); return }
         // Live nach längerer Pause: neu verbinden statt alten Puffer abzuspielen bzw. an der toten Verbindung zu hängen
@@ -752,7 +966,14 @@ fun PlayerScreen(p: PlayerController, vm: AppViewModel) {
             Column { if (!mini) { if (!p.fullscreen && !p.popup) PlayerHeader(p, vm, item); p.question?.let { QuestionBar(p, it) } } }
             Box(Modifier.background(Color.Black), contentAlignment = Alignment.Center) { VideoSurface(p) }
             Box { if (mini) MiniInfo(p, vm, item) else if (!p.fullscreen && !p.popup && p.showList) SidePanel(p, s, vm) }
-            Box { if (p.popup) PopupBar(p, item) else if (!mini && p.showGuide && item?.live == true) GuideStrip(p, vm, item) }
+            Column {
+                if (p.popup) PopupBar(p, item)
+                else if (!mini && !p.fullscreen) {
+                    p.track?.let { ArchiveStrip(p, it) }
+                    p.recorder.take?.let { RecordStrip(p.recorder, it) }
+                }
+                if (!p.popup && !mini && p.showGuide && item?.live == true) GuideStrip(p, vm, item)
+            }
         },
     ) { parts, c ->
         val w = c.maxWidth
@@ -828,7 +1049,8 @@ private fun MiniInfo(p: PlayerController, vm: AppViewModel, item: PlayItem?) {
                 Text(it, color = if (p.message != null) Palette.Warn else Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.height(4.dp))
-            Hint("Läuft weiter, während du einen anderen Sender suchst")
+            if (p.recorder.inPlayer) Text("● Wird gerade aufgenommen", color = Palette.Error, fontSize = 13.sp, maxLines = 1)
+            else Hint("Läuft weiter, während du einen anderen Sender suchst")
         }
         IconButton(onClick = { p.toggleMute() }) {
             Icon(if (p.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, "Ton aus/an",
@@ -843,6 +1065,7 @@ private fun MiniInfo(p: PlayerController, vm: AppViewModel, item: PlayItem?) {
 @Composable
 private fun PopupBar(p: PlayerController, item: PlayItem?) {
     Row(Modifier.fillMaxWidth().height(40.dp).background(Palette.Panel).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (p.recorder.inPlayer) Icon(Icons.Rounded.FiberManualRecord, "Wird gerade aufgenommen", tint = Palette.Error, modifier = Modifier.padding(end = 6.dp).size(16.dp))
         Text(p.message ?: item?.title.orEmpty(), color = if (p.message != null) Palette.Warn else Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         @Composable fun small(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color = Palette.Text, onClick: () -> Unit) =
@@ -873,11 +1096,37 @@ private fun QuestionBar(p: PlayerController, q: PlayerController.Question) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(q.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(q.text, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(q.text, color = Palette.Muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        PrimaryButton(q.confirm) { p.question = null; q.onConfirm() }
         Spacer(Modifier.width(10.dp))
-        SecondaryButton("Hier bleiben") { p.question = null; q.onDecline() }
+        PrimaryButton(q.confirm) { p.question = null; q.onConfirm() }
+        q.other?.let { (label, go) -> Spacer(Modifier.width(10.dp)); SecondaryButton(label) { p.question = null; go() } }
+        Spacer(Modifier.width(10.dp))
+        SecondaryButton(q.decline) { p.question = null; q.onDecline() }
+    }
+}
+
+/** Unter dem Bild einer gespeicherten Sendung: spulen, zurück zum laufenden Bild. */
+@Composable
+private fun ArchiveStrip(p: PlayerController, t: ArchiveTrack) {
+    var at by remember(t) { mutableStateOf(0L) }
+    var drag by remember(t) { mutableStateOf<Float?>(null) }
+    LaunchedEffect(t) { while (true) { p.position?.let { at = it.toLong().coerceIn(0L, t.length) }; delay(400) } }
+    val limit = (t.available.toFloat() / t.length).coerceIn(0.01f, 1f)
+    Row(Modifier.fillMaxWidth().height(48.dp).background(Palette.Panel).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { p.togglePause() }) { Icon(if (p.paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, "Pause (Leertaste)", tint = Palette.Text) }
+        IconButton(onClick = { p.restart() }) { Icon(Icons.Rounded.Replay, "Von vorn (Pos1)", tint = Palette.Text) }
+        Text(Positions.clock(drag?.let { (it * t.length).toLong() } ?: at), color = Palette.Text, fontSize = 13.sp, modifier = Modifier.width(64.dp).padding(start = 8.dp))
+        Slider(
+            value = drag ?: (at.toFloat() / t.length), modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+            onValueChange = { drag = minOf(it, limit) }, onValueChangeFinished = { drag?.let { p.seekTo((it * t.length).toLong()) }; drag = null },
+            colors = SliderDefaults.colors(thumbColor = Palette.Accent, activeTrackColor = Palette.Accent, inactiveTrackColor = Palette.Line),
+        )
+        Text(Positions.clock(t.length), color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
+        if (t.show.live != null && System.currentTimeMillis() / 1000 < t.show.endsAt) {
+            Spacer(Modifier.width(14.dp))
+            SecondaryButton("Zum Live-Bild", Icons.Rounded.LiveTv) { p.goLive() }
+        }
     }
 }
 
@@ -951,6 +1200,8 @@ private fun GuideStrip(p: PlayerController, vm: AppViewModel, item: PlayItem) {
                         Text(if (running) "jetzt · bis ${hm(e.end)}" else "${hm(e.start)}–${hm(e.end)}",
                             color = if (running) Palette.Accent else Palette.Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
                         if (!running && c != null) ReminderButtons(st, vm, c, e)
+                        else if (c != null && vm.canReplay(c, e)) Text("Von Anfang an", color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { p.fromStart(vm) }.padding(horizontal = 8.dp, vertical = 4.dp))
                     }
                     Text(e.title, color = Palette.Text, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         fontWeight = if (running) FontWeight.SemiBold else FontWeight.Normal)
@@ -969,13 +1220,13 @@ private fun GuideStrip(p: PlayerController, vm: AppViewModel, item: PlayItem) {
 
 /** Stern: laufenden Sender zu einer Favoriten-Gruppe (oder einer neuen) hinzufügen – Auswahl in der Seitenleiste. */
 @Composable
-private fun FavoriteButton(p: PlayerController, vm: AppViewModel, item: PlayItem) {
+private fun FavoriteButton(p: PlayerController, vm: AppViewModel, item: PlayItem, modifier: Modifier = Modifier) {
     val st by vm.state.collectAsState()
     val c = remember(item, st.catalog) { vm.channelFor(item.sourceId, item.streamId) }
     if (!item.live || c == null) return
     val fav = remember(st.favorites, c) { vm.isFavorite(c) }
     val open = p.showList && p.panel == "fav" && !p.fullscreen
-    IconButton(onClick = {
+    IconButton(modifier = modifier, onClick = {
         if (open) { p.panel = "channels"; p.showList = (p.session?.items?.size ?: 0) > 1 } else { p.fullscreen = false; p.panel = "fav"; p.showList = true }
     }) {
         Icon(if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, "Zu Favoriten", tint = if (fav) Palette.Warn else if (open) Palette.Accent else Palette.Text)
@@ -1039,15 +1290,23 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
             }
         }
         val live = item?.live == true
+        val st by vm.state.collectAsState()
+        val replay = remember(item, st.catalog, nowS) { live && item != null && vm.channelFor(item.sourceId, item.streamId)?.let { vm.runningShow(it) } != null }
+        // Schmales Fenster: Knöpfe enger, sonst bliebe vom Titel nichts übrig
+        val small = if (tight) Modifier.size(40.dp) else Modifier
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { p.prev() }) {
+            if (replay) IconButton(onClick = { p.fromStart(vm) }, modifier = small) { Icon(Icons.Rounded.Replay, "Sendung von Anfang an", tint = Palette.Text) }
+            if (live && Recordings.available) IconButton(onClick = { p.toggleRecord() }, modifier = small) {
+                Icon(if (p.recorder.inPlayer) Icons.Rounded.StopCircle else Icons.Rounded.FiberManualRecord, if (p.recorder.inPlayer) "Aufnahme beenden (R)" else "Aufnehmen (R)", tint = Palette.Error)
+            }
+            IconButton(onClick = { p.prev() }, modifier = small) {
                 Icon(if (live) Icons.Rounded.SkipPrevious else Icons.Rounded.FastRewind, if (live) "Vorheriger Sender (↑)" else "1 min zurück (↑)", tint = Palette.Text)
             }
-            IconButton(onClick = { p.next() }) {
+            IconButton(onClick = { p.next() }, modifier = small) {
                 Icon(if (live) Icons.Rounded.SkipNext else Icons.Rounded.FastForward, if (live) "Nächster Sender (↓)" else "1 min vor (↓)", tint = Palette.Text)
             }
-            if (p.last != null) IconButton(onClick = { p.toLast() }) { Icon(Icons.Rounded.SwapHoriz, "Letzter Sender (→)", tint = Palette.Text) }
-            IconButton(onClick = { p.toggleMute() }) {
+            if (p.last != null) IconButton(onClick = { p.toLast() }, modifier = small) { Icon(Icons.Rounded.SwapHoriz, "Letzter Sender (→)", tint = Palette.Text) }
+            IconButton(onClick = { p.toggleMute() }, modifier = small) {
                 Icon(if (p.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, "Ton aus/an (M)",
                     tint = if (p.muted) Palette.Warn else Palette.Text)
             }
@@ -1055,27 +1314,27 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
                 value = p.volume, onValueChange = { p.applyVolume(it) }, valueRange = 0f..150f, modifier = Modifier.width(if (tight) 90.dp else 130.dp),
                 colors = SliderDefaults.colors(thumbColor = Palette.Accent, activeTrackColor = Palette.Accent, inactiveTrackColor = Palette.Line),
             )
-            Text("${p.volume.toInt()}%", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.width(40.dp))
-            if (item != null) FavoriteButton(p, vm, item)
-            if (live) IconButton(onClick = { p.toggleGuide() }) {
+            if (!tight) Text("${p.volume.toInt()}%", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.width(40.dp))
+            if (item != null) FavoriteButton(p, vm, item, small)
+            if (live) IconButton(onClick = { p.toggleGuide() }, modifier = small) {
                 Icon(Icons.Rounded.ViewDay, "Programm unten ein/aus (E)", tint = if (p.showGuide) Palette.Accent else Palette.Text)
             }
             if (!tight) IconButton(onClick = { p.showInfo() }) { Icon(Icons.Rounded.Info, "Info (I)", tint = Palette.Text) }
-            IconButton(onClick = { if (p.showList && p.panel == "av") p.showList = false else { p.panel = "av"; p.showList = true; p.refreshTracks() } }) {
+            IconButton(onClick = { if (p.showList && p.panel == "av") p.showList = false else { p.panel = "av"; p.showList = true; p.refreshTracks() } }, modifier = small) {
                 Icon(Icons.Rounded.Tune, "Ton & Bild", tint = if (p.showList && p.panel == "av") Palette.Accent else Palette.Text)
             }
             // Senderliste nur, wenn es etwas zum Umschalten gibt (mehr als ein Sender bzw. eine Folge)
             val many = (p.session?.items?.size ?: 0) > 1
             IconButton(
                 onClick = { if (p.showList && p.panel == "channels") p.showList = false else { p.panel = "channels"; p.showList = true } },
-                enabled = many,
+                enabled = many, modifier = small,
             ) {
                 Icon(Icons.AutoMirrored.Rounded.List, if (many) "Senderliste (L)" else "Nur ein Sender – keine Senderliste",
                     tint = when { !many -> Palette.Muted.copy(alpha = 0.4f); p.showList && p.panel == "channels" -> Palette.Accent; else -> Palette.Text })
             }
-            IconButton(onClick = { p.togglePopup() }) { Icon(Icons.Rounded.PictureInPictureAlt, "Kleines Fenster im Vordergrund (P)", tint = Palette.Text) }
-            IconButton(onClick = { p.toggleFullscreen() }) { Icon(Icons.Rounded.Fullscreen, "Vollbild (F)", tint = Palette.Text) }
-            IconButton(onClick = { p.close() }) { Icon(Icons.Rounded.Close, "Beenden", tint = Palette.Text) }
+            IconButton(onClick = { p.togglePopup() }, modifier = small) { Icon(Icons.Rounded.PictureInPictureAlt, "Kleines Fenster im Vordergrund (P)", tint = Palette.Text) }
+            IconButton(onClick = { p.toggleFullscreen() }, modifier = small) { Icon(Icons.Rounded.Fullscreen, "Vollbild (F)", tint = Palette.Text) }
+            IconButton(onClick = { p.close() }, modifier = small) { Icon(Icons.Rounded.Close, "Beenden", tint = Palette.Text) }
         }
     }
 }
@@ -1084,7 +1343,9 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
 private fun SidePanel(p: PlayerController, s: PlayerController.Session, vm: AppViewModel) {
     Column(Modifier.width(330.dp).fillMaxHeight().background(Palette.Panel)) {
         Row(Modifier.padding(start = 12.dp, top = 10.dp, bottom = 6.dp)) {
-            if (s.items.size > 1) Chip(if (s.items.first().live) "Sender (${s.items.size})" else "Folgen (${s.items.size})", p.panel == "channels") { p.panel = "channels" }
+            // Statt eines Senders kann dort gerade seine gespeicherte Sendung stehen
+            val what = if (s.items.any { it.live }) "Sender" else if (s.items.first().key?.startsWith("r|") == true) "Teile" else "Folgen"
+            if (s.items.size > 1) Chip("$what (${s.items.size})", p.panel == "channels") { p.panel = "channels" }
             Chip("Ton & Bild", p.panel == "av") { p.panel = "av"; p.refreshTracks() }
         }
         when {
@@ -1178,8 +1439,8 @@ private fun AvSettings(p: PlayerController) {
         }
         Spacer(Modifier.height(10.dp))
         Hint(
-            "Tasten: ↑ ↓ Sender (Film: 1 min) · Ziffern Sendernummer · → bzw. 0 letzter Sender · ← → spulen · Leertaste Pause · + − Lautstärke (oder Mausrad im Bild) · M stumm · " +
-                "A Tonspur · U Untertitel · I Info · L Liste · F / Doppelklick Vollbild · Esc zurück",
+            "Tasten: ↑ ↓ Sender (Film: 1 min) · Ziffern Sendernummer · → bzw. 0 letzter Sender · ← → spulen · Pos1 von vorn · Leertaste Pause · + − Lautstärke (oder Mausrad im Bild) · M stumm · " +
+                "A Tonspur · U Untertitel · I Info · " + (if (Recordings.available) "R aufnehmen · " else "") + "L Liste · F / Doppelklick Vollbild · Esc zurück",
             color = Palette.Muted.copy(alpha = 0.8f),
         )
         Spacer(Modifier.height(16.dp))
