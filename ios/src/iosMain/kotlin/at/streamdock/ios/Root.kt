@@ -120,6 +120,7 @@ internal fun IosRoot(vm: AppViewModel) {
         while (true) {
             val now = currentTimeMillis() / 1000
             vm.refreshReminders()
+            if ((due?.until ?: now + 1) <= now) due = null               // niemand da gewesen, Sendung vorbei: Frage weg
             val r = vm.state.value.reminders.firstOrNull { it.id !in shown && it.due(now) }
             if (r != null && r.switchNow(now)) {
                 shown += r.id

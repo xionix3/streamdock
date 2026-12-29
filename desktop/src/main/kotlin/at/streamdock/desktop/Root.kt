@@ -112,6 +112,7 @@ fun DesktopRoot(vm: AppViewModel, player: PlayerController, dir: File, onAttenti
             val now = System.currentTimeMillis() / 1000
             val inPlayer = player.session != null && !player.mini
             vm.refreshReminders()
+            if ((due?.until ?: now + 1) <= now) due = null               // niemand da gewesen, Sendung vorbei: Frage weg
             val r = vm.state.value.reminders.firstOrNull { it.id !in shown && it.due(now) }
             if (r != null && r.switchNow(now)) {
                 // Umschalten: ohne Nachfrage auf den Sender wechseln und das Fenster nach vorne holen
