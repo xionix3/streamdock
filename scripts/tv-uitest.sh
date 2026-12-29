@@ -380,8 +380,13 @@ if [ $da = 1 ] && [ "$(top)" = ".PlayerActivity" ]; then
   shot 18-angenommen; say "danach: Sender $(letzter) · vorne $(top) · Ton $(sound)"
   [ "$(letzter)" = "${A#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "„Jetzt ansehen“ wechselt zum Sender" || bad "„Jetzt ansehen“ wechselt nicht"
 else bad "Erinnerung im Vollbild nicht zu sehen"; fi
-while [ "$(uhr)" -lt $((T + 430)) ] && [ "$(letzter)" != "${B#* }" ]; do sleep 2; done
-say "Umschalten: Sender $(letzter) · $((T + 400 - $(uhr))) s vor Beginn"; sleep 3; shot 18-umgeschaltet
+offen=0
+while [ "$(uhr)" -lt $((T + 430)) ] && [ "$(letzter)" != "${B#* }" ]; do      # am Fernseher mit offener Senderliste: Die gehört zum alten Sender
+  [ $TV = 1 ] && { tree has "^Senderliste$" && offen=1 || key KEYCODE_DPAD_LEFT; }
+  sleep 2
+done
+say "Umschalten: Sender $(letzter) · $((T + 400 - $(uhr))) s vor Beginn · Senderliste war offen: $offen"; sleep 3; shot 18-umgeschaltet
+[ $TV = 1 ] && tree has "^Senderliste$" && key KEYCODE_BACK
 [ "$(letzter)" = "${B#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "schaltet im Vollbild von selbst um" || bad "schaltet nicht von selbst um"
 hinweis && bad "Benachrichtigung bleibt nach der Antwort stehen" || ok "Benachrichtigung ist nach der Antwort weg"
 key KEYCODE_BACK; sleep 4

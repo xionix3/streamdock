@@ -32,9 +32,11 @@ class ChannelList(
     private val density = activity.resources.displayMetrics.density
     private fun dp(v: Int) = (v * density).toInt()
     private val idle = Runnable { onIdle() }
+    /** Schaltet eine Erinnerung um, spielt der Player danach eine andere Liste – diese hier geht dann zu, statt unter der Anzeige zu wechseln. */
+    private val items = Playback.items
     private val rows = object : BaseAdapter() {
-        override fun getCount() = Playback.items.size
-        override fun getItem(i: Int): PlayItem = Playback.items[i]
+        override fun getCount() = items.size
+        override fun getItem(i: Int): PlayItem = items[i]
         override fun getItemId(i: Int) = i.toLong()
         override fun getView(i: Int, old: View?, parent: ViewGroup): View = (old ?: row()).also { fill(it, i) }
     }
@@ -42,6 +44,7 @@ class ChannelList(
     // Meldet man der Liste stattdessen neue Daten, geht ein Tippen genau in diesem Augenblick verloren.
     private val refresh = object : Runnable {
         override fun run() {
+            if (items !== Playback.items) { onIdle(); return }
             for (k in 0 until view.childCount) fill(view.getChildAt(k), view.firstVisiblePosition + k)
             handler.postDelayed(this, 1_500)
         }
@@ -57,7 +60,7 @@ class ChannelList(
         setPadding(0, dp(if (tv) 24 else 12), 0, dp(if (tv) 24 else 12))
         contentDescription = "Senderliste"
         adapter = rows
-        setOnItemClickListener { _, _, i, _ -> onPick(i) }
+        setOnItemClickListener { _, _, i, _ -> if (items === Playback.items) onPick(i) else onIdle() }
         setOnScrollListener(object : android.widget.AbsListView.OnScrollListener {
             override fun onScrollStateChanged(v: android.widget.AbsListView?, state: Int) = alive()
             override fun onScroll(v: android.widget.AbsListView?, first: Int, visible: Int, total: Int) {}
@@ -132,7 +135,7 @@ class ChannelList(
 
     private fun fill(v: View, i: Int) {
         val h = v.tag as Holder
-        val item = Playback.items.getOrNull(i) ?: return
+        val item = items.getOrNull(i) ?: return
         val on = i == Playback.index
         h.number.text = "${i + 1}"
         if (h.title.text.toString() != item.title) h.title.text = item.title        // neu gesetzt, finge er wieder von vorn an

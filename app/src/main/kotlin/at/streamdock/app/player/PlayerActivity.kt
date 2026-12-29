@@ -396,6 +396,7 @@ class PlayerActivity : ComponentActivity() {
         toMini = false
         if (intent.getBooleanExtra(EXTRA_RESUME, false) && Playback.player?.currentMediaItem != null) return
         if (PlaybackQueue.items.isEmpty()) return
+        closeList()                       // gehört noch zum alten Sender
         Playback.playCurrent()
     }
 
