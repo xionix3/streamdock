@@ -130,6 +130,35 @@ crashed() {
   return 1
 }
 
+SDK="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+letzter() { grep -oE "^STREAM [0-9]+" fake-xtream.log | tail -1 | grep -oE "[0-9]+$"; }      # Sender der letzten Verbindung
+uhr() { adb shell date +%s | tr -d '\r'; }
+tippe() {                                              # auf das Element mit diesem Text tippen
+  local l t r b; read -r l t r b <<< "$(tree bounds "$1")"
+  [ -n "${b:-}" ] || { say "  nicht gefunden: $1"; return 1; }
+  adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 3
+}
+bis() { local i; for i in $(seq 1 "$1"); do eval "$2" && return 0; sleep 1; done; return 1; }       # höchstens so viele Sekunden warten
+knopf() {                                              # Knopf in der Steuerung am Handy suchen → POS (angehalten bleibt sie stehen)
+  local i l t r b=""
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1
+  for i in 1 2 3 4; do read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] && break; adb shell input tap 500 500; sleep 0.5; done
+  adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 8
+  [ -n "${b:-}" ] && POS="$(((l + r) / 2)) $(((t + b) / 2))" || { say "  kein Knopf $1"; return 1; }
+}
+liste() {                                              # öffnen: ◀ bzw. antippen und auf den Knopf (die Steuerung verschwindet nach 4 s)
+  local i
+  if [ $TV = 1 ]; then key KEYCODE_DPAD_LEFT; return; fi
+  [ -n "${KNOPF:-}" ] || { knopf "^Senderliste öffnen$" && KNOPF="$POS"; } || return
+  for i in 1 2 3; do adb shell "input tap 500 500; sleep 1; input tap $KNOPF"; sleep 2; tree has "^Senderliste$" && return; sleep 5; done
+}
+jetzt() { local i t; for i in 1 2 3 4; do t="$(ui | grep -oE 'Jetzt: Sendung [0-9]+' | head -1)"; [ -n "$t" ] && break; sleep 3; done; echo "$t"; }
+schirm() { adb shell dumpsys media_session 2>/dev/null | grep -A40 "$P" | grep -m1 -oE 'description=.*' | tr -d '\r'; }
+
+# Nur einzelne Teile (Branch test/ui-nur-erinnerung-jetzt …): liste erinnerung player absturz jetzt netz
+NUR="${NUR:-}"; NUR="${NUR##*ui-nur-}"; NUR="${NUR//-/ }"
+teil() { [ -z "$NUR" ] || [[ " $NUR " == *" $1 "* ]]; }
+
 say "== 1. Start, Anbieter eintragen, laden"
 start; sleep 10
 start --es sd_xtream "'http://10.0.2.2:8080|test|test'"
@@ -142,6 +171,7 @@ for i in 1 2 3; do
   say "  Meldung des Emulators weggetippt"; adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 4
 done
 
+if teil liste; then
 say "== 2. Filme (fremde Ziffern in den Namen)"
 start --es sd_screen MOVIES; sleep 8; shot 2-filme
 if ui | grep -q "Comparison method"; then bad "Filme: Sortierfehler angezeigt"; else ok "Filme ohne Sortierfehler"; fi
@@ -330,17 +360,10 @@ if [ -n "${DOLBY:-}" ]; then
   [ "$(sound)" -ge 1 ] || { tree has "Kein Ton: Dieses" && ok "Hinweis auch beim kleinen Bild" || bad "kein Hinweis beim kleinen Bild"; }
   control "all="
 fi
+fi
 
+if teil erinnerung; then
 say "== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten"
-SDK="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
-letzter() { grep -oE "^STREAM [0-9]+" fake-xtream.log | tail -1 | grep -oE "[0-9]+$"; }      # Sender der letzten Verbindung
-uhr() { adb shell date +%s | tr -d '\r'; }
-tippe() {                                              # auf das Element mit diesem Text tippen
-  local l t r b; read -r l t r b <<< "$(tree bounds "$1")"
-  [ -n "${b:-}" ] || { say "  nicht gefunden: $1"; return 1; }
-  adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 3
-}
-bis() { local i; for i in $(seq 1 "$1"); do eval "$2" && return 0; sleep 1; done; return 1; }       # höchstens so viele Sekunden warten
 # Wie frisch installiert: Erlaubnis noch nicht erteilt (beendet die App); Programm mit Sendungen, die in wenigen Minuten beginnen
 adb shell pm revoke $P android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell pm clear-permission-flags $P android.permission.POST_NOTIFICATIONS user-set user-fixed 2>/dev/null
@@ -380,6 +403,11 @@ if [ $da = 1 ] && [ "$(top)" = ".PlayerActivity" ]; then
   shot 18-angenommen; say "danach: Sender $(letzter) · vorne $(top) · Ton $(sound)"
   [ "$(letzter)" = "${A#* }" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "„Jetzt ansehen“ wechselt zum Sender" || bad "„Jetzt ansehen“ wechselt nicht"
 else bad "Erinnerung im Vollbild nicht zu sehen"; fi
+if [ $TV = 1 ]; then                                   # aus „Alle“ starten: Die Kategorien des Testanbieters haben nur je einen Sender, also keine Liste
+  key KEYCODE_BACK; sleep 2; start --es sd_screen LIVE; sleep 3; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 4
+  for i in 1 2 3; do [ "$(letzter)" = "${B#* }" ] || break; key KEYCODE_DPAD_DOWN; sleep 5; done
+  say "bis dahin: Sender $(letzter) · vorne $(top) · $((T + 400 - $(uhr))) s vor Beginn"
+fi
 offen=0
 while [ "$(uhr)" -lt $((T + 430)) ] && [ "$(letzter)" != "${B#* }" ]; do      # am Fernseher mit offener Senderliste: Die gehört zum alten Sender
   [ $TV = 1 ] && { tree has "^Senderliste$" && offen=1 || key KEYCODE_DPAD_LEFT; }
@@ -391,6 +419,9 @@ say "Umschalten: Sender $(letzter) · $((T + 400 - $(uhr))) s vor Beginn · Send
 hinweis && bad "Benachrichtigung bleibt nach der Antwort stehen" || ok "Benachrichtigung ist nach der Antwort weg"
 key KEYCODE_BACK; sleep 4
 
+fi
+
+if teil player; then
 if [ $TV = 0 ]; then
   say "== 15. Handy quer"
   adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
@@ -404,19 +435,6 @@ fi
 
 say "== 17. Senderliste im Vollbild"
 hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 8; n1="$(letzter)"
-knopf() {                                              # Knopf in der Steuerung am Handy suchen → POS (angehalten bleibt sie stehen)
-  local i l t r b=""
-  adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1
-  for i in 1 2 3 4; do read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] && break; adb shell input tap 500 500; sleep 0.5; done
-  adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 8
-  [ -n "${b:-}" ] && POS="$(((l + r) / 2)) $(((t + b) / 2))" || { say "  kein Knopf $1"; return 1; }
-}
-liste() {                                              # öffnen: ◀ bzw. antippen und auf den Knopf (die Steuerung verschwindet nach 4 s)
-  local i
-  if [ $TV = 1 ]; then key KEYCODE_DPAD_LEFT; return; fi
-  [ -n "${KNOPF:-}" ] || { knopf "^Senderliste öffnen$" && KNOPF="$POS"; } || return
-  for i in 1 2 3; do adb shell "input tap 500 500; sleep 1; input tap $KNOPF"; sleep 2; tree has "^Senderliste$" && return; sleep 5; done
-}
 liste; shot 21-senderliste
 if tree has "^Senderliste$"; then
   ok "Senderliste offen"
@@ -584,7 +602,9 @@ else bad "Serie zeigt keine Folgen"; fi
 
 crashed && bad "Absturz/abgefangener Fehler"
 adb logcat -d -t 400 2>/dev/null | grep -E "AndroidRuntime|ExoPlayer|StreamDock" | tail -40 > "$OUT-logcat.txt"
+fi
 
+if teil absturz; then
 say "== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start"
 hoch; start --es sd_screen LIVE; sleep 4; enter_list >/dev/null; key KEYCODE_DPAD_CENTER; sleep 10; key KEYCODE_BACK; sleep 6
 say "vorher: vorne $(top) · Ton $(sound)"
@@ -601,10 +621,10 @@ fi
 LC_ALL=C grep -qP '[\x00-\x08\x0b-\x1f]|\xef\xbf\xbd' "$R" && bad "Zeichensalat im Bericht" || ok "nur lesbare Zeichen"
 key KEYCODE_DPAD_CENTER; sleep 2; tree has "unerwartet beendet" && bad "Hinweis auf den Absturz geht mit OK nicht weg" || ok "OK schließt den Hinweis"
 adb logcat -b crash -c
+fi
 
+if teil jetzt; then
 say "== 20. Laufende Sendung bleibt aktuell"             # Sendungen von je einer Minute
-jetzt() { local i t; for i in 1 2 3 4; do t="$(ui | grep -oE 'Jetzt: Sendung [0-9]+' | head -1)"; [ -n "$t" ] && break; sleep 3; done; echo "$t"; }
-schirm() { adb shell dumpsys media_session 2>/dev/null | grep -A40 "$P" | grep -m1 -oE 'description=.*' | tr -d '\r'; }
 control epg=60; adb shell am force-stop $P; adb shell run-as $P rm -f files/epg.json; hoch; start; sleep 8; start --es sd_screen LIVE; sleep 12
 a="$(jetzt)"; shot 25-jetzt; sleep 95; b="$(jetzt)"; shot 25-jetzt-spaeter; say "Liste: „$a“ → „$b“"
 [ -n "$a" ] && [ -n "$b" ] && [ "$a" != "$b" ] && ok "„Jetzt“ in der offenen Liste geht weiter" || bad "„Jetzt“ in der offenen Liste bleibt stehen"
@@ -620,7 +640,9 @@ if [ $TV = 0 ]; then
   key KEYCODE_BACK
 fi
 control epg=0
+fi
 
+if teil netz; then
 say "== 21. Netz weg und wieder da"
 anschluss() { adb shell "echo | nc -w 2 10.0.2.2 8080 >/dev/null 2>&1 && echo ja" 2>/dev/null | tr -d '\r'; }
 netz() { adb shell "svc wifi $1; svc data $1" >/dev/null 2>&1; }
@@ -640,6 +662,8 @@ else
   ui > /tmp/ui-ohne.xml; netz enable; warte_netz; sleep 20; start --es sd_screen LIVE; sleep 4; shot 27-start-netz-da
   if enter_list >/dev/null; then ok "ohne Netz gestartet: Senderliste kommt von selbst nach"; else bad "ohne Netz gestartet: Senderliste fehlt weiterhin"; fi
 fi
+fi
+
 crashed && bad "Absturz/abgefangener Fehler in den letzten Schritten"
 say "== Ergebnis: $([ $fail = 0 ] && echo bestanden || echo FEHLER)"
 exit $fail
