@@ -18,6 +18,7 @@ OK     läuft beim Wechsel des Bereichs weiter
 OK     Tippen macht es wieder groß
 OK     wieder groß: Bild ist zu sehen
 == Ton & Bild, Senderliste, Wischen
+OK     Senderliste zeigt die laufenden Sendungen
 OK     anderer Sender aus der Liste
 OK     sein Bild ist zu sehen
 OK     nach oben wischen: nächster Sender
@@ -27,7 +28,18 @@ OK     weiter zum nächsten Sender
 OK     Knopf springt zum letzten Sender
 OK     sein Bild ist zu sehen
 OK     nochmal: wieder zurück
-OK     Player zu
+== Anruf, Kopfhörer
+OK     Anruf hält das Bild an
+OK     danach geht es von selbst weiter
+OK     Bild läuft wieder
+OK     Kopfhörer abgezogen: hält an
+OK     ein Anruf danach startet es nicht von selbst
+OK     mit „Weiter“ läuft es wieder
+== Einschlaf-Timer
+OK     Einschlaf-Timer eingestellt
+OK     Wischen auf der Leiste schaltet nicht um
+OK     läuft vorerst weiter
+OK     Zeit um: Player geht von selbst zu
 OK     „Zuletzt gesehen“ ist da
 == Film: spulen, später dort weiter
 OK     Filme da
@@ -35,13 +47,32 @@ OK     Film: Bild ist zu sehen
 OK     ziehen am Balken springt weiter (186 s)
 OK     Film läuft nach dem Spulen
 OK     „Weiterschauen“ ist da
+       laut System nicht antippbar: Infos zum Film
+OK     Infos zum Film
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-OK     Film geht dort weiter (185 s)
+OK     Film geht dort weiter (186 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
 OK     danach von selbst Folge 2
 OK     nach der letzten zurück in der App
 == Übrige Bereiche
+== Andere App vorne
+OK     VLC: Film läuft
+OK     VLC: Ton läuft ohne die App weiter (186 → 210 s)
+OK     VLC: danach läuft das Bild gleich wieder
+OK     AVPlayer: Film läuft
+OK     AVPlayer: Ton läuft ohne die App weiter (2 → 27 s)
+OK     AVPlayer: danach läuft das Bild gleich wieder
+OK     AVPlayer, ausgeschaltet: Film läuft
+OK     AVPlayer, ausgeschaltet: hält so lange an (3 → 10 s)
+OK     AVPlayer, ausgeschaltet: danach läuft das Bild gleich wieder
+OK     VLC, ausgeschaltet: Film läuft
+OK     VLC, ausgeschaltet: hält so lange an (211 → 218 s)
+OK     VLC, ausgeschaltet: danach läuft das Bild gleich wieder
+== Gesperrt
+OK     Sender läuft
+OK     gesperrt gewesen: Bild läuft gleich wieder
+OK     nicht angehalten
 == Ergebnis: bestanden
