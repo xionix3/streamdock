@@ -1,0 +1,30 @@
+== Startseite
+== Anmelden, Favoriten
+OK     angemeldet, Favoriten mit Sendern da
+== Menü einer Zeile
+OK     ⋮ öffnet das Menü
+OK     Tippen daneben schließt es
+OK     lange drücken öffnet es auch
+OK     Tippen daneben schließt es
+OK     ⋮ gleich nach dem Scrollen
+OK     Tippen daneben schließt es
+== Vergangene Sendung (HLS, über AVPlayer)
+OK     Liste mit „Vergangenes 95“
+OK     Bild ist zu sehen
+OK     Bild läuft
+OK     3 × 10 s vor (2 → 40 s)
+OK     ziehen am Balken springt weit nach vorn (1541 s)
+OK     Bild läuft nach dem Spulen
+== Vergangene Sendung (Strom ohne Spulen, über VLC)
+OK     Liste mit „Vergangenes 94“
+OK     Bild ist zu sehen
+OK     Bild läuft
+OK     Spulen verbindet neu (1149 s)
+OK     danach läuft es weiter
+== Laufende Sendung von Anfang an
+OK     Sender läuft
+OK     läuft aus dem Archiv
+OK     Bild läuft
+OK     beginnt vorne (2 s)
+OK     zurück zum laufenden Bild
+== Ergebnis: bestanden

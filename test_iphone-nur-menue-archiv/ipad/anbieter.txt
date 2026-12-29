@@ -1,0 +1,176 @@
+erzeuge Listen …
+Größen: {}
+GET None 239
+GET get_live_streams 12664
+GET get_series 15858
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 12664
+GET get_vod_categories 46727
+GET get_vod_streams 96139
+GET get_series_categories 23393
+GET get_series 15858
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-2012 s)
+CONTROL archiv=ts · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-00 (-3893 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:16-00 (-3894 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 21 min ab 2026-12-29:16-19 (-2762 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100000/seg433.ts
+HLS 100000/seg434.ts
+HLS 100000/seg435.ts
+ARCHIV 100000.ts 70 min ab 2026-12-29:17-00 (-354 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+HLS 100000/seg437.ts
+HLS 100000/seg438.ts
+HLS 100000/seg439.ts
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 12664
+GET get_vod_categories 46727
+GET get_vod_streams 96139
+GET get_series_categories 23393
+GET get_series 15858
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-2618 s)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 55399)
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 474, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 462, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 300, in do_GET
+    self.timeshift(u.path.split("/")); return
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 327, in timeshift
+    self.answer(later(f.read(), k // len(SEGMENTS) % ROUNDS * len(SEGMENTS) * 4), "video/mp2t")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 348, in answer
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 842, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+CONTROL archiv=ts · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-00 (-4477 s)
+ARCHIV 100000.ts 21 min ab 2026-12-29:16-19 (-3338 s)
+STREAM 100000.ts stream.ts
+ARCHIV 100000.ts 20 min ab 2026-12-29:16-20 (-3292 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100000/seg596.ts
+HLS 100000/seg597.ts
+HLS 100000/seg598.ts
+HLS 100000/seg599.ts
+ARCHIV 100000.ts 70 min ab 2026-12-29:17-00 (-1009 s)
+STREAM 100000.ts stream.ts
+HLS 100000/seg600.ts
+HLS 100000/seg601.ts
+HLS 100000/seg602.ts
+STREAM-ZU 100000.ts
+HLS 100000/seg603.ts

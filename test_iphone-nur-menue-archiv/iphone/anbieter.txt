@@ -1,0 +1,69 @@
+erzeuge Listen …
+Größen: {}
+GET None 239
+GET get_live_streams 12664
+GET get_series 15858
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 12664
+GET get_vod_categories 46727
+GET get_vod_streams 96139
+GET get_series_categories 23393
+GET get_series 15858
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-2012 s)
+CONTROL archiv=ts · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-00 (-3893 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:16-00 (-3894 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 21 min ab 2026-12-29:16-19 (-2762 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100000/seg433.ts
+HLS 100000/seg434.ts
+HLS 100000/seg435.ts
+ARCHIV 100000.ts 70 min ab 2026-12-29:17-00 (-354 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+HLS 100000/seg437.ts
+HLS 100000/seg438.ts
+HLS 100000/seg439.ts
