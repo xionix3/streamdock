@@ -426,7 +426,7 @@ def relayed(pw, w, base):
     tv.page.wait_for_timeout(2500)
     ok(214 < tv.film()["pos"] < 226, "Spulen auch dort (%.0f s)" % tv.film()["pos"])
     tv.wait("!StreamDockTV.film()", "am Ende von selbst zurück", 45)
-    ok(tv.js("StreamDockTV.vod().detail.item.done") is not False, "gilt als angesehen")
+    ok(tv.wait("StreamDockTV.vod().detail && StreamDockTV.vod().detail.item.done", "gilt als angesehen"), "gilt als angesehen")
     tv.key("Escape")
     ok("Weiterschauen" not in tv.cats(), "steht nicht unter „Weiterschauen“")
     tv.close("https")
