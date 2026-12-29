@@ -1,0 +1,40 @@
+    // Sending event #1800
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    //[calendar_time:2026-12-29 03:22:33.905  system_uptime:989667]
+    // Sending event #1900
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    //[calendar_time:2026-12-29 03:22:38.992  system_uptime:994754]
+    // Sending event #2000
+    //[calendar_time:2026-12-29 03:22:39.103  system_uptime:994865]
+    // Sending event #2000
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.googlequicksearchbox/.SearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://support.google.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    //[calendar_time:2026-12-29 03:22:44.981  system_uptime:1000743]
+    // Sending event #2100
+    //[calendar_time:2026-12-29 03:22:45.097  system_uptime:1000859]
+    // Sending event #2100
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=com.google.android.PIXEL_SEARCH pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/.OneSearchActivity } in package com.google.android.googlequicksearchbox
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] pkg=com.google.android.apps.photos cmp=com.google.android.apps.photos/.home.HomeActivity } in package com.google.android.apps.photos
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+    // Rejecting start of Intent { act=android.intent.action.APPLICATION_PREFERENCES pkg=com.google.android.apps.nexuslauncher cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.settings.SettingsActivity } in package com.google.android.apps.nexuslauncher
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] pkg=com.google.android.apps.photos cmp=com.google.android.apps.photos/.home.HomeActivity } in package com.google.android.apps.photos
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=118182ms (0ms mobile, 0ms wifi, 118182ms not connected)
+// Monkey finished

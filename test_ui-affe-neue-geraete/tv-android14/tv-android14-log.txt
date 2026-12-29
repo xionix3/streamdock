@@ -1,0 +1,29 @@
+Gerät: AOSP TV on x86 · Android 14 · TV 1
+FEHLER 1 (LIVE): Absturz nach 205 Eingaben
+// CRASH: com.google.android.inputmethod.latin (pid 1044)
+// Short Msg: java.lang.NullPointerException
+// Long Msg: java.lang.NullPointerException: Attempt to invoke interface method 'android.view.View android.view.ViewParent.focusSearch(android.view.View, int)' on a null object reference
+// Build Label: google/sdk_google_atv_x86/emulator_x86_arm:14/UTT1.240131.001.F1/11825476:user/dev-keys
+// Build Changelist: 11825476
+// Build Time: 1715338930000
+// java.lang.NullPointerException: Attempt to invoke interface method 'android.view.View android.view.ViewParent.focusSearch(android.view.View, int)' on a null object reference
+// 	at cjg.c(PG:1)
+// 	at cjg.l(PG:4)
+// 	at com.google.android.apps.inputmethod.libs.tv.keyboard.handler.TVMotionEventHandler.p(PG:6)
+// 	at aiu.e(PG:15)
+// 	at com.google.android.apps.inputmethod.libs.tv.keyboard.handler.TVMotionEventHandler.b(PG:21)
+// 	at com.google.android.libraries.inputmethod.keyboard.impl.AbstractKeyboard.b(PG:2)
+// 	at com.google.android.libraries.inputmethod.keyboard.impl.Keyboard.b(PG:33)
+// 	at com.google.android.apps.inputmethod.libs.tv.keyboard.TVKeyboard.b(PG:2)
+       Fenster: 1 · Ansichten: 6 · Speicher: 109025 kB
+OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 109 · Speicher: 130612 kB
+OK     3 (MOVIES): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 116 · Speicher: 139396 kB
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 110 · Speicher: 139489 kB
+OK     5 (GUIDE): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 7 · Speicher: 140729 kB
+OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 1 · Ansichten: 14 · Speicher: 139519 kB
+== Ergebnis: FEHLER

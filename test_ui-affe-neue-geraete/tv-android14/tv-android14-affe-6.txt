@@ -1,0 +1,40 @@
+    //[calendar_time:2026-12-29 03:23:55.470  system_uptime:1033419]
+    // Sending event #1300
+    //[calendar_time:2026-12-29 03:24:01.445  system_uptime:1039393]
+    // Sending event #1400
+    //[calendar_time:2026-12-29 03:24:07.477  system_uptime:1045426]
+    // Sending event #1500
+    //[calendar_time:2026-12-29 03:24:13.339  system_uptime:1051287]
+    // Sending event #1600
+    //[calendar_time:2026-12-29 03:24:19.010  system_uptime:1056958]
+    // Sending event #1700
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:24:24.966  system_uptime:1062915]
+    // Sending event #1800
+    //[calendar_time:2026-12-29 03:24:25.078  system_uptime:1063026]
+    // Sending event #1800
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-29 03:24:31.187  system_uptime:1069135]
+    // Sending event #1900
+    //[calendar_time:2026-12-29 03:24:31.297  system_uptime:1069246]
+    // Sending event #1900
+    // Rejecting start of Intent { act=android.app.action.TOGGLE_NOTIFICATION_HANDLER_PANEL pkg=com.google.android.tvrecommendations cmp=com.google.android.tvrecommendations/.NotificationsSidePanelHandler } in package com.google.android.tvrecommendations
+    //[calendar_time:2026-12-29 03:24:36.864  system_uptime:1074812]
+    // Sending event #2000
+    //[calendar_time:2026-12-29 03:24:36.975  system_uptime:1074924]
+    // Sending event #2000
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:24:42.631  system_uptime:1080579]
+    // Sending event #2100
+    // Rejecting start of Intent { cmp=com.google.android.katniss/com.google.android.apps.tvsearch.setup.AssistantSetupActivity } in package com.google.android.katniss
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=130997ms (0ms mobile, 0ms wifi, 130997ms not connected)
+// Monkey finished

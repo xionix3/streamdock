@@ -1,0 +1,40 @@
+    // Sending event #1000
+    //[calendar_time:2026-12-29 03:13:43.224  system_uptime:458986]
+    // Sending event #1100
+    //[calendar_time:2026-12-29 03:13:50.956  system_uptime:466718]
+    // Sending event #1200
+    //[calendar_time:2026-12-29 03:13:58.108  system_uptime:473870]
+    // Sending event #1300
+    //[calendar_time:2026-12-29 03:13:58.248  system_uptime:474010]
+    // Sending event #1300
+    //[calendar_time:2026-12-29 03:14:04.486  system_uptime:480248]
+    // Sending event #1400
+    //[calendar_time:2026-12-29 03:14:10.336  system_uptime:486098]
+    // Sending event #1500
+    //[calendar_time:2026-12-29 03:14:10.457  system_uptime:486219]
+    // Sending event #1500
+    //[calendar_time:2026-12-29 03:14:15.653  system_uptime:491415]
+    // Sending event #1600
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:14:19.495  system_uptime:495259]
+    // Sending event #1700
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:14:25.600  system_uptime:501362]
+    // Sending event #1800
+    //[calendar_time:2026-12-29 03:14:30.258  system_uptime:506020]
+    // Sending event #1900
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:14:41.166  system_uptime:516928]
+    // Sending event #2000
+    //[calendar_time:2026-12-29 03:14:46.843  system_uptime:522606]
+    // Sending event #2100
+    //[calendar_time:2026-12-29 03:14:47.027  system_uptime:522789]
+    // Sending event #2100
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=148184ms (0ms mobile, 0ms wifi, 148184ms not connected)
+// Monkey finished

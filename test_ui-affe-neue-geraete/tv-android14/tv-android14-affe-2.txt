@@ -1,0 +1,40 @@
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:12:14.751  system_uptime:332700]
+    // Sending event #1500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:12:24.798  system_uptime:342749]
+    // Sending event #1600
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:12:33.179  system_uptime:351128]
+    // Sending event #1700
+    //[calendar_time:2026-12-29 03:12:33.290  system_uptime:351238]
+    // Sending event #1700
+    //[calendar_time:2026-12-29 03:12:39.753  system_uptime:357701]
+    // Sending event #1800
+    //[calendar_time:2026-12-29 03:12:39.869  system_uptime:357817]
+    // Sending event #1800
+    //[calendar_time:2026-12-29 03:12:45.848  system_uptime:363797]
+    // Sending event #1900
+    //[calendar_time:2026-12-29 03:12:45.959  system_uptime:363907]
+    // Sending event #1900
+    // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.brightness.BrightnessDialog } in package com.android.systemui
+    //[calendar_time:2026-12-29 03:12:51.744  system_uptime:369692]
+    // Sending event #2000
+    //[calendar_time:2026-12-29 03:12:51.854  system_uptime:369803]
+    // Sending event #2000
+    //[calendar_time:2026-12-29 03:13:00.269  system_uptime:378218]
+    // Sending event #2100
+    //[calendar_time:2026-12-29 03:13:00.380  system_uptime:378328]
+    // Sending event #2100
+Events injected: 2200
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=176534ms (0ms mobile, 0ms wifi, 176534ms not connected)
+// Monkey finished
