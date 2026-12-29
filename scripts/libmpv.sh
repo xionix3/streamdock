@@ -21,9 +21,9 @@ case "$1" in
   macos)
     TAG=$(gh api repos/media-kit/libmpv-darwin-build/releases/latest -q .tag_name)
     echo "libmpv-darwin-build $TAG"
-    gh release download "$TAG" -R media-kit/libmpv-darwin-build -p "libmpv-libs_${TAG}_macos-universal-video-default.tar.gz" -D "$TMP"
+    gh release download "$TAG" -R media-kit/libmpv-darwin-build -p "libmpv-libs_${TAG}_macos-universal-video-encodersgpl.tar.gz" -D "$TMP"
     tar -xzf "$TMP"/libmpv-libs_*.tar.gz -C "$TMP"
-    find "$TMP" -name '*.dylib' -exec cp {} "$OUT/" \;
+    find "$TMP" -name '*.dylib' ! -iname '*fftools*' -exec cp {} "$OUT/" \;
     echo "$TAG" > "$OUT/libmpv-quelle.txt"
     # Die Bibliotheken verweisen über @rpath aufeinander: Suchpfad = eigener Ordner, danach neu (ad hoc) signieren
     for f in "$OUT"/*.dylib; do

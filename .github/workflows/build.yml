@@ -287,7 +287,7 @@ jobs:
           STREAMDOCK_NOTIFY_URL: ${{ vars.STREAMDOCK_NOTIFY_URL }}
         run: bash .github/publish.sh dist/*
 
-  # ------------------------------------------------------------------ macOS (dmg; libmpv LGPL von media-kit/libmpv-darwin-build)
+  # ------------------------------------------------------------------ macOS (dmg; libmpv von media-kit/libmpv-darwin-build)
   desktop-mac:
     needs: release
     runs-on: macos-latest
@@ -311,18 +311,19 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: libmpv holen (LGPL-Build von media-kit/libmpv-darwin-build)
+      # „encodersgpl“: Nur diese Fassung kann auch schreiben (Aufnahmen). Im Mac App Store steckt die LGPL-Fassung ohne (macstore.yml)
+      - name: libmpv holen (Build von media-kit/libmpv-darwin-build)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           TAG=$(gh api repos/media-kit/libmpv-darwin-build/releases/latest -q .tag_name)
           echo "libmpv-darwin-build $TAG"
-          gh release download "$TAG" -R media-kit/libmpv-darwin-build -p "libmpv-libs_${TAG}_macos-universal-video-default.tar.gz" -D "$RUNNER_TEMP"
+          gh release download "$TAG" -R media-kit/libmpv-darwin-build -p "libmpv-libs_${TAG}_macos-universal-video-encodersgpl.tar.gz" -D "$RUNNER_TEMP"
           mkdir -p "$RUNNER_TEMP/mpv"
           tar -xzf "$RUNNER_TEMP"/libmpv-libs_*.tar.gz -C "$RUNNER_TEMP/mpv"
           mkdir -p desktop/resources/macos
-          find "$RUNNER_TEMP/mpv" -name '*.dylib' -exec cp {} desktop/resources/macos/ \;
+          find "$RUNNER_TEMP/mpv" -name '*.dylib' ! -iname '*fftools*' -exec cp {} desktop/resources/macos/ \;
           echo "$TAG" > desktop/resources/macos/libmpv-quelle.txt
           # Die Bibliotheken verweisen über @rpath aufeinander: Suchpfad = eigener Ordner, danach neu (ad hoc) signieren
           for f in desktop/resources/macos/*.dylib; do
