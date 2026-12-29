@@ -161,7 +161,7 @@ liste() {                                              # öffnen: ◀ bzw. antip
 jetzt() { local i t; for i in 1 2 3 4; do t="$(ui | grep -oE 'Jetzt: Sendung [0-9]+' | head -1)"; [ -n "$t" ] && break; sleep 3; done; echo "$t"; }
 schirm() { adb shell dumpsys media_session 2>/dev/null | grep -A40 "$P" | grep -m1 -oE 'description=.*' | tr -d '\r'; }
 
-# Nur einzelne Teile (Branch test/ui-nur-erinnerung-jetzt …): liste erinnerung player absturz jetzt netz archiv
+# Nur einzelne Teile (Branch test/ui-nur-erinnerung-jetzt …): liste erinnerung player absturz jetzt taste netz archiv, dazu klein
 NUR="${NUR:-}"; NUR="${NUR##*ui-nur-}"; NUR="${NUR//-/ }"
 teil() { [ -z "$NUR" ] || [[ " $NUR " == *" $1 "* ]]; }
 
@@ -366,6 +366,24 @@ if [ -n "${DOLBY:-}" ]; then
   [ "$(sound)" -ge 1 ] || { tree has "Kein Ton: Dieses" && ok "Hinweis auch beim kleinen Bild" || bad "kein Hinweis beim kleinen Bild"; }
   control "all="
 fi
+fi
+
+# Nur auf Wunsch (test/ui-nur-klein…): immer wieder groß und klein – bleibt das kleine Bild einmal schwarz?
+if [ -n "$NUR" ] && teil klein; then
+say "== 6b. 15-mal groß und klein"
+adb logcat -G 8M 2>/dev/null; start --es sd_screen LIVE; sleep 6; enter_list >/dev/null; schwarz=0
+for i in $(seq 1 15); do
+  adb logcat -c
+  key KEYCODE_DPAD_CENTER; sleep 5; [ "$(top)" = ".PlayerActivity" ] || say "  $i: vorne $(top)"
+  key KEYCODE_BACK; sleep 5
+  if mini_ok "6b-$i"; then rm -f "$OUT-6b-$i.png"; else
+    schwarz=$((schwarz + 1)); adb logcat -d | tail -4000 > "$OUT-6b-$i-logcat.txt"; adb shell dumpsys SurfaceFlinger > "$OUT-6b-$i-flinger.txt"
+    sleep 5; mini_ok "6b-$i-spaeter" && say "  $i: nach 5 s doch da" || say "  $i: bleibt schwarz"
+  fi
+  [ $((i % 3)) = 0 ] && key KEYCODE_DPAD_DOWN                                        # jedes dritte Mal ein anderer Sender
+done
+[ $schwarz = 0 ] && ok "15-mal groß und klein: immer ein Bild" || bad "kleines Bild $schwarz von 15 Mal nicht da"
+adb shell input keyevent KEYCODE_BACK
 fi
 
 if teil erinnerung; then
