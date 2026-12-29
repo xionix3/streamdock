@@ -31,7 +31,7 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from . import db, epg, sdcore
+from . import db, epg, net, sdcore
 from .security import Throttle
 
 log = logging.getLogger("streamdock.tv")
@@ -77,7 +77,7 @@ def ffmpeg_path() -> Optional[str]:
 
 def audio_fix_cmd(ff: str, url: str) -> List[str]:
     """Bild unverändert, erster Tonkanal als AAC-Stereo, wieder als MPEG-TS."""
-    return [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-user_agent", UPSTREAM_UA, "-i", url,
+    return [ff, "-nostdin", "-hide_banner", "-loglevel", "error", *net.FFMPEG, "-user_agent", UPSTREAM_UA, "-i", url,
             "-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2",
             "-f", "mpegts", "pipe:1"]
 CACHE_SECONDS = 6 * 3600
@@ -284,7 +284,8 @@ def upstream_url(src_row, src: dict, stream: str) -> Optional[str]:
     cat = catalog(src_row, src)
     if m3u not in cat["urls"]:
         cat["urls"][m3u] = _m3u_urls(src_row, m3u)
-    return cat["urls"][m3u].get(stream)
+    url = cat["urls"][m3u].get(stream)
+    return url if net.is_web(url) else None
 
 
 # ------------------------------------------------------------------ Schnittstelle

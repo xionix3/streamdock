@@ -28,7 +28,7 @@ import time
 import urllib.parse
 from typing import Dict, Iterator, List, Optional
 
-from . import db, epg, sdcore
+from . import db, epg, net, sdcore
 
 log = logging.getLogger("streamdock.vod")
 
@@ -612,7 +612,7 @@ def probe(url: str, agent: str) -> dict:
     if not ff:
         return {}
     try:
-        p = subprocess.run([ff, "-v", "error", "-user_agent", agent, "-show_entries", "format=duration:stream=codec_type,codec_name", "-of", "json", url],
+        p = subprocess.run([ff, "-v", "error", *net.FFMPEG, "-user_agent", agent, "-show_entries", "format=duration:stream=codec_type,codec_name", "-of", "json", url],
                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=25)
         data = json.loads(p.stdout or b"{}")
     except (subprocess.TimeoutExpired, ValueError, OSError):
@@ -631,7 +631,7 @@ def probe(url: str, agent: str) -> dict:
 def repack_cmd(ff: str, url: str, agent: str, at: int = 0, video: str = "", ts: bool = False) -> List[str]:
     """Bild unverändert, Ton als AAC-Stereo, als MP4, das der Browser gleich beim Laden abspielt. Beginnt beim Schlüsselbild vor [at].
     ts: als MPEG-TS für Browser, die so ein MP4 ohne Länge nicht mögen (Safari) – kaum schneller als die Zeit, weil sie sonst überlaufen."""
-    cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-user_agent", agent, "-fflags", "+genpts+discardcorrupt"]
+    cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", *net.FFMPEG, "-user_agent", agent, "-fflags", "+genpts+discardcorrupt"]
     if ts:
         cmd += ["-readrate", "1.1"]
     if at > 0:

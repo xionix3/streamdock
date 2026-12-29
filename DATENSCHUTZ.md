@@ -34,8 +34,8 @@ Zugangsdaten, Favoriten, Einstellungen, Erinnerungen und ein Zwischenspeicher de
 im privaten Speicher der App. Auf Android kann die Datensicherung des Systems (Google-Konto) diese
 App-Daten sichern, wenn du sie eingeschaltet hast.
 
-Aufnahmen (nur Windows, macOS und Linux) liegen als Videodateien in deinem Ordner *Videos/StreamDock*. Sie bleiben
-auf deinem PC, StreamDock lädt sie nirgends hoch.
+Aufnahmen (nur Windows, macOS und Linux) liegen als Videodateien in deinem Ordner *Videos* (am Mac *Filme*) unter
+*StreamDock* oder dort, wo du es einstellst. Sie bleiben auf deinem PC, StreamDock lädt sie nirgends hoch.
 
 ## Berechtigungen (Android)
 

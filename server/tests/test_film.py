@@ -50,6 +50,7 @@ def media(*args):
 FILM = media("-c:a", "aac", "-movflags", "+faststart", "a.mp4") if FF else bytes(range(256)) * 400
 MKV = media("-c:a", "ac3", "a.mkv") if FF else FILM
 TS = media("-c:a", "ac3", "-f", "mpegts", "a.ts") if FF else b"\x47" * 188 * 50
+SECRET = os.path.join(TMP, "geheim.ts")  # Datei des Servers, die niemand zu sehen bekommen darf
 b64 = lambda s: base64.b64encode(s.encode()).decode()          # noqa: E731
 
 
@@ -126,6 +127,14 @@ class Provider:
                                       '#EXTINF:-1 group-title="Live",Ein Sender\nhttp://127.0.0.1:%d/live/%s/pw/5.ts\n'
                                       '#EXTINF:-1 group-title="Serien",Dorf S01 E01\nhttp://127.0.0.1:%d/series/%s/pw/9.mkv\n'
                                       % ((prov.port, user) * 3)).encode(), "audio/x-mpegurl")
+                if u.path == "/falle.m3u":                              # Adressen, die auf Dateien des Servers zeigen
+                    return self.send(('#EXTM3U\n#EXTINF:-1 group-title="Live",Datei\nfile://%s\n#EXTINF:-1 group-title="Filme",Datei\nfile://%s#/movie/a/b/66.ts\n'
+                                      '#EXTINF:-1 group-title="Filme",Weiterleitung\n%s/movie/weiter/pw/67.ts\n#EXTINF:-1 group-title="Filme",Wiedergabeliste\n%s/movie/liste/pw/68.m3u8\n'
+                                      % (SECRET, SECRET, prov.url, prov.url)).encode(), "audio/x-mpegurl")
+                if parts[:2] == ["movie", "weiter"]:
+                    return self.send(b"", code=302, Location="file://" + SECRET)
+                if parts[:2] == ["movie", "liste"]:
+                    return self.send(("#EXTM3U\n#EXT-X-TARGETDURATION:20\n#EXTINF:20,\nfile://%s\n#EXT-X-ENDLIST\n" % SECRET).encode(), "application/x-mpegurl")
                 prov.log.append(u.path + ("?" + u.query if u.path.endswith(".php") else ""))
                 if parts[0] == "movie":
                     return self.file(MKV if parts[-1].endswith("mkv") else FILM, slow=parts[-1].startswith("9"))
@@ -442,6 +451,32 @@ def run():
         vod.forget("p1")
         check(not os.path.exists(path) and get("vod/categories", s="p1", k="movie") == {"loading": True}, "Anbieter geändert: Liste neu")
         wait("movie")
+
+        # ---- Selbst eingetragene Listen: Der Server öffnet nur Adressen aus dem Netz, nie seine eigenen Dateien
+        with open(SECRET, "wb") as fh:
+            fh.write(TS)
+        with open(SECRET + ".m3u", "w") as fh:
+            fh.write('#EXTM3U\n#EXTINF:-1 group-title="Live",Von der Platte\nhttp://127.0.0.1/1.ts\n')
+        own = web.post("/api/v1/sources", headers=A, json={"name": "Falle", "type": "m3u", "m3uUrl": prov.url + "/falle.m3u"}).json()["id"]
+        ch = [x for k in get("categories", s=own) for x in get("category", s=own, c=k["n"])]
+        check([x["n"] for x in ch] == ["Datei"], "Sender der Falle: %r" % ch)
+        x = get("playurl", s=own, i=ch[0]["i"])
+        for tail in ("", "&a=aac"):
+            r = web.get(x["proxy"] + tail)
+            check(x["direct"] == [] and r.status_code == 404 and TS[:50] not in r.content, "Sender zeigt auf eine Datei: %s %r" % (r.status_code, x))
+        check(len(get("vod/items", s=own, k="movie", c=wait("movie", own)[0]["i"])["items"]) == 3, "Filme der Falle")
+        get("vod/playurl", s=own, k="movie", i="66", x="ts", code=404)
+        for iid, ext in (("67", "ts"), ("68", "m3u8")):
+            x = get("vod/playurl", s=own, k="movie", i=iid, x=ext)
+            for tail in ("", "&f=mp4", "&f=ts") if FF else ("",):
+                r = web.get(x["proxy"] + tail)
+                check(TS[:50] not in r.content and (r.status_code == 502 or iid == "68" and not tail), "Film %s%s: %s, %d Bytes" % (iid, tail, r.status_code, len(r.content)))
+            if FF:
+                check(get("vod/probe", s=own, k="movie", i=iid, x=ext)["video"] == "", "Formate von %s" % iid)
+        bad = web.post("/api/v1/sources", headers=A, json={"name": "Platte", "type": "m3u", "m3uUrl": "file://" + SECRET + ".m3u"}).json()["id"]
+        r = web.get("/api/v1/tv/categories", headers=A, params={"s": bad})
+        check(r.status_code == 502, "Liste von der Platte: %s %s" % (r.status_code, r.text[:100]))
+
         with db.tx() as c:
             c.execute("UPDATE users SET disabled = 1 WHERE id = 1")
         check(web.get(w["proxy"]).status_code == 403, "gesperrtes Konto")

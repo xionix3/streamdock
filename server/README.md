@@ -35,6 +35,7 @@ Alternativ mit Docker: `docker compose up -d --build`, danach den Code mit `dock
 | Sitzungen | HttpOnly-Cookie mit SameSite=Strict, Ablauf nach 2 h Leerlauf bzw. spätestens nach 12 h. Ändernde Anfragen brauchen zusätzlich einen CSRF-Header. |
 | Raten bremsen | Nach 5 Fehlversuchen wird die Admin-Anmeldung für 15 min gesperrt, die App-Anmeldung für 60 s. |
 | Browser-Härtung | Strikte Content-Security-Policy (kein fremdes Script), kein Einbetten in Frames, keine öffentliche API-Doku. |
+| Eigene Anbieter der Benutzer | Wer eigene Anbieter hinzufügen darf (je Benutzer abschaltbar), bestimmt Adressen, die der Server abruft – auch im Heimnetz. Geöffnet werden nur http- und https-Adressen, nie Dateien des Servers. Trotzdem nur Leuten erlauben, denen du vertraust. |
 | Dienst | Läuft als eigener Benutzer mit systemd-Härtung (ProtectSystem=strict u. a.). Sicherheitsupdates spielt der Container automatisch ein. |
 
 Admin-Zugang vergessen? Auf dem Proxmox-Host `streamdock-sync reset-admin` ausführen (bzw. `pct exec <CTID> -- /usr/local/bin/streamdock-sync reset-admin`). Das liefert einen neuen Einrichtungscode, Benutzer und Anbieter bleiben erhalten.

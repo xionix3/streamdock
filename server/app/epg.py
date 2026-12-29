@@ -27,7 +27,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 from defusedxml.ElementTree import iterparse
 
-from . import db, sdcore
+from . import db, net, sdcore  # noqa: F401 – net: nur http und https
 
 log = logging.getLogger("streamdock.epg")
 

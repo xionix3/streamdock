@@ -25,7 +25,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
-from . import db, epg, picons, sdcore, tv, vod
+from . import db, epg, net, picons, sdcore, tv, vod
 
 log = logging.getLogger("streamdock.tv")
 
@@ -284,7 +284,7 @@ def make_router(current_user: Callable, visible_sources: Callable, source_json: 
                 url = vod.url_of(vod.ensure(sid, src, kind), iid)
             except IOError:
                 url = None
-        if not url:
+        if not net.is_web(url):
             raise HTTPException(404, "Gibt es beim Anbieter nicht mehr")
         return url
 
