@@ -26,7 +26,7 @@ tree() { ui | python3 scripts/ui_tree.py "$@"; }
 tippe() { local l t r b; read -r l t r b <<< "$(tree "${3:-bounds}" "$1")"; [ -n "${b:-}" ] || { say "   nicht gefunden: $1"; return 1; }; adb shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep "${2:-2}"; }
 wartet() { local i; for i in $(seq 1 "${2:-15}"); do tree has "$1" && return 0; sleep 1; done; return 1; }                       # bis ein Text da ist
 # Vorne ist, was Android zuletzt gestartet hat – der „Fokus“ hängt am überlasteten Emulator mitunter noch minutenlang am Startbildschirm
-fenster() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "topResumedActivity|mResumedActivity" | grep -oE "PlayerActivity|MainActivity|Launcher|[A-Za-z]+Activity" | head -1; }
+fenster() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "topResumedActivity|mResumedActivity" | grep -oE "/[A-Za-z0-9_.]+" | head -1 | grep -oE "[A-Za-z0-9_]+$"; }
 player() { local i; for i in $(seq 1 "${1:-20}"); do [ "$(fenster)" = PlayerActivity ] && return 0; sleep 1; done; return 1; }
 streams() { grep -c "^STREAM " fake-xtream.log; }
 hoch() { [ $TV = 1 ] && return; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 0; sleep 2; }
