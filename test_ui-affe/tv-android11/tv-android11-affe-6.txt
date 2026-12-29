@@ -1,40 +1,40 @@
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 02:25:32.520  system_uptime:1089872]
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 10:31:10.598  system_uptime:1022898]
     // Sending event #1100
-    //[calendar_time:2026-12-29 02:25:40.477  system_uptime:1097829]
+    //[calendar_time:2026-12-29 10:31:17.013  system_uptime:1029313]
     // Sending event #1200
-    //[calendar_time:2026-12-29 02:25:48.662  system_uptime:1106014]
+    //[calendar_time:2026-12-29 10:31:22.699  system_uptime:1034999]
     // Sending event #1300
-    //[calendar_time:2026-12-29 02:25:55.664  system_uptime:1113016]
+    //[calendar_time:2026-12-29 10:31:28.445  system_uptime:1040744]
     // Sending event #1400
-    //[calendar_time:2026-12-29 02:26:01.911  system_uptime:1119264]
+    //[calendar_time:2026-12-29 10:31:34.136  system_uptime:1046436]
     // Sending event #1500
-    //[calendar_time:2026-12-29 02:26:08.847  system_uptime:1126199]
+    //[calendar_time:2026-12-29 10:31:39.823  system_uptime:1052122]
     // Sending event #1600
-    //[calendar_time:2026-12-29 02:26:17.691  system_uptime:1135043]
+    //[calendar_time:2026-12-29 10:31:45.477  system_uptime:1057776]
     // Sending event #1700
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 02:26:25.462  system_uptime:1142814]
+    //[calendar_time:2026-12-29 10:31:51.131  system_uptime:1063431]
     // Sending event #1800
-    //[calendar_time:2026-12-29 02:26:25.587  system_uptime:1142940]
+    //[calendar_time:2026-12-29 10:31:51.242  system_uptime:1063541]
     // Sending event #1800
-    //[calendar_time:2026-12-29 02:26:32.307  system_uptime:1149659]
+    //[calendar_time:2026-12-29 10:31:56.803  system_uptime:1069103]
     // Sending event #1900
-    //[calendar_time:2026-12-29 02:26:32.417  system_uptime:1149769]
+    //[calendar_time:2026-12-29 10:31:56.913  system_uptime:1069213]
     // Sending event #1900
-    //[calendar_time:2026-12-29 02:26:39.005  system_uptime:1156358]
+    //[calendar_time:2026-12-29 10:32:02.379  system_uptime:1074679]
     // Sending event #2000
-    //[calendar_time:2026-12-29 02:26:39.118  system_uptime:1156470]
+    //[calendar_time:2026-12-29 10:32:02.490  system_uptime:1074790]
     // Sending event #2000
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 02:26:45.904  system_uptime:1163256]
+    //[calendar_time:2026-12-29 10:32:08.152  system_uptime:1080451]
     // Sending event #2100
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=147804ms (0ms mobile, 0ms wifi, 147804ms not connected)
+## Network stats: elapsed time=130248ms (0ms mobile, 0ms wifi, 130248ms not connected)
 // Monkey finished

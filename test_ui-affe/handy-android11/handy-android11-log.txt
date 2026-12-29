@@ -1,14 +1,66 @@
 Gerät: sdk_gphone_x86_64 · Android 11 · TV 0
-OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 98 · Speicher: 121163 kB
+// NOT RESPONDING: at.streamdock.app (pid 5575)
+ANR in at.streamdock.app (at.streamdock.app/.MainActivity)
+PID: 5575
+Reason: Input dispatching timed out (8ead4c8 at.streamdock.app/at.streamdock.app.MainActivity (server) is not responding. Waited 5003ms for KeyEvent(deviceId=-1, source=0x00000101, displayId=-1, action=DOWN, flags=0x00000008, keyCode=82, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000)
+Parent: at.streamdock.app/.MainActivity
+Load: 9.9 / 4.62 / 1.85
+----- Output from /proc/pressure/memory -----
+"main" prio=5 tid=1 Native
+  | group="main" sCount=1 dsCount=0 flags=1 obj=0x72fc2338 self=0x72a51638c010
+  | sysTid=5575 nice=-10 cgrp=top-app sched=0/0 handle=0x72a63c2ea4f8
+  | state=S schedstat=( 4381120379 7903110963 4584 ) utm=366 stm=71 core=1 HZ=100
+  | stack=0x7ffcc95a4000-0x7ffcc95a6000 stackSize=8192KB
+  | held mutexes=
+  native: #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22)
+  native: #01 pc 0000000000212f1e  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks(art::Thread*)+110)
+  native: #02 pc 0000000000774d4d  /apex/com.android.art/lib64/libart.so (art::GoToRunnable(art::Thread*)+461)
+  native: #03 pc 0000000000774b41  /apex/com.android.art/lib64/libart.so (art::JniMethodEnd(unsigned int, art::Thread*)+17)
+  at android.os.BinderProxy.transactNative(Native method)
+  at android.os.BinderProxy.transact(BinderProxy.java:540)
+  at android.media.session.ISession$Stub$Proxy.setQueue(ISession.java:626)
+  at android.media.session.MediaSession.setQueue(MediaSession.java:492)
+  at androidx.media3.session.legacy.MediaSessionCompat$MediaSessionImplApi21.setQueue(MediaSessionCompat.java:4078)
+  at androidx.media3.session.legacy.MediaSessionCompat.setQueue(MediaSessionCompat.java:735)
+  at androidx.media3.session.MediaSessionLegacyStub.setQueue(MediaSessionLegacyStub.java:974)
+  at androidx.media3.session.MediaSessionLegacyStub.access$500(MediaSessionLegacyStub.java:109)
+  at androidx.media3.session.MediaSessionLegacyStub$ControllerLegacyCbForBroadcast.handleBitmapFuturesAllCompletedAndSetQueue(MediaSessionLegacyStub.java:1282)
+  at androidx.media3.session.MediaSessionLegacyStub$ControllerLegacyCbForBroadcast.lambda$updateQueue$0$androidx-media3-session-MediaSessionLegacyStub$ControllerLegacyCbForBroadcast(MediaSessionLegacyStub.java:1244)
+  at androidx.media3.session.MediaSessionLegacyStub$ControllerLegacyCbForBroadcast$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+  at androidx.media3.session.MediaSessionLegacyStub$ControllerLegacyCbForBroadcast.updateQueue(MediaSessionLegacyStub.java:1253)
+  at androidx.media3.session.MediaSessionLegacyStub$ControllerLegacyCbForBroadcast.onTimelineChanged(MediaSessionLegacyStub.java:1227)
+  at androidx.media3.session.MediaSessionImpl$PlayerListener.lambda$onTimelineChanged$11(MediaSessionImpl.java:1621)
+  at androidx.media3.session.MediaSessionImpl$PlayerListener$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+  at androidx.media3.session.MediaSessionImpl.dispatchRemoteControllerTaskToLegacyStub(MediaSessionImpl.java:1055)
+  at androidx.media3.session.MediaSessionImpl.access$400(MediaSessionImpl.java:100)
+  at androidx.media3.session.MediaSessionImpl$PlayerListener.onTimelineChanged(MediaSessionImpl.java:1620)
+  at androidx.media3.common.ForwardingPlayer$ForwardingListener.onTimelineChanged(ForwardingPlayer.java:936)
+  at androidx.media3.common.ForwardingPlayer$ForwardingListener.onTimelineChanged(ForwardingPlayer.java:936)
+  at androidx.media3.exoplayer.ExoPlayerImpl.lambda$updatePlaybackInfo$12(ExoPlayerImpl.java:2083)
+  at androidx.media3.exoplayer.ExoPlayerImpl$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+  at androidx.media3.common.util.ListenerSet$ListenerHolder.invoke(ListenerSet.java:342)
+  at androidx.media3.common.util.ListenerSet.lambda$queueEvent$0(ListenerSet.java:226)
+  at androidx.media3.common.util.ListenerSet$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+  at androidx.media3.common.util.ListenerSet.flushEvents(ListenerSet.java:248)
+  at androidx.media3.exoplayer.ExoPlayerImpl.updatePlaybackInfo(ExoPlayerImpl.java:2174)
+  at androidx.media3.exoplayer.ExoPlayerImpl.setMediaSourcesInternal(ExoPlayerImpl.java:2390)
+  at androidx.media3.exoplayer.ExoPlayerImpl.setMediaSources(ExoPlayerImpl.java:634)
+  at androidx.media3.exoplayer.ExoPlayerImpl.setMediaItems(ExoPlayerImpl.java:597)
+  at androidx.media3.common.BasePlayer.setMediaItems(BasePlayer.java:56)
+  at androidx.media3.common.BasePlayer.setMediaItem(BasePlayer.java:41)
+  at at.streamdock.app.player.Playback.start(Playback.kt:604)
+  at at.streamdock.app.player.Playback.start$default(Playback.kt:595)
+  at at.streamdock.app.player.Playback.playCurrent(Playback.kt:287)
+FEHLER 1 (LIVE): reagiert nicht mehr nach 491 Eingaben
+       Fenster: 2 · Ansichten: 113 · Speicher: 115703 kB
 OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 103 · Speicher: 121951 kB
+       Fenster: 2 · Ansichten: 98 · Speicher: 130732 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 9 · Speicher: 108600 kB
+       Fenster: 2 · Ansichten: 99 · Speicher: 128016 kB
 OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 89 · Speicher: 129113 kB
+       Fenster: 2 · Ansichten: 105 · Speicher: 131758 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 89 · Speicher: 133190 kB
+       Fenster: 1 · Ansichten: 9 · Speicher: 113627 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 9 · Speicher: 119813 kB
-== Ergebnis: OK
+       Fenster: 2 · Ansichten: 65 · Speicher: 124543 kB
+== Ergebnis: FEHLER

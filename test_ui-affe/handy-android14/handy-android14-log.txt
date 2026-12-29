@@ -1,14 +1,44 @@
 Gerät: sdk_gphone64_x86_64 · Android 14 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 92 · Speicher: 160711 kB
-OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 92 · Speicher: 157648 kB
+       Fenster: 2 · Ansichten: 94 · Speicher: 153811 kB
+// NOT RESPONDING: com.android.systemui (pid 837)
+ANR in com.android.systemui
+PID: 837
+Reason: Input dispatching timed out (14a8624 NotificationShade (server) is not responding. Waited 5008ms for MotionEvent(deviceId=-1, eventTime=389837000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (1006.0, 1411.0)]), policyFlags=0x6b000000)
+ErrorId: 8a9ecd44-762d-4d52-8aa3-0a730fe59c89
+Frozen: false
+Load: 10.4 / 8.5 / 4.3
+"main" prio=5 tid=1 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x71ffcf88 self=0x7e23d836ef50
+  | sysTid=837 nice=-10 cgrp=top-app sched=0/0 handle=0x7e25c6a0f4f8
+  | state=S schedstat=( 4123492719 43198517119 22685 ) utm=314 stm=97 core=0 HZ=100
+  | stack=0x7ffd414ca000-0x7ffd414cc000 stackSize=8188KB
+  | held mutexes=
+  native: #00 pc 0005db96  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: fa337969c798946280caa45e2d71a2e7)
+  native: #01 pc 003cf3eb  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks+107) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  native: #02 pc 0091d90f  /apex/com.android.art/lib64/libart.so (artJniMethodEnd+431) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  native: #03 pc 003762e7  /apex/com.android.art/lib64/libart.so (art_jni_method_end+23) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  at android.util.Log.println_native(Native method)
+  at android.util.Log.i(Log.java:190)
+  at android.view.Choreographer.doFrame(Choreographer.java:819)
+  - locked <0x0d00e8ff> (a java.lang.Object)
+  at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+  at android.os.Handler.handleCallback(Handler.java:958)
+  at android.os.Handler.dispatchMessage(Handler.java:99)
+  at android.os.Looper.loopOnce(Looper.java:205)
+  at android.os.Looper.loop(Looper.java:294)
+  at android.app.ActivityThread.main(ActivityThread.java:8177)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+HINWEIS 2 (FAVORITES, Unsinn): Der überlastete Emulator kam nicht nach (nach 1222 Eingaben) – die App selbst wartete nur auf Arbeit
+       Fenster: 2 · Ansichten: 94 · Speicher: 155478 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 142896 kB
+       Fenster: 2 · Ansichten: 94 · Speicher: 147103 kB
 OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 146773 kB
+       Fenster: 1 · Ansichten: 8 · Speicher: 147784 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 144567 kB
+       Fenster: 1 · Ansichten: 8 · Speicher: 149668 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 147451 kB
+       Fenster: 1 · Ansichten: 8 · Speicher: 148299 kB
 == Ergebnis: OK

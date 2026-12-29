@@ -1,40 +1,40 @@
-    //[calendar_time:2026-12-29 02:14:47.968  system_uptime:445321]
+    //[calendar_time:2026-12-29 10:20:48.295  system_uptime:400594]
     // Sending event #1400
-    //[calendar_time:2026-12-29 02:14:48.079  system_uptime:445431]
+    //[calendar_time:2026-12-29 10:20:48.408  system_uptime:400708]
     // Sending event #1400
-    //[calendar_time:2026-12-29 02:14:55.564  system_uptime:452916]
+    //[calendar_time:2026-12-29 10:20:55.568  system_uptime:407868]
     // Sending event #1500
-    //[calendar_time:2026-12-29 02:14:55.676  system_uptime:453028]
+    //[calendar_time:2026-12-29 10:20:55.679  system_uptime:407979]
     // Sending event #1500
-    //[calendar_time:2026-12-29 02:15:03.306  system_uptime:460658]
+    //[calendar_time:2026-12-29 10:21:01.881  system_uptime:414182]
     // Sending event #1600
-    //[calendar_time:2026-12-29 02:15:03.431  system_uptime:460783]
+    //[calendar_time:2026-12-29 10:21:01.993  system_uptime:414293]
     // Sending event #1600
-    //[calendar_time:2026-12-29 02:15:11.716  system_uptime:469068]
+    //[calendar_time:2026-12-29 10:21:10.076  system_uptime:422376]
     // Sending event #1700
-    //[calendar_time:2026-12-29 02:15:11.827  system_uptime:469179]
+    //[calendar_time:2026-12-29 10:21:10.186  system_uptime:422486]
     // Sending event #1700
-    //[calendar_time:2026-12-29 02:15:18.815  system_uptime:476167]
+    //[calendar_time:2026-12-29 10:21:17.186  system_uptime:429486]
     // Sending event #1800
-    //[calendar_time:2026-12-29 02:15:18.925  system_uptime:476277]
+    //[calendar_time:2026-12-29 10:21:17.297  system_uptime:429597]
     // Sending event #1800
-    //[calendar_time:2026-12-29 02:15:24.917  system_uptime:482269]
+    //[calendar_time:2026-12-29 10:21:24.952  system_uptime:437251]
     // Sending event #1900
-    //[calendar_time:2026-12-29 02:15:25.030  system_uptime:482382]
+    //[calendar_time:2026-12-29 10:21:25.062  system_uptime:437362]
     // Sending event #1900
-    //[calendar_time:2026-12-29 02:15:33.163  system_uptime:490515]
+    //[calendar_time:2026-12-29 10:21:31.891  system_uptime:444191]
     // Sending event #2000
-    //[calendar_time:2026-12-29 02:15:33.273  system_uptime:490625]
+    //[calendar_time:2026-12-29 10:21:32.002  system_uptime:444301]
     // Sending event #2000
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 02:15:41.971  system_uptime:499324]
+    //[calendar_time:2026-12-29 10:21:39.628  system_uptime:451928]
     // Sending event #2100
     // Rejecting start of Intent { cmp=com.google.android.tv/com.android.tv.dvr.ui.browse.DvrBrowseActivity } in package com.google.android.tv
     // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.results.activity.keyboard.KeyboardSearchActivity } in package com.google.android.katniss
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=1 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=170323ms (0ms mobile, 0ms wifi, 170323ms not connected)
+## Network stats: elapsed time=148512ms (0ms mobile, 0ms wifi, 148512ms not connected)
 // Monkey finished
