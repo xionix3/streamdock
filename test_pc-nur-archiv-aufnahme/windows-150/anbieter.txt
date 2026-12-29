@@ -1,0 +1,97 @@
+erzeuge Listen …
+Größen: {'get_vod_streams': '0.1 MB'}
+GET None 239
+CONTROL stats=1 · offen: 0
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 19003
+GET get_vod_categories 46727
+GET get_vod_streams 128293
+GET get_series_categories 23393
+GET get_series 19598
+GET get_simple_data_table 38212
+GET get_simple_data_table 38212
+CONTROL reset=1 · offen: 0
+CONTROL archiv=hls · offen: 0
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-4272 s)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54018)
+Traceback (most recent call last):
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "D:\a\streamdock\streamdock\scripts\fake-xtream.py", line 300, in do_GET
+    self.timeshift(u.path.split("/")); return
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\streamdock\streamdock\scripts\fake-xtream.py", line 327, in timeshift
+    self.answer(later(f.read(), k // len(SEGMENTS) % ROUNDS * len(SEGMENTS) * 4), "video/mp2t")
+  File "D:\a\streamdock\streamdock\scripts\fake-xtream.py", line 348, in answer
+    self.wfile.write(body)
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
+----------------------------------------
+CONTROL archiv=ts · offen: 0
+CONTROL reset=1 · offen: 0
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-00 (-6078 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:12-00 (-6079 s)
+STREAM 100036.ts stream.ts
+ARCHIV 100036.ts 30 min ab 2026-12-29:12-10 (-5482 s)
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+ARCHIV 100036.ts 31 min ab 2026-12-29:12-09 (-5544 s)
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+CONTROL cut=1 · offen: 1
+STREAM-ZU 100036.ts
+ARCHIV 100036.ts 31 min ab 2026-12-29:12-09 (-5545 s)
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+CONTROL stats=1 · offen: 0
+CONTROL archiv=hls · offen: 0
+CONTROL reset=1 · offen: 0
+STREAM 100036.ts stream.ts
+ARCHIV 100036.ts 70 min ab 2026-12-29:13-00 (-2488 s)
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+STREAM-ZU 100036.ts
+STREAM 100036.ts stream.ts
+CONTROL archiv=aus · offen: 1
+ARCHIV 100036.ts 40 min ab 2026-12-29:11-00 (-9692 s)
+STREAM-ZU 100036.ts
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:11-00 (-9692 s)
+CONTROL archiv=hls · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL reset=1 · offen: 0
+STREAM 100058.ts stream.ts
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL cut=1 · offen: 1
+STREAM-ZU 100058.ts
+STREAM 100058.ts stream.ts
+STREAM-ZU 100058.ts
+STREAM 100022.ts stream.ts
+CONTROL reset=1 · offen: 1
+STREAM-ZU 100022.ts
+STREAM 100022.ts stream.ts
+CONTROL stats=1 · offen: 1
+STREAM 100022.ts stream.ts
+STREAM-ZU 100022.ts
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+STREAM-ZU 100022.ts
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+STREAM 100046.ts stream.ts
+STREAM-ZU 100046.ts
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
