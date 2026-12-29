@@ -1,0 +1,136 @@
+Testserver auf Port 36041, Datenbank /tmp/tmp1y5ofpv2/test.db
+INFO:     Started server process [4108]
+INFO:     Waiting for application startup.
+================================================================
+StreamDock Sync – Einrichtungscode für die Weboberfläche: 3AD675-4F001A-B212F7
+(gespeichert in /tmp/tmp1y5ofpv2/setup-code.txt, wird nach der Einrichtung gelöscht)
+================================================================
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:36041 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48084 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48092 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42944 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42944 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42946 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42946 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42946 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/playurl?s=testanbieter&i=100001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/vod/items?c=*neu&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/vod/items?c=*neu&o=200&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/vod/items?c=DE%7C%20Queen%20Sun%200&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/vod/info?i=500000&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42958 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=movie&i=500000&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/info?i=500000&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=movie&i=500000&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/info?i=500000&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/items?c=*weiter&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/info?i=500000&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "POST /api/v1/tv/vod/unseen HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/info?i=500000&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/items?c=*neu&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/search?q=man%20sun&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "POST /api/v1/tv/vod/favorite HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43958 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43970 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43958 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43970 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43970 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=series HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=series HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /api/v1/tv/vod/items?c=*fav&o=0&n=100&s=testanbieter&k=series HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /api/v1/tv/vod/items?c=DE%7C%20Friend%20Berlo%200&o=0&n=100&s=testanbieter&k=series HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /api/v1/tv/vod/info?i=900000&s=testanbieter&k=series HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=series&i=9000002&x=ts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43984 - "GET /tv/film/testanbieter/series/9000002.ts?u=1&e=1798579787&g=adc6d312a88bba1bfd45c23f696973b6f4336fd2 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:43970 - "GET /api/v1/tv/vod/probe?s=testanbieter&k=series&i=9000002&x=ts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43970 - "GET /tv/film/testanbieter/series/9000002.ts?u=1&e=1798579787&g=adc6d312a88bba1bfd45c23f696973b6f4336fd2&f=mp4&t=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43958 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "GET /tv/film/testanbieter/series/9000002.ts?u=1&e=1798579787&g=adc6d312a88bba1bfd45c23f696973b6f4336fd2&f=mp4&t=14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "GET /tv/film/testanbieter/series/9000002.ts?u=1&e=1798579787&g=adc6d312a88bba1bfd45c23f696973b6f4336fd2&f=mp4&t=14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "GET /tv/film/testanbieter/series/9000002.ts?u=1&e=1798579787&g=adc6d312a88bba1bfd45c23f696973b6f4336fd2&f=mp4&t=14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "GET /tv/film/testanbieter/series/9000002.ts?u=1&e=1798579787&g=adc6d312a88bba1bfd45c23f696973b6f4336fd2&f=ts&t=14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37180 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=series&i=9000003&x=ts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37180 - "GET /tv/film/testanbieter/series/9000003.ts?u=1&e=1798579807&g=4f3c089433277dc731af5bd9caa2db5dc8471e74 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:37166 - "GET /api/v1/tv/vod/probe?s=testanbieter&k=series&i=9000003&x=ts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "GET /tv/film/testanbieter/series/9000003.ts?u=1&e=1798579807&g=4f3c089433277dc731af5bd9caa2db5dc8471e74&f=mp4&t=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37166 - "GET /api/v1/tv/vod/info?i=900000&s=testanbieter&k=series HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55742 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55742 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55756 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55768 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55756 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55756 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55768 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55768 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55768 - "GET /api/v1/tv/playurl?s=testanbieter&i=100000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55768 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55768 - "GET /api/v1/tv/alternatives?s=testanbieter&i=100000&f=f0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45138 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45138 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45140 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45138 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45138 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45140 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45140 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45140 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45140 - "GET /api/v1/tv/playurl?s=testanbieter&i=100000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45140 - "GET /tv/play/testanbieter/100000.ts?u=1&e=1798579857&g=b714fdc12ed2e7f5c49bbb439c1dece944e686d7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45138 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45138 - "GET /api/v1/tv/alternatives?s=testanbieter&i=100000&f=f0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58230 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58230 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58240 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/vod/items?c=*fav&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/vod/items?c=*neu&o=0&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/vod/items?c=*neu&o=200&n=100&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/vod/info?i=500117&s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=movie&i=500117&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58232 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58256 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /tv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /tv/tv.css?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /tv/mpegts.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58282 - "GET /tv/tv.js?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /api/v1/tv/sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58282 - "GET /api/v1/tv/home?s=testanbieter HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie&img=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58282 - "GET /api/v1/epg/nownext?s=testanbieter&ids=100001%2C100002%2C100000%2C100003%2C100004%2C100005 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /api/v1/tv/vod/items?c=*weiter&o=0&n=100&s=testanbieter&k=movie&img=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /api/v1/tv/vod/info?i=500117&s=testanbieter&k=movie&img=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /api/v1/tv/vod/playurl?s=testanbieter&k=movie&i=500117&x=mp4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /tv/film/testanbieter/movie/500117.mp4?u=1&e=1798579909&g=80fb44048304669894e962cee424da641795fdde HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:58282 - "GET /tv/film/testanbieter/movie/500117.mp4?u=1&e=1798579909&g=80fb44048304669894e962cee424da641795fdde HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:58298 - "GET /tv/favicon.png?v=edeb8ca31f28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58298 - "GET /tv/film/testanbieter/movie/500117.mp4?u=1&e=1798579909&g=80fb44048304669894e962cee424da641795fdde HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:56252 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34380 - "POST /api/v1/tv/vod/position HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34380 - "GET /api/v1/tv/vod/info?i=500117&s=testanbieter&k=movie&img=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34380 - "GET /api/v1/tv/vod/categories?s=testanbieter&k=movie&img=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34380 - "GET /api/v1/tv/vod/items?c=*fav&o=0&n=100&s=testanbieter&k=movie&img=1 HTTP/1.1" 200 OK
