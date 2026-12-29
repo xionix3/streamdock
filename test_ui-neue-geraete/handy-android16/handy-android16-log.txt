@@ -15,35 +15,35 @@ Fokus am Anfang:
 OK     Senderliste erreicht: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   ▲ 1: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
   ▲ 2: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
-  ▲ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
   ▲ 4: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
   ▲ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
-  ▲ 6: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
-  ▲ 7: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
-  ▲ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
+  ▲ 6: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6|Vergangene Sendungen abrufbar
+  ▲ 7: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3|Vergangene Sendungen abrufbar
+  ▲ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0|Vergangene Sendungen abrufbar
   ▲ 9: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
   ▲ 10: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   ▲ 11: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
   ▲ 12: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
-  ▲ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▲ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
   ▲ 14: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
   ▲ 15: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
-  ▲ 16: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▲ 16: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6|Vergangene Sendungen abrufbar
   → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
 OK     Liste rundherum nach oben (oben → unten)
   ▼ 1: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
   ▼ 2: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
-  ▼ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
   ▼ 4: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
   ▼ 5: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
   ▼ 6: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   ▼ 7: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
-  ▼ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0
-  ▼ 9: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3
-  ▼ 10: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6
+  ▼ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0|Vergangene Sendungen abrufbar
+  ▼ 9: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3|Vergangene Sendungen abrufbar
+  ▼ 10: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6|Vergangene Sendungen abrufbar
   ▼ 11: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
   ▼ 12: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
-  ▼ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9
+  ▼ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
   ▼ 14: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
   ▼ 15: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
   ▼ 16: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
@@ -53,7 +53,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 28 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 961–1128 (Leiste ab 1897)
@@ -70,16 +70,16 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 22 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 27 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -87,7 +87,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -101,7 +101,7 @@ OK     kleines Bild beendet, App bleibt offen
 vorne: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · Ton: 1
 vorne: .PlayerActivity · Ton: 1
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 25 Farben · bewegt sich · eigene Videofläche
 OK     Zurück landet in der App mit kleinem Bild
 == 10. Handy: App aus den letzten Apps wischen
 Startbildschirm, Ton: 1
@@ -115,8 +115,8 @@ OK     App weggewischt: Ton aus
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Bild beim 2. Versuch: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
-Verbindungen vorher/nachher: 6/8 · Ton 1
-  Bild: verändert 3.2 %
+Verbindungen vorher/nachher: 7/9 · Ton 1
+  Bild: verändert 0.3 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
@@ -132,9 +132,9 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  03:26 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 198 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 58 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:46 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 196 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 57 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
@@ -142,7 +142,7 @@ OK     „Jetzt ansehen“ wechselt zum Sender
 Umschalten: Sender 100001 · 54 s vor Beginn · Senderliste war offen: 0
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
-neu gestartet, 16 s vor Beginn: vorne .MainActivity · Verbindungen 14 → 14
+neu gestartet, 16 s vor Beginn: vorne .MainActivity · Verbindungen 15 → 15
 OK     Erinnerung ist erledigt
 == 15. Handy quer
 Einstellungen in der Seitenleiste: 149 883 286 1009
@@ -198,7 +198,7 @@ gesperrt, vorher: Ton 1 · danach: Ton 0, offene Verbindungen 0 · entsperrt: vo
 OK     Zeit um bei gesperrtem Handy: Ton aus, Verbindung frei
 == 18. Film: später dort weiter
 vorne .PlayerActivity · Ton 1
-vorne .MainActivity · Ton 0 · gemerkt: 137 s
+vorne .MainActivity · Ton 0 · gemerkt: 136 s
 OK     Film zu, Stelle gemerkt
 OK     „Weiterschauen“ ist da
 Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
@@ -219,19 +219,19 @@ OK     nach der letzten Folge zurück in der App
   (Tastatur offen)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .MainActivity · Ton 1
-Bericht: 5457 Zeichen
+Bericht: 5461 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-29 03:39:16
+Zeit: 2026-12-29 10:00:38
 App: 1.1.1 (1, direct)
 Gerät: Google sdk_gphone64_x86_64, Android 16 (API 36)
-Speicher der App beim Beenden: PSS 0 MB, RSS 275 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2472 MB
+Speicher der App beim Beenden: PSS 0 MB, RSS 274 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2472 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 13 min 53 s
+App lief seit 14 min 34 s
 
-Abgestürzt in: .streamdock.app (9049)
+Abgestürzt in: .streamdock.app (8861)
   #00 __epoll_pwait (libc.so)
   #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
   #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
@@ -266,21 +266,21 @@ OK     Bericht nennt Signal, Stelle und offene Dateien
 OK     nur lesbare Zeichen
 OK     OK schließt den Hinweis
 == 20. Laufende Sendung bleibt aktuell
-Liste: „Jetzt: Sendung 29975259“ → „Jetzt: Sendung 29975261“
+Liste: „Jetzt: Sendung 29975641“ → „Jetzt: Sendung 29975642“
 OK     „Jetzt“ in der offenen Liste geht weiter
   Fokus: Senderlisten neu laden
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975261  ·  03:42 Sendung 29975262
-Sperrbildschirm: „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 03:42–03:43  Sendung 29975262, null“ → „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 03:43–03:44  Sendung 29975263, null“
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975643  ·  10:04 Sendung 29975644
+Sperrbildschirm: „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 10:03–10:04  Sendung 29975643, null“ → „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 10:04–10:05  Sendung 29975644, null“
 OK     auch am Sperrbildschirm
 == 21. Netz weg und wieder da
   Fokus: Senderlisten neu laden
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975263  ·  03:44 Sendung 29975264
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975645  ·  10:06 Sendung 29975646
 OK     Hinweis „Kein Netz“ im Bild
 vorher Ton 1, ohne Netz Ton 0 · nach 0 s wieder verbunden, Ton 1
 OK     Netz wieder da: Sender läuft gleich weiter
@@ -291,4 +291,19 @@ OK     Netz wieder da: Sender läuft gleich weiter
   (Tastatur offen)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
 OK     ohne Netz gestartet: Senderliste kommt von selbst nach
-== Ergebnis: bestanden
+== 22. Vergangene Sendungen
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:15-00 (-2363 s) 
+  Bild: verändert 4.1 %
+OK     gespeicherte Sendung läuft (HLS)
+nach dem Spulen: Ton 1
+vorne .MainActivity · gemerkt: 149 s
+OK     gespult, Stelle gemerkt
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4232 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4233 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4234 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4237 s) ARCHIV 100000.ts 40 min ab 2026-12-29:14-30 (-4237 s) 
+  Bild: verändert 6.5 %
+OK     läuft auch als Strom ohne Spulen
+Spulen: beginnt 4232 s, dann 4145 s zurück · Ton 1
+OK     Spulen verbindet neu, ab der richtigen Minute
+  blind auf 2060 937
+FEHLER Knopf „Sendung von Anfang an“ nicht erreichbar
+OK     nicht mehr gespeichert: sagt es
+== Ergebnis: FEHLER

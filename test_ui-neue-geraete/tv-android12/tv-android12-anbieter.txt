@@ -1,9 +1,9 @@
 erzeuge Listen …
 Größen: {'get_vod_streams': '1.9 MB'}
-GET None 153
+GET None 239
 STREAM 100000.ts stream.ts
 STREAM-ZU 100000.ts
-GET None 153
+GET None 239
 GET get_live_categories 22778
 GET get_live_streams 3150
 GET get_vod_categories 46727
@@ -82,14 +82,14 @@ CONTROL all= · offen: 1
 STREAM-ZU 100003.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
-GET get_short_epg 19
 STREAM-ZU 100001.ts
+GET get_short_epg 19
 STREAM 100002.ts stream.ts
+GET get_short_epg 19
 STREAM-ZU 100002.ts
-GET get_short_epg 19
 STREAM 100000.ts stream.ts
-STREAM-ZU 100000.ts
 GET get_short_epg 19
+STREAM-ZU 100000.ts
 STREAM 100002.ts stream.ts
 STREAM-ZU 100002.ts
 STREAM 100001.ts stream.ts
@@ -97,44 +97,44 @@ GET get_short_epg 19
 STREAM-ZU 100001.ts
 GET get_short_epg 19
 STREAM 100002.ts stream.ts
+GET get_short_epg 19
 STREAM-ZU 100002.ts
 STREAM 100001.ts stream.ts
-GET get_short_epg 19
 STREAM-ZU 100001.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100001.ts
 STREAM 100002.ts stream.ts
 GET get_short_epg 19
-GET get_short_epg 19
-STREAM 100000.ts stream.ts
 STREAM-ZU 100002.ts
+STREAM 100000.ts stream.ts
+GET get_short_epg 19
 STREAM-ZU 100000.ts
 STREAM 100002.ts stream.ts
 GET get_short_epg 19
-STREAM-ZU 100002.ts
 GET get_short_epg 19
+STREAM-ZU 100002.ts
 STREAM 100000.ts stream.ts
 STREAM-ZU 100000.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
-STREAM-ZU 100001.ts
 GET get_short_epg 19
+STREAM-ZU 100001.ts
 STREAM 100000.ts stream.ts
 STREAM-ZU 100000.ts
+GET get_short_epg 19
 STREAM 100003.ts stream.ts
-GET get_short_epg 19
 STREAM-ZU 100003.ts
 GET get_short_epg 19
 STREAM 100007.ts stream.ts
+GET get_short_epg 19
 STREAM-ZU 100007.ts
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100001.ts
-GET get_short_epg 19
 STREAM 100003.ts stream.ts
-GET get_short_epg 19
 STREAM-ZU 100003.ts
+GET get_short_epg 19
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
 GET get_short_epg 19
@@ -153,9 +153,13 @@ STREAM-AB-99% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 STREAM 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
+STREAM-AB-21% 503298.mkv stream.ts
+STREAM-ZU 503298.mkv
+STREAM-AB-26% 503298.mkv stream.ts
+STREAM-ZU 503298.mkv
 STREAM-AB-31% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
-STREAM-AB-36% 503298.mkv stream.ts
+STREAM-AB-35% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 STREAM-AB-40% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
@@ -180,7 +184,7 @@ STREAM 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 STREAM-AB-45% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
-STREAM-AB-47% 503298.mkv stream.ts
+STREAM-AB-48% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 STREAM 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
@@ -200,7 +204,7 @@ STREAM 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 STREAM-AB-50% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
-STREAM-AB-53% 503298.mkv stream.ts
+STREAM-AB-52% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 GET get_vod_info 613
 STREAM 503298.mkv stream.ts
@@ -210,6 +214,10 @@ STREAM-ZU 503298.mkv
 STREAM 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 STREAM-AB-52% 503298.mkv stream.ts
+STREAM-ZU 503298.mkv
+STREAM-AB-54% 503298.mkv stream.ts
+STREAM-ZU 503298.mkv
+STREAM-AB-55% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
 STREAM-AB-55% 503298.mkv stream.ts
 STREAM-ZU 503298.mkv
@@ -261,7 +269,6 @@ GET get_short_epg 434
 GET get_short_epg 434
 GET get_short_epg 434
 GET get_short_epg 434
-GET get_short_epg 434
 CONTROL epg=0 · offen: 1
 STREAM-ZU 100001.ts
 STREAM 100001.ts stream.ts
@@ -274,8 +281,7 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
-GET None 153
-STREAM-ZU 100001.ts
+GET None 239
 GET get_live_categories 22778
 GET get_live_streams 3150
 GET get_vod_categories 46727
@@ -290,3 +296,51 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
+CONTROL epg=1800 · offen: 1
+CONTROL archiv=hls · offen: 1
+STREAM-ZU 100001.ts
+GET get_short_epg 418
+GET get_short_epg 418
+GET get_short_epg 418
+GET get_short_epg 418
+GET get_short_epg 418
+GET get_short_epg 418
+GET get_short_epg 418
+GET get_short_epg 418
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:15-00 (-2356 s)
+CONTROL archiv=ts · offen: 0
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4229 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4229 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4231 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4233 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:14-30 (-4234 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 38 min ab 2026-12-29:14-32 (-4133 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=hls · offen: 0
+STREAM 100000.ts stream.ts
+GET get_short_epg 418
+GET get_short_epg 418
+STREAM-ZU 100000.ts
+ARCHIV 100000.ts 40 min ab 2026-12-29:15-30 (-699 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+STREAM 100000.ts stream.ts
+GET get_short_epg 418
+STREAM-ZU 100000.ts
+CONTROL archiv=aus · offen: 0
+GET get_simple_data_table 38212
+ARCHIV 100000.ts 40 min ab 2026-12-29:14-00 (-6212 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:14-00 (-6213 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:14-00 (-6214 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:14-00 (-6217 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-00 (-6222 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-00 (-6223 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-00 (-6224 s)
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-00 (-6227 s)
+CONTROL archiv=hls · offen: 0
+CONTROL epg=0 · offen: 0
