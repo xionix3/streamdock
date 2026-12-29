@@ -22,6 +22,7 @@
 #  14. Absturz im System-Code (absichtlich ausgelöst): Beim nächsten Start steht ein lesbarer Bericht bereit
 #  15. „Jetzt: …“ in einer offenen Liste geht mit der Zeit weiter, am Handy auch der Name der Sendung am Sperrbildschirm
 #  16. Netz eine Weile weg: Sobald es wieder da ist, läuft der Sender gleich weiter; App ohne Netz gestartet: Liste kommt nach
+#  17. Vergangene Sendungen: Liste, abspielen, spulen – als HLS und als Strom ohne Spulen; laufende Sendung von Anfang an und zurück
 #   scripts/tv-uitest.sh out/ui-tv
 # Ergebnis: out/…-*.png, out/…-log.txt; Exit-Code 1, wenn ein Schritt nicht passt oder die App abstürzt.
 set -u
@@ -155,7 +156,7 @@ liste() {                                              # öffnen: ◀ bzw. antip
 jetzt() { local i t; for i in 1 2 3 4; do t="$(ui | grep -oE 'Jetzt: Sendung [0-9]+' | head -1)"; [ -n "$t" ] && break; sleep 3; done; echo "$t"; }
 schirm() { adb shell dumpsys media_session 2>/dev/null | grep -A40 "$P" | grep -m1 -oE 'description=.*' | tr -d '\r'; }
 
-# Nur einzelne Teile (Branch test/ui-nur-erinnerung-jetzt …): liste erinnerung player absturz jetzt netz
+# Nur einzelne Teile (Branch test/ui-nur-erinnerung-jetzt …): liste erinnerung player absturz jetzt netz archiv
 NUR="${NUR:-}"; NUR="${NUR##*ui-nur-}"; NUR="${NUR//-/ }"
 teil() { [ -z "$NUR" ] || [[ " $NUR " == *" $1 "* ]]; }
 
@@ -665,6 +666,72 @@ else
   ui > /tmp/ui-ohne.xml; netz enable; warte_netz; sleep 20; hoch; start --es sd_screen LIVE; sleep 4; shot 27-start-netz-da
   if enter_list >/dev/null; then ok "ohne Netz gestartet: Senderliste kommt von selbst nach"; else bad "ohne Netz gestartet: Senderliste fehlt weiterhin"; fi
 fi
+fi
+
+if teil archiv; then
+say "== 22. Vergangene Sendungen"                         # jeder dritte Testsender hat ein Archiv, Sendungen zu je 30 Minuten
+key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 2
+control epg=1800; control archiv=hls; adb shell am force-stop $P; adb shell run-as $P rm -f files/epg.json; hoch; start; sleep 12
+zum_archiv() {                                         # Sender mit Archiv suchen: antippen bzw. mit „menue“ lange drücken
+  local i l t r b x y
+  hoch; start --es sd_screen LIVE; sleep 5
+  if [ $TV = 1 ]; then
+    enter_list >/dev/null
+    for i in $(seq 1 10); do case "$(focus)" in *"Vergangene Sendungen abrufbar"*) break ;; esac; key KEYCODE_DPAD_DOWN; done
+    say "  Sender: $(focus)"
+    if [ "${1:-}" = menue ]; then adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 2; else key KEYCODE_DPAD_CENTER; fi
+  else
+    read -r l t r b <<< "$(tree bounds '^Vergangene Sendungen abrufbar$')"; x=$(((${l:-0} + ${r:-0}) / 2)); y=$(((${t:-0} + ${b:-0}) / 2))
+    if [ "${1:-}" = menue ]; then adb shell input swipe $x $y $x $y 900; else adb shell input tap $x $y; fi; sleep 2
+  fi
+}
+eintrag() {                                            # in einer offenen Liste: am Fernseher mit ▼ hin, am Handy antippen
+  local i
+  if [ $TV = 0 ]; then tippe "$1"; return; fi
+  for i in $(seq 1 9); do focus | grep -qE "$1" && { key KEYCODE_DPAD_CENTER; return 0; }; key KEYCODE_DPAD_DOWN; done
+  say "  nicht gefunden: $1"; return 1
+}
+sendung() { zum_archiv menue; shot 28-menue; eintrag "^Vergangene Sendungen …"; sleep 4; shot 28-sendungen; eintrag "$1"; }
+neu() { tail -n +$((Z + 1)) fake-xtream.log | grep -E "^ARCHIV"; }                  # was die App seither vom Archiv verlangt hat
+weg() { neu | "$1" -1 | grep -oE "[+-][0-9]+ s\)" | grep -oE "[0-9]+"; }            # so viele Sekunden zurück beginnt der erste bzw. letzte Abschnitt
+gesehen() { adb shell run-as $P cat files/positions.json 2>/dev/null | tr -d '\\' | grep -oE '"k":"a\|[^"]*","p":[0-9]+' | head -1 | grep -oE "[0-9]+$"; }
+vor() { adb shell 'for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 0.4; done'; sleep 9; }
+zu() { key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 3; }
+
+Z="$(wc -l < fake-xtream.log)"; sendung "Vergangenes 95"; sleep 12
+say "vorne $(top) · Ton $(sound) · Anbieter: $(neu | tr '\n' ' ')"
+[ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && neu | grep -q "m3u8" && bewegt 28-laeuft && ok "gespeicherte Sendung läuft (HLS)" || bad "gespeicherte Sendung läuft nicht"
+vor; shot 28-gespult; say "nach dem Spulen: Ton $(sound)"; s="$(sound)"; zu; g="$(gesehen)"; say "vorne $(top) · gemerkt: ${g:-nichts} s"
+[ "$s" -ge 1 ] && [ "${g:-0}" -ge 100 ] && [ "$(top)" = ".MainActivity" ] && ok "gespult, Stelle gemerkt" || bad "Spulen in der gespeicherten Sendung"
+
+control archiv=ts; Z="$(wc -l < fake-xtream.log)"; sendung "Vergangenes 94"; sleep 16
+say "vorne $(top) · Ton $(sound) · Anbieter: $(neu | tr '\n' ' ')"
+[ "$(sound)" -ge 1 ] && neu | tail -1 | grep -q "[0-9]\.ts" && bewegt 28-strom && ok "läuft auch als Strom ohne Spulen" || bad "Strom ohne Spulen"
+a="$(weg head)"; vor; b="$(weg tail)"; shot 28-strom-gespult; say "Spulen: beginnt ${a:-?} s, dann ${b:-?} s zurück · Ton $(sound)"
+[ "$(sound)" -ge 1 ] && [ -n "$b" ] && [ $((a - b)) -ge 60 ] && [ $((a - b)) -le 240 ] && ok "Spulen verbindet neu, ab der richtigen Minute" || bad "Spulen im Strom"
+zu
+
+control archiv=hls
+while [ $(($(date +%s) % 1800)) -lt 150 ]; do sleep 10; done                        # die Sendung muss schon eine Weile laufen
+Z="$(wc -l < fake-xtream.log)"; start --es sd_screen LIVE --ez sd_hold true; sleep 2; zum_archiv; sleep 10; n1="$(streams)"
+anfang() {                                             # Knopf in der Leiste unten: am Fernseher OK, OK, ▼, dann nach links bzw. rechts
+  local i
+  if [ $TV = 0 ]; then key KEYCODE_MEDIA_PAUSE; for i in 1 2 3; do tippe "$1" && return 0; adb shell input tap 500 500; sleep 1; done; return 1; fi
+  adb shell "input keyevent KEYCODE_DPAD_CENTER; sleep 1.5; input keyevent KEYCODE_DPAD_CENTER; sleep 1; input keyevent KEYCODE_MEDIA_PAUSE; input keyevent KEYCODE_DPAD_DOWN; input keyevent KEYCODE_DPAD_DOWN"
+  for i in 1 2 3 4 5 6; do sleep 1; focus | grep -qE "$1" && { key KEYCODE_DPAD_CENTER; return 0; }; adb shell input keyevent KEYCODE_DPAD_LEFT; done
+  return 1
+}
+if anfang "^Sendung von Anfang an"; then
+  sleep 12; shot 28-von-anfang; say "Anbieter: $(neu | tr '\n' ' ') · Ton $(sound) · seit Beginn $(($(date +%s) % 1800)) s"
+  c="$(weg tail)"; [ -n "$c" ] && [ "$c" -le 1810 ] && [ "$(sound)" -ge 1 ] && ok "laufende Sendung von Anfang an" || bad "laufende Sendung von Anfang an"
+  if anfang "^Zum Live-Bild"; then sleep 10; say "Verbindungen $n1 → $(streams) · Ton $(sound)"; [ "$(streams)" -gt "$n1" ] && [ "$(sound)" -ge 1 ] && ok "und zurück zum laufenden Bild" || bad "zurück zum laufenden Bild"
+  elif [ "$SDK" -ge 31 ]; then say "HINWEIS Knopf „Zum Live-Bild“ hier nicht ablesbar"; else bad "Knopf „Zum Live-Bild“ nicht erreichbar"; fi
+elif [ "$SDK" -ge 31 ]; then say "HINWEIS Knopf „Sendung von Anfang an“ hier nicht ablesbar (siehe Foto)"; shot 28-knopf
+else bad "Knopf „Sendung von Anfang an“ nicht erreichbar"; shot 28-knopf; fi
+start --es sd_screen LIVE --ez sd_hold false; sleep 1; zu
+control archiv=aus; sendung "Vergangenes 93"; sleep 14; shot 28-weg; da=0; for i in 1 2 3; do tree has "nicht \(mehr\) gespeichert" && { da=1; break; }; done
+[ $da = 1 ] && ok "nicht mehr gespeichert: sagt es" || say "HINWEIS Meldung nicht abgelesen (siehe Foto 28-weg)"
+zu; control archiv=hls; control epg=0
 fi
 
 crashed && bad "Absturz/abgefangener Fehler in den letzten Schritten"

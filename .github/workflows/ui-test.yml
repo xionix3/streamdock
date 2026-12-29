@@ -75,9 +75,11 @@ jobs:
           python3 scripts/freeze-ts.py "$RUNNER_TEMP/stream.ts" "$RUNNER_TEMP/steht.ts" 12
           ffmpeg -loglevel error -i "$RUNNER_TEMP/stream.ts" -t 120 -c:v copy -c:a ac3 -b:a 192k -f mpegts "$RUNNER_TEMP/dolby.ts"
           echo "STEHT=$RUNNER_TEMP/steht.ts" >> "$GITHUB_ENV"; echo "DOLBY=$RUNNER_TEMP/dolby.ts" >> "$GITHUB_ENV"
+          # Dasselbe in Abschnitten zu 4 s: vergangene Sendungen als HLS
+          mkdir "$RUNNER_TEMP/bild" && ffmpeg -loglevel error -i "$RUNNER_TEMP/stream.ts" -c copy -f segment -segment_time 4 -segment_format mpegts "$RUNNER_TEMP/bild/seg%03d.ts"
           ls -l "$RUNNER_TEMP"/*.ts
           # 10 Live-Sender (Kategorie „Alle“ = 10 Einträge), 6000 Filme mit arabischen/breiten Ziffern
-          STREAM_FILE="$RUNNER_TEMP/stream.ts" STREAM_SECONDS=300 nohup python3 scripts/fake-xtream.py 8080 10 6000 50 > fake-xtream.log 2>&1 &
+          HLS_DIR="$RUNNER_TEMP/bild" STREAM_FILE="$RUNNER_TEMP/stream.ts" STREAM_SECONDS=300 nohup python3 scripts/fake-xtream.py 8080 10 6000 50 > fake-xtream.log 2>&1 &
           # … und einer, der zufällig Unsinn schickt (für affentest.sh)
           UNSINN=3 STREAM_FILE="$RUNNER_TEMP/stream.ts" STREAM_SECONDS=300 nohup python3 scripts/fake-xtream.py 8081 60 600 50 > fake-unsinn.log 2>&1 &
           for i in $(seq 1 60); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
