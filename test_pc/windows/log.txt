@@ -1,0 +1,175 @@
+System: Windows Server 2025 10.0 · Java 17.0.21.1 · Schirm 1024×768 · Fenster 964×660 bei 30,30 · libmpv (Client-API 2.7)
+== Anbieter eintragen, Listen laden
+OK     Senderlisten geladen (510 Einträge)
+== Bereiche
+== Gruppe wählen, Sender abspielen
+OK     Klick auf einen Sender öffnet den Player
+OK     Player im Fenster: Bild ist zu sehen und läuft
+OK     eine Verbindung zum Anbieter (offen: 1, insgesamt 1)
+== Favoriten und Hinweis neben dem Bild
+FEHLER Stern öffnet die Auswahl der Gruppe neben dem Bild
+FEHLER Feld „Neue Gruppe“ nimmt den Klick an
+OK     Esc schließt nur die Auswahl
+FEHLER fällige Erinnerung fragt neben dem Bild
+FEHLER Frage ist zu sehen
+OK     neben der Frage: Bild ist zu sehen und läuft
+OK     „Hier bleiben“ schließt die Frage
+OK     damit ist die Erinnerung erledigt
+== Umschalten
+FEHLER 3× ▼ geht drei Sender weiter
+OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
+FEHLER dabei nur 0 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+== Anbieter trennt die Verbindung
+OK     verbindet nach einem Abbruch von selbst neu
+OK     nach dem Abbruch: Bild ist zu sehen und läuft
+== Anbieter länger gestört
+OK     sagt, dass er es wieder versucht (Stream nicht erreichbar – neuer Versuch in 5 s)
+OK     Fenster wieder vorne: versucht es sofort
+OK     nach der Störung: Bild ist zu sehen und läuft
+== Letzter Sender
+FEHLER → springt zum letzten Sender
+OK     letzter Sender: Bild ist zu sehen und läuft
+FEHLER dabei nur eine neue Verbindung (0)
+OK     nochmal → wieder zurück
+OK     beide stehen unter „Zuletzt gesehen“
+OK     wieder zurück: Bild ist zu sehen und läuft
+== Kleines Fenster im Vordergrund
+FEHLER kleines Fenster, bleibt vorne (1040×736 bei -8,-8)
+OK     kleines Fenster: Bild ist zu sehen und läuft
+OK     Esc: Fenster wieder wie vorher (1040×736 bei -8,-8, vorher 1040×736 bei -8,-8)
+OK     wieder normal: Bild ist zu sehen und läuft
+OK     ohne neue Verbindung (0)
+== Vollbild
+FEHLER Taste F: kein Vollbild
+OK     Vollbild: Bild ist zu sehen und läuft
+OK     über den ganzen Bildschirm (1024×768 bei 0,0)
+FEHLER Erinnerung im Vollbild
+FEHLER Frage ist zu sehen
+OK     Vollbild mit Frage: Bild ist zu sehen und läuft
+FEHLER Esc beendet das Vollbild
+OK     nach dem Vollbild: Bild ist zu sehen und läuft
+OK     Fenster wieder wie vorher (1040×736 bei -8,-8, vorher 1040×736 bei -8,-8)
+OK     ohne neue Verbindung (0)
+== Vollbild aus einem nicht maximierten Fenster
+FEHLER Taste F: kein Vollbild
+OK     Vollbild: Bild ist zu sehen und läuft
+OK     über den ganzen Bildschirm (1024×768 bei 0,0)
+FEHLER Esc beendet das Vollbild
+OK     nach dem Vollbild: Bild ist zu sehen und läuft
+OK     Fenster wieder wie vorher (964×660 bei 30,30, vorher 964×660 bei 30,30)
+OK     ohne neue Verbindung (0)
+== Zurück: klein weiter
+OK     Esc: läuft klein weiter
+OK     kleines Bild: Bild ist zu sehen und läuft
+OK     ohne neue Verbindung (0)
+OK     darüber dieselbe Gruppe wie vorher (0.0 % anders)
+OK     Suchen, während das kleine Bild läuft: Tasten gehen ins Suchfeld
+OK     kleines Bild beim Suchen: Bild ist zu sehen und läuft
+OK     Klick auf das kleine Bild macht es wieder groß
+OK     wieder groß: Bild ist zu sehen und läuft
+OK     alles mit derselben Verbindung (0 neue)
+OK     ✕ beendet das kleine Bild
+OK     geschlossen: Verbindung zum Anbieter ist frei (offen: 0)
+OK     danach steht wieder dieselbe Gruppe da (0.0 % anders)
+== Sendernummer mit den Zifferntasten
+OK     Sender 1 von 60: Bild ist zu sehen und läuft
+OK     3: dritter Sender (3)
+OK     1 und 2: zwölfter Sender (12)
+OK     5 und Enter: gleich hin (5)
+OK     61 gibt es nicht: Sender bleibt (5)
+OK     nach einem Klick ins Bild und Q: Bild ist zu sehen und läuft
+OK     Ziffern gehen auch dann (2)
+== Einschlaf-Timer
+OK     endet in 30 Min.
+OK     Zeit um: Wiedergabe endet von selbst
+OK     Verbindung zum Anbieter ist frei
+== Film: weiterschauen
+OK     Film läuft
+OK     ▼ springt je 1 Minute vor (187 s)
+OK     Film nach dem Spulen: Bild ist zu sehen und läuft
+OK     Esc beendet einen Film (kein kleines Bild)
+OK     Stelle gemerkt (188 von 600 s)
+OK     steht unter „Weiterschauen“
+OK     Infos zum Film gehen auf
+OK     Esc schließt sie
+OK     geht dort weiter (183 s)
+OK     Pos1: von vorn (2 s)
+OK     Film zu: Verbindung ist frei
+== Serie: Folgen hintereinander
+OK     Serie zeigt ihre Folgen
+OK     3 Folgen geladen
+OK     Folge 1 läuft
+OK     danach von selbst Folge 2
+OK     Folge 1 gilt als gesehen
+OK     Folgenliste beginnt bei Folge 2
+OK     dann Folge 3
+OK     nach der letzten zurück in die App
+OK     alles gesehen: nicht mehr unter „Weiterschauen“
+OK     keine Verbindung mehr offen
+== Vergangene Sendungen
+OK     96 Sendungen, zuoberst die laufende (Vergangenes 96)
+OK     Sendung von vorhin läuft (HLS)
+OK     gespeicherte Sendung: Bild ist zu sehen und läuft
+OK     Länge steht fest, spulen kann der Player selbst
+OK     3× → springt 30 s vor (von 2 auf 38 s)
+OK     direkt zu Minute 20 (1200 s)
+OK     nach dem Spulen: Bild ist zu sehen und läuft
+OK     Esc beendet die Sendung
+OK     Stelle gemerkt (1201 s)
+== Anbieter liefert nur einen Strom ohne Spulen
+OK     läuft trotzdem (andere Form der Adresse)
+OK     Strom: Bild ist zu sehen und läuft
+OK     Spulen verbindet neu ab der Minute (600 s)
+OK     nach dem Spulen im Strom: Bild ist zu sehen und läuft
+OK     ← geht zurück (von 601 auf 540 s)
+OK     nach einem Abbruch geht es weiter: Bild ist zu sehen und läuft
+== Laufende Sendung von Anfang an
+OK     live: Bild ist zu sehen und läuft
+OK     Von Anfang an: beginnt vorne (0 s)
+OK     Senderliste bleibt
+OK     von Anfang an: Bild ist zu sehen und läuft
+OK     Zum Live-Bild
+OK     wieder live: Bild ist zu sehen und läuft
+== Nicht mehr gespeichert
+OK     sagt, dass es sie nicht mehr gibt (Diese Sendung hat dein Anbieter nicht (mehr) gespeichert.)
+OK     keine Verbindung mehr offen (0)
+== Aufnehmen
+OK     Sender für die Aufnahme: Bild ist zu sehen und läuft
+OK     R beginnt die Aufnahme (Sport am Sonntag)
+OK     es wird mitgeschrieben (4608 KB)
+OK     Bild läuft dabei weiter: Bild ist zu sehen und läuft
+OK     über dieselbe Verbindung (1)
+OK     Pause geht dabei nicht
+OK     Umschalten fragt vorher nach
+== Verbindung reißt während der Aufnahme ab
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.18 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.18.ts)
+OK     nach dem Abbruch: Bild ist zu sehen und läuft
+OK     R beendet sie
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T10:18 · 8 MB
+== Player zu, Aufnahme läuft weiter
+OK     anderer Sender: Bild ist zu sehen und läuft
+OK     ohne Bild weiter (3387 KB)
+OK     mit einer Verbindung (offen 1, höchstens 1)
+== Sender wieder öffnen: Der Player übernimmt
+OK     wieder geöffnet: Bild ist zu sehen und läuft
+OK     eine Verbindung für beides (offen 1)
+OK     es wird weiter aufgenommen
+OK     beendet: keine Verbindung mehr offen (0)
+== Aufnahme abspielen
+OK     Aufnahme läuft
+OK     Aufnahme: Bild ist zu sehen und läuft
+== Vorgemerkte Aufnahme
+OK     beginnt von selbst, ohne Player
+OK     nimmt auf (1536 KB)
+OK     ist dann nicht mehr vorgemerkt
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 10.19.ts)
+OK     Beenden fragt während der Aufnahme nach
+OK     Löschen entfernt die Dateien (0 übrig)
+OK     keine Verbindung mehr offen (0)
+== Erinnerung, während das Fenster verkleinert ist
+OK     Fenster kommt von selbst wieder
+== Noch einmal starten
+OK     zweiter Start beendet sich von selbst
+OK     stattdessen kommt das offene Fenster wieder
+Maus: java.awt.Point[x=740,y=368] · Schirme: java.awt.Dimension[width=1024,height=768]
+== Ergebnis: FEHLER
