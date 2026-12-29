@@ -662,7 +662,7 @@ else
   [ "$s" -ge 1 ] && [ "$v" -eq 0 ] && [ $t -le 5 ] && [ "$(sound)" -ge 1 ] && ok "Netz wieder da: Sender läuft gleich weiter" || bad "Sender kommt nach dem Ausfall nicht gleich wieder"
   key KEYCODE_BACK; sleep 1; [ "$(top)" = ".PlayerActivity" ] && key KEYCODE_BACK; sleep 1
   netz disable; adb shell am force-stop $P; adb shell run-as $P sh -c "'rm -f files/catalog_*'"; sleep 3; start; sleep 20; shot 27-start-ohne-netz
-  ui > /tmp/ui-ohne.xml; netz enable; warte_netz; sleep 20; start --es sd_screen LIVE; sleep 4; shot 27-start-netz-da
+  ui > /tmp/ui-ohne.xml; netz enable; warte_netz; sleep 20; hoch; start --es sd_screen LIVE; sleep 4; shot 27-start-netz-da
   if enter_list >/dev/null; then ok "ohne Netz gestartet: Senderliste kommt von selbst nach"; else bad "ohne Netz gestartet: Senderliste fehlt weiterhin"; fi
 fi
 fi
