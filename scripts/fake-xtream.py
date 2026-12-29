@@ -9,7 +9,7 @@ Bild-Adressen wie bei echten großen Anbietern; Bilder gibt es nicht (404), Stre
 Steuerung im Test: /control?bad=1 (alle Streams gestört, bad=0 wieder gut), /control?next=<Datei> (die nächste
 Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?all=<Datei> (alle; all= wieder normal),
 /control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen), /control?cut=1 (alle offenen Streams abbrechen),
-/control?archiv=ts (vergangene Sendungen nur als Strom ohne Spulen, archiv=hls wieder als HLS, archiv=aus gar nicht mehr),
+/control?archiv=ts (vergangene Sendungen nur als Strom ohne Spulen, archiv=hls wieder als HLS, archiv=springt als HLS mit springenden Zeiten, archiv=aus gar nicht mehr),
 /control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1), /control?epg=60 (jeder Sender hat ein
 Programm mit so langen Sendungen in Sekunden, epg=0 wieder keines).
 STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
@@ -230,6 +230,11 @@ def unsinn(action, body):
 ROUNDS = 80                                  # so oft läuft das Testbild im Archiv, bis dessen Zeiten wieder bei null beginnen (6,7 Stunden)
 
 
+def rounds():
+    """Archiv „springt“: Der Sender ist während der Aufzeichnung alle zehn Minuten neu gestartet, die Zeiten beginnen jedes Mal bei null."""
+    return max(1, 600 // (4 * len(SEGMENTS))) if ARCHIVE == "springt" else ROUNDS
+
+
 def later(ts, seconds):
     """Alle Zeiten eines MPEG-TS um so viele Sekunden nach hinten schieben."""
     b, add, top = bytearray(ts), seconds * 90000, (1 << 33) - 1
@@ -324,18 +329,18 @@ class H(BaseHTTPRequestHandler):
         if len(path) > 7:                            # Abschnitt der HLS-Liste – die Zeiten laufen weiter, obwohl das Testbild von vorn beginnt
             k = int(path[7][3:-3])
             with open(SEGMENTS[k % len(SEGMENTS)], "rb") as f:
-                self.answer(later(f.read(), k // len(SEGMENTS) % ROUNDS * len(SEGMENTS) * 4), "video/mp2t")
+                self.answer(later(f.read(), k // len(SEGMENTS) % rounds() * len(SEGMENTS) * 4), "video/mp2t")
             return
         minutes, at, ending = int(path[4]), path[5], path[6].rsplit(".", 1)[-1]
         begin = calendar.timegm(time.strptime(at, "%Y-%m-%d:%H-%M")) - ZONE
         seconds = min(minutes * 60, int(time.time()) - begin)
         print("ARCHIV %s %d min ab %s (%+d s)" % (path[6], minutes, at, begin - time.time()), flush=True)
-        if seconds <= 0 or ARCHIVE == "aus" or ending == "m3u8" and (ARCHIVE != "hls" or not SEGMENTS):
+        if seconds <= 0 or ARCHIVE == "aus" or ending == "m3u8" and (ARCHIVE not in ("hls", "springt") or not SEGMENTS):
             self.send_response(404); self.end_headers(); return
         if ending == "m3u8":
             out = ["#EXTM3U", "#EXT-X-VERSION:3", "#EXT-X-TARGETDURATION:4", "#EXT-X-MEDIA-SEQUENCE:0", "#EXT-X-PLAYLIST-TYPE:VOD"]
             for k in range(begin // 4, begin // 4 + seconds // 4):
-                out += (["#EXT-X-DISCONTINUITY"] if k % (len(SEGMENTS) * ROUNDS) == 0 else []) + ["#EXTINF:4.0,", "%s/seg%d.ts" % (path[6], k)]
+                out += (["#EXT-X-DISCONTINUITY"] if k % (len(SEGMENTS) * rounds()) == 0 else []) + ["#EXTINF:4.0,", "%s/seg%d.ts" % (path[6], k)]
             self.answer(("\n".join(out) + "\n#EXT-X-ENDLIST\n").encode(), "application/vnd.apple.mpegurl")
         else:
             self.stream()

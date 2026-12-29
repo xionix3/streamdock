@@ -207,6 +207,7 @@ class PlayerController(
                 delay(2_000)
                 X11Errors.restore()
                 watch()
+                if (track?.jumped == true && !jumpKnown) showControls()
                 recorder.tick(playing = healthy() && opened)
                 StayAwake.set(session != null && mpv != null && !paused)
                 StayAwake.record(recorder.take != null)
@@ -223,7 +224,7 @@ class PlayerController(
 
     val current: PlayItem? get() = session?.items?.getOrNull(index)
     /** Stelle im Film bzw. in der gespeicherten Sendung (Sekunden), null = lädt noch. */
-    val position: Double? get() = goal?.toDouble() ?: mpv?.get("time-pos")?.toDoubleOrNull()?.let { track?.position(it) ?: it }
+    val position: Double? get() = goal?.toDouble() ?: mpv?.let { m -> m.get("time-pos")?.toDoubleOrNull()?.let { track?.position(it, m.moved) ?: it } }
     private val length: Double? get() = track?.length?.toDouble() ?: mpv?.get("duration")?.toDoubleOrNull()
     val available: Boolean get() = MpvLib.lib != null
 
@@ -270,7 +271,11 @@ class PlayerController(
     }
 
     /** Kann mpv in der gespeicherten Sendung nicht selbst spulen, zeigte seine Leiste nur Falsches – dann gilt die unter dem Bild. */
-    private fun showControls() = mpv?.command("script-message", "osc-visibility", if (mini || track?.seekable == false) "never" else "auto", "no-osd")
+    private fun showControls() {
+        jumpKnown = track?.jumped == true
+        mpv?.command("script-message", "osc-visibility", if (mini || track?.seekable == false) "never" else "auto", "no-osd")
+    }
+    private var jumpKnown = false
 
     /** Nimmt der Player gerade auf, vorher fragen: Weg von diesem Sender geht nur ohne die Aufnahme oder mit einer zweiten Verbindung. */
     private fun leaving(go: () -> Unit) {
@@ -460,6 +465,7 @@ class PlayerController(
         val at = to.coerceIn(0L, maxOf(t.available - 30, 0L))
         val inside = at - t.base
         if (t.seekable && opened && inside >= 0 && inside < (mpv?.get("duration")?.toDoubleOrNull() ?: 0.0) - 5) {
+            t.sought(at)
             mpv?.command("seek", inside.toString(), "absolute")
             return
         }
@@ -521,6 +527,7 @@ class PlayerController(
             else fail("Diese Sendung hat dein Anbieter nicht (mehr) gespeichert.")
             return
         }
+        if (mpv?.moved == true) t.lost()?.let { openShow(it); return }
         when (t.ended(seenPos.toLong())) {
             ArchiveTrack.End.ON -> openShow(seenPos.toLong())
             ArchiveTrack.End.LIVE -> if (t.show.live != null) goLive() else close()
@@ -837,6 +844,7 @@ class PlayerController(
         val now = System.currentTimeMillis()
         val item = current
         val m = mpv
+        if (m != null && m.seekingFor > 8_000) track?.lost()?.let { openShow(it); return }
         if (item != null && !item.live && m != null) {
             position?.let { seenPos = it }
             if (filmTries > 0 && seenPos > tornAt + 60) filmTries = 0

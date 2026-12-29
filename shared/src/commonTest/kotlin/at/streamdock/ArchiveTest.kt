@@ -91,6 +91,69 @@ class ArchiveTest {
         assertEquals("$abend+90.m3u8", t.url, "die ganze Sendung – darin spult der Player selbst")
     }
 
+    /**
+     * Sender während der Aufzeichnung neu gestartet: Die Zeitstempel springen, mpv zählt dann auch bei HLS falsch weiter (um 2^33 Takte =
+     * 95443 s oder wieder von vorn). Ab da wird zum Spulen neu verbunden.
+     */
+    @Test
+    fun hlsMitSprung() {
+        var now = abend + 86_400
+        val t = track(abend, 40, { now }, ext = "m3u8")
+        fun stands(expected: Double, raw: Double, moved: Boolean = false) = assertEquals(expected, t.position(raw, moved), 0.01)
+        t.open(0); stands(3.0, 3.0, moved = true)
+        now += 2; stands(5.0, 5.0)
+        t.sought(1200); now += 1; stands(6.0, 6.0, moved = true)     // noch nicht dort
+        assertTrue(t.seekable)
+        now += 1; stands(1200.0, 72_333.0, moved = true)             // dort, aber mit falscher Zeit
+        assertTrue(t.jumped); assertFalse(t.seekable)
+        now += 10; stands(1210.0, 72_343.0)
+        assertEquals(0L, t.open(1500)); assertEquals("${abend + 1500}+15.m3u8", t.url)
+        now += 5; stands(1505.0, 5.0, moved = true)
+        now += 2; stands(1505.0, 2_000.0)                            // noch einer (genau bis auf die Zeit seit der letzten Meldung)
+        now += 5; stands(1510.0, 2_005.0)
+    }
+
+    /** Dasselbe im laufenden Bild erreicht: zählt weiter, obwohl die neue Zeit auch zur Sendung passte. */
+    @Test
+    fun hlsMitSprungOhneSpulen() {
+        var now = abend + 86_400
+        val t = track(abend, 40, { now }, ext = "m3u8")
+        t.open(590); assertEquals(590.0, t.position(590.0, moved = true), 0.01)
+        now += 8; assertEquals(598.0, t.position(598.0, moved = false), 0.01); assertFalse(t.jumped)
+        now += 4; assertEquals(602.0, t.position(2.0, moved = false), 0.01); assertTrue(t.jumped)
+        now += 60; assertEquals(662.0, t.position(62.0, moved = false), 0.01)
+    }
+
+    /** Über die Leiste des Players gespult oder lange angehalten: kein Sprung. */
+    @Test
+    fun hlsOhneSprung() {
+        var now = abend + 86_400
+        val t = track(abend, 40, { now }, ext = "m3u8")
+        t.open(0); t.position(1.0, moved = true)
+        now += 2; assertEquals(1800.0, t.position(1800.0, moved = true), 0.01)
+        now += 2; assertEquals(300.0, t.position(300.0, moved = true), 0.01)
+        now += 3600; assertEquals(300.0, t.position(300.0, moved = false), 0.01)
+        now += 2; assertEquals(302.0, t.position(302.0, moved = false), 0.01)
+        assertFalse(t.jumped)
+    }
+
+    /** Der Player findet die Stelle nicht und liest bis zum Ende durch. */
+    @Test
+    fun hlsStelleNichtGefunden() {
+        val now = abend + 86_400
+        val t = track(abend, 40, { now }, ext = "m3u8")
+        t.open(0); t.position(5.0, moved = true); t.sought(1200); t.position(1200.0, moved = true)
+        assertEquals(1200L, t.lost()); assertFalse(t.seekable)
+        assertEquals(0L, t.open(1200)); assertEquals(1200L, t.base)
+        assertEquals(null, t.lost())                                 // nur einmal, dann gilt das Ende als Ende
+        val u = track(abend, 40, { now }, ext = "m3u8")
+        u.open(0); u.position(1.0, moved = true); u.position(900.0, moved = true)         // über die Leiste des Players
+        assertEquals(900L, u.lost())
+        val v = track(abend, 40, { now }, ext = "m3u8")
+        v.open(0); v.sought(40 * 60 - 30)
+        assertEquals(null, v.lost())                                 // wirklich am Ende
+    }
+
     @Test
     fun formen() {
         var saved = -1

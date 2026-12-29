@@ -22,8 +22,14 @@ class ArchiveTrack(val show: ArchiveShow, private val now: () -> Long = { curren
     val length: Long = show.end - show.start
     /** So viel davon hat der Anbieter schon gespeichert. */
     val available: Long get() = (minOf(show.end, now()) - show.start).coerceIn(0L, length)
-    /** Kann der Player darin selbst spulen? */
-    val seekable: Boolean get() = url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
+    /**
+     * Die Zeitstempel sind mitten in der Sendung gesprungen, weil der Sender während der Aufzeichnung neu gestartet ist. ExoPlayer und
+     * AVPlayer rechnen das bei HLS selbst heraus, mpv nicht.
+     */
+    var jumped = false
+        private set
+    /** Kann der Player darin selbst spulen? Nach einem Sprung der Zeitstempel fände er die Stelle nicht mehr. */
+    val seekable: Boolean get() = !jumped && url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
     private var forms = 1
     private var tried = 0
@@ -32,6 +38,8 @@ class ArchiveTrack(val show: ArchiveShow, private val now: () -> Long = { curren
     private var seen = 0.0
     private var seenAt = 0L
     private var slip = 0.0
+    private var aim: Double? = null
+    private var aimedAt = 0L
 
     /**
      * Öffnen ab der Stelle [at] -> um so viele Sekunden muss der Player danach noch vorspulen. Kann er das selbst (HLS), gibt es gleich
@@ -42,7 +50,24 @@ class ArchiveTrack(val show: ArchiveShow, private val now: () -> Long = { curren
         openFrom(show.start)
         if (!seekable) openFrom(show.start + to)
         openedAt = now()
-        return if (seekable) to - base else 0L
+        if (!seekable) return 0L
+        sought(to)
+        seen = (to - base).toDouble()
+        return to - base
+    }
+
+    /** Dorthin (Sekunden seit Beginn der Sendung) spult der Player gerade selbst. */
+    fun sought(at: Long) { aim = (at - base).toDouble(); aimedAt = now() }
+
+    /**
+     * Der Player findet die Stelle nicht, zu der er selbst spult: mpv überspringt alles mit kleineren Zeitstempeln – nach einem Sprung
+     * ist das der ganze Rest der Sendung. -> Stelle, ab der neu zu verbinden ist. null = es liegt nicht daran.
+     */
+    fun lost(): Long? {
+        val to = base + (aim ?: seen).toLong()
+        if (!seekable || to >= available - 90) return null
+        jumped = true
+        return to.coerceAtLeast(0L)
     }
 
     private fun openFrom(time: Long) {
@@ -54,20 +79,27 @@ class ArchiveTrack(val show: ArchiveShow, private val now: () -> Long = { curren
         url = urls[form]
         seen = 0.0
         slip = 0.0
+        aim = null
         seenAt = now()
     }
 
     /**
-     * Stelle in der Sendung, wenn der Player bei [raw] Sekunden steht. In einem Strom ohne Anfang und Ende springen die Zeitstempel,
-     * sobald der Sender während der Aufzeichnung neu gestartet ist – hier zählt es dann einfach weiter.
+     * Stelle in der Sendung, wenn der Player bei [raw] Sekunden steht. [moved] = gerade wurde gespult, die Stelle darf also irgendwo
+     * liegen. Springt sie sonst, waren es die Zeitstempel: Dann zählt es hier einfach weiter.
      */
-    fun position(raw: Double): Double {
-        if (seekable) return base + raw
+    fun position(raw: Double, moved: Boolean = true): Double {
         val t = now()
-        val at = raw + slip
-        if (at < seen - 90 || at > seen + (t - seenAt) + 90) slip = seen - raw
+        val on = seen + (t - seenAt)
+        if (seekable) {
+            // Eine Stelle außerhalb der Sendung gibt es nicht, auch nicht nach dem Spulen
+            if (raw !in -60.0..(length - base + 120.0) || !moved && raw !in (seen - 30)..(on + 30)) {
+                slip = (aim?.takeIf { moved && t - aimedAt < 60 } ?: on) - raw
+                jumped = true
+            }
+        } else if (raw + slip < seen - 90 || raw + slip > on + 90) slip = seen - raw
         seen = raw + slip
         seenAt = t
+        if (!moved || aim?.let { abs(seen - it) < 30 } == true) aim = null       // dort (mpv meldet das Ziel schon, während es noch sucht)
         return base + seen
     }
 

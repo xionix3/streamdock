@@ -127,6 +127,13 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
     @Volatile private var closing = false
     private val thread = Thread({ loop() }, "mpv-events").apply { isDaemon = true }
 
+    @Volatile private var seekingSince = 0L
+    @Volatile private var soughtAt = 0L
+    /** So lange (ms) sucht mpv schon die Stelle, zu der gespult wurde, 0 = gar nicht. */
+    val seekingFor: Long get() = seekingSince.let { if (it == 0L) 0L else System.currentTimeMillis() - it }
+    /** Gerade geöffnet oder gespult (auch über die Leiste von mpv): Nur dann darf die Stelle springen. */
+    val moved: Boolean get() = seekingSince > 0 || System.currentTimeMillis() - soughtAt < 5_000
+
     /** Zuletzt gemeldete Werte der beobachteten Eigenschaften ([WATCHED]). */
     private val seen = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -180,7 +187,9 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             val err = ev.getInt(4)
             val data: Pointer? = ev.getPointer(16)
             when (id) {
-                EV_FILE_LOADED -> post { listener.onFileLoaded() }
+                EV_FILE_LOADED -> { settled(); post { listener.onFileLoaded() } }
+                EV_SEEK -> seekingSince = System.currentTimeMillis()
+                EV_PLAYBACK_RESTART -> if (seekingSince > 0) settled()
                 EV_LOG_MESSAGE -> if (!drawSimply && data?.getPointer(16)?.getString(0, "UTF-8")?.contains("software renderer") == true) {
                     drawSimply = true
                     set("vo", "x11")
@@ -188,6 +197,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
                     Thread { X11Errors.guard { Thread.sleep(1_500) } }.apply { isDaemon = true }.start()
                 }
                 EV_END_FILE -> {
+                    seen.remove("time-pos")                      // gehört noch zur alten Datei
                     val reason = data?.getInt(0) ?: 0
                     val error = data?.getInt(4) ?: err
                     post { listener.onEndFile(reason, error) }
@@ -234,6 +244,8 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
         }
     }
 
+    private fun settled() { seekingSince = 0L; soughtAt = System.currentTimeMillis() }
+
     private fun post(f: () -> Unit) = SwingUtilities.invokeLater { if (alive && !closing) f() }
 
     companion object {
@@ -242,6 +254,8 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
         private const val EV_END_FILE = 7
         private const val EV_FILE_LOADED = 8
         private const val EV_CLIENT_MESSAGE = 16
+        private const val EV_SEEK = 20
+        private const val EV_PLAYBACK_RESTART = 21
         private const val EV_PROPERTY_CHANGE = 22
         private const val FORMAT_STRING = 1
         private const val FORMAT_FLAG = 3

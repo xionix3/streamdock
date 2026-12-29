@@ -236,7 +236,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         streams().let { check(it.first == 1 && it.second == 1, "eine Verbindung zum Anbieter (offen: ${it.first}, insgesamt ${it.second})") }
 
         say("== Favoriten und Hinweis neben dem Bild")
-        click(if (read { content.width } < 1_100) -332 else -382, 31)     // Stern = zu Favoriten
+        click(if (read { content.width } < 1_100) -280 else -382, 31)     // Stern = zu Favoriten
         check(until(3) { read { player.showList && player.panel == "fav" } }, "Stern öffnet die Auswahl der Gruppe neben dem Bild")
         // Von unten nach oben suchen (Höhe je nach Schrift und Programm im Kopf): darunter liegt nur ein Knopf, der leer nichts tut
         val typing = (430 downTo 330 step 20).any { y -> click(-165, y); until(1) { read { player.typing } } }
@@ -599,6 +599,32 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         check(until(5) { read { player.session == null } }, "Esc beendet die Sendung")
         ui { player.close() }
         vm.positions.value[vm.pastKey(c, list[2].start)]?.pos.let { check((it ?: 0) > 1_190, "Stelle gemerkt ($it s)") }
+
+        say("== Zeitstempel springen mitten in der Sendung (Sender neu gestartet)")
+        control("reset=1"); control("archiv=springt")
+        val jumped = { read { player.track?.jumped } == true }
+        ui { vm.playPast(c, list[3]) }
+        check(until(20) { pos() > 1 }, "läuft")
+        ui { player.seekTo(588) }
+        check(until(15) { pos() in 586.0..599.0 } && !jumped(), "kurz vor dem Sprung (${pos().toInt()} s)")
+        check(until(40) { pos() > 606 } && jumped() && pos() < 640, "im laufenden Bild darüber hinweg: zählt weiter (${pos().toInt()} s)")
+        plays("über den Sprung hinweg")
+        ui { player.close() }
+        until(8) { streams().first == 0 }
+        ui { vm.playPast(c, list[4]) }
+        check(until(20) { pos() > 1 } && !jumped(), "nächste Sendung läuft")
+        ui { player.seekTo(1200) }
+        check(until(20) { jumped() && pos() in 1200.5..1230.0 }, "Minute 20, hinter dem Sprung (${pos().toInt()} s)")
+        plays("hinter dem Sprung")
+        val j = pos()
+        key(KeyEvent.VK_RIGHT); pause(300); key(KeyEvent.VK_RIGHT)
+        check(until(12) { pos() in j + 18..j + 90 }, "2× → spult vor (von ${j.toInt()} auf ${pos().toInt()} s)")
+        plays("noch weiter")
+        ui { player.seekTo(30) }
+        check(until(12) { pos() in 0.5..50.0 }, "zurück zum Anfang (${pos().toInt()} s)")
+        plays("wieder am Anfang")
+        ui { player.close() }
+        until(8) { streams().first == 0 }
 
         say("== Anbieter liefert nur einen Strom ohne Spulen")
         control("archiv=ts"); control("reset=1")
