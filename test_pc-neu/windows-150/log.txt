@@ -15,10 +15,11 @@ OK     fällige Erinnerung fragt neben dem Bild
 OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
+OK     damit ist die Erinnerung erledigt
 == Umschalten
 OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-OK     dabei nur 1 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
@@ -83,7 +84,7 @@ OK     Zeit um: Wiedergabe endet von selbst
 OK     Verbindung zum Anbieter ist frei
 == Film: weiterschauen
 OK     Film läuft
-OK     ▼ springt je 1 Minute vor (187 s)
+OK     ▼ springt je 1 Minute vor (186 s)
 OK     Film nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet einen Film (kein kleines Bild)
 OK     Stelle gemerkt (187 von 600 s)
