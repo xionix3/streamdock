@@ -6,36 +6,33 @@ Benutzer-Nummer der App: 10076
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999184  ·  08:30 Sendung 999185
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999184  ·  08:30 Sendung 999185|Vergangene Sendungen abrufbar
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-3104 s) 
-  Bild: verändert 11.7 %
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999185  ·  09:00 Sendung 999186
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999185  ·  09:00 Sendung 999186|Vergangene Sendungen abrufbar
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-30 (-2462 s) 
+  Bild: verändert 8.7 %
 OK     gespeicherte Sendung läuft (HLS)
 nach dem Spulen: Ton 1
-vorne .MainActivity · gemerkt: 151 s
+vorne .MainActivity · gemerkt: 147 s
 OK     gespult, Stelle gemerkt
-  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999184  ·  08:30 Sendung 999185|Vergangene Sendungen abrufbar
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999184  ·  08:30 Sendung 999185|Vergangene Sendungen abrufbar
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4985 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4986 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4987 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4989 s) ARCHIV 100000.ts 40 min ab 2026-12-29:12-30 (-4989 s) 
-  Bild: verändert 0.9 %
+  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999185  ·  09:00 Sendung 999186|Vergangene Sendungen abrufbar
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999185  ·  09:00 Sendung 999186|Vergangene Sendungen abrufbar
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4341 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4341 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4342 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-4344 s) ARCHIV 100000.ts 40 min ab 2026-12-29:13-00 (-4344 s) 
+  Bild: verändert 3.8 %
 OK     läuft auch als Strom ohne Spulen
-Spulen: beginnt 4985 s, dann 4538 s zurück · Ton 1
-FEHLER Spulen im Strom
-  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999184  ·  08:30 Sendung 999185|Vergangene Sendungen abrufbar
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999184  ·  08:30 Sendung 999185|Vergangene Sendungen abrufbar
-Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:13-30 (-1468 s)  · Ton 1 · seit Beginn 1483 s
+Spulen: beginnt 4341 s, dann 3891 s zurück · Ton 1
+OK     Spulen verbindet neu, ab der richtigen Minute
+  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999185  ·  09:00 Sendung 999186|Vergangene Sendungen abrufbar
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999185  ·  09:00 Sendung 999186|Vergangene Sendungen abrufbar
+Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:14-00 (-820 s)  · Ton 1 · seit Beginn 835 s
 OK     laufende Sendung von Anfang an
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-FEHLER Knopf „Zum Live-Bild“ nicht erreichbar
+  blind 0× nach links
+Verbindungen 11 → 12 → 13 · Ton 1
+OK     und zurück zum laufenden Bild
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999184  ·  08:30 Sendung 999185
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999184  ·  08:30 Sendung 999185|Vergangene Sendungen abrufbar
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999185  ·  09:00 Sendung 999186
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999185  ·  09:00 Sendung 999186|Vergangene Sendungen abrufbar
 OK     nicht mehr gespeichert: sagt es
-== Ergebnis: FEHLER
+== Ergebnis: bestanden
