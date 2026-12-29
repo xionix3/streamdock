@@ -117,7 +117,7 @@ OK     Esc beendet die Sendung
 OK     Stelle gemerkt (1203 s)
 == Zeitstempel springen mitten in der Sendung (Sender neu gestartet)
 OK     läuft
-FEHLER kurz vor dem Sprung (588 s)
+OK     kurz vor dem Sprung (590 s)
 OK     im laufenden Bild darüber hinweg: zählt weiter (606 s)
 OK     über den Sprung hinweg: Bild ist zu sehen und läuft
 OK     nächste Sendung läuft
@@ -153,10 +153,10 @@ OK     über dieselbe Verbindung (1)
 OK     Pause geht dabei nicht
 OK     Umschalten fragt vorher nach
 == Verbindung reißt während der Aufnahme ab
-OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.34 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.34.ts)
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.52 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.52.ts)
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 OK     R beendet sie
-OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T11:34 · 8 MB
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T11:52 · 8 MB
 == Player zu, Aufnahme läuft weiter
 OK     anderer Sender: Bild ist zu sehen und läuft
 OK     ohne Bild weiter (3363 KB)
@@ -171,9 +171,9 @@ OK     Aufnahme läuft
 OK     Aufnahme: Bild ist zu sehen und läuft
 == Vorgemerkte Aufnahme
 OK     beginnt von selbst, ohne Player
-OK     nimmt auf (1280 KB)
+OK     nimmt auf (1536 KB)
 OK     ist dann nicht mehr vorgemerkt
-OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 11.35.ts)
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 11.53.ts)
 OK     Beenden fragt während der Aufnahme nach
 OK     Löschen entfernt die Dateien (0 übrig)
 OK     keine Verbindung mehr offen (0)
@@ -183,4 +183,4 @@ OK     Fenster kommt von selbst wieder
 OK     zweiter Start beendet sich von selbst
 OK     stattdessen kommt das offene Fenster wieder
 Maus: java.awt.Point[x=1021,y=475] · Schirme: java.awt.Dimension[width=1920,height=1080]
-== Ergebnis: FEHLER
+== Ergebnis: OK
