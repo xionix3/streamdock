@@ -2,8 +2,12 @@
 """Senderliste vom Anbieter holen (Xtream Codes oder M3U). Nur Standardbibliothek."""
 from __future__ import annotations
 
+import base64
+import calendar
 import json
+import re
 import ssl
+import time
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -20,14 +24,15 @@ def _safe(url):
     return "%s://%s%s" % (u.scheme, u.netloc, u.path)
 
 
-def _get(url, timeout=90):
+def _get(url, timeout=90, limit=-1):
+    """limit: nur so viele Bytes vom Anfang."""
     ctx = ssl.create_default_context()
     ctx.check_hostname = False          # viele Panels haben ungültige Zertifikate
     ctx.verify_mode = ssl.CERT_NONE
     req = Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urlopen(req, timeout=timeout, context=ctx) as r:
-            return r.read()
+            return r.read(limit)
     except HTTPError as e:
         raise IOError("Anbieter %s antwortet HTTP %d (%s)" % (_safe(url), e.code, e.reason))
     except URLError as e:
@@ -37,6 +42,44 @@ def _get(url, timeout=90):
 def _text(v):
     """Angabe des Anbieters als Text – steht in einem Eintrag Unsinn (Liste, true …), bleibt nur der leer."""
     return str(v).replace("\x00", "").strip()[:2000] if isinstance(v, (str, int, float)) and not isinstance(v, bool) else ""
+
+
+def _plain(v):
+    """Titel und Beschreibung kommen Base64-verpackt – manche Anbieter schicken sie lesbar („News“ ist zufällig auch gültiges Base64)."""
+    if not v:
+        return ""
+    try:
+        t = base64.b64decode(str(v), validate=True).decode("utf-8")
+        if all(ch.isprintable() or ch.isspace() for ch in t):
+            return t.strip()
+    except Exception:
+        pass
+    return str(v).strip()
+
+
+# ------------------------------------------------------------------ Vergangene Sendungen (Archiv des Anbieters, Regeln wie in den Apps)
+RESERVE = 600           # Sendungen fangen selten pünktlich an: so viele Sekunden kommen hinten dazu
+
+
+def archive_days(row):
+    """So viele Tage speichert der Anbieter die Sendungen dieses Senders, 0 = gar nicht."""
+    if row.get("tv_archive") is not True and _text(row.get("tv_archive")).lower() not in ("1", "true"):
+        return 0
+    m = re.match(r"\d{1,6}", _text(row.get("tv_archive_duration")))
+    return min(int(m.group()), 31) if m and int(m.group()) > 0 else 3
+
+
+def clock_shift(local, t):
+    """Um so viele Sekunden geht die Uhr des Anbieters vor (seine Adressen verlangen seine Ortszeit); None = keine brauchbare Angabe."""
+    m = re.match(r"(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?", _text(local))
+    if not m or t <= 0:
+        return None
+    try:
+        s = calendar.timegm(tuple(int(x or 0) for x in m.groups()) + (0, 0, 0)) - t
+    except (ValueError, OverflowError):
+        return None
+    quarter = (abs(s) + 450) // 900 * 900
+    return None if abs(s) > 15 * 3600 else -quarter if s < 0 else quarter
 
 
 def normalize_base(raw):
@@ -68,6 +111,8 @@ class Xtream(object):
     def __init__(self, server, user, password):
         self.base = normalize_base(server)
         self.user, self.password = user.strip(), password.strip()
+        self.shift = None                   # so weit geht die Uhr des Anbieters vor (für vergangene Sendungen)
+        self.form = 0                       # die Form der Archiv-Adresse, die bei ihm zuletzt ging
 
     def api(self, action=None, **extra):
         q = {"username": self.user, "password": self.password}
@@ -104,7 +149,7 @@ class Xtream(object):
             out.append(Channel(
                 stream, _text(s.get("name"))[:300], LIVE, cid, cats.get(cid),
                 _text(s.get("epg_channel_id")) or None, _text(s.get("stream_icon")) or None,
-                int(num) if num.isdigit() else None,
+                int(num) if num.isdigit() else None, archive=archive_days(s),
             ))
         return out
 
@@ -159,33 +204,79 @@ class Xtream(object):
 
     def short_epg(self, stream_id, limit=30):
         """Programm direkt vom Anbieter (ohne StreamDock-Konto): [{start, stop, title, desc}]"""
-        import base64
-        import time as _time
-
-        def text(v):
-            if not v:
-                return ""
-            try:
-                # Manche Anbieter schicken den Text unverschlüsselt: „News“ ist zufällig auch gültiges Base64
-                t = base64.b64decode(str(v), validate=True).decode("utf-8")
-                if all(ch.isprintable() or ch.isspace() for ch in t):
-                    return t.strip()
-            except Exception:
-                pass
-            return str(v).strip()
-
         r = self.api("get_short_epg", stream_id=stream_id, limit=limit)
-        out, now, seen = [], int(_time.time()), set()
+        out, now, seen = [], int(time.time()), set()
         for e in self._items(r.get("epg_listings") if isinstance(r, dict) else None):
             try:
                 start, stop = int(e.get("start_timestamp") or 0), int(e.get("stop_timestamp") or 0)
             except (AttributeError, TypeError, ValueError, OverflowError):
                 continue
-            title = text(e.get("title"))
+            title = _plain(e.get("title"))
             if now < stop < 4102444800 and (start, title) not in seen:           # manche Anbieter schicken alles doppelt
                 seen.add((start, title))
-                out.append({"start": start, "stop": stop, "title": title, "desc": text(e.get("description"))[:400]})
+                out.append({"start": start, "stop": stop, "title": title, "desc": _plain(e.get("description"))[:400]})
         return sorted(out, key=lambda x: x["start"])
+
+    # ------------------------------------------------------------ Vergangene Sendungen
+    def past_shows(self, stream_id, days=None):
+        """Was der Anbieter von diesem Sender gespeichert hat, älteste zuerst: [{start, stop, title, desc, past}].
+        days: so viele Tage hebt er auf; None = die Senderliste stammt noch von einem älteren Plugin – dann sagt es das Programm."""
+        r = self.api("get_simple_data_table", stream_id=stream_id)
+        now, rows, known = int(time.time()), {}, False
+        for e in self._items(r.get("epg_listings") if isinstance(r, dict) else None):
+            try:
+                start, stop = int(e.get("start_timestamp") or 0), int(e.get("stop_timestamp") or 0)
+            except (AttributeError, TypeError, ValueError, OverflowError):
+                continue
+            if not now - (days or 31) * 86400 <= start < stop <= now:
+                continue
+            shift = clock_shift(e.get("start"), start)
+            self.shift = shift if shift is not None else self.shift
+            has = _text(e.get("has_archive")) == "1"
+            known = known or has
+            title = _plain(e.get("title"))[:300]
+            if title:
+                rows[start] = (has, {"start": start, "stop": stop, "title": title, "desc": _plain(e.get("description"))[:400], "past": True})
+        out = [p for _t, (has, p) in sorted(rows.items()) if has or not known]
+        if days is None and not known:
+            return []
+        if not out:                                          # kein Programm: die letzten Tage in vollen Stunden
+            first = now // 3600 * 3600
+            for i in range(min(days or 1, 7) * 24, 0, -1):
+                a = first - i * 3600
+                h = time.localtime(a).tm_hour
+                out.append({"start": a, "stop": a + 3600, "title": "%d bis %d Uhr" % (h, (h + 1) % 24), "desc": "", "past": True})
+        return out
+
+    def archive_urls(self, stream_id, start, minutes):
+        """Die drei Formen, in denen Panels eine gespeicherte Sendung anbieten: HLS (darin kann man spulen), MPEG-TS, die ältere Adresse."""
+        if self.shift is None:
+            try:
+                info = self.api().get("server_info")
+                self.shift = clock_shift(info.get("time_now"), int(info.get("timestamp_now")))
+            except Exception:
+                pass
+            if self.shift is None:                           # zur Not gilt die Zeitzone der Box
+                self.shift = calendar.timegm(time.localtime()) - calendar.timegm(time.gmtime())
+        at = time.strftime("%Y-%m-%d:%H-%M", time.gmtime(start + self.shift))
+        stem = "%s/timeshift/%s/%s/%d/%s/%s" % (self.base, self.user, self.password, minutes, at, stream_id)
+        return [stem + ".m3u8", stem + ".ts", "%s/streaming/timeshift.php?%s" % (self.base, urlencode(
+            {"username": self.user, "password": self.password, "stream": stream_id, "start": at, "duration": minutes}))]
+
+    def archive_open(self, stream_id, start, stop):
+        """Adresse, unter der es diese Sendung wirklich gibt."""
+        start -= start % 60
+        urls = self.archive_urls(stream_id, start, max(1, (stop + RESERVE - start + 59) // 60))
+        for n in range(len(urls)):
+            k = (self.form + n) % len(urls)
+            try:
+                head = _get(urls[k], timeout=20, limit=65536 if k == 0 else 1024)
+            except (IOError, OSError, ValueError):
+                continue
+            if b"#EXTINF" in head if k == 0 else head[:1] == b"\x47":
+                self.form = k
+                return urls[k]
+        raise IOError("Diese Sendung hat dein Anbieter nicht (mehr) gespeichert.")
 
     def movie_url(self, stream_id, ext):
         return "%s/movie/%s/%s/%s.%s" % (self.base, self.user, self.password, stream_id, ext or "mp4")

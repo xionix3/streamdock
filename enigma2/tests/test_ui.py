@@ -430,7 +430,8 @@ press(main, "yellow")
 prog = s.top
 assert isinstance(prog, plugin.StreamDockProgramme)
 settle(lambda: prog.progs)
-assert prog["list"].list and "läuft" in texts(prog["list"].list[0])
+pump(timeout=0.3)                         # vergangene Sendungen kommen nach und schieben sich darüber
+assert prog["list"].list and "läuft" in texts(prog["list"].list[prog["list"].getSelectionIndex()])
 last = len(prog["list"].list) - 1
 assert rows(prog)[last]["p"]["start"] != fut["p"]["start"]
 prog["list"].moveToIndex(last)
@@ -445,6 +446,65 @@ choose(s, "Favoriten")
 settle(lambda: box.added[-1][1] == "Favoriten")
 press(prog, "cancel")
 assert s.top is main
+
+# ------------------------------------------------------------------ Vergangene Sendungen (Sender 101 hat ein Archiv, 102 nicht)
+old_live = s.nav.live
+prog = s.open(plugin.StreamDockProgramme, box, box.by_id["102"])
+settle(lambda: prog.progs)
+pump(timeout=0.3)
+assert not any(p.get("past") for p in prog.progs) and prog["key_yellow"].getText() != "Von Anfang an", "Sender ohne Archiv"
+press(prog, "cancel")
+prog = s.open(plugin.StreamDockProgramme, box, box.by_id["101"])
+settle(lambda: prog.progs and prog.progs[0].get("past"))
+now = time.time()
+sel = prog["list"].data()["p"]
+assert not sel.get("past") and sel["start"] <= now < sel["stop"], "ausgewählt bleibt die laufende Sendung: %r" % sel
+assert prog["key_yellow"].getText() == "Von Anfang an", prog["key_yellow"].getText()
+assert [p["start"] for p in prog.progs] == sorted(p["start"] for p in prog.progs), "Reihenfolge"
+idx = prog["list"].getSelectionIndex()
+prog["list"].moveToIndex(idx - 1)
+gone = prog["list"].data()["p"]
+assert gone.get("past") and gone["stop"] <= now and "gespeichert" in texts(prog["list"].list[idx - 1]), texts(prog["list"].list[idx - 1])
+assert prog["key_yellow"].getText() == "" and prog["key_blue"].getText() == "" and "OK Sendung ansehen" in prog["key_hint"].getText()
+press(prog, "blue")                       # Umschalten gibt es bei Vergangenem nicht
+assert s.top is prog
+press(prog, "ok")
+assert s.nav.live is None, "der Sender muss vorher aus sein (oft nur eine Verbindung erlaubt)"
+settle(lambda: s.top is not prog)
+film = s.top
+assert isinstance(film, plugin.archive_player()) and "timeshift" in s.nav.live.toString() and "101.m3u8" in s.nav.live.toString(), s.nav.live.toString()
+for k in ("channelUp", "channelDown", "up", "down", "movieList"):
+    press(film, k)
+assert s.top is film
+film.show()
+press(film, "leavePlayerOnExit")          # blendet nur die Infoleiste aus
+assert s.top is film and not film.shown
+press(film, "leavePlayerOnExit")
+assert s.top is prog and s.nav.live is old_live, "danach läuft wieder, was vorher lief"
+prog["list"].moveToIndex(idx)
+press(prog, "yellow")                     # laufende Sendung von Anfang an
+settle(lambda: s.top is not prog)
+press(s.top, "leavePlayer")
+assert s.top is prog
+press(prog, "yellow")
+settle(lambda: s.top is not prog)
+s.top.doEofInternal(True)
+assert s.top is prog and s.nav.live is old_live, "am Ende von selbst zurück"
+box.archive_gone = True
+prog["list"].moveToIndex(idx - 1)
+press(prog, "ok")
+settle(lambda: not prog.opening)
+assert s.top is prog and "nicht (mehr) gespeichert" in prog["toast"].getText() and s.nav.live is old_live, prog["toast"].getText()
+box.archive_gone = False
+press(prog, "ok")                         # gleich wieder hinaus: das Live-Bild kommt trotzdem zurück
+press(prog, "cancel")
+assert s.top is main
+pump(timeout=0.5)
+assert s.top is main and s.nav.live is old_live, "zurückgegangen, bevor die Sendung offen war"
+prog = s.open(plugin.StreamDockProgramme, box, box.by_id["101"], True)      # aus dem Menü: gleich bei der letzten vergangenen
+settle(lambda: prog.progs and prog.progs[0].get("past"))
+assert prog["list"].data()["p"].get("past") and not prog.progs[prog["list"].getSelectionIndex() + 1].get("past")
+press(prog, "cancel")
 
 # ------------------------------------------------------------------ Erinnerungen ansehen und löschen
 main.open_section("bell")

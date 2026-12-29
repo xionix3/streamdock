@@ -68,7 +68,8 @@ def logo_url(sid):
 def channels():
     out = []
     for sid, name, cat, _col in CHANNELS:
-        c = sdcore.Channel(sid, name, sdcore.LIVE, None, cat, None, logo_url(sid), None, "http://demo.invalid/live/u/p/%s.ts" % sid)
+        c = sdcore.Channel(sid, name, sdcore.LIVE, None, cat, None, logo_url(sid), None, "http://demo.invalid/live/u/p/%s.ts" % sid,
+                           archive=3 if sid in ("101", "201") else 0)
         out.append(c)
     return out
 
@@ -103,6 +104,14 @@ class DemoBox(object):
                        "Deutschland": ["201", "202", "203"], "Sky Sport": ["301"], "Sky Serien & Filme": [],
                        "Sport": ["301"], "NFL": []}
         self.added, self.removed = [], []
+
+    def past(self, c):
+        return [dict(p, past=True) for p in programmes(c.stream_id) if p["stop"] <= time.time()] if c.archive else []
+
+    def archive_ref(self, c, p):
+        if getattr(self, "archive_gone", False):
+            raise IOError("Diese Sendung hat dein Anbieter nicht (mehr) gespeichert.")
+        return "4097:0:1:0:0:0:0:0:0:0:http%%3a//demo.invalid/timeshift/u/p/60/x/%s.m3u8:%s" % (c.stream_id, p["title"])
 
     def ref(self, c):
         return "4097:0:1:%X:0:7D0:A0000:0:0:0:%s:%s" % (int(c.stream_id), (c.url or "").replace(":", "%3a"), c.name)

@@ -34,18 +34,20 @@ try:
     for n in range(RUNDEN):
         for name, f in (("Anmelden", x.authenticate), ("Sender", x.live_channels), ("Kategorien", lambda: x.categories(R.choice(["LIVE", "MOVIE", "SERIES"]))),
                         ("Filme", lambda: x.movies("1")), ("Serien", lambda: x.series("1")), ("Folgen", lambda: x.episodes("900001")),
-                        ("Programm", lambda: x.short_epg("100000"))):
+                        ("Programm", lambda: x.short_epg("100000")), ("Archiv", lambda: x.past_shows("100000", R.choice([None, 0, 2, 31])))):
             try:
                 r = f()
                 good[name] = good.get(name, 0) + 1
                 if name == "Sender" and r:
                     sdupdate.build(r, {"custom": "Test=sport"}, {"favorites": [], "dismissed": []}, sdupdate.sdcore.load_presets())
+                if name == "Archiv":
+                    assert [e["start"] for e in r] == sorted(set(e["start"] for e in r)) and all(e["start"] < e["stop"] and e["title"] for e in r), r[:3]
                 if name == "Programm":
                     keys = [(e["start"], e["title"]) for e in r]
                     assert len(keys) == len(set(keys)), "Sendung doppelt"
             except (OSError, ValueError):          # so meldet es die Oberfläche: Text statt Absturz
                 pass
-    assert len(good) == 7 and min(good.values()) > RUNDEN // 3, good
+    assert len(good) == 8 and min(good.values()) > RUNDEN // 3, good
 finally:
     prov.kill()
 

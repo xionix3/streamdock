@@ -656,9 +656,64 @@ def add_to_favorites(session, box, chans, report, done=None):
     _choose_group(session, box, "%s hinzufügen zu …" % what, report, save)
 
 
-def open_programme(session, box, c, cb):
-    """Programm eines Senders im StreamDock-Aussehen."""
-    session.openWithCallback(cb, StreamDockProgramme, box, c)
+def open_programme(session, box, c, cb, past=False):
+    """Programm eines Senders im StreamDock-Aussehen; past = gleich bei den vergangenen Sendungen."""
+    session.openWithCallback(cb, StreamDockProgramme, box, c, past)
+
+
+_archive_player = [None]
+
+
+def archive_player():
+    """Player der Box (Spulen, Pause, Infoleiste) für eine gespeicherte Sendung: geht ohne Rückfrage zu und danach läuft wieder, was vorher lief."""
+    if _archive_player[0] is None:
+        from Screens.InfoBar import MoviePlayer
+
+        class StreamDockArchive(MoviePlayer):
+            ENABLE_RESUME_SUPPORT = False
+
+            def __init__(self, session, service, before=None):
+                MoviePlayer.__init__(self, session, service)
+                self.skinName = "MoviePlayer"
+                self.lastservice = before
+                self.fromMovieSelection = False             # OpenATV: kommt nicht aus der Filmliste
+
+            def leavePlayer(self):
+                self.is_closing = True
+                self.cur_service = None                     # OpenPLi merkt sich sonst die Adresse samt Zugangsdaten als „letzten Film“
+                self.close()
+
+            def leavePlayerOnExit(self):
+                if self.shown:                              # Infoleiste zu sehen: EXIT blendet sie aus, erst dann ist Schluss
+                    self.hide()
+                else:
+                    self.leavePlayer()
+
+            def leavePlayerConfirmed(self, answer):
+                self.leavePlayer()
+
+            def doEofInternal(self, playing):
+                if playing and self.execing:
+                    self.leavePlayer()
+
+            # Filmliste und Senderwechsel der Box passen hier nicht
+            def showMovies(self):
+                pass
+
+            def up(self):
+                pass
+
+            def down(self):
+                pass
+
+            def channelUp(self):
+                pass
+
+            def channelDown(self):
+                pass
+
+        _archive_player[0] = StreamDockArchive
+    return _archive_player[0]
 
 
 # ------------------------------------------------------------------ Darstellung
@@ -1941,8 +1996,10 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
         lst = []
         if d and d.get("c") is not None and not self.marking:
             c = d["c"]
-            lst += [("Umschalten auf „%s“" % c.name, "zap"), ("Programm von „%s“" % c.name, "epg"),
-                    ("Zu Favoriten hinzufügen …", "fav_add")]
+            lst += [("Umschalten auf „%s“" % c.name, "zap"), ("Programm von „%s“" % c.name, "epg")]
+            if c.archive:
+                lst.append(("Vergangene Sendungen von „%s“" % c.name, "past"))
+            lst.append(("Zu Favoriten hinzufügen …", "fav_add"))
             if self.section == "live" and d.get("fav") is not None:
                 lst.append(("Aus „%s“ entfernen" % self.group, "fav_remove"))
         if self.section in ("live", "search", "guide"):
@@ -1976,8 +2033,8 @@ class StreamDockMain(_ScreenBase, _LogoRows, Screen):
             self.toast("Die Liste hat sich gerade geändert – bitte nochmal wählen")
         elif what == "zap" and d:
             self.zap(d["c"])
-        elif what == "epg" and d:
-            open_programme(self.session, self.box, d["c"], self.watchClosed)
+        elif what in ("epg", "past") and d:
+            open_programme(self.session, self.box, d["c"], self.watchClosed, what == "past")
         elif what == "fav_add":
             self.addFavorites()
         elif what == "fav_remove":
@@ -2478,6 +2535,8 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
         c = self.current_chan() if self.focus == "list" else None
         if c is not None:
             lst.append(("Programm von „%s“" % c.name, "epg"))
+            if c.archive:
+                lst.append(("Vergangene Sendungen von „%s“" % c.name, "past"))
         if self.marked:
             lst.append(("Markierungen aufheben (%d)" % len(self.marked), "clear"))
         if any(d["chosen"] for d in self.cats):
@@ -2490,8 +2549,8 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
             if not r:
                 return
             what = r[1]
-            if what == "epg":
-                self.keyProgramme()
+            if what in ("epg", "past"):
+                self.keyProgramme(what == "past")
             elif what == "clear":
                 self.marked, self.mark_order = {}, []
                 self.marks_changed()
@@ -2509,10 +2568,10 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
 
         self.session.openWithCallback(chosen, ChoiceBox, title="Alle Sender – Optionen", list=lst)
 
-    def keyProgramme(self):
+    def keyProgramme(self, past=False):
         c = self.current_chan() if self.focus == "list" else None
         if c is not None:
-            open_programme(self.session, self.box, c, self.watchClosed)
+            open_programme(self.session, self.box, c, self.watchClosed, past)
 
     def keyCancel(self):
         if not self.marked:
@@ -2524,15 +2583,18 @@ class StreamDockBrowse(_ScreenBase, _LogoRows, Screen):
 
 
 class StreamDockProgramme(_ScreenBase, Screen):
-    """Programm eines Senders: links Sender und Live-Bild, rechts die Sendungen, unten die Beschreibung."""
+    """Programm eines Senders: links Sender und Live-Bild, rechts die Sendungen, unten die Beschreibung. Speichert der Anbieter
+    vergangene Sendungen, stehen sie darüber."""
 
-    def __init__(self, session, box, channel):
+    def __init__(self, session, box, channel, past=False):
         Screen.__init__(self, session)
         self.skin = sdskin.programme_skin()
         self.skinName = "StreamDockProgramme"
-        self.box, self.channel = box, channel
+        self.box, self.channel, self.want_past = box, channel, past
         self.setTitle("StreamDock – Programm")
         self.progs = []
+        self.archive = bool(channel.archive)
+        self.opening = False
         for name in ("brand", "hero_title", "hero_sub", "preview_label", "info_title", "info_when", "info_desc", "status",
                      "toast", "key_red", "key_green", "key_yellow", "key_blue", "key_hint"):
             self[name] = Label("")
@@ -2551,7 +2613,7 @@ class StreamDockProgramme(_ScreenBase, Screen):
             "nextBouquet": lambda: self["list"].pageDown(), "prevBouquet": lambda: self["list"].pageUp(),
             "ok": self.keyOk, "cancel": self.close, "red": lambda: self.zap(self.channel),
             "green": lambda: add_to_favorites(self.session, self.box, [self.channel], self.toast),
-            "yellow": lambda: self.mark(False), "blue": lambda: self.mark(True), "info": self.close,
+            "yellow": self.keyYellow, "blue": self.keyBlue, "info": self.close,
         }, -1)
         self._setup_common()
         self["list"].onSelectionChanged.append(self.selectionChanged)
@@ -2572,8 +2634,35 @@ class StreamDockProgramme(_ScreenBase, Screen):
             if not progs:
                 self["info_title"].setText("Kein Programm für diesen Sender")
                 self["info_desc"].setText("ROT = trotzdem live ansehen")
+            if self.channel.archive != 0:
+                if self.want_past:
+                    self.set_status("Lade vergangene Sendungen …")
+                threads.deferToThread(self.box.past, self.channel).addCallbacks(self.pastLoaded, self.pastFailed)
 
         threads.deferToThread(self.box.programmes, self.channel).addCallbacks(ok, self.failed)
+
+    def pastLoaded(self, old):
+        """Vergangene Sendungen über das Programm setzen – ausgewählt bleibt, was gerade ausgewählt ist."""
+        if self._closed:
+            return
+        self.set_status("")
+        if not old:
+            if self.want_past:
+                self.toast("Von „%s“ ist gerade nichts gespeichert." % self.channel.name)
+            return
+        self.archive = True
+        idx = self["list"].getSelectionIndex() if self.progs else 0
+        self.progs = old + self.progs
+        self.render()
+        self["list"].moveToIndex(min(len(old) + (-1 if self.want_past else idx), len(self.progs) - 1))
+        self.selectionChanged()
+
+    def pastFailed(self, err):
+        if self._closed:
+            return
+        self.set_status("")
+        if self.want_past:
+            self.toast("Vergangene Sendungen: " + _msg(err))
 
     def marks(self):
         """Startzeit -> "hint"/"zap" für schon gesetzte Erinnerungen dieses Senders."""
@@ -2598,6 +2687,11 @@ class StreamDockProgramme(_ScreenBase, Screen):
         for p in self.progs:
             running = p["start"] <= now < p["stop"]
             day = sdbox.day_label(p["start"], now)
+            if p.get("past"):
+                rows.append([{"p": p}, _t(18, 6, 200, 36, 0, sdbox.hhmm(p["start"])), _t(18, 42, 200, 26, 2, day, sdskin.C_DIM),
+                             _t(220, 6, 720, 36, 0, p.get("title") or "?"),
+                             _t(220, 40, 720, 26, 2, "%s  ·  gespeichert, OK = ansehen" % _mins(p["stop"] - p["start"]), sdskin.C_DIM)])
+                continue
             e = [{"p": p},
                  _t(18, 6, 200, 36, 0, sdbox.hhmm(p["start"]), sdskin.C_ACCENT if running else None),
                  _t(18, 42, 200, 26, 2, "läuft" if running else day, sdskin.C_ACCENT if running else sdskin.C_DIM),
@@ -2630,13 +2724,60 @@ class StreamDockProgramme(_ScreenBase, Screen):
                                   if running else "%s  ·  %s – %s  ·  %s" % (sdbox.day_label(p["start"], now).upper(), sdbox.hhmm(p["start"]),
                                                                               sdbox.hhmm(p["stop"]), _mins(p["stop"] - p["start"])))
         self["info_desc"].setText((p.get("desc") or "").strip())
+        past, again = bool(p.get("past")), running and self.archive
+        self["key_yellow"].setText("Von Anfang an" if again else "" if past else "Erinnern")
+        self["key_blue"].setText("" if past else "Umschalten")
+        self["key_hint"].setText("OK Sendung ansehen · EXIT zurück" if past else "OK ansehen bzw. erinnern · EXIT zurück")
 
     def keyOk(self):
         d = self["list"].data()
-        if not d or d["p"]["start"] <= time.time() + 30:
+        if d and d["p"].get("past"):
+            self.play_past(d["p"])
+        elif not d or d["p"]["start"] <= time.time() + 30:
             self.zap(self.channel)
         else:
             self.remind(self.channel, d["p"])
+
+    def keyYellow(self):
+        d = self["list"].data()
+        p = d["p"] if d else None
+        if p and (p.get("past") or self.archive and p["start"] <= time.time() < p["stop"]):
+            self.play_past(p)
+        else:
+            self.mark(False)
+
+    def keyBlue(self):
+        d = self["list"].data()
+        if not d or not d["p"].get("past"):
+            self.mark(True)
+
+    def play_past(self, p):
+        """Gespeicherte Sendung ansehen (die laufende von Anfang an). Der Sender wird vorher angehalten: Viele Anbieter erlauben nur eine Verbindung."""
+        if self.opening:
+            return
+        self.opening = True
+        session, box, c = self.session, self.box, self.channel
+        before = session.nav.getCurrentlyPlayingServiceOrGroup()
+        self.set_status("Öffne Sendung …")
+        session.nav.stopService()
+
+        def ok(ref):
+            if self._closed:                                # inzwischen zurückgegangen: wieder das Live-Bild
+                if before is not None:
+                    session.nav.playService(before)
+                return
+            self.opening = False
+            self.set_status("")
+            session.open(archive_player(), eServiceReference(ref), before)
+
+        def fail(err):
+            if before is not None:
+                session.nav.playService(before)
+            if not self._closed:
+                self.opening = False
+                self.failed(err)
+
+        threads.deferToThread(box.archive_ref, c, p).addCallbacks(ok, fail)
 
     def mark(self, zap):
         d = self["list"].data()
