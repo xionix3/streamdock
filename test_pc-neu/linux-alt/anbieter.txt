@@ -41,7 +41,6 @@ CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
-CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 CONTROL bad=1 · offen: 1
@@ -53,7 +52,6 @@ STREAM-GESTOERT 100034.ts
 STREAM-GESTOERT 100034.ts
 CONTROL reset=1 · offen: 0
 CONTROL bad=0 · offen: 0
-CONTROL stats=1 · offen: 0
 STREAM 100034.ts stream.ts
 CONTROL stats=1 · offen: 1
 STREAM 100010.ts stream.ts
@@ -128,10 +126,8 @@ CONTROL stats=1 · offen: 0
 GET get_series_info 526
 GET get_series_info 526
 STREAM 9000221.ts stream.ts
-STREAM-AB-94% 9000221.ts stream.ts
 STREAM-ZU 9000221.ts
 STREAM 9000221.ts stream.ts
-STREAM-ZU 9000221.ts
 STREAM-ZU 9000221.ts
 STREAM 9000222.ts stream.ts
 STREAM-AB-94% 9000222.ts stream.ts
