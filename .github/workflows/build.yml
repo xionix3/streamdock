@@ -27,6 +27,7 @@ jobs:
   # scheiterte mit „tag_name already exists“). Bei Pull-Requests passiert hier nichts, die Jobs danach laufen trotzdem.
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     steps:
@@ -44,6 +45,7 @@ jobs:
   build:
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       # Veröffentlicht wird nur mit Release-Schlüssel (Secrets fehlen bei Pull-Requests aus Forks)
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
@@ -156,6 +158,7 @@ jobs:
   desktop-windows:
     needs: release
     runs-on: windows-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     defaults:
@@ -221,6 +224,7 @@ jobs:
   desktop-linux:
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     steps:
@@ -241,7 +245,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Werkzeuge
-        run: sudo apt-get update -q && sudo apt-get install -y -q fakeroot libmpv2
+        # Die Paketserver hängen gelegentlich minutenlang: dann abbrechen und neu versuchen
+        run: |
+          O="-o Acquire::Retries=3 -o Acquire::http::Timeout=20"
+          for i in 1 2 3 4 5; do
+            timeout 150 sudo apt-get $O update -q && timeout 240 sudo apt-get $O install -y -q fakeroot libmpv2 && exit 0
+            sudo dpkg --configure -a || true; sleep 10
+          done
+          exit 1
 
       - name: Selbsttest Bildausgabe in den Speicher (wie am Mac)
         continue-on-error: true
@@ -280,6 +291,7 @@ jobs:
   desktop-mac:
     needs: release
     runs-on: macos-latest
+    timeout-minutes: 45
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && github.event_name != 'pull_request' }}
     steps:
