@@ -24,23 +24,31 @@ class ArchiveTrack(val show: ArchiveShow, private val now: () -> Long = { curren
     /** Kann der Player darin selbst spulen? */
     val seekable: Boolean get() = url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
+    private var forms = 1
     private var tried = 0
     private var failures = 0
     private var openedAt = 0L
 
-    /** Öffnen ab der Stelle [at] -> um so viele Sekunden muss der Player danach noch vorspulen (nur, wenn er das kann). */
+    /**
+     * Öffnen ab der Stelle [at] -> um so viele Sekunden muss der Player danach noch vorspulen. Kann er das selbst (HLS), gibt es gleich
+     * die ganze Sendung, sonst nur den Rest ab der Minute, in der die Stelle liegt.
+     */
     fun open(at: Long): Long {
         val to = at.coerceIn(0L, maxOf(available - 30, 0L))
-        val from = (show.start + to).floorDiv(60L) * 60
-        base = from - show.start
-        val urls = show.urls(from, (((show.end - from) + 59) / 60).toInt().coerceAtLeast(1))
-        form = form.coerceIn(0, urls.lastIndex)
-        url = urls[form]
-        forms = urls.size
+        openFrom(show.start)
+        if (!seekable) openFrom(show.start + to)
         openedAt = now()
         return if (seekable) to - base else 0L
     }
-    private var forms = 1
+
+    private fun openFrom(time: Long) {
+        val from = time.floorDiv(60L) * 60
+        base = from - show.start
+        val urls = show.urls(from, (((show.end - from) + 59) / 60).toInt().coerceAtLeast(1))
+        forms = urls.size
+        form = form.coerceIn(0, urls.lastIndex)
+        url = urls[form]
+    }
 
     /** Läuft: Diese Form der Adresse nimmt der Anbieter – gleich merken. */
     fun works() {

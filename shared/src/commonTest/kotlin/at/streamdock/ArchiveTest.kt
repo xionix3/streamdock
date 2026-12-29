@@ -87,7 +87,8 @@ class ArchiveTest {
     @Test
     fun mitHls() {
         val t = track(abend, 90, { abend + 86_400 }, ext = "m3u8")
-        assertEquals(34L, t.open(754)); assertTrue(t.seekable); assertEquals(720L, t.base)
+        assertEquals(754L, t.open(754)); assertTrue(t.seekable); assertEquals(0L, t.base)
+        assertEquals("$abend+90.m3u8", t.url, "die ganze Sendung – darin spult der Player selbst")
     }
 
     @Test
