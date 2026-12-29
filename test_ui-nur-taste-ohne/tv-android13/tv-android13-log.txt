@@ -1,0 +1,4 @@
+Gerät: AOSP TV on x86 · Android 13
+installiert
+Benutzer-Nummer der App: 10093
+== 1. Start, Anbieter eintragen, laden
