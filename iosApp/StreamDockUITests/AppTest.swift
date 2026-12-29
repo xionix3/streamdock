@@ -611,11 +611,11 @@ final class AppTest: XCTestCase {
     }
     /// Knopf der Steuerung im Bild: Sie blendet sich manchmal genau zwischen Suchen und Tippen aus – dann noch einmal.
     private func press(_ label: String) {
-        for i in 0..<3 {
+        for _ in 0..<3 {
             controls()
-            let b = app.buttons[label]
-            if b.waitForExistence(timeout: 2) && (b.isHittable || i == 2) {
-                if b.isHittable { b.tap() } else { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            // Momentaufnahme statt des Knopfs selbst: Ist er in dem Moment weg, bräche der ganze Test ab
+            if app.buttons[label].waitForExistence(timeout: 2), let f = try? app.buttons[label].snapshot().frame, f.width > 0, app.frame.contains(CGPoint(x: f.midX, y: f.midY)) {
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
                 pause(0.6)
                 return
             }
