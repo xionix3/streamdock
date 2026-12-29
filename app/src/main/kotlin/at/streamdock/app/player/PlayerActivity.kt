@@ -612,7 +612,7 @@ class PlayerActivity : ComponentActivity() {
         }
         pausedByStop = false
         // Hintergrund-Dienst (Benachrichtigung/Sperrbildschirm) starten, solange das Fenster vorne ist – das erlaubt Android
-        if (PlayerPrefs.backgroundAllowed(this)) runCatching { startService(Intent(this, PlaybackService::class.java).putExtra(PlaybackService.EXTRA_FROM_WINDOW, true)) }
+        if (PlayerPrefs.backgroundAllowed(this)) runCatching { startService(Intent(this, PlaybackService::class.java)) }
     }
 
     override fun onStop() {
