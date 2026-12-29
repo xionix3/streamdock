@@ -1,0 +1,88 @@
+erzeuge Listen …
+Größen: {'get_vod_streams': '1.9 MB'}
+GET None 239
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 3150
+GET get_vod_categories 46727
+GET get_vod_streams 1929376
+GET get_series_categories 23393
+GET get_series 19537
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+STREAM 100001.ts stream.ts
+GET get_short_epg 19
+STREAM-ZU 100001.ts
+STREAM 100002.ts stream.ts
+GET get_short_epg 19
+STREAM-ZU 100002.ts
+STREAM 100002.ts stream.ts
+GET get_short_epg 19
+CONTROL bad=1 · offen: 1
+STREAM-ZU 100002.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+GET get_short_epg 19
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+STREAM-GESTOERT 100000.ts
+CONTROL bad=0 · offen: 0
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+STREAM 100001.ts stream.ts
+GET get_short_epg 19
+CONTROL open=1 · offen: 1
+STREAM-ZU 100001.ts
+CONTROL open=1 · offen: 0
+STREAM 100001.ts stream.ts
+GET get_short_epg 19
+CONTROL open=1 · offen: 1
+CONTROL open=1 · offen: 1
+STREAM-ZU 100001.ts
+CONTROL open=1 · offen: 0
+STREAM 100001.ts stream.ts
+CONTROL open=1 · offen: 1
+CONTROL open=1 · offen: 1
+CONTROL next=/home/runner/work/_temp/steht.ts · offen: 1
+STREAM-ZU 100001.ts
+STREAM 100002.ts steht.ts
+GET get_short_epg 19
+STREAM-ZU 100002.ts
+STREAM 100002.ts stream.ts
+CONTROL all=/home/runner/work/_temp/steht.ts · offen: 1
+STREAM-ZU 100002.ts
+STREAM 100000.ts steht.ts
+GET get_short_epg 19
+STREAM-ZU 100000.ts
+STREAM 100000.ts steht.ts
+STREAM 100000.ts steht.ts
+STREAM-ZU 100000.ts
+CONTROL all= · offen: 1
+CONTROL all=/home/runner/work/_temp/dolby.ts · offen: 1
+STREAM-ZU 100000.ts
+STREAM 100000.ts dolby.ts
+STREAM 100003.ts dolby.ts
+STREAM-ZU 100000.ts
+GET get_short_epg 19
+CONTROL all= · offen: 1
+STREAM-ZU 100003.ts
