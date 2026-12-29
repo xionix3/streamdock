@@ -1,0 +1,54 @@
+erzeuge Listen …
+Größen: {'get_vod_streams': '0.1 MB'}
+GET None 239
+CONTROL stats=1 · offen: 0
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 19003
+GET get_vod_categories 46727
+GET get_vod_streams 128293
+GET get_series_categories 23393
+GET get_series 19598
+GET get_simple_data_table 38212
+GET get_simple_data_table 38212
+CONTROL reset=1 · offen: 0
+CONTROL archiv=hls · offen: 0
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-4831 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-4831 s)
+CONTROL archiv=ts · offen: 0
+CONTROL reset=1 · offen: 0
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-00 (-6637 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:12-00 (-6637 s)
+STREAM 100036.ts stream.ts
+ARCHIV 100036.ts 30 min ab 2026-12-29:12-10 (-6040 s)
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+ARCHIV 100036.ts 31 min ab 2026-12-29:12-09 (-6102 s)
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+CONTROL cut=1 · offen: 1
+STREAM-ZU 100036.ts
+CONTROL stats=1 · offen: 0
+CONTROL archiv=hls · offen: 0
+CONTROL reset=1 · offen: 0
+STREAM 100036.ts stream.ts
+ARCHIV 100036.ts 70 min ab 2026-12-29:13-00 (-3046 s)
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
+CONTROL archiv=aus · offen: 1
+ARCHIV 100036.ts 40 min ab 2026-12-29:11-00 (-10249 s)
+STREAM-ZU 100036.ts
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:11-00 (-10249 s)
+CONTROL archiv=hls · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL stats=1 · offen: 0
+CONTROL reset=1 · offen: 0
+STREAM 100058.ts stream.ts
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
+CONTROL cut=1 · offen: 1
+STREAM-ZU 100058.ts
+STREAM 100058.ts stream.ts
+STREAM-ZU 100058.ts
