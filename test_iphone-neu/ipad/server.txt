@@ -1,174 +1,200 @@
-Testserver auf Port 8787, Datenbank /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp46lyupgq/test.db
-INFO:     Started server process [1439]
-INFO:     Waiting for application startup.
-================================================================
-StreamDock Sync – Einrichtungscode für die Weboberfläche: 0F572E-DDD4C6-13916D
-(gespeichert in /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp46lyupgq/setup-code.txt, wird nach der Einrichtung gelöscht)
-================================================================
-INFO:     Application startup complete.
-INFO:     Uvicorn running on http://0.0.0.0:8787 (Press CTRL+C to quit)
-INFO:     127.0.0.1:49229 - "GET /api/v1/health HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51464 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51464 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51464 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51464 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51464 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51502 - "PUT /api/v1/devices/cfd7d0e0d27ebda5 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51464 - "GET /api/v1/epg?hours=36 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51682 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51682 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51682 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51682 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:52919 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:53947 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:53947 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:53947 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:53947 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54101 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54101 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54101 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54101 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54295 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54295 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54295 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54295 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54295 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54826 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54826 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54826 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54826 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54826 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55707 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55707 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55707 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55707 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56026 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56026 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56026 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56026 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56234 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56234 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56234 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56234 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56331 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56331 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56331 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56331 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56496 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56496 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56496 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56496 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56589 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56589 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56589 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56589 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56796 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56796 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56796 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56796 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56796 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56874 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56874 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56874 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56874 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56874 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57239 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57239 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57239 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57239 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57811 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57811 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57811 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57811 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58418 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58418 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58418 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58418 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58418 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58501 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58501 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58501 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58501 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58501 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60227 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60227 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60227 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60227 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60227 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60235 - "PUT /api/v1/devices/a173083e81e82634 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60227 - "GET /api/v1/epg?hours=36 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60316 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60316 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60316 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60316 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:61852 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62265 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62265 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62265 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62265 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62443 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62443 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62443 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62443 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62622 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62622 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62622 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62622 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62622 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62858 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62858 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62858 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62858 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62858 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63618 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63618 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63618 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63618 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63836 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63836 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63836 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:63836 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64100 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64100 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64100 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64100 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64321 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64321 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64321 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64321 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64576 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64576 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64576 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64576 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64676 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64676 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64676 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64676 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65098 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65098 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65098 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65098 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65098 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65181 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65181 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65181 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65181 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65181 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65487 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65487 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65487 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65487 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49544 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49544 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49544 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49544 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49741 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49741 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49741 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49741 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49741 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49952 - "GET /api/v1/me HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49952 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49952 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49952 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49952 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52889 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52889 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52889 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53549 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53549 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53549 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53549 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53549 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54252 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54252 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54252 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54252 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54500 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54500 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54500 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54500 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54701 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54701 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54701 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54701 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54801 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54801 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54801 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54801 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54951 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54951 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54951 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54951 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55040 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55040 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55040 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55040 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55226 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55226 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55226 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55226 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55226 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55307 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55307 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55307 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55307 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55307 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55912 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55912 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55912 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55912 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56196 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56196 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56196 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56196 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56569 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56569 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56569 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56569 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56569 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56775 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56775 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56775 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56775 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56775 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58520 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58520 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58520 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58520 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58520 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58552 - "PUT /api/v1/devices/356ea5ec6839c0c0 HTTP/1.1" 200 OK
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/base.py", line 158, in call_next
+    message = await recv_stream.receive()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/anyio/streams/memory.py", line 143, in receive
+    raise EndOfStream from None
+anyio.EndOfStream
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/uvicorn/protocols/http/h11_impl.py", line 425, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/fastapi/applications.py", line 1226, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/fastapi/telemetry/_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/../server/app/main.py", line 2153, in no_store
+    resp = await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/../server/app/main.py", line 2043, in _ui_version
+    resp = await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/_temp/py/lib/python3.15/site-packages/starlette/middleware/base.py", line 180, in call_next
+    raise RuntimeError("No response returned.")
+RuntimeError: No response returned.
+INFO:     127.0.0.1:58722 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58722 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58722 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58722 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58722 - "GET /api/v1/epg?hours=36 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59709 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61218 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61218 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61218 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61218 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61307 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61307 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61307 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61307 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61611 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61611 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61611 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61611 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61611 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61849 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61849 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61849 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61849 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61849 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62363 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62363 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62363 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62363 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62569 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62569 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62569 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62569 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62886 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62886 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62886 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62886 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63111 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63111 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63111 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63111 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63613 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63613 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63613 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63613 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63613 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63851 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63851 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63851 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63851 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63851 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64412 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64412 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64412 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64412 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65113 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65113 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65113 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65113 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49238 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49238 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49238 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49238 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49238 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49476 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49476 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49476 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49476 - "PUT /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49476 - "GET /api/v1/epg/info HTTP/1.1" 200 OK

@@ -52,7 +52,7 @@ OK     „Weiterschauen“ ist da
 OK     Infos zum Film
 OK     Hinweis „Weiter ab …“
 OK     Bild ist zu sehen
-OK     Film geht dort weiter (185 s)
+OK     Film geht dort weiter (188 s)
 == Serie: Folgen nacheinander
 OK     Serien da
 OK     Folge läuft
@@ -61,19 +61,27 @@ OK     nach der letzten zurück in der App
 == Übrige Bereiche
 == Andere App vorne
 OK     VLC: Film läuft
-OK     VLC: Ton läuft ohne die App weiter (185 → 209 s)
+OK     VLC: keine Tastatur über dem Bild
+OK     VLC: Ton läuft ohne die App weiter (188 → 214 s)
 OK     VLC: danach läuft das Bild gleich wieder
+OK     VLC: auch dann keine Tastatur
 OK     AVPlayer: Film läuft
-OK     AVPlayer: Ton läuft ohne die App weiter (6 → 31 s)
+OK     AVPlayer: keine Tastatur über dem Bild
+OK     AVPlayer: Ton läuft ohne die App weiter (3 → 28 s)
 OK     AVPlayer: danach läuft das Bild gleich wieder
+OK     AVPlayer: auch dann keine Tastatur
 OK     AVPlayer, ausgeschaltet: Film läuft
-FEHLER AVPlayer, ausgeschaltet: hält so lange an (6 → 32 s)
+OK     AVPlayer, ausgeschaltet: keine Tastatur über dem Bild
+OK     AVPlayer, ausgeschaltet: Ton läuft ohne die App weiter (3 → 27 s)
 OK     AVPlayer, ausgeschaltet: danach läuft das Bild gleich wieder
+OK     AVPlayer, ausgeschaltet: auch dann keine Tastatur
 OK     VLC, ausgeschaltet: Film läuft
-OK     VLC, ausgeschaltet: hält so lange an (211 → 219 s)
+OK     VLC, ausgeschaltet: keine Tastatur über dem Bild
+OK     VLC, ausgeschaltet: hält so lange an (215 → 225 s)
 OK     VLC, ausgeschaltet: danach läuft das Bild gleich wieder
+OK     VLC, ausgeschaltet: auch dann keine Tastatur
 == Gesperrt
 OK     Sender läuft
 OK     gesperrt gewesen: Bild läuft gleich wieder
 OK     nicht angehalten
-== Ergebnis: FEHLER (1)
+== Ergebnis: bestanden

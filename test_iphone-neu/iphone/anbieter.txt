@@ -14,13 +14,49 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
-HLS 100010/seg307.ts
-HLS 100010/seg308.ts
-HLS 100010/seg309.ts
-HLS 100010/seg310.ts
-HLS 100010/seg311.ts
+HLS 100010/seg290.ts
+HLS 100010/seg291.ts
+HLS 100010/seg292.ts
+HLS 100010/seg293.ts
+HLS 100010/seg294.ts
+HLS 100010/seg295.ts
 GET get_short_epg 19
-HLS 100037/seg309.ts
+HLS 100037/seg293.ts
+HLS 100037/seg294.ts
+HLS 100037/seg295.ts
+HLS 100037/seg296.ts
+HLS 100037/seg297.ts
+HLS 100037/seg298.ts
+HLS 100037/seg299.ts
+HLS 100037/seg300.ts
+HLS 100037/seg301.ts
+HLS 100037/seg302.ts
+HLS 100037/seg303.ts
+HLS 100037/seg304.ts
+HLS 100037/seg305.ts
+HLS 100037/seg306.ts
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100037/seg307.ts
+GET get_short_epg 19
+HLS 100034/seg306.ts
+HLS 100034/seg307.ts
+HLS 100034/seg308.ts
+GET get_short_epg 19
+HLS 100037/seg306.ts
+HLS 100037/seg307.ts
+HLS 100037/seg308.ts
+GET get_short_epg 19
+HLS 100034/seg306.ts
+HLS 100034/seg307.ts
+HLS 100034/seg308.ts
+HLS 100034/seg309.ts
+HLS 100034/seg310.ts
+HLS 100034/seg311.ts
+GET get_short_epg 19
 HLS 100037/seg310.ts
 HLS 100037/seg311.ts
 HLS 100037/seg312.ts
@@ -29,33 +65,22 @@ HLS 100037/seg314.ts
 HLS 100037/seg315.ts
 HLS 100037/seg316.ts
 HLS 100037/seg317.ts
+GET get_short_epg 19
+HLS 100034/seg315.ts
+HLS 100034/seg316.ts
+HLS 100034/seg317.ts
+GET get_short_epg 19
+HLS 100037/seg316.ts
+HLS 100037/seg317.ts
 HLS 100037/seg318.ts
 HLS 100037/seg319.ts
 HLS 100037/seg320.ts
 HLS 100037/seg321.ts
-GET get_short_epg 19
-GET get_short_epg 19
-GET get_short_epg 19
-GET get_short_epg 19
-GET get_short_epg 19
-HLS 100037/seg322.ts
-HLS 100034/seg321.ts
-GET get_short_epg 19
-HLS 100034/seg322.ts
-HLS 100034/seg323.ts
-GET get_short_epg 19
 HLS 100037/seg322.ts
 HLS 100037/seg323.ts
 HLS 100037/seg324.ts
-GET get_short_epg 19
-HLS 100034/seg322.ts
-HLS 100034/seg323.ts
-HLS 100034/seg324.ts
-HLS 100034/seg325.ts
-HLS 100034/seg326.ts
-HLS 100034/seg327.ts
-HLS 100034/seg328.ts
-GET get_short_epg 19
+HLS 100037/seg325.ts
+HLS 100037/seg326.ts
 HLS 100037/seg327.ts
 HLS 100037/seg328.ts
 HLS 100037/seg329.ts
@@ -64,30 +89,6 @@ HLS 100037/seg331.ts
 HLS 100037/seg332.ts
 HLS 100037/seg333.ts
 HLS 100037/seg334.ts
-GET get_short_epg 19
-HLS 100034/seg332.ts
-HLS 100034/seg333.ts
-HLS 100034/seg334.ts
-GET get_short_epg 19
-HLS 100037/seg332.ts
-HLS 100037/seg333.ts
-HLS 100037/seg334.ts
-HLS 100037/seg335.ts
-HLS 100037/seg336.ts
-HLS 100037/seg337.ts
-HLS 100037/seg338.ts
-HLS 100037/seg339.ts
-HLS 100037/seg340.ts
-HLS 100037/seg341.ts
-HLS 100037/seg342.ts
-HLS 100037/seg343.ts
-HLS 100037/seg344.ts
-HLS 100037/seg345.ts
-HLS 100037/seg346.ts
-HLS 100037/seg347.ts
-HLS 100037/seg348.ts
-HLS 100037/seg349.ts
-HLS 100037/seg350.ts
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
@@ -98,9 +99,7 @@ STREAM-AB-99% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 STREAM-AB-0% 500250.mkv film.mkv
-STREAM-AB-0% 500250.mkv film.mkv
-STREAM-ZU 500250.mkv
-STREAM-AB-60% 500250.mkv film.mkv
+STREAM-AB-61% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 GET get_vod_info 613
@@ -132,8 +131,10 @@ STREAM 500250.mkv film.mkv
 STREAM-AB-99% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-AB-0% 500250.mkv film.mkv
+STREAM-AB-0% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
-STREAM-AB-60% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-61% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 STREAM 500003.mp4 film.mp4
@@ -141,14 +142,6 @@ STREAM-ZU 500003.mp4
 STREAM 500003.mp4 film.mp4
 STREAM-ZU 500003.mp4
 STREAM-AB-1% 500003.mp4 film.mp4
-STREAM-ZU 500003.mp4
-STREAM-AB-99% 500003.mp4 film.mp4
-STREAM-ZU 500003.mp4
-STREAM-AB-99% 500003.mp4 film.mp4
-STREAM-ZU 500003.mp4
-STREAM-AB-99% 500003.mp4 film.mp4
-STREAM-ZU 500003.mp4
-STREAM-AB-99% 500003.mp4 film.mp4
 STREAM-ZU 500003.mp4
 STREAM-AB-99% 500003.mp4 film.mp4
 STREAM-ZU 500003.mp4
@@ -168,14 +161,12 @@ STREAM-AB-1% 500003.mp4 film.mp4
 STREAM-ZU 500003.mp4
 STREAM-AB-32% 500003.mp4 film.mp4
 STREAM-ZU 500003.mp4
-STREAM-AB-34% 500003.mp4 film.mp4
-STREAM-ZU 500003.mp4
 STREAM 500250.mkv film.mkv
 STREAM-AB-99% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 STREAM-AB-0% 500250.mkv film.mkv
-STREAM-AB-68% 500250.mkv film.mkv
+STREAM-AB-69% 500250.mkv film.mkv
 STREAM-ZU 500250.mkv
 STREAM-ZU 500250.mkv
 GET get_short_epg 19
@@ -183,11 +174,12 @@ GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
 GET get_short_epg 19
-HLS 100010/seg459.ts
-HLS 100010/seg460.ts
-HLS 100010/seg461.ts
-HLS 100010/seg462.ts
-HLS 100010/seg463.ts
-HLS 100010/seg464.ts
-HLS 100010/seg465.ts
-HLS 100010/seg466.ts
+HLS 100010/seg448.ts
+HLS 100010/seg449.ts
+HLS 100010/seg450.ts
+HLS 100010/seg451.ts
+HLS 100010/seg452.ts
+HLS 100010/seg453.ts
+HLS 100010/seg454.ts
+HLS 100010/seg455.ts
+HLS 100010/seg456.ts
