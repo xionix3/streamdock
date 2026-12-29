@@ -55,7 +55,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 25 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 399–517 (Leiste ab 804)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 426–544 (Leiste ab 804)
@@ -82,16 +82,16 @@ OK     kleines Bild per Fernbedienung groß gemacht
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 41 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -99,7 +99,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -115,19 +115,19 @@ OK     HOME: still und Verbindung frei
 App wieder geöffnet: vorne .MainActivity · Ton 0 · Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 10.4 %
+  Bild: verändert 1.0 %
 OK     nach HOME läuft der Sender wieder
 nach SLEEP: vorne ? · Ton 0 · offene Verbindungen 0
 OK     SLEEP: still und Verbindung frei
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 2.1 %
+  Bild: verändert 1.2 %
 OK     nach SLEEP läuft der Sender wieder
 == 12. Bild steht, Ton läuft weiter
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Bild beim 2. Versuch: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
 Verbindungen vorher/nachher: 8/10 · Ton 1
-  Bild: verändert 3.6 %
+  Bild: verändert 6.2 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 10/13 · Ton 1
 OK     dauerhaft stehendes Bild: nach zwei Versuchen Ruhe, Ton läuft
@@ -144,18 +144,18 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:36 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 200 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 58 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:23 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 201 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 59 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-Umschalten: Sender 100001 · 54 s vor Beginn
+Umschalten: Sender 100001 · 54 s vor Beginn · Senderliste war offen: 0
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
 == 17. Senderliste im Vollbild
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:36 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:23 Dann 100001
 OK     Senderliste offen
 vorher Sender 100001, jetzt 100002 · vorne .PlayerActivity · Ton 1
 OK     anderer Sender aus der Liste
@@ -187,7 +187,6 @@ OK     etwas längeres OK auf Pause hält an
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
-  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
 HINWEIS Knopf „Einschlaf-Timer“ hier nicht ablesbar (siehe Foto)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .PlayerActivity, Ton 1 · danach: vorne .MainActivity, Ton 0, offene Verbindungen 0
@@ -204,7 +203,7 @@ OK     „Weiterschauen“ ist da
   Fokus: AR - 7 Manberia Love (1987)
 Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
 OK     Film läuft dort weiter
-Standby im Film: Ton 0, offene Verbindungen 0, bei 149 s · danach vorne .PlayerActivity, Ton 1, bei 162 s
+Standby im Film: Ton 0, offene Verbindungen 0, bei 146 s · danach vorne .PlayerActivity, Ton 1, bei 159 s
 OK     Standby im Film: still und Verbindung frei
 OK     Film läuft nach dem Standby an derselben Stelle weiter
 OK     angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort
@@ -225,70 +224,65 @@ OK     nach der letzten Folge zurück in der App
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .MainActivity · Ton 1
-Bericht: 4821 Zeichen
+Bericht: 5033 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-29 00:50:40
+Zeit: 2026-12-29 01:37:22
 App: 1.1.1 (1, direct)
 Gerät: Google AOSP TV on x86, Android 13 (API 33)
-Speicher der App beim Beenden: PSS 143 MB, RSS 233 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
+Speicher der App beim Beenden: PSS 142 MB, RSS 233 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 20 min 35 s
+App lief seit 20 min 4 s
 
-Abgestürzt in: .streamdock.app (8258)
-  #00 __kernel_vsyscall ([vdso])
-  #01 syscall (libc.so)
-  #02 __futex_wait_ex(void volatile*, bool, int, bool, timespec const*) (libc.so)
-  #03 pthread_cond_wait (libc.so)
-  #04 android::uirenderer::renderthread::DrawFrameTask::postAndWait() (libhwui.so)
-  #05 android::uirenderer::renderthread::DrawFrameTask::drawFrame() (libhwui.so)
-  #06 android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long long, _jlongArray*, int) (.__uniq.98142604362848954914070330402921370559
-  #07 art_jni_trampoline (boot-framework.oat)
-  #08 android.graphics.HardwareRenderer.syncAndDrawFrame (memfd:jit-cache (deleted))
-  #09 android.view.ThreadedRenderer.draw (memfd:jit-cache (deleted))
-  #10 android.view.ViewRootImpl.draw (memfd:jit-cache (deleted))
-  #11 android.view.ViewRootImpl.performDraw (memfd:jit-cache (deleted))
-  #12 android.view.ViewRootImpl.performTraversals (memfd:jit-cache (deleted))
-  #13 android.view.ViewRootImpl.doTraversal (memfd:jit-cache (deleted))
-  #14 nterp_helper (libart.so)
-  #15 android.view.ViewRootImpl$TraversalRunnable.run (framework.jar)
-  #16 android.view.Choreographer$CallbackRecord.run (memfd:jit-cache (deleted))
-  #17 android.view.Choreographer$CallbackRecord.run (memfd:jit-cache (deleted))
-  #18 android.view.Choreographer.doCallbacks (memfd:jit-cache (deleted))
-  #19 android.view.Choreographer.doFrame (memfd:jit-cache (deleted))
-  #20 android.view.Choreographer$FrameDisplayEventReceiver.run (memfd:jit-cache (deleted))
-  #21 android.os.Handler.handleCallback (memfd:jit-cache (deleted))
-  #22 android.os.Handler.dispatchMessage (memfd:jit-cache (deleted))
-  #23 android.os.Looper.loopOnce (memfd:jit-cache (deleted))
-  #24 nterp_helper (libart.so)
-  #25 android.os.Looper.loop (framework.jar)
-  #26 nterp_helper (libart.so)
-  #27 android.app.ActivityThread.main (framework.jar)
+Abgestürzt in: .streamdock.app (8193)
+  #00 kotlin.collections.CollectionsKt___CollectionsKt.singleOrNull (memfd:jit-cache (deleted))
+  #01 androidx.compose.runtime.snapshots.GlobalSnapshot.<init> (memfd:jit-cache (deleted))
+  #02 androidx.compose.runtime.snapshots.SnapshotKt.takeNewGlobalSnapshot (memfd:jit-cache (deleted))
+  #03 androidx.compose.runtime.snapshots.SnapshotKt.advanceGlobalSnapshot (memfd:jit-cache (deleted))
+  #04 androidx.compose.runtime.snapshots.SnapshotKt.advanceGlobalSnapshot (memfd:jit-cache (deleted))
+  #05 nterp_helper (libart.so)
+  #06 androidx.compose.runtime.snapshots.SnapshotKt.access$advanceGlobalSnapshot (base.apk!classes7.dex])
+  #07 nterp_helper (libart.so)
+  #08 androidx.compose.runtime.snapshots.GlobalSnapshot.notifyObjectsInitialized$runtime_release (base.apk!classes7.dex])
+  #09 nterp_helper (libart.so)
+  #10 androidx.compose.runtime.snapshots.Snapshot$Companion.notifyObjectsInitialized (base.apk!classes7.dex])
+  #11 androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2$1.invoke (memfd:jit-cache (deleted))
+  #12 nterp_helper (libart.so)
+  #13 androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2$1.invoke (base.apk])
+  #14 androidx.compose.ui.platform.AndroidUiFrameClock$withFrameNanos$2$callback$1.doFrame (memfd:jit-cache (deleted))
+  #15 androidx.compose.ui.platform.AndroidUiDispatcher.performFrameDispatch (memfd:jit-cache (deleted))
+  #16 nterp_helper (libart.so)
+  #17 androidx.compose.ui.platform.AndroidUiDispatcher.access$performFrameDispatch (base.apk!classes7.dex])
+  #18 androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1.doFrame (memfd:jit-cache (deleted))
+  #19 android.view.Choreographer$CallbackRecord.run (memfd:jit-cache (deleted))
+  #20 android.view.Choreographer$CallbackRecord.run (memfd:jit-cache (deleted))
+  #21 android.view.Choreographer.doCallbacks (memfd:jit-cache (deleted))
+  #22 android.view.Choreographer.doFrame (memfd:jit-cache (deleted))
+  #23 android.view.Choreographer$FrameDisplayEventReceiver.run (memfd:jit-cache (deleted))
+  #24 android.os.Handler.handleCallback (memfd:jit-cache (deleted))
+  #25 android.os.Handler.dispatchMessage (memfd:jit-cache (deleted))
+  #26 android.os.Looper.loopOnce (memfd:jit-cache (deleted))
+  #27 android.os.Looper.loop (memfd:jit-cache (deleted))
 OK     Bericht ist da
 OK     Bericht sagt, was lief
 OK     Bericht nennt Signal, Stelle und offene Dateien
 OK     nur lesbare Zeichen
+OK     OK schließt den Hinweis
 == 20. Laufende Sendung bleibt aktuell
-Liste: „“ → „“
-FEHLER „Jetzt“ in der offenen Liste bleibt stehen
-  Fokus: OK
-  Fokus: Details
-  Fokus: Details
-  Fokus: Details
-  Fokus: Details
-  Fokus: Details
-  Fokus: Details
-  Fokus: Details
-  Fokus: Details
-  Fokus: Details
-FEHLER ☰ öffnet kein Menü
-FEHLER INFO zeigt nichts
+Liste: „Jetzt: Sendung 29975137“ → „Jetzt: Sendung 29975139“
+OK     „Jetzt“ in der offenen Liste geht weiter
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975139  ·  01:40 Sendung 29975140
+OK     ☰ öffnet das Menü
+OK     INFO zeigt die Sendung
 == 21. Netz weg und wieder da
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975094  ·  00:55 Sendung 29975095
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975140  ·  01:41 Sendung 29975141
 HINWEIS Netz lässt sich an diesem Gerät nicht abschalten
-== Ergebnis: FEHLER
+== Ergebnis: bestanden

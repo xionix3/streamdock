@@ -53,7 +53,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 38 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 961–1128 (Leiste ab 1897)
@@ -70,16 +70,16 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 27 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 24 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -87,7 +87,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -101,7 +101,7 @@ OK     kleines Bild beendet, App bleibt offen
 vorne: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · Ton: 1
 vorne: .PlayerActivity · Ton: 1
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 24 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 23 Farben · bewegt sich · eigene Videofläche
 OK     Zurück landet in der App mit kleinem Bild
 == 10. Handy: App aus den letzten Apps wischen
 Startbildschirm, Ton: 1
@@ -113,10 +113,10 @@ OK     App weggewischt: Ton aus
   Fokus: Sender suchen …
   (Tastatur offen)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-  Bild beim 2. Versuch: verändert 0.1 %
+  Bild beim 2. Versuch: verändert 0.2 %
   Bild steht wie gewollt · Ton 1
-Verbindungen vorher/nachher: 7/9 · Ton 1
-  Bild: verändert 8.9 %
+Verbindungen vorher/nachher: 6/8 · Ton 1
+  Bild: verändert 2.6 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
@@ -132,14 +132,14 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:30 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 199 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 61 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:21 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 198 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 57 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-Umschalten: Sender 100001 · 55 s vor Beginn
+Umschalten: Sender 100001 · 53 s vor Beginn · Senderliste war offen: 0
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
 == 15. Handy quer
@@ -151,7 +151,7 @@ OK     quer: Einstellungen erreichbar
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:30 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:21 Dann 100001
 OK     Senderliste offen
 vorher Sender 100001, jetzt 100003 · vorne .PlayerActivity · Ton 1
 OK     anderer Sender aus der Liste
@@ -159,8 +159,8 @@ OK     Zurück schließt nur die Liste
 gewischt: 100003 → 100006 → 100003 · Ton 1
 OK     Wischen schaltet um
 == 17b. Letzter Sender
-Sender 100003 → 100006, letzter: 100003, nochmal: 100006 · vorne .PlayerActivity · Ton 1
-OK     hin und her zum letzten Sender
+Sender 100003 → 100003, letzter: 100003, nochmal: 100003 · vorne .PlayerActivity · Ton 1
+FEHLER letzter Sender
 OK     „Zuletzt gesehen“ ist da
 == 17c. Sendernummer mit den Zifferntasten
   Fokus: 
@@ -217,19 +217,19 @@ OK     nach der letzten Folge zurück in der App
   (Tastatur offen)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .MainActivity · Ton 1
-Bericht: 5529 Zeichen
+Bericht: 5531 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-29 00:43:52
+Zeit: 2026-12-29 01:34:43
 App: 1.1.1 (1, direct)
 Gerät: Google sdk_gphone64_x86_64, Android 14 (API 34)
-Speicher der App beim Beenden: PSS 164 MB, RSS 261 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
+Speicher der App beim Beenden: PSS 139 MB, RSS 212 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 19 min 33 s
+App lief seit 20 min 7 s
 
-Abgestürzt in: .streamdock.app (8950)
+Abgestürzt in: .streamdock.app (8967)
   #00 __epoll_pwait (libc.so)
   #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
   #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
@@ -262,27 +262,23 @@ OK     Bericht ist da
 OK     Bericht sagt, was lief
 OK     Bericht nennt Signal, Stelle und offene Dateien
 OK     nur lesbare Zeichen
+OK     OK schließt den Hinweis
 == 20. Laufende Sendung bleibt aktuell
-Liste: „“ → „“
-FEHLER „Jetzt“ in der offenen Liste bleibt stehen
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-  Fokus: OK
-Sperrbildschirm: „“ → „“
+Liste: „Jetzt: Sendung 29975135“ → „Jetzt: Sendung 29975136“
+OK     „Jetzt“ in der offenen Liste geht weiter
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975137  ·  01:38 Sendung 29975138
+Sperrbildschirm: „description=AT: Water Waldrich Steinburgkaung Sport Light HD, null, null“ → „description=AT: Water Waldrich Steinburgkaung Sport Light HD, null, null“
 FEHLER keine Sendung am Sperrbildschirm
 == 21. Netz weg und wieder da
   Fokus: Erinnerungen
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975089  ·  00:50 Sendung 29975090
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975139  ·  01:40 Sendung 29975140
 OK     Hinweis „Kein Netz“ im Bild
 vorher Ton 1, ohne Netz Ton 0 · nach 0 s wieder verbunden, Ton 1
 OK     Netz wieder da: Sender läuft gleich weiter
