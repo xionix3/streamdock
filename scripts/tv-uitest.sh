@@ -381,7 +381,7 @@ for i in $(seq 1 15); do
     schwarz=$((schwarz + 1)); adb logcat -d | tail -4000 > "$OUT-6b-$i-logcat.txt"; adb shell dumpsys SurfaceFlinger > "$OUT-6b-$i-flinger.txt"
     sleep 5; mini_ok "6b-$i-spaeter" && say "  $i: nach 5 s doch da" || say "  $i: bleibt schwarz"
   fi
-  [ $((i % 3)) = 0 ] && key KEYCODE_DPAD_DOWN                                        # jedes dritte Mal ein anderer Sender
+  [ $((i % 5)) = 0 ] || key KEYCODE_DPAD_DOWN                                        # meist ein anderer Sender: Der Decoder fängt neu an
 done
 [ $schwarz = 0 ] && ok "15-mal groß und klein: immer ein Bild" || bad "kleines Bild $schwarz von 15 Mal nicht da"
 adb shell input keyevent KEYCODE_BACK
