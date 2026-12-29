@@ -1,0 +1,19 @@
+Gerät: Android SDK built for x86 · Android 5.0.2
+installiert
+Benutzer-Nummer der App: ?
+== 1. Start, Anbieter eintragen, laden
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  (Tastatur offen)
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+Ton vorher 0, zu 0 · Prozess /system/bin/sh: pidof: not found → /system/bin/sh: pidof: not found · vorne com.android.launcher/com.android.launcher2.Launcher
+OK     Wiedergabetaste ohne Player: App läuft weiter
+== Ergebnis: bestanden
