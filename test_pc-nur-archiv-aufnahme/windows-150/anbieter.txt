@@ -13,9 +13,9 @@ GET get_simple_data_table 38212
 GET get_simple_data_table 38212
 CONTROL reset=1 · offen: 0
 CONTROL archiv=hls · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-4272 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:13-00 (-3949 s)
 ----------------------------------------
-Exception occurred during processing of request from ('127.0.0.1', 54018)
+Exception occurred during processing of request from ('127.0.0.1', 62592)
 Traceback (most recent call last):
   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 697, in process_request_thread
     self.finish_request(request, client_address)
@@ -40,33 +40,34 @@ ConnectionAbortedError: [WinError 10053] An established connection was aborted b
 ----------------------------------------
 CONTROL archiv=ts · offen: 0
 CONTROL reset=1 · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-00 (-6078 s)
-ARCHIV 100036.ts 40 min ab 2026-12-29:12-00 (-6079 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:12-30 (-5754 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:12-30 (-5754 s)
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 30 min ab 2026-12-29:12-10 (-5482 s)
+ARCHIV 100036.ts 30 min ab 2026-12-29:12-40 (-5157 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
-ARCHIV 100036.ts 31 min ab 2026-12-29:12-09 (-5544 s)
+ARCHIV 100036.ts 31 min ab 2026-12-29:12-39 (-5219 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 CONTROL cut=1 · offen: 1
 STREAM-ZU 100036.ts
-ARCHIV 100036.ts 31 min ab 2026-12-29:12-09 (-5545 s)
+ARCHIV 100036.ts 31 min ab 2026-12-29:12-39 (-5220 s)
 STREAM 100036.ts stream.ts
+CONTROL stats=1 · offen: 1
 STREAM-ZU 100036.ts
 CONTROL stats=1 · offen: 0
 CONTROL archiv=hls · offen: 0
 CONTROL reset=1 · offen: 0
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 70 min ab 2026-12-29:13-00 (-2488 s)
+ARCHIV 100036.ts 70 min ab 2026-12-29:13-30 (-2163 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
-STREAM-ZU 100036.ts
 STREAM 100036.ts stream.ts
+STREAM-ZU 100036.ts
 CONTROL archiv=aus · offen: 1
-ARCHIV 100036.ts 40 min ab 2026-12-29:11-00 (-9692 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:11-30 (-9366 s)
 STREAM-ZU 100036.ts
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:11-00 (-9692 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:11-30 (-9367 s)
 CONTROL archiv=hls · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
@@ -85,6 +86,8 @@ STREAM 100022.ts stream.ts
 CONTROL stats=1 · offen: 1
 STREAM 100022.ts stream.ts
 STREAM-ZU 100022.ts
+CONTROL stats=1 · offen: 1
+CONTROL stats=1 · offen: 1
 CONTROL stats=1 · offen: 1
 CONTROL stats=1 · offen: 1
 CONTROL stats=1 · offen: 1
