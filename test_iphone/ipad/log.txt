@@ -1,0 +1,111 @@
+== Startseite
+== Anmelden, Favoriten
+OK     angemeldet, Favoriten mit Sendern da
+== Menü einer Zeile
+OK     ⋮ öffnet das Menü
+OK     Tippen daneben schließt es
+OK     lange drücken öffnet es auch
+OK     Tippen daneben schließt es
+OK     ⋮ gleich nach dem Scrollen
+OK     Tippen daneben schließt es
+== Live-TV: abspielen
+OK     Senderliste da
+OK     Player offen
+OK     Bild ist zu sehen
+OK     Bild läuft
+== klein weiter
+OK     läuft klein weiter
+OK     kleines Bild ist zu sehen
+OK     kleines Bild läuft
+OK     anderer Sender aus der Liste, während es klein läuft
+OK     sein Bild ist zu sehen
+OK     wieder klein
+       laut System nicht antippbar: Suche
+OK     Tipp daneben schließt die Tastatur
+OK     läuft beim Wechsel des Bereichs weiter
+OK     Tippen macht es wieder groß
+OK     wieder groß: Bild ist zu sehen
+== Ton & Bild, Senderliste, Wischen
+OK     Senderliste zeigt die laufenden Sendungen
+OK     anderer Sender aus der Liste
+OK     sein Bild ist zu sehen
+OK     nach oben wischen: nächster Sender
+OK     nach unten wischen: voriger Sender
+== Letzter Sender
+OK     weiter zum nächsten Sender
+OK     Knopf springt zum letzten Sender
+OK     sein Bild ist zu sehen
+OK     nochmal: wieder zurück
+== Anruf, Kopfhörer
+OK     Anruf hält das Bild an
+OK     danach geht es von selbst weiter
+OK     Bild läuft wieder
+OK     Kopfhörer abgezogen: hält an
+OK     ein Anruf danach startet es nicht von selbst
+OK     mit „Weiter“ läuft es wieder
+== Einschlaf-Timer
+OK     Einschlaf-Timer eingestellt
+OK     Wischen auf der Leiste schaltet nicht um
+OK     läuft vorerst weiter
+OK     Zeit um: Player geht von selbst zu
+OK     „Zuletzt gesehen“ ist da
+== Film: spulen, später dort weiter
+OK     Filme da
+OK     Film: Bild ist zu sehen
+OK     ziehen am Balken springt weiter (185 s)
+OK     Film läuft nach dem Spulen
+OK     „Weiterschauen“ ist da
+       laut System nicht antippbar: Infos zum Film
+OK     Infos zum Film
+OK     Hinweis „Weiter ab …“
+OK     Bild ist zu sehen
+OK     Film geht dort weiter (185 s)
+== Serie: Folgen nacheinander
+OK     Serien da
+OK     Folge läuft
+OK     danach von selbst Folge 2
+OK     nach der letzten zurück in der App
+== Übrige Bereiche
+== Erinnerung
+OK     Erinnerung fragt
+       laut System nicht antippbar: Jetzt ansehen
+OK     Sender läuft
+OK     beantwortet: fragt nach dem Neustart nicht wieder
+== Andere App vorne
+OK     VLC: Film läuft
+OK     VLC: keine Tastatur über dem Bild
+OK     VLC: Ton läuft ohne die App weiter (185 → 211 s)
+OK     VLC: danach läuft das Bild gleich wieder
+OK     VLC: auch dann keine Tastatur
+OK     AVPlayer: Film läuft
+OK     AVPlayer: keine Tastatur über dem Bild
+OK     AVPlayer: Ton läuft ohne die App weiter (3 → 28 s)
+OK     AVPlayer: danach läuft das Bild gleich wieder
+OK     AVPlayer: auch dann keine Tastatur
+OK     AVPlayer, ausgeschaltet: Film läuft
+OK     AVPlayer, ausgeschaltet: keine Tastatur über dem Bild
+OK     AVPlayer, ausgeschaltet: Ton läuft ohne die App weiter (3 → 29 s)
+OK     AVPlayer, ausgeschaltet: danach läuft das Bild gleich wieder
+OK     AVPlayer, ausgeschaltet: auch dann keine Tastatur
+OK     VLC, ausgeschaltet: Film läuft
+OK     VLC, ausgeschaltet: keine Tastatur über dem Bild
+OK     VLC, ausgeschaltet: hält so lange an (215 → 225 s)
+OK     VLC, ausgeschaltet: danach läuft das Bild gleich wieder
+OK     VLC, ausgeschaltet: auch dann keine Tastatur
+== Gesperrt
+OK     Sender läuft
+OK     gesperrt gewesen: Bild läuft gleich wieder
+OK     nicht angehalten
+== Vergangene Sendung (HLS, über AVPlayer)
+OK     Liste mit „Vergangenes 95“
+OK     Bild ist zu sehen
+OK     Bild läuft
+OK     3 × 10 s vor (3 → 40 s)
+OK     ziehen am Balken springt weit nach vorn (1493 s)
+OK     Bild läuft nach dem Spulen
+== Vergangene Sendung (Strom ohne Spulen, über VLC)
+OK     Liste mit „Vergangenes 94“
+OK     Bild ist zu sehen
+OK     Bild läuft
+OK     Spulen verbindet neu (1209 s)
+OK     danach läuft es weiter

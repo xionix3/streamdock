@@ -1,0 +1,250 @@
+erzeuge Listen …
+Größen: {}
+GET None 239
+GET get_live_streams 12664
+GET get_series 15858
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 12664
+GET get_vod_categories 46727
+GET get_vod_streams 96139
+GET get_series_categories 23393
+GET get_series 15858
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100010/seg341.ts
+HLS 100010/seg342.ts
+HLS 100010/seg343.ts
+HLS 100010/seg344.ts
+HLS 100010/seg345.ts
+HLS 100010/seg346.ts
+GET get_short_epg 19
+HLS 100037/seg344.ts
+HLS 100037/seg345.ts
+HLS 100037/seg346.ts
+HLS 100037/seg347.ts
+HLS 100037/seg348.ts
+HLS 100037/seg349.ts
+HLS 100037/seg350.ts
+HLS 100037/seg351.ts
+HLS 100037/seg352.ts
+HLS 100037/seg353.ts
+HLS 100037/seg354.ts
+HLS 100037/seg355.ts
+HLS 100037/seg356.ts
+HLS 100037/seg357.ts
+HLS 100037/seg358.ts
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100037/seg359.ts
+GET get_short_epg 19
+HLS 100034/seg357.ts
+HLS 100034/seg358.ts
+HLS 100034/seg359.ts
+GET get_short_epg 19
+HLS 100037/seg358.ts
+HLS 100037/seg359.ts
+HLS 100037/seg360.ts
+GET get_short_epg 19
+HLS 100034/seg358.ts
+HLS 100034/seg359.ts
+HLS 100034/seg360.ts
+HLS 100034/seg361.ts
+HLS 100034/seg362.ts
+HLS 100034/seg363.ts
+GET get_short_epg 19
+HLS 100037/seg362.ts
+HLS 100037/seg363.ts
+HLS 100037/seg364.ts
+HLS 100037/seg365.ts
+HLS 100037/seg366.ts
+HLS 100037/seg367.ts
+HLS 100037/seg368.ts
+HLS 100037/seg369.ts
+GET get_short_epg 19
+HLS 100034/seg367.ts
+HLS 100034/seg368.ts
+HLS 100034/seg369.ts
+GET get_short_epg 19
+HLS 100037/seg368.ts
+HLS 100037/seg369.ts
+HLS 100037/seg370.ts
+HLS 100037/seg371.ts
+HLS 100037/seg372.ts
+HLS 100037/seg373.ts
+HLS 100037/seg374.ts
+HLS 100037/seg375.ts
+HLS 100037/seg376.ts
+HLS 100037/seg377.ts
+HLS 100037/seg378.ts
+HLS 100037/seg379.ts
+HLS 100037/seg380.ts
+HLS 100037/seg381.ts
+HLS 100037/seg382.ts
+HLS 100037/seg383.ts
+HLS 100037/seg384.ts
+HLS 100037/seg385.ts
+HLS 100037/seg386.ts
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+STREAM 500250.mkv film.mkv
+STREAM-AB-99% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-AB-61% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+GET get_vod_info 613
+STREAM 500250.mkv film.mkv
+STREAM-AB-99% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-61% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+GET get_series_info 526
+STREAM 9000221.ts stream.ts
+STREAM-ZU 9000221.ts
+STREAM 9000222.ts stream.ts
+STREAM-ZU 9000222.ts
+STREAM 9000223.ts stream.ts
+STREAM-ZU 9000223.ts
+GET get_series_info 526
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100003/seg456.ts
+HLS 100003/seg457.ts
+HLS 100003/seg458.ts
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+STREAM 500250.mkv film.mkv
+STREAM-AB-99% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-61% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+STREAM 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM-AB-1% 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM-AB-32% 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM-AB-36% 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM-AB-39% 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM-AB-1% 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM-AB-32% 500003.mp4 film.mp4
+STREAM-ZU 500003.mp4
+STREAM 500250.mkv film.mkv
+STREAM-AB-99% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+STREAM-AB-0% 500250.mkv film.mkv
+STREAM-AB-70% 500250.mkv film.mkv
+STREAM-ZU 500250.mkv
+STREAM-ZU 500250.mkv
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100010/seg518.ts
+HLS 100010/seg519.ts
+HLS 100010/seg520.ts
+HLS 100010/seg521.ts
+HLS 100010/seg522.ts
+HLS 100010/seg523.ts
+HLS 100010/seg524.ts
+HLS 100010/seg525.ts
+HLS 100010/seg526.ts
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:17-00 (-3393 s)
+CONTROL archiv=ts · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_simple_data_table 38212
+ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-5254 s)
+ARCHIV 100000.ts 40 min ab 2026-12-29:16-30 (-5255 s)
+STREAM 100000.ts stream.ts
+ARCHIV 100000.ts 21 min ab 2026-12-29:16-49 (-4121 s)
+STREAM 100000.ts stream.ts
+STREAM-ZU 100000.ts
+STREAM-ZU 100000.ts
+CONTROL archiv=hls · offen: 0
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100000/seg561.ts
+HLS 100000/seg562.ts
+HLS 100000/seg563.ts
+ARCHIV 100000.ts 70 min ab 2026-12-29:17-30 (-1707 s)
+STREAM 100000.ts stream.ts
+HLS 100000/seg563.ts
+STREAM-ZU 100000.ts
+HLS 100000/seg564.ts
+HLS 100000/seg565.ts
