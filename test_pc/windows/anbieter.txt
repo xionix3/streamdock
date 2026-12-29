@@ -14,15 +14,14 @@ STREAM 100010.ts stream.ts
 CONTROL stats=1 · offen: 1
 STREAM 100034.ts stream.ts
 STREAM-ZU 100010.ts
-STREAM 100034.ts stream.ts
 STREAM-ZU 100034.ts
+STREAM 100034.ts stream.ts
 STREAM 100034.ts stream.ts
 STREAM-ZU 100034.ts
 CONTROL reset=1 · offen: 1
 CONTROL stats=1 · offen: 1
 CONTROL reset=1 · offen: 1
 CONTROL cut=1 · offen: 1
-CONTROL stats=1 · offen: 1
 STREAM-ZU 100034.ts
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
@@ -82,8 +81,8 @@ CONTROL stats=1 · offen: 0
 STREAM 100010.ts stream.ts
 STREAM 100022.ts stream.ts
 STREAM-ZU 100010.ts
-STREAM-ZU 100022.ts
 STREAM 100026.ts stream.ts
+STREAM-ZU 100022.ts
 STREAM 100046.ts stream.ts
 STREAM-ZU 100026.ts
 STREAM-ZU 100046.ts
@@ -119,8 +118,8 @@ STREAM-ZU 500190.mkv
 STREAM-AB-30% 500190.mkv stream.ts
 STREAM-ZU 500190.mkv
 STREAM-AB-0% 500190.mkv stream.ts
+CONTROL stats=1 · offen: 1
 STREAM-ZU 500190.mkv
-CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0
 GET get_series_info 526
 GET get_series_info 526
@@ -148,40 +147,17 @@ GET get_simple_data_table 38212
 GET get_simple_data_table 38212
 CONTROL reset=1 · offen: 0
 CONTROL archiv=hls · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:14-30 (-4668 s)
-----------------------------------------
-Exception occurred during processing of request from ('127.0.0.1', 55701)
-Traceback (most recent call last):
-  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 697, in process_request_thread
-    self.finish_request(request, client_address)
-  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 362, in finish_request
-    self.RequestHandlerClass(request, client_address, self)
-  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 766, in __init__
-    self.handle()
-  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\http\server.py", line 436, in handle
-    self.handle_one_request()
-  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\http\server.py", line 424, in handle_one_request
-    method()
-  File "D:\a\streamdock\streamdock\scripts\fake-xtream.py", line 300, in do_GET
-    self.timeshift(u.path.split("/")); return
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\a\streamdock\streamdock\scripts\fake-xtream.py", line 327, in timeshift
-    self.answer(later(f.read(), k // len(SEGMENTS) % ROUNDS * len(SEGMENTS) * 4), "video/mp2t")
-  File "D:\a\streamdock\streamdock\scripts\fake-xtream.py", line 348, in answer
-    self.wfile.write(body)
-  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\socketserver.py", line 845, in write
-    self._sock.sendall(b)
-ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
-----------------------------------------
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-00 (-4568 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:15-00 (-4574 s)
 CONTROL archiv=ts · offen: 0
 CONTROL reset=1 · offen: 0
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:14-00 (-6473 s)
-ARCHIV 100036.ts 40 min ab 2026-12-29:14-00 (-6473 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:14-30 (-6375 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:14-30 (-6375 s)
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 30 min ab 2026-12-29:14-10 (-5876 s)
+ARCHIV 100036.ts 30 min ab 2026-12-29:14-40 (-5778 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
-ARCHIV 100036.ts 31 min ab 2026-12-29:14-09 (-5938 s)
+ARCHIV 100036.ts 31 min ab 2026-12-29:14-39 (-5840 s)
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 CONTROL cut=1 · offen: 1
@@ -190,15 +166,15 @@ CONTROL stats=1 · offen: 0
 CONTROL archiv=hls · offen: 0
 CONTROL reset=1 · offen: 0
 STREAM 100036.ts stream.ts
-ARCHIV 100036.ts 70 min ab 2026-12-29:15-00 (-2882 s)
-STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
+ARCHIV 100036.ts 70 min ab 2026-12-29:15-30 (-2783 s)
+STREAM 100036.ts stream.ts
 STREAM 100036.ts stream.ts
 STREAM-ZU 100036.ts
 CONTROL archiv=aus · offen: 1
-ARCHIV 100036.ts 40 min ab 2026-12-29:13-00 (-10084 s)
+ARCHIV 100036.ts 40 min ab 2026-12-29:13-30 (-9987 s)
 STREAM-ZU 100036.ts
-ARCHIV 100036.m3u8 40 min ab 2026-12-29:13-00 (-10085 s)
+ARCHIV 100036.m3u8 40 min ab 2026-12-29:13-30 (-9987 s)
 CONTROL archiv=hls · offen: 0
 CONTROL stats=1 · offen: 0
 CONTROL stats=1 · offen: 0

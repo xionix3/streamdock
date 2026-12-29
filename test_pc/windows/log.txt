@@ -93,7 +93,7 @@ OK     steht unter „Weiterschauen“
 OK     Infos zum Film gehen auf
 OK     Esc schließt sie
 OK     geht dort weiter (183 s)
-OK     Pos1: von vorn (2 s)
+OK     Pos1: von vorn (0 s)
 OK     Film zu: Verbindung ist frei
 == Serie: Folgen hintereinander
 OK     Serie zeigt ihre Folgen
@@ -115,7 +115,7 @@ OK     3× → springt 30 s vor (von 2 auf 38 s)
 OK     direkt zu Minute 20 (1200 s)
 OK     nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet die Sendung
-OK     Stelle gemerkt (1201 s)
+OK     Stelle gemerkt (1200 s)
 == Anbieter liefert nur einen Strom ohne Spulen
 OK     läuft trotzdem (andere Form der Adresse)
 OK     Strom: Bild ist zu sehen und läuft
@@ -136,19 +136,19 @@ OK     keine Verbindung mehr offen (0)
 == Aufnehmen
 OK     Sender für die Aufnahme: Bild ist zu sehen und läuft
 OK     R beginnt die Aufnahme (Sport am Sonntag)
-OK     es wird mitgeschrieben (4608 KB)
+OK     es wird mitgeschrieben (5120 KB)
 OK     Bild läuft dabei weiter: Bild ist zu sehen und läuft
 OK     über dieselbe Verbindung (1)
 OK     Pause geht dabei nicht
 OK     Umschalten fragt vorher nach
 == Verbindung reißt während der Aufnahme ab
-OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.18 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.18.ts)
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.46 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.46.ts)
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 OK     R beendet sie
-OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T10:18 · 8 MB
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T10:46 · 8 MB
 == Player zu, Aufnahme läuft weiter
 OK     anderer Sender: Bild ist zu sehen und läuft
-OK     ohne Bild weiter (3387 KB)
+OK     ohne Bild weiter (3072 KB)
 OK     mit einer Verbindung (offen 1, höchstens 1)
 == Sender wieder öffnen: Der Player übernimmt
 OK     wieder geöffnet: Bild ist zu sehen und läuft
@@ -160,9 +160,9 @@ OK     Aufnahme läuft
 OK     Aufnahme: Bild ist zu sehen und läuft
 == Vorgemerkte Aufnahme
 OK     beginnt von selbst, ohne Player
-OK     nimmt auf (1536 KB)
+OK     nimmt auf (1280 KB)
 OK     ist dann nicht mehr vorgemerkt
-OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 10.19.ts)
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 10.47.ts)
 OK     Beenden fragt während der Aufnahme nach
 OK     Löschen entfernt die Dateien (0 übrig)
 OK     keine Verbindung mehr offen (0)
