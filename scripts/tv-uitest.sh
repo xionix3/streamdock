@@ -715,13 +715,18 @@ zu
 control archiv=hls
 while [ $(($(date +%s) % 1800)) -lt 150 ]; do sleep 10; done                        # die Sendung muss schon eine Weile laufen
 Z="$(wc -l < fake-xtream.log)"; start --es sd_screen LIVE --ez sd_hold true; sleep 2; zum_archiv; sleep 10; n1="$(streams)"
-LINKS=2; BEI="2060 937"                                # wo der Knopf ist, falls sich die Oberfläche nicht ablesen lässt (Zeitanzeige läuft)
+# Wo der Knopf ist, falls sich die Oberfläche nicht ablesen lässt (Zeitanzeige läuft): am Fernseher gleich nach ▼, am Handy je nach Navigationsleiste
+LINKS=0; BEI="2060 937"; [ "$SDK" -lt 31 ] && BEI="1934 1002"
 anfang() {                                             # Knopf in der Leiste unten: am Fernseher OK, OK, ▼, dann nach links bzw. rechts
   local i f l t r b
   if [ $TV = 0 ]; then
     key KEYCODE_MEDIA_PAUSE
-    read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] && BEI="$(((l + r) / 2)) $(((t + b) / 2))" || { say "  blind auf $BEI"; adb shell input tap 500 500; sleep 1; }
-    shot "28-knopf${2:-}"; adb shell input tap $BEI; return 0
+    read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] && BEI="$(((l + r) / 2)) $(((t + b) / 2))" || say "  blind auf $BEI"
+    for i in 1 2 3; do                                 # zu sehen? sonst die Leiste mit einem Tippen herholen
+      shot "28-knopf${2:-}"; python3 scripts/picture_check.py --icon "$OUT-28-knopf${2:-}.png" $BEI && { adb shell input tap $BEI; return 0; }
+      adb shell input tap 500 500; sleep 1
+    done
+    return 1
   fi
   adb shell "input keyevent KEYCODE_DPAD_CENTER; sleep 1.5; input keyevent KEYCODE_DPAD_CENTER; sleep 1; input keyevent KEYCODE_MEDIA_PAUSE; input keyevent KEYCODE_DPAD_DOWN; input keyevent KEYCODE_DPAD_DOWN"
   for i in 0 1 2 3 4 5; do
