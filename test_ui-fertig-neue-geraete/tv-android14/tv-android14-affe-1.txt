@@ -1,0 +1,155 @@
+  bash arg: -p
+  bash arg: at.streamdock.app
+  bash arg: -s
+  bash arg: 104729
+  bash arg: --throttle
+  bash arg: 110
+  bash arg: --pct-touch
+  bash arg: 0
+  bash arg: --pct-motion
+  bash arg: 0
+  bash arg: --pct-trackball
+  bash arg: 0
+  bash arg: --pct-nav
+  bash arg: 62
+  bash arg: --pct-majornav
+  bash arg: 33
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 1
+  bash arg: --pct-anyevent
+  bash arg: 4
+  bash arg: -v
+  bash arg: 2000
+args: [-p, at.streamdock.app, -s, 104729, --throttle, 110, --pct-touch, 0, --pct-motion, 0, --pct-trackball, 0, --pct-nav, 62, --pct-majornav, 33, --pct-syskeys, 0, --pct-appswitch, 1, --pct-anyevent, 4, -v, 2000]
+ arg: "-p"
+ arg: "at.streamdock.app"
+ arg: "-s"
+ arg: "104729"
+ arg: "--throttle"
+ arg: "110"
+ arg: "--pct-touch"
+ arg: "0"
+ arg: "--pct-motion"
+ arg: "0"
+ arg: "--pct-trackball"
+ arg: "0"
+ arg: "--pct-nav"
+ arg: "62"
+ arg: "--pct-majornav"
+ arg: "33"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "1"
+ arg: "--pct-anyevent"
+ arg: "4"
+ arg: "-v"
+ arg: "2000"
+data="at.streamdock.app"
+data="104729"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="110"
+data="110"
+arg="--pct-touch" mCurArgData="null" mNextArg=7 argwas="--pct-touch" nextarg="0"
+data="0"
+arg="--pct-motion" mCurArgData="null" mNextArg=9 argwas="--pct-motion" nextarg="0"
+data="0"
+arg="--pct-trackball" mCurArgData="null" mNextArg=11 argwas="--pct-trackball" nextarg="0"
+data="0"
+arg="--pct-nav" mCurArgData="null" mNextArg=13 argwas="--pct-nav" nextarg="62"
+data="62"
+arg="--pct-majornav" mCurArgData="null" mNextArg=15 argwas="--pct-majornav" nextarg="33"
+data="33"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=17 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=19 argwas="--pct-appswitch" nextarg="1"
+data="1"
+arg="--pct-anyevent" mCurArgData="null" mNextArg=21 argwas="--pct-anyevent" nextarg="4"
+data="4"
+:Monkey: seed=104729 count=2000
+:AllowPackage: at.streamdock.app
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: -0.0%
+//   1: -0.0%
+//   2: 0.0%
+//   3: -0.0%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 62.0%
+//   7: 33.0%
+//   8: -0.0%
+//   9: 1.0%
+//   10: 0.0%
+//   11: 4.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:10:10.463  system_uptime:197201]
+    // Sending event #100
+    //[calendar_time:2026-12-29 03:10:10.588  system_uptime:197312]
+    // Sending event #100
+    //[calendar_time:2026-12-29 03:10:17.302  system_uptime:204026]
+    // Sending event #200
+    //[calendar_time:2026-12-29 03:10:17.414  system_uptime:204140]
+    // Sending event #200
+    //[calendar_time:2026-12-29 03:10:23.523  system_uptime:210246]
+    // Sending event #300
+    //[calendar_time:2026-12-29 03:10:23.633  system_uptime:210357]
+    // Sending event #300
+    //[calendar_time:2026-12-29 03:10:29.290  system_uptime:216014]
+    // Sending event #400
+    //[calendar_time:2026-12-29 03:10:29.402  system_uptime:216126]
+    // Sending event #400
+    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
+    //[calendar_time:2026-12-29 03:10:35.060  system_uptime:221785]
+    // Sending event #500
+    //[calendar_time:2026-12-29 03:10:35.172  system_uptime:221895]
+    // Sending event #500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
+    //[calendar_time:2026-12-29 03:10:41.174  system_uptime:227898]
+    // Sending event #600
+// CRASH: com.google.android.inputmethod.latin (pid 1057)
+// Short Msg: java.lang.NullPointerException
+// Long Msg: java.lang.NullPointerException: Attempt to invoke interface method 'android.view.View android.view.ViewParent.focusSearch(android.view.View, int)' on a null object reference
+// Build Label: google/sdk_google_atv_x86/emulator_x86_arm:14/UTT1.240131.001.F1/11825476:user/dev-keys
+// Build Changelist: 11825476
+// Build Time: 1715338930000
+// java.lang.NullPointerException: Attempt to invoke interface method 'android.view.View android.view.ViewParent.focusSearch(android.view.View, int)' on a null object reference
+// 	at cjg.c(PG:1)
+// 	at cjg.l(PG:4)
+// 	at com.google.android.apps.inputmethod.libs.tv.keyboard.handler.TVMotionEventHandler.p(PG:6)
+// 	at aiu.e(PG:14)
+// 	at com.google.android.apps.inputmethod.libs.tv.keyboard.handler.TVMotionEventHandler.b(PG:21)
+// 	at com.google.android.libraries.inputmethod.keyboard.impl.AbstractKeyboard.b(PG:2)
+// 	at com.google.android.libraries.inputmethod.keyboard.impl.Keyboard.b(PG:33)
+// 	at com.google.android.apps.inputmethod.libs.tv.keyboard.TVKeyboard.b(PG:2)
+// 	at com.google.android.apps.inputmethod.tv.keyboard.LatinTVKeyboard.b(PG:3)
+// 	at eau.ag(PG:3)
+// 	at eau.ab(PG:14)
+// 	at bzw.onKeyDown(PG:16)
+// 	at com.android.inputmethod.latin.LatinIME.onKeyDown(PG:2)
+// 	at android.view.KeyEvent.dispatch(KeyEvent.java:2928)
+// 	at android.inputmethodservice.AbstractInputMethodService$AbstractInputMethodSessionImpl.dispatchKeyEvent(AbstractInputMethodService.java:181)
+// 	at android.inputmethodservice.IInputMethodSessionWrapper$ImeInputEventReceiver.onInputEvent(IInputMethodSessionWrapper.java:254)
+// 	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:267)
+// 	at android.os.MessageQueue.nativePollOnce(Native Method)
+// 	at android.os.MessageQueue.next(MessageQueue.java:335)
+// 	at android.os.Looper.loopOnce(Looper.java:162)
+// 	at android.os.Looper.loop(Looper.java:294)
+// 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+// 	at java.lang.reflect.Method.invoke(Native Method)
+// 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+// 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+// 
+** Monkey aborted due to error.
+Events injected: 659
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=46316ms (0ms mobile, 0ms wifi, 46316ms not connected)
+** System appears to have crashed at event 659 of 2000 using seed 104729

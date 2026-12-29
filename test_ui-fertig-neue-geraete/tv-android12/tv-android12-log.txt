@@ -1,0 +1,9 @@
+Gerät: AOSP TV on x86 · Android 12 · 3392 kB
+OK     startet
+OK     Demo
+OK     alle Bereiche
+OK     Sender abspielen
+OK     zufällige Bedienung 1
+OK     zufällige Bedienung 2
+OK     zufällige Bedienung 3
+== Ergebnis: OK

@@ -1,0 +1,10 @@
+Gerät: AOSP TV on x86 · Android 14 · 3392 kB
+OK     startet
+OK     Demo
+OK     alle Bereiche
+OK     Sender abspielen
+HINWEIS zufällige Bedienung 1: Emulator überlastet (// CRASH: com.google.android.inputmethod.latin (pid 1057))
+OK     zufällige Bedienung 1 (abgekürzt)
+OK     zufällige Bedienung 2
+OK     zufällige Bedienung 3
+== Ergebnis: OK

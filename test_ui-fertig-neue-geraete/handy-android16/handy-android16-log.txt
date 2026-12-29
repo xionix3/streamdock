@@ -1,0 +1,25 @@
+Gerät: sdk_gphone64_x86_64 · Android 16 · 3392 kB
+OK     startet
+OK     Demo
+       nicht gefunden: Live-TV
+OK     alle Bereiche
+OK     Sender abspielen
+OK     zufällige Bedienung 1
+FEHLER zufällige Bedienung 2
+// NOT RESPONDING: at.streamdock.app (pid 3851)
+ANR in at.streamdock.app (at.streamdock.app/.player.PlayerActivity)
+PID: 3851
+Reason: Input dispatching timed out (Application does not have a focused window).
+Parent: at.streamdock.app/.player.PlayerActivity
+ErrorId: 4cd476df-a6e9-45ae-a02b-1f99333ebc1f
+Frozen: false
+Load: 17.11 / 14.1 / 6.94
+----- Output from /proc/pressure/memory -----
+some avg10=0.44 avg60=1.56 avg300=2.11 total=15369926
+full avg10=0.00 avg60=0.06 avg300=0.24 total=2870116
+----- End output from /proc/pressure/memory -----
+----- Output from /proc/pressure/cpu -----
+some avg10=58.76 avg60=76.49 avg300=54.84 total=289438889
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+OK     zufällige Bedienung 3
+== Ergebnis: FEHLER
