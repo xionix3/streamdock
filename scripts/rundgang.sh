@@ -25,6 +25,7 @@ tippe() {                                              # $1 = Text (Regex), $2 =
 lang() { tippe "$1" 900; }
 zurueck() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
 runter() { adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 3 / 10)) 400; sleep 2; }
+hin() { local i; for i in 1 2 3 4 5 6; do tippe "$1" && return; runter; done; return 1; }      # hinunterblättern, bis es zu sehen ist
 bereich() { start --es sd_screen "$1"; sleep "${2:-4}"; }
 vorne() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "mResumedActivity|topResumedActivity" | grep -c "$P/.MainActivity"; }      # 1 = App, 0 = Player
 TV=0; adb shell pm list features 2>/dev/null | grep -q leanback && TV=1
@@ -74,7 +75,7 @@ bereich SETTINGS; foto einstellungen-1; tippe "^Testanbieter" && { foto anbieter
 bereich SETTINGS 3; tippe "^Testanbieter" && tippe "Abo g" && { foto abo-datum; zurueck; zurueck; }
 bereich SETTINGS 3; tippe "^Testanbieter" && tippe "schen …" && { foto anbieter-loeschen; tippe "Abbrechen"; }
 bereich SETTINGS 3; runter; foto einstellungen-2; tippe "Sprachen bei Live" && { foto sprachen; zurueck; }
-runter; foto einstellungen-3; tippe "Jugendschutz-PIN" && { foto pin; zurueck; zurueck; }
+runter; foto einstellungen-3; bereich SETTINGS 3; hin "Jugendschutz-PIN" && { foto pin; zurueck; zurueck; }
 bereich SETTINGS 2; runter; runter; runter; foto einstellungen-4; tippe "Alle Daten" && { foto alles-loeschen; tippe "Abbrechen"; }
 bereich LIVE 3; tippe ": .*(HD|4K|SD)"; sleep 8; adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 1; foto player-info
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 1; foto player-steuerung; sleep 5; adb shell input keyevent KEYCODE_MENU; sleep 2; foto player-favoriten; zurueck
