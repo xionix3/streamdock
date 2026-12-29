@@ -1,40 +1,40 @@
-    //[calendar_time:2026-12-29 00:27:32.331  system_uptime:926646]
+    // Sending event #1200
+    //[calendar_time:2026-12-29 02:23:06.366  system_uptime:943718]
+    // Sending event #1300
+    //[calendar_time:2026-12-29 02:23:06.476  system_uptime:943828]
+    // Sending event #1300
+    //[calendar_time:2026-12-29 02:23:11.930  system_uptime:949282]
     // Sending event #1400
-    //[calendar_time:2026-12-29 00:27:32.442  system_uptime:926757]
+    //[calendar_time:2026-12-29 02:23:12.040  system_uptime:949392]
     // Sending event #1400
-    //[calendar_time:2026-12-29 00:27:38.145  system_uptime:932460]
+    //[calendar_time:2026-12-29 02:23:17.491  system_uptime:954843]
     // Sending event #1500
-    //[calendar_time:2026-12-29 00:27:38.259  system_uptime:932574]
+    //[calendar_time:2026-12-29 02:23:17.602  system_uptime:954954]
     // Sending event #1500
-    //[calendar_time:2026-12-29 00:27:43.845  system_uptime:938160]
+    //[calendar_time:2026-12-29 02:23:23.053  system_uptime:960405]
     // Sending event #1600
-    //[calendar_time:2026-12-29 00:27:43.955  system_uptime:938270]
+    //[calendar_time:2026-12-29 02:23:23.163  system_uptime:960515]
     // Sending event #1600
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 00:27:49.604  system_uptime:943918]
+    //[calendar_time:2026-12-29 02:23:28.730  system_uptime:966082]
     // Sending event #1700
-    // Rejecting start of Intent { cmp=com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.permissions.PermissionsActivity } in package com.google.android.inputmethod.latin
-    //[calendar_time:2026-12-29 00:27:55.316  system_uptime:949631]
+    //[calendar_time:2026-12-29 02:23:34.293  system_uptime:971645]
     // Sending event #1800
-    //[calendar_time:2026-12-29 00:28:01.066  system_uptime:955381]
+    //[calendar_time:2026-12-29 02:23:39.852  system_uptime:977204]
     // Sending event #1900
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 00:28:07.110  system_uptime:961425]
+    //[calendar_time:2026-12-29 02:23:45.424  system_uptime:982776]
     // Sending event #2000
-    //[calendar_time:2026-12-29 00:28:07.221  system_uptime:961536]
+    //[calendar_time:2026-12-29 02:23:45.534  system_uptime:982886]
     // Sending event #2000
-    // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 00:28:14.121  system_uptime:968436]
+    //[calendar_time:2026-12-29 02:23:51.209  system_uptime:988562]
     // Sending event #2100
-    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
-    // Rejecting start of Intent { act=android.intent.action.VIEW dat=market://details?id=com.peacocktv.peacockandroid cmp=com.android.vending/com.google.android.finsky.inlinedetails.activities.tv.TvMarketDeepLinkHandlerActivity } in package com.android.vending
-    // Rejecting start of Intent { act=android.intent.action.VIEW dat=market://details?id=com.peacocktv.peacockandroid cmp=com.android.vending/com.google.android.finsky.inlinedetails.activities.tv.TvMarketDeepLinkHandlerActivity } in package com.android.vending
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=129916ms (0ms mobile, 0ms wifi, 129916ms not connected)
+## Network stats: elapsed time=123824ms (0ms mobile, 0ms wifi, 123824ms not connected)
 // Monkey finished

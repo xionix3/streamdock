@@ -1,3 +1,4 @@
+:Sending Touch (ACTION_DOWN): 0:(640.0,1368.0)
 :Sending Touch (ACTION_UP): 0:(641.90625,1367.667)
 :Sending Touch (ACTION_DOWN): 0:(67.0,12.0)
 :Sending Touch (ACTION_UP): 0:(66.375,12.44043)
@@ -28,7 +29,6 @@
 :Sending Touch (ACTION_UP): 0:(143.38379,68.51074)
 :Sending Touch (ACTION_DOWN): 0:(677.0,1534.0)
 :Sending Touch (ACTION_UP): 0:(665.8584,1531.4854)
-    // Rejecting start of Intent { act=android.intent.action.MAIN cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.latin.preference.SettingsActivity } in package com.google.android.inputmethod.latin
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
 :Sending Touch (ACTION_DOWN): 0:(896.0,1806.0)
@@ -36,5 +36,5 @@
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=158991ms (0ms mobile, 0ms wifi, 158991ms not connected)
+## Network stats: elapsed time=132748ms (0ms mobile, 0ms wifi, 132748ms not connected)
 // Monkey finished

@@ -36,5 +36,5 @@
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=18 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=134846ms (0ms mobile, 0ms wifi, 134846ms not connected)
+## Network stats: elapsed time=122712ms (0ms mobile, 0ms wifi, 122712ms not connected)
 // Monkey finished

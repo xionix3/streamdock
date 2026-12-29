@@ -1,11 +1,11 @@
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 00:26:46.044  system_uptime:878493]
+    //[calendar_time:2026-12-29 02:22:44.417  system_uptime:938874]
     // Sending event #1700
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 00:26:52.847  system_uptime:885296]
+    //[calendar_time:2026-12-29 02:22:51.729  system_uptime:946186]
     // Sending event #1800
-    //[calendar_time:2026-12-29 00:26:58.986  system_uptime:891435]
+    //[calendar_time:2026-12-29 02:22:57.763  system_uptime:952220]
     // Sending event #1900
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
@@ -13,9 +13,9 @@
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
     // Rejecting start of Intent { act=android.intent.action.ALL_APPS cmp=com.google.android.tvlauncher/.appsview.AppsViewActivity } in package com.google.android.tvlauncher
     // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
-    //[calendar_time:2026-12-29 00:27:07.264  system_uptime:899713]
+    //[calendar_time:2026-12-29 02:23:06.169  system_uptime:960626]
     // Sending event #2000
-    //[calendar_time:2026-12-29 00:27:07.374  system_uptime:899824]
+    //[calendar_time:2026-12-29 02:23:06.280  system_uptime:960736]
     // Sending event #2000
     // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.AppChannelPermissionActivity } in package com.google.android.tvlauncher
     // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
@@ -29,12 +29,12 @@
     // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
-    //[calendar_time:2026-12-29 00:27:13.061  system_uptime:905510]
+    //[calendar_time:2026-12-29 02:23:12.071  system_uptime:966528]
     // Sending event #2100
     // Allowing start of Intent { cmp=at.streamdock.app/.player.PlayerActivity } in package at.streamdock.app
     // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://android.media.tv/... cmp=com.google.android.tv/com.android.tv.MainActivity } in package com.google.android.tv
 Events injected: 2200
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=135581ms (0ms mobile, 0ms wifi, 135581ms not connected)
+## Network stats: elapsed time=141174ms (0ms mobile, 0ms wifi, 141174ms not connected)
 // Monkey finished
