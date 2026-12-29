@@ -82,19 +82,43 @@ final class NativeBridgeHost: NSObject, NativeHost {
         #endif
     }
 
-    func nowPlaying(title: String?, live: Bool, paused: Bool, position: Double, duration: Double) {
+    func nowPlaying(title: String?, detail: String?, logo: String?, live: Bool, paused: Bool, position: Double, duration: Double) {
         guard let title = title else { MPNowPlayingInfoCenter.default().nowPlayingInfo = nil; return }
+        if logo != artworkOf { loadArtwork(logo) }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
             MPNowPlayingInfoPropertyIsLiveStream: live,
             MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0,
         ]
+        if let detail = detail, !detail.isEmpty { info[MPMediaItemPropertyArtist] = detail }
+        if let artwork = artwork { info[MPMediaItemPropertyArtwork] = artwork }
         if !live && duration > 0 {
             info[MPMediaItemPropertyPlaybackDuration] = duration
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         MPRemoteCommandCenter.shared().changePlaybackPositionCommand.isEnabled = !live
+    }
+
+    // Senderlogo bzw. Filmplakat am Sperrbildschirm
+    private var artworkOf: String?
+    private var artwork: MPMediaItemArtwork?
+
+    private func loadArtwork(_ logo: String?) {
+        artworkOf = logo
+        artwork = nil
+        guard let logo = logo, logo.hasPrefix("http"), let url = URL(string: logo) else { return }
+        URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+            guard let data = data, data.count < 4_000_000, let image = UIImage(data: data), image.size.width > 0 else { return }
+            let made = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            DispatchQueue.main.async {
+                // Inzwischen umgeschaltet oder geschlossen: gehört nicht mehr hierher
+                guard let self = self, self.artworkOf == logo, var info = MPNowPlayingInfoCenter.default().nowPlayingInfo else { return }
+                self.artwork = made
+                info[MPMediaItemPropertyArtwork] = made
+                MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+            }
+        }.resume()
     }
 
     static func topController() -> UIViewController? {
@@ -242,6 +266,8 @@ final class AVEngine: NSObject, VideoEngine {
         if p.isPictureInPictureActive { p.stopPictureInPicture() } else { p.startPictureInPicture() }
     }
 
+    func isElsewhere() -> Bool { pip?.isPictureInPictureActive == true || player.isExternalPlaybackActive }
+
     private func choices(_ kind: String) -> AVMediaSelectionGroup? {
         guard let item = player.currentItem, item.status == .readyToPlay else { return nil }
         return item.asset.mediaSelectionGroup(forMediaCharacteristic: kind == "audio" ? .audible : .legible)
@@ -259,6 +285,14 @@ final class AVEngine: NSObject, VideoEngine {
     }
 
     func setFill(on: Bool) { box.playerLayer.videoGravity = on ? .resizeAspectFill : .resizeAspect }
+
+    /// Von sich aus hält iOS jedes Video an, sobald das iPhone gesperrt wird
+    func setBackground(sound: Bool) { player.audiovisualBackgroundPlaybackPolicy = sound ? .continuesIfPossible : .automatic }
+
+    /// Wieder in der App: das kleine Fenster (Bild-in-Bild) zurück ins große Bild holen – von selbst bleibt es darüber stehen
+    func setHidden(on: Bool) {
+        if !on, let p = pip, p.isPictureInPictureActive { p.stopPictureInPicture() }
+    }
 }
 
 /// Spuren für die Kotlin-Seite: je Zeile „Nummer|Name|1“ (1 = läuft gerade)
@@ -282,6 +316,8 @@ final class VLCEngine: NSObject, VideoEngine {
     /// Seit dem Laden gelaufen bzw. bis zum Ende gelaufen (siehe hasEnded)
     private var running = false
     private var ended = false
+    /// Bildspur, die gerade ruht, weil die App nicht zu sehen ist
+    private var restingTrack: Int32?
 
     override init() {
         super.init()
@@ -296,6 +332,7 @@ final class VLCEngine: NSObject, VideoEngine {
         guard let u = URL(string: url) else { return }
         running = false
         ended = false
+        restingTrack = nil
         let media = VLCMedia(url: u)
         if startAt > 0 { media.addOption(":start-time=\(Int(startAt))") }
         if let ua = userAgent, !ua.isEmpty { media.addOption(":http-user-agent=\(ua)") }
@@ -338,6 +375,7 @@ final class VLCEngine: NSObject, VideoEngine {
     }
     func canPip() -> Bool { false }
     func startPip() {}
+    func isElsewhere() -> Bool { false }
 
     func tracks(kind: String) -> String {
         let audio = kind == "audio"
@@ -353,6 +391,21 @@ final class VLCEngine: NSObject, VideoEngine {
     }
 
     func setFill(on: Bool) { fill = on; applyFill() }
+
+    func setBackground(sound: Bool) {}
+
+    /// Im Hintergrund darf keine App Bilder berechnen: nur der Ton läuft weiter (so macht es auch die App von VLC selbst)
+    func setHidden(on: Bool) {
+        if on {
+            guard restingTrack == nil, player.isPlaying, player.numberOfAudioTracks > 0, player.currentVideoTrackIndex >= 0 else { return }
+            restingTrack = player.currentVideoTrackIndex
+            player.currentVideoTrackIndex = -1
+        } else if let track = restingTrack {
+            restingTrack = nil
+            player.currentVideoTrackIndex = track
+            applyFill()
+        }
+    }
 
     /// Füllen heißt bei VLC: auf das Seitenverhältnis der Ansicht zuschneiden (nach dem Drehen neu)
     private func applyFill() {

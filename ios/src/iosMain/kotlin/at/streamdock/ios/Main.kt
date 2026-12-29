@@ -37,8 +37,8 @@ internal object IosApp {
         if (IosShots.active) platform.clearCrash()
         AppViewModel(scope, repo, platform).also { vm ->
             val center = NSNotificationCenter.defaultCenter
-            center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground(); IosPlayer.retryNow() }
-            center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onBackground() }
+            center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onForeground(); IosPlayer.onForeground() }
+            center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) { _ -> vm.onBackground(); IosPlayer.onBackground() }
             if (IosShots.active) vm.startDemo()
             IosShots.xtream?.let { (url, user, pass) ->
                 if (vm.state.value.playlists.none { it.server == url }) vm.savePlaylist(

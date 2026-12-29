@@ -248,6 +248,11 @@ internal fun SettingsScreen(s: UiState, vm: AppViewModel, onReminders: () -> Uni
             FlowRow {
                 listOf(6, 12, 24, 48).forEach { h -> Chip("alle $h h", p.refreshHours == h) { vm.setRefreshHours(h) } }
             }
+            Spacer(Modifier.height(6.dp))
+            SwitchRow(
+                "Ton bei gesperrtem Bildschirm", IosPlayer.background,
+                "Läuft auch weiter, wenn du eine andere App öffnest. Pause und Umschalten am Sperrbildschirm bzw. im Kontrollzentrum",
+            ) { IosPlayer.changeBackground(it) }
         }
 
         // ---------------------------------------------------------- Gerät

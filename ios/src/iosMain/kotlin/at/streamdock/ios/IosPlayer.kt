@@ -68,6 +68,9 @@ internal object IosPlayer {
     /** Bild füllen (Ränder abschneiden) statt ganz zeigen. */
     var fill by mutableStateOf(kv.getBoolean("playerFill", false))
         private set
+    /** Ton läuft weiter, wenn man das iPhone sperrt oder eine andere App öffnet. */
+    var background by mutableStateOf(kv.getBoolean("playerBackground", true))
+        private set
     var audio by mutableStateOf<List<Track>>(emptyList())
         private set
     var subtitles by mutableStateOf<List<Track>>(emptyList())
@@ -260,10 +263,44 @@ internal object IosPlayer {
     private fun goOn(e: VideoEngine) {
         held = false
         cutOff = false
+        left = false                                 // z. B. am Sperrbildschirm ausdrücklich wieder gestartet
         paused = false
         // Live nach längerer Pause: neu verbinden statt an der toten Verbindung zu hängen
         val r = recovery
         if (current?.live == true && r != null && now() - pausedAt > 10_000) load(r.currentUrl) else e.play()
+    }
+
+    // ------------------------------------------------ iPhone gesperrt bzw. andere App vorne
+    private var hidden = false
+    /** Beim Weggehen lief etwas, das im Hintergrund nicht weiterlaufen soll: beim Zurückkommen geht es weiter. */
+    private var left = false
+    private var leftAt = 0L
+
+    fun onBackground() {
+        val e = engine ?: return
+        if (session == null) return
+        hidden = true
+        notePosition(now = true)                     // iOS darf die App ab jetzt jederzeit beenden
+        if (background) { e.setHidden(true); return }
+        left = !held && !paused
+        leftAt = now()
+        if (left) pausedAt = leftAt
+    }
+
+    /** Kein Ton im Hintergrund gewünscht: AVPlayer hält iOS meist selbst an, VLC nie. Nicht bei Bild-in-Bild – ob das aufgeht, zeigt sich erst hier. */
+    private fun quiet(e: VideoEngine) {
+        if (left && !held && !e.isPaused() && now() - leftAt > 1_500 && !e.isElsewhere()) hold(e)
+    }
+
+    fun onForeground() {
+        val e = engine
+        if (hidden && e != null && session != null) {
+            e.setHidden(false)
+            if (left && (held || e.isPaused())) goOn(e)
+        }
+        hidden = false
+        left = false
+        retryNow()
     }
 
     private fun interrupted(on: Boolean, resume: Boolean) {
@@ -310,6 +347,12 @@ internal object IosPlayer {
         fill = on
         kv.putBoolean("playerFill", on)
         engine?.setFill(on)
+    }
+
+    fun changeBackground(on: Boolean) {
+        background = on
+        kv.putBoolean("playerBackground", on)
+        engine?.setBackground(on)
     }
 
     fun togglePip() { engine?.startPip() }
@@ -398,6 +441,7 @@ internal object IosPlayer {
         targetUntil = Long.MAX_VALUE
         audio = emptyList()
         subtitles = emptyList()
+        e.setBackground(background)
         e.load(url, session?.userAgent, startAt)
         e.setFill(fill)
         e.play()
@@ -416,10 +460,12 @@ internal object IosPlayer {
     private var listening = false
 
     private fun tellSystem(item: PlayItem?) {
-        val key = if (item == null) "" else "${item.title}|$paused|${duration.toLong()}|$jumps"
+        val sec = now() / 1000
+        val show = epg.firstOrNull { it.start <= sec && (it.end == 0L || it.end > sec) }?.title.takeIf { item?.live == true }
+        val key = if (item == null) "" else "${item.title}|$show|$paused|${duration.toLong()}|$jumps"
         if (key == told) return
         told = key
-        IosBridge.host?.nowPlaying(item?.title, item?.live == true, paused, position, duration)
+        IosBridge.host?.nowPlaying(item?.title, show, item?.logo, item?.live == true, paused, position, duration)
     }
 
     private fun listenToSystem() {
@@ -456,6 +502,8 @@ internal object IosPlayer {
         val length = e.duration()
         if (length > 0) duration = length
         buffering = e.isBuffering() || pos < 0
+        if (hidden && background) e.setHidden(true)              // auch nach dem Umschalten am Sperrbildschirm
+        quiet(e)
         // Über das kleine System-Fenster (Bild-in-Bild) wieder gestartet
         if (held && pos >= 0 && !e.isPaused() && now() - pausedAt > 3_000) { held = false; cutOff = false }
         paused = held || e.isPaused()

@@ -48,12 +48,14 @@ final class AppTest: XCTestCase {
         shot("suche")
         start("settings")
         pause(3)
-        for i in 1...5 { shot("einstellungen-\(i)"); app.swipeUp(); pause(1.5) }
+        for i in 1...6 { shot("einstellungen-\(i)"); app.swipeUp(); pause(1.5) }
         XCUIDevice.shared.orientation = .landscapeLeft
         start("live")
         pause(3)
         shot("live-quer")
         XCUIDevice.shared.orientation = .portrait
+        pause(2)
+        background()
         say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))")
         XCTAssertEqual(errors, 0)
     }
@@ -275,6 +277,64 @@ final class AppTest: XCTestCase {
         tap(poster, "erste Serie")
         pause(3)
         shot("folgen-gesehen")
+    }
+
+    /// iPhone gesperrt oder eine andere App vorne: Der Ton läuft weiter, und danach ist das Bild gleich wieder da.
+    private func background() {
+        say("== Andere App vorne")
+        start("movies")
+        if tap(app.buttons.matching(film).firstMatch, "Film (MKV, über VLC)") { away("VLC") }
+        let mp4 = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "EN - Kino Richsterwaldlin")).firstMatch
+        start("search", ["-sdShotQuery", "Kino Richsterwaldlin"])
+        pause(2)
+        if tap(mp4, "Film (MP4, über AVPlayer)") { away("AVPlayer") }
+        start("search", ["-sdShotQuery", "Kino Richsterwaldlin", "-sd.playerBackground", "NO"])
+        pause(2)
+        if tap(mp4, "Film (MP4), Ton im Hintergrund aus") { away("AVPlayer, ausgeschaltet", runs: false) }
+        start("movies", ["-sd.playerBackground", "NO"])
+        if tap(app.buttons.matching(film).firstMatch, "Film (MKV), Ton im Hintergrund aus") { away("VLC, ausgeschaltet", runs: false) }
+
+        say("== Gesperrt")
+        start("live")
+        if !tap(app.buttons.matching(channel).firstMatch, "erster Sender") { return }
+        check(until(25) { self.picture(self.middle) }, "Sender läuft")
+        let device = XCUIDevice.shared, button = NSSelectorFromString("pressLockButton")
+        guard device.responds(to: button) else { say("HINWEIS Sperren geht hier nicht"); return }
+        _ = device.perform(button)
+        pause(12)
+        _ = device.perform(button)                         // aufwecken
+        pause(2)
+        shot("sperrbildschirm")
+        device.press(.home)
+        pause(2)
+        app.activate()
+        pause(1.5)
+        shot("entsperrt")
+        check(until(10) { self.moving(self.whole) }, "gesperrt gewesen: Bild läuft gleich wieder")
+        check(!held(), "nicht angehalten")
+        press("Schließen")
+    }
+
+    private func away(_ what: String, runs: Bool = true) {
+        check(until(25) { self.picture(self.middle) }, "\(what): Film läuft")
+        pause(2)
+        controls()
+        let a = clock()
+        XCUIDevice.shared.press(.home)
+        pause(10)
+        let name = what.replacingOccurrences(of: ", ", with: "-")
+        shot("weg-\(name)")
+        pause(9)
+        app.activate()
+        pause(1)
+        controls()
+        let b = clock()
+        if runs { check(a >= 0 && b >= a + 19, "\(what): Ton läuft ohne die App weiter (\(a) → \(b) s)") }
+        else { check(a >= 0 && b >= a && b < a + 15, "\(what): hält so lange an (\(a) → \(b) s)") }
+        check(until(10) { self.moving(self.whole) }, "\(what): danach läuft das Bild gleich wieder")
+        shot("zurueck-\(name)")
+        press("Schließen")
+        pause(2)
     }
 
     // MARK: - Hilfen
