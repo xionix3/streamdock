@@ -3,9 +3,12 @@
 package at.streamdock.app.ui
 
 import at.streamdock.app.data.Account
+import at.streamdock.app.data.Archive
+import at.streamdock.app.data.ArchiveShow
 import at.streamdock.app.data.FavoritesData
 import at.streamdock.app.data.PairPayload
 import at.streamdock.app.data.PairServer
+import at.streamdock.app.data.PastShow
 import at.streamdock.app.data.Pairing
 import at.streamdock.app.data.createPairServer
 import at.streamdock.app.data.Guide
@@ -17,6 +20,7 @@ import at.streamdock.app.data.SyncClient
 import at.streamdock.app.data.XtreamClient
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.core.Catalog
+import at.streamdock.core.Catchup
 import at.streamdock.core.Channel
 import at.streamdock.core.Favorite
 import at.streamdock.core.FavoriteResolver
@@ -1885,6 +1889,93 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         if (p.type != PlaylistConfig.Type.XTREAM) return emptyList()
         val nowS = currentTimeMillis() / 1000
         return withContext(ioDispatcher) { repo.xtream(p).shortEpg(c.channel.streamId, 16) }.filter { it.end == 0L || it.end > nowS }
+    }
+
+    // ================================================================ Archiv: vergangene Sendungen, die der Anbieter gespeichert hat
+
+    fun hasArchive(c: IndexedChannel): Boolean = c.channel.kind == MediaKind.LIVE && c.channel.archive > 0
+
+    /** Läuft die Sendung noch oder ist sie höchstens so lange her, wie der Anbieter sie aufhebt? */
+    fun canReplay(c: IndexedChannel, e: XtreamClient.EpgEntry): Boolean {
+        val now = currentTimeMillis() / 1000
+        return hasArchive(c) && e.start in now - c.channel.archive * 86_400L until now - 60
+    }
+
+    /**
+     * Vergangene Sendungen, neueste zuerst; ganz oben steht die laufende. Kennt der Anbieter das Programm nicht, stehen die Stunden da –
+     * nur die letzten Sendungen sind dann aus dem Programm vom Sync-Server.
+     */
+    suspend fun pastShows(c: IndexedChannel): List<PastShow> {
+        val p = _state.value.playlist(c.channel.source) ?: return emptyList()
+        val days = c.channel.archive
+        val now = currentTimeMillis() / 1000
+        if (days <= 0) return emptyList()
+        if (at.streamdock.app.data.Demo.isDemo(p)) return at.streamdock.app.data.Demo.past(c.channel.streamId, days, now)
+        val list = if (p.type != PlaylistConfig.Type.XTREAM) emptyList()
+        else try {
+            withContext(ioDispatcher) { repo.xtream(p).pastShows(c.channel.streamId, days, now) }
+        } catch (e: at.streamdock.app.net.NetworkException) {
+            throw e
+        } catch (e: okio.IOException) {
+            emptyList()                              // kann oder will der Anbieter nicht sagen
+        }
+        if (list.isNotEmpty()) return list
+        val known = Archive.usable(_guide.value?.forChannel(c.channel.uid).orEmpty().map { PastShow(it.title, it.start, it.end, it.desc) }, days, now)
+        val before = known.minOfOrNull { it.start } ?: Long.MAX_VALUE
+        return known + Archive.hours(days, now).filter { it.end <= before }
+    }
+
+    /** Laufende Sendung, falls der Anbieter sie von Anfang an gespeichert hat (für „Von Anfang an“). */
+    fun runningShow(c: IndexedChannel): XtreamClient.EpgEntry? {
+        val now = currentTimeMillis() / 1000
+        val list = _guide.value?.forChannel(c.channel.uid).orEmpty().ifEmpty { _epg.value[c.channel.uid].orEmpty() }
+        return list.firstOrNull { it.start <= now && it.end > now }?.takeIf { canReplay(c, it) }
+    }
+
+    fun playPast(c: IndexedChannel, e: XtreamClient.EpgEntry) = playPast(c, PastShow(e.title, e.start, e.end, e.desc))
+
+    /** Gespeicherte Sendung abspielen – die laufende von Anfang an. */
+    fun playPast(c: IndexedChannel, show: PastShow) {
+        val p = _state.value.playlist(c.channel.source) ?: return
+        viewModelScope.launch(safe) {
+            val build = archiveUrls(p, c.channel, show) ?: run {
+                _state.update { it.copy(error = "Zu dieser Sendung fehlt die Adresse beim Anbieter.") }
+                return@launch
+            }
+            val now = currentTimeMillis() / 1000
+            val archive = ArchiveShow(
+                start = show.start, end = show.end + Archive.RESERVE, endsAt = show.end, form = settings.archiveForm(p.id),
+                live = if (show.end > now) livePlayItem(c) else null, onForm = { settings.setArchiveForm(p.id, it) }, build = build,
+            )
+            val at = "${Guide.dayLabel(show.start)}, ${hhmm(show.start * 1000)}"
+            startPlayer(listOf(PlayItem("${show.title}  ·  ${c.channel.name}  ·  $at", build(show.start, 1).first(), live = false, sourceId = p.id,
+                logo = c.channel.logo, key = "a|${c.channel.uid}|${show.start}", adult = isAdult(c), archive = archive)), 0)
+        }
+    }
+
+    /** -> Adressen ab einem Zeitpunkt; null = für diesen Sender geht es nicht. */
+    private suspend fun archiveUrls(p: PlaylistConfig, c: Channel, show: PastShow): ((Long, Int) -> List<String>)? {
+        if (at.streamdock.app.data.Demo.isDemo(p)) return { _, _ -> listOfNotNull(c.url) }
+        if (p.type != PlaylistConfig.Type.XTREAM) {
+            val how = c.catchup ?: return null
+            val live = c.url ?: return null
+            val urls = { from: Long, minutes: Int ->
+                listOfNotNull(Catchup.url(live, how, from, from + minutes * 60L, currentTimeMillis() / 1000, Archive::localParts))
+            }
+            return urls.takeIf { it(show.start, 1).isNotEmpty() }
+        }
+        val x = repo.xtream(p)
+        // Die Uhr des Anbieters: aus der Sendung selbst, sonst vom letzten Laden, sonst jetzt fragen; zur Not gilt unsere Zeitzone
+        val shift = show.shift ?: settings.archiveShift(p.id)
+            ?: withContext(ioDispatcher) { runCatching { x.authenticate().shift }.getOrNull() }?.also { settings.setArchiveShift(p.id, it) }
+            ?: Archive.localParts(show.start).let { at -> Archive.parse("${at[0]}-${at[1]}-${at[2]} ${at[3]}:${at[4]}")?.let { ((it - show.start / 60 * 60)).toInt() } } ?: 0
+        return { from, minutes -> x.archiveUrls(c.streamId, from, minutes, shift) }
+    }
+
+    private fun livePlayItem(c: IndexedChannel): PlayItem? {
+        val p = _state.value.playlist(c.channel.source) ?: return null
+        val url = repo.playUrl(p, c.channel) ?: return null
+        return PlayItem(c.channel.name, url, live = true, c.channel.streamId, c.channel.source, logo = c.channel.logo, adult = isAdult(c))
     }
 
     // ================================================================ Erinnerungen

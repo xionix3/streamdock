@@ -10,15 +10,18 @@ object M3uParser {
         val strings = Interner()   // Gruppen wiederholen sich tausendfach
         var pendingInfo: String? = null
         var pendingGroup: String? = null
+        /** Angaben zu gespeicherten Sendungen im Kopf der Liste – gelten für alle Sender, die nichts anderes sagen. */
+        var common = emptyMap<String, String>()
         for (rawLine in lines) {
             val line = rawLine.trim()
             if (line.isEmpty()) continue
             when {
+                line.startsWith("#EXTM3U", ignoreCase = true) -> common = attributes(line).filterKeys { it.startsWith("catchup") }
                 line.startsWith("#EXTINF", ignoreCase = true) -> pendingInfo = line
                 line.startsWith("#EXTGRP:", ignoreCase = true) -> pendingGroup = line.substring(8).trim()
                 line.startsWith("#") -> {}
                 pendingInfo != null -> {
-                    out += toChannel(pendingInfo, pendingGroup, line, out.size, strings)
+                    out += toChannel(pendingInfo, pendingGroup, line, out.size, strings, common)
                     pendingInfo = null; pendingGroup = null
                 }
             }
@@ -28,9 +31,10 @@ object M3uParser {
 
     fun parse(text: String): List<Channel> = parse(text.lineSequence())
 
-    private fun toChannel(info: String, extGrp: String?, url: String, index: Int, strings: Interner): Channel {
-        val attrs = HashMap<String, String>()
-        ATTR.forEachMatch(info) { g -> attrs[g[1].lowercase()] = g[2] }
+    private fun attributes(line: String) = HashMap<String, String>().also { ATTR.forEachMatch(line) { g -> it[g[1].lowercase()] = g[2] } }
+
+    private fun toChannel(info: String, extGrp: String?, url: String, index: Int, strings: Interner, common: Map<String, String>): Channel {
+        val attrs = attributes(info)
         // Name = Text nach dem ersten Komma AUSSERHALB von Anführungszeichen (Titel darf Kommas enthalten)
         var inQuote = false
         var comma = -1
@@ -46,6 +50,9 @@ object M3uParser {
             else -> MediaKind.LIVE
         }
         val group = strings.ofOrNull(attrs["group-title"]?.takeIf { it.isNotBlank() } ?: extGrp)
+        val (days, how) =
+            if (kind != MediaKind.LIVE || common.isEmpty() && attrs.keys.none { it.startsWith("catchup") }) 0 to null
+            else Catchup.read(common + attrs + listOfNotNull((attrs["catchup-days"] ?: attrs["tvg-rec"])?.let { "catchup-days" to it }))
         return Channel(
             streamId = streamIdFromUrl(url) ?: "m3u-$index",
             name = name,
@@ -56,6 +63,8 @@ object M3uParser {
             logo = attrs["tvg-logo"]?.takeIf { it.isNotBlank() },
             number = attrs["tvg-chno"]?.toIntOrNull(),
             url = url,
+            archive = days,
+            catchup = strings.ofOrNull(how.takeIf { days > 0 }),
         )
     }
 
