@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -89,6 +91,7 @@ fun RowScope.LiveRowContent(vm: AppViewModel, c: IndexedChannel, title: String, 
             }
         }
     }
+    if (vm.hasArchive(c)) SdIcon(Icons.Rounded.History, Modifier.padding(end = if (favorite) 6.dp else 0.dp), size = 18.dp, tint = LocalMuted(), label = "Vergangene Sendungen abrufbar")
     if (favorite) SdIcon(Icons.Rounded.Star, size = 18.dp, tint = Palette.Warn, label = "Favorit")
     trailing()
 }
@@ -118,12 +121,18 @@ fun ProgrammeDialog(s: UiState, vm: AppViewModel, c: IndexedChannel, label: Stri
     var list by remember { mutableStateOf<List<XtreamClient.EpgEntry>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var choose by remember { mutableStateOf<XtreamClient.EpgEntry?>(null) }
+    var past by remember { mutableStateOf(false) }
+    if (past) { ArchiveDialog(vm, c, label, onDismiss); return }
     val remind = rememberReminderSetter(vm, c, label)
     val ctx = LocalContext.current
     // Ein Fernseher blendet keine Benachrichtigungen ein und lässt Apps nicht von selbst nach vorne: geht nur in der offenen App
     val open = remember { if (isTvDevice(ctx)) ", wenn StreamDock offen ist" else "" }
     choose?.let { e ->
-        ActionDialog("${e.title} · ${hm(e.start)}", listOf(
+        if (e.start * 1000 <= System.currentTimeMillis()) ActionDialog(e.title, listOf(
+            "Jetzt ansehen" to { onDismiss(); vm.play(listOf(c), 0) },
+            "Von Anfang an" to { onDismiss(); vm.playPast(c, e) },
+        )) { choose = null }
+        else ActionDialog("${e.title} · ${hm(e.start)}", listOf(
             "Erinnern – Hinweis 1 Minute vorher$open" to { remind(e, false) },
             "Umschalten – 1 Minute vorher automatisch auf den Sender$open" to { remind(e, true) },
         )) { choose = null }
@@ -140,16 +149,26 @@ fun ProgrammeDialog(s: UiState, vm: AppViewModel, c: IndexedChannel, label: Stri
             l == null -> Hint("Programm wird geladen …")
             l.isEmpty() -> Hint("Der Anbieter liefert für diesen Sender kein Programm.")
             else -> LazyColumn(Modifier.heightIn(max = 480.dp)) {
+                if (vm.hasArchive(c)) item(key = "archiv") {
+                    FocusItem(onClick = { past = true }) {
+                        SdIcon(Icons.Rounded.History, tint = accentOrContent())
+                        Spacer(Modifier.width(12.dp))
+                        Text("Vergangene Sendungen …", fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    }
+                }
                 items(l, key = { "${it.start}-${it.title}" }) { e ->
                     val running = e.start <= nowS && (e.end == 0L || e.end > nowS)
+                    val again = running && vm.canReplay(c, e)
                     val reminder = s.reminders.firstOrNull { it.id == "${c.channel.uid}@${e.start}" }
                     FocusItem(onClick = {
-                        if (running) { onDismiss(); vm.play(listOf(c), 0) }
+                        if (again) choose = e
+                        else if (running) { onDismiss(); vm.play(listOf(c), 0) }
                         else if (reminder != null) vm.removeReminder(reminder.id)
                         else choose = e
                     }) {
                         Text(hm(e.start), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(56.dp))
                         TwoLines(e.title, when {
+                            again -> "läuft gerade – tippen zum Ansehen, auch von Anfang an"
                             running -> "läuft gerade – tippen zum Ansehen"
                             reminder?.switch == true -> "Umschalten aktiv – tippen zum Entfernen"
                             reminder != null -> "Erinnerung aktiv – tippen zum Entfernen"

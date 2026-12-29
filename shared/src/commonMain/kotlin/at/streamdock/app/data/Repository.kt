@@ -202,4 +202,8 @@ interface PlayerActions {
     fun favoriteGroups(): List<String>
     /** -> Meldung für den Nutzer */
     fun addToFavorites(item: PlayItem, group: String): String
+    /** Hat der Anbieter die laufende Sendung dieses Senders von Anfang an gespeichert? */
+    fun canReplay(item: PlayItem): Boolean
+    /** Diese Sendung zum Abspielen, null = geht nicht. */
+    suspend fun fromStart(item: PlayItem): PlayItem?
 }

@@ -1940,8 +1940,11 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         viewModelScope.launch(safe) { pastItem(c, show)?.let { startPlayer(listOf(it), 0) } }
     }
 
-    /** Gespeicherte Sendung für den Player; null = dazu fehlt die Adresse (die Meldung steht dann in der App). */
-    suspend fun pastItem(c: IndexedChannel, show: PastShow): PlayItem? {
+    /**
+     * Gespeicherte Sendung für den Player; null = dazu fehlt die Adresse (die Meldung steht dann in der App).
+     * [live] = der Sender, von dem aus man sie einschaltet: Dorthin geht es zurück, wenn man die laufende Sendung eingeholt hat.
+     */
+    suspend fun pastItem(c: IndexedChannel, show: PastShow, live: PlayItem? = null): PlayItem? {
         val p = _state.value.playlist(c.channel.source) ?: return null
         val build = archiveUrls(p, c.channel, show) ?: run {
             _state.update { it.copy(error = "Zu dieser Sendung fehlt die Adresse beim Anbieter.") }
@@ -1950,7 +1953,7 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
         val now = currentTimeMillis() / 1000
         val archive = ArchiveShow(
             start = show.start, end = show.end + Archive.RESERVE, endsAt = show.end, form = settings.archiveForm(p.id),
-            live = if (show.end > now) livePlayItem(c) else null, onForm = { settings.setArchiveForm(p.id, it) }, build = build,
+            live = live ?: if (show.end > now) livePlayItem(c) else null, onForm = { settings.setArchiveForm(p.id, it) }, build = build,
         )
         val at = "${Guide.dayLabel(show.start)}, ${hhmm(show.start * 1000)}"
         return PlayItem("${show.title}  ·  ${c.channel.name}  ·  $at", build(show.start, 1).first(), live = false, sourceId = p.id,
@@ -1964,8 +1967,10 @@ class AppViewModel(private val scope: CoroutineScope, private val repo: Reposito
     suspend fun fromStart(item: PlayItem): PlayItem? {
         val c = channelFor(item.sourceId, item.streamId) ?: return null
         val e = runningShow(c) ?: return null
-        return pastItem(c, PastShow(e.title, e.start, e.end, e.desc))
+        return pastItem(c, PastShow(e.title, e.start, e.end, e.desc), live = item)
     }
+
+    fun canReplay(item: PlayItem): Boolean = item.live && channelFor(item.sourceId, item.streamId)?.let { runningShow(it) } != null
 
     /** -> Adressen ab einem Zeitpunkt; null = für diesen Sender geht es nicht. */
     private suspend fun archiveUrls(p: PlaylistConfig, c: Channel, show: PastShow): ((Long, Int) -> List<String>)? {

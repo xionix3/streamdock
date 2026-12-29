@@ -83,6 +83,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import at.streamdock.app.data.Archive
 import at.streamdock.app.data.KeyValueStore
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaylistConfig
@@ -681,6 +682,7 @@ class PlayerController(
 
     private fun startCurrent(keepPosition: Boolean = false) {
         val item = current ?: return
+        session = session?.let { it.copy(items = Archive.restore(it.items, index)) }
         retryJob?.cancel()
         seekJob?.cancel()
         goal = null
@@ -1291,7 +1293,7 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
         }
         val live = item?.live == true
         val st by vm.state.collectAsState()
-        val replay = remember(item, st.catalog, nowS) { live && item != null && vm.channelFor(item.sourceId, item.streamId)?.let { vm.runningShow(it) } != null }
+        val replay = remember(item, st.catalog, nowS) { item != null && vm.canReplay(item) }
         // Schmales Fenster: Knöpfe enger, sonst bliebe vom Titel nichts übrig
         val small = if (tight) Modifier.size(40.dp) else Modifier
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {

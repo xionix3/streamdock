@@ -93,6 +93,12 @@ object Archive {
         }
     }
 
+    /** Statt eines Senders kann in der Liste gerade seine gespeicherte Sendung stehen – schaltet man weiter, steht dort wieder er. */
+    fun restore(items: List<PlayItem>, index: Int): List<PlayItem> {
+        fun back(i: Int) = if (i == index) null else items[i].archive?.live
+        return if (items.indices.none { back(it) != null }) items else items.mapIndexed { i, it -> back(i) ?: it }
+    }
+
     /** Was davon gibt es noch? Neueste zuerst, jede nur einmal. */
     fun usable(list: List<PastShow>, days: Int, now: Long): List<PastShow> {
         val oldest = now - days * 86_400L

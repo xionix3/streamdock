@@ -70,6 +70,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     var newGroup by remember { mutableStateOf(false) }
     var programmeFor by remember { mutableStateOf<Pair<IndexedChannel, String>?>(null) }
     var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
+    var pastFor by remember { mutableStateOf<Pair<IndexedChannel, String>?>(null) }
     var showHidden by rememberSaveable { mutableStateOf(false) }
     var unlock by remember { mutableStateOf(false) }
     var unmarkAdult by remember { mutableStateOf<String?>(null) }
@@ -193,6 +194,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
         val ch = r?.channel
         val actions = buildList<Pair<String, () -> Unit>> {
             if (ch != null && ch.channel.kind == at.streamdock.core.MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = ch to f.label })
+            if (ch != null && vm.hasArchive(ch)) add("Vergangene Sendungen …" to { pastFor = ch to f.label })
             if (ch != null && vm.hasInfo(ch)) add("Infos zum Film" to { infoFor = ch })
             if (r != null && ch != null && !r.method.certain) add("Zuordnung bestätigen (${ch.channel.name})" to { vm.relink(f, ch, true) })
             add("Andere Quelle wählen …" to { altFor = f })
@@ -207,6 +209,7 @@ fun FavoritesScreen(s: UiState, vm: AppViewModel) {
     altFor?.let { f -> AlternativesDialog(s, vm, f) { altFor = null } }
     programmeFor?.let { (c, label) -> ProgrammeDialog(s, vm, c, label) { programmeFor = null } }
     infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
+    pastFor?.let { (c, label) -> ArchiveDialog(vm, c, label) { pastFor = null } }
     moveFor?.let { f ->
         ChooseGroupDialog("„${f.label}“ verschieben nach", editable.filter { it != f.group }, onDismiss = { moveFor = null }) { g ->
             vm.changeGroup(f, g)
