@@ -53,6 +53,8 @@ interface RemoteControl {
     /** Nächster (1) bzw. voriger (-1) Sender, bei Serien die Folge. */
     fun step(delta: Int)
     fun seekTo(seconds: Double)
+    /** Film: um so viele Sekunden vor bzw. zurück (negativ). */
+    fun skip(seconds: Int)
     /** Anruf, Wecker, Siri …: [on] = beginnt gerade, sonst vorbei; [resume] = iOS empfiehlt, wieder weiterzuspielen. */
     fun interrupted(on: Boolean, resume: Boolean)
     /** Kopfhörer abgezogen bzw. getrennt. */
@@ -73,8 +75,9 @@ interface NativeHost {
     fun videoEngine(kind: String): VideoEngine?
     fun scanQr(callback: ScanCallback)
     fun setRemote(remote: RemoteControl)
-    /** Was gerade läuft, für Sperrbildschirm und Kontrollzentrum (title = null: nichts mehr). [detail] = Sendung, [logo] = Bildadresse. */
-    fun nowPlaying(title: String?, detail: String?, logo: String?, live: Boolean, paused: Boolean, position: Double, duration: Double)
+    /** Was gerade läuft, für Sperrbildschirm und Kontrollzentrum (title = null: nichts mehr). [detail] = Sendung, [logo] = Bildadresse,
+     *  [steps] = es gibt noch andere Sender bzw. Folgen (⏮/⏭). */
+    fun nowPlaying(title: String?, detail: String?, logo: String?, live: Boolean, steps: Boolean, paused: Boolean, position: Double, duration: Double)
 }
 
 object IosBridge {

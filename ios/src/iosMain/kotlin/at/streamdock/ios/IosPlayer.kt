@@ -465,7 +465,7 @@ internal object IosPlayer {
         val key = if (item == null) "" else "${item.title}|$show|$paused|${duration.toLong()}|$jumps"
         if (key == told) return
         told = key
-        IosBridge.host?.nowPlaying(item?.title, show, item?.logo, item?.live == true, paused, position, duration)
+        IosBridge.host?.nowPlaying(item?.title, show, item?.logo, item?.live == true, (session?.items?.size ?: 0) > 1, paused, position, duration)
     }
 
     private fun listenToSystem() {
@@ -475,6 +475,7 @@ internal object IosPlayer {
             override fun play(mode: Int) { if (session != null && (mode < 0 || (mode == 1) == paused)) togglePause() }
             override fun step(delta: Int) { if (canZap) zap(delta) else if (current?.live == false) select(index + delta) }
             override fun seekTo(seconds: Double) = this@IosPlayer.seekTo(seconds)
+            override fun skip(seconds: Int) = seekBy(seconds)
             override fun interrupted(on: Boolean, resume: Boolean) { if (session != null) this@IosPlayer.interrupted(on, resume) }
             override fun headphonesGone() { if (session != null) this@IosPlayer.headphonesGone() }
         })

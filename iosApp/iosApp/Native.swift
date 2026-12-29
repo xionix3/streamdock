@@ -60,6 +60,10 @@ final class NativeBridgeHost: NSObject, NativeHost {
         c.togglePlayPauseCommand.addTarget { _ in remote.play(mode: -1); return .success }
         c.nextTrackCommand.addTarget { _ in remote.step(delta: 1); return .success }
         c.previousTrackCommand.addTarget { _ in remote.step(delta: -1); return .success }
+        c.skipForwardCommand.preferredIntervals = [10]
+        c.skipForwardCommand.addTarget { _ in remote.skip(seconds: 10); return .success }
+        c.skipBackwardCommand.preferredIntervals = [10]
+        c.skipBackwardCommand.addTarget { _ in remote.skip(seconds: -10); return .success }
         c.changePlaybackPositionCommand.addTarget { e in
             guard let to = e as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
             remote.seekTo(seconds: to.positionTime)
@@ -82,8 +86,13 @@ final class NativeBridgeHost: NSObject, NativeHost {
         #endif
     }
 
-    func nowPlaying(title: String?, detail: String?, logo: String?, live: Bool, paused: Bool, position: Double, duration: Double) {
-        guard let title = title else { MPNowPlayingInfoCenter.default().nowPlayingInfo = nil; return }
+    func nowPlaying(title: String?, detail: String?, logo: String?, live: Bool, steps: Bool, paused: Bool, position: Double, duration: Double) {
+        guard let title = title else {
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+            artworkOf = nil
+            artwork = nil
+            return
+        }
         if logo != artworkOf { loadArtwork(logo) }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
@@ -97,7 +106,13 @@ final class NativeBridgeHost: NSObject, NativeHost {
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
-        MPRemoteCommandCenter.shared().changePlaybackPositionCommand.isEnabled = !live
+        let c = MPRemoteCommandCenter.shared()
+        c.changePlaybackPositionCommand.isEnabled = !live
+        // ⏮/⏭ schalten um bzw. zur nächsten Folge; bei einem einzelnen Film stattdessen 10 s zurück bzw. vor
+        c.nextTrackCommand.isEnabled = steps
+        c.previousTrackCommand.isEnabled = steps
+        c.skipForwardCommand.isEnabled = !live && !steps
+        c.skipBackwardCommand.isEnabled = !live && !steps
     }
 
     // Senderlogo bzw. Filmplakat am Sperrbildschirm
