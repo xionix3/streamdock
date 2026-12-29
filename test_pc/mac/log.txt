@@ -7,18 +7,19 @@ OK     Klick auf einen Sender öffnet den Player
 OK     Player im Fenster: Bild ist zu sehen und läuft
 OK     eine Verbindung zum Anbieter (offen: 1, insgesamt 1)
 == Favoriten und Hinweis neben dem Bild
-FEHLER Stern öffnet die Auswahl der Gruppe neben dem Bild
-FEHLER Feld „Neue Gruppe“ nimmt den Klick an
+OK     Stern öffnet die Auswahl der Gruppe neben dem Bild
+OK     Feld „Neue Gruppe“ nimmt den Klick an
+OK     Tippen im Feld löst keine Player-Tasten aus
 OK     Esc schließt nur die Auswahl
-FEHLER fällige Erinnerung fragt neben dem Bild
-FEHLER Frage ist zu sehen
+OK     fällige Erinnerung fragt neben dem Bild
+OK     Frage ist zu sehen
 OK     neben der Frage: Bild ist zu sehen und läuft
 OK     „Hier bleiben“ schließt die Frage
 OK     damit ist die Erinnerung erledigt
 == Umschalten
-FEHLER 3× ▼ geht drei Sender weiter
+OK     3× ▼ geht drei Sender weiter
 OK     nach schnellem Umschalten: Bild ist zu sehen und läuft
-FEHLER dabei nur 0 neue Verbindung(en), höchstens 1 gleichzeitig, offen 1
+OK     dabei nur 1 neue Verbindung(en), höchstens 2 gleichzeitig, offen 1
 == Anbieter trennt die Verbindung
 OK     verbindet nach einem Abbruch von selbst neu
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
@@ -27,24 +28,24 @@ OK     sagt, dass er es wieder versucht (Stream nicht erreichbar – neuer Versu
 OK     Fenster wieder vorne: versucht es sofort
 OK     nach der Störung: Bild ist zu sehen und läuft
 == Letzter Sender
-FEHLER → springt zum letzten Sender
+OK     → springt zum letzten Sender
 OK     letzter Sender: Bild ist zu sehen und läuft
-FEHLER dabei nur eine neue Verbindung (0)
+OK     dabei nur eine neue Verbindung (1)
 OK     nochmal → wieder zurück
-FEHLER beide stehen unter „Zuletzt gesehen“
+OK     beide stehen unter „Zuletzt gesehen“
 OK     wieder zurück: Bild ist zu sehen und läuft
 == Kleines Fenster im Vordergrund
-FEHLER kleines Fenster, bleibt vorne (1024×677 bei 0,31)
+OK     kleines Fenster, bleibt vorne (480×340 bei 528,352)
 OK     kleines Fenster: Bild ist zu sehen und läuft
 OK     Esc: Fenster wieder wie vorher (1024×677 bei 0,31, vorher 1024×677 bei 0,31)
 OK     wieder normal: Bild ist zu sehen und läuft
 OK     ohne neue Verbindung (0)
 == Vollbild
 OK     Vollbild: Bild ist zu sehen und läuft
-FEHLER Erinnerung im Vollbild
-FEHLER Frage ist zu sehen
-FEHLER Vollbild mit Frage: Bild ist zu sehen und läuft – kein Bild
-FEHLER Esc beendet das Vollbild
+OK     Erinnerung im Vollbild
+OK     Frage ist zu sehen
+OK     Vollbild mit Frage: Bild ist zu sehen und läuft
+OK     Esc beendet das Vollbild
 OK     nach dem Vollbild: Bild ist zu sehen und läuft
 OK     Fenster wieder wie vorher (1024×677 bei 0,31, vorher 1024×677 bei 0,31)
 OK     ohne neue Verbindung (0)
@@ -102,16 +103,28 @@ OK     Sendung von vorhin läuft (HLS)
 OK     gespeicherte Sendung: Bild ist zu sehen und läuft
 OK     Länge steht fest, spulen kann der Player selbst
 OK     3× → springt 30 s vor (von 2 auf 38 s)
-FEHLER direkt zu Minute 20 (72333 s)
+OK     direkt zu Minute 20 (1200 s)
 OK     nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet die Sendung
-OK     Stelle gemerkt (2400 s)
+OK     Stelle gemerkt (1200 s)
+== Zeitstempel springen mitten in der Sendung (Sender neu gestartet)
+OK     läuft
+OK     kurz vor dem Sprung (588 s)
+OK     im laufenden Bild darüber hinweg: zählt weiter (606 s)
+OK     über den Sprung hinweg: Bild ist zu sehen und läuft
+OK     nächste Sendung läuft
+OK     Minute 20, hinter dem Sprung (1200 s)
+OK     hinter dem Sprung: Bild ist zu sehen und läuft
+OK     2× → spult vor (von 1201 auf 1221 s)
+OK     noch weiter: Bild ist zu sehen und läuft
+OK     zurück zum Anfang (30 s)
+OK     wieder am Anfang: Bild ist zu sehen und läuft
 == Anbieter liefert nur einen Strom ohne Spulen
 OK     läuft trotzdem (andere Form der Adresse)
 OK     Strom: Bild ist zu sehen und läuft
-OK     Spulen verbindet neu ab der Minute (600 s)
+OK     Spulen verbindet neu ab der Minute (605 s)
 OK     nach dem Spulen im Strom: Bild ist zu sehen und läuft
-OK     ← geht zurück (von 601 auf 540 s)
+OK     ← geht zurück (von 660 auf 600 s)
 OK     nach einem Abbruch geht es weiter: Bild ist zu sehen und läuft
 == Laufende Sendung von Anfang an
 OK     live: Bild ist zu sehen und läuft
@@ -132,13 +145,13 @@ OK     über dieselbe Verbindung (1)
 OK     Pause geht dabei nicht
 OK     Umschalten fragt vorher nach
 == Verbindung reißt während der Aufnahme ab
-OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.47 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.47.ts)
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 12.01 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 12.01.ts)
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 OK     R beendet sie
-OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T10:47 · 9 MB
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T12:01 · 8 MB
 == Player zu, Aufnahme läuft weiter
 OK     anderer Sender: Bild ist zu sehen und läuft
-OK     ohne Bild weiter (3696 KB)
+OK     ohne Bild weiter (3738 KB)
 OK     mit einer Verbindung (offen 1, höchstens 1)
 == Sender wieder öffnen: Der Player übernimmt
 OK     wieder geöffnet: Bild ist zu sehen und läuft
@@ -150,13 +163,13 @@ OK     Aufnahme läuft
 OK     Aufnahme: Bild ist zu sehen und läuft
 == Vorgemerkte Aufnahme
 OK     beginnt von selbst, ohne Player
-OK     nimmt auf (1536 KB)
+OK     nimmt auf (1792 KB)
 OK     ist dann nicht mehr vorgemerkt
-OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 10.48.ts)
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 12.02.ts)
 OK     Beenden fragt während der Aufnahme nach
 OK     Löschen entfernt die Dateien (0 übrig)
 OK     keine Verbindung mehr offen (0)
 == Noch einmal starten
 OK     zweiter Start beendet sich von selbst
 Maus: java.awt.Point[x=740,y=404] · Schirme: java.awt.Dimension[width=1024,height=768]
-== Ergebnis: FEHLER
+== Ergebnis: OK
