@@ -31,19 +31,34 @@ OK     keine Verbindung mehr offen (0)
 == Aufnehmen
 OK     Sender für die Aufnahme: Bild ist zu sehen und läuft
 OK     R beginnt die Aufnahme (Sport am Sonntag)
-FEHLER es wird mitgeschrieben (0 KB)
+OK     es wird mitgeschrieben (5376 KB)
 OK     Bild läuft dabei weiter: Bild ist zu sehen und läuft
 OK     über dieselbe Verbindung (1)
 OK     Pause geht dabei nicht
 OK     Umschalten fragt vorher nach
 == Verbindung reißt während der Aufnahme ab
-FEHLER danach geht es in einer zweiten Datei weiter ()
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 08.37 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 08.37.ts)
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
-FEHLER R beendet sie
-FEHLER Test abgebrochen: java.util.NoSuchElementException: List is empty.
-	at kotlin.collections.CollectionsKt___CollectionsKt.first(_Collections.kt:221)
-	at at.streamdock.desktop.PcRun.recording(PcTest.kt:681)
-	at at.streamdock.desktop.PcRun.all(PcTest.kt:180)
-	at at.streamdock.desktop.PcTest.main$lambda$4$lambda$3(PcTest.kt:39)
-	at java.base/java.lang.Thread.run(Thread.java:840)
-
+OK     R beendet sie
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T08:37 · 9 MB
+== Player zu, Aufnahme läuft weiter
+OK     anderer Sender: Bild ist zu sehen und läuft
+OK     ohne Bild weiter (3328 KB)
+OK     mit einer Verbindung (offen 1, höchstens 1)
+== Sender wieder öffnen: Der Player übernimmt
+OK     wieder geöffnet: Bild ist zu sehen und läuft
+OK     eine Verbindung für beides (offen 1)
+OK     es wird weiter aufgenommen
+OK     beendet: keine Verbindung mehr offen (0)
+== Aufnahme abspielen
+OK     Aufnahme läuft
+OK     Aufnahme: Bild ist zu sehen und läuft
+== Vorgemerkte Aufnahme
+OK     beginnt von selbst, ohne Player
+OK     nimmt auf (1792 KB)
+OK     ist dann nicht mehr vorgemerkt
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 08.38.ts)
+OK     Beenden fragt während der Aufnahme nach
+OK     Löschen entfernt die Dateien (0 übrig)
+OK     keine Verbindung mehr offen (0)
+== Ergebnis: OK
