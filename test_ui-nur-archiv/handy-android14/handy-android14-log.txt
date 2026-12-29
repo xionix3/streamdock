@@ -1,0 +1,23 @@
+Gerät: sdk_gphone64_x86_64 · Android 14
+installiert
+Benutzer-Nummer der App: 10192
+== 1. Start, Anbieter eintragen, laden
+== 22. Vergangene Sendungen
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-3113 s) 
+  Bild: verändert 7.7 %
+OK     gespeicherte Sendung läuft (HLS)
+nach dem Spulen: Ton 1
+vorne .MainActivity · gemerkt: 147 s
+OK     gespult, Stelle gemerkt
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4981 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4981 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4982 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4984 s) ARCHIV 100000.ts 40 min ab 2026-12-29:12-30 (-4985 s) 
+  Bild: verändert 6.6 %
+OK     läuft auch als Strom ohne Spulen
+Spulen: beginnt 4981 s, dann 4832 s zurück · Ton 1
+OK     Spulen verbindet neu, ab der richtigen Minute
+  nicht gefunden: ^Sendung von Anfang an
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  nicht gefunden: ^Sendung von Anfang an
+  nicht gefunden: ^Sendung von Anfang an
+HINWEIS Knopf „Sendung von Anfang an“ hier nicht ablesbar (siehe Foto)
+OK     nicht mehr gespeichert: sagt es
+== Ergebnis: bestanden

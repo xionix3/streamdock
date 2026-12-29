@@ -1,0 +1,27 @@
+Gerät: sdk_gphone_x86_64 · Android 11
+installiert
+Benutzer-Nummer der App: 10167
+== 1. Start, Anbieter eintragen, laden
+== 22. Vergangene Sendungen
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:13-00 (-3002 s) 
+  Bild: verändert 11.9 %
+OK     gespeicherte Sendung läuft (HLS)
+nach dem Spulen: Ton 1
+vorne .MainActivity · gemerkt: 147 s
+OK     gespult, Stelle gemerkt
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4869 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4869 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4870 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:12-30 (-4873 s) ARCHIV 100000.ts 40 min ab 2026-12-29:12-30 (-4874 s) 
+  Bild: verändert 6.9 %
+OK     läuft auch als Strom ohne Spulen
+Spulen: beginnt 4869 s, dann 4422 s zurück · Ton 1
+FEHLER Spulen im Strom
+  nicht gefunden: ^Sendung von Anfang an
+Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:13-30 (-1350 s)  · Ton 1 · seit Beginn 1366 s
+OK     laufende Sendung von Anfang an
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  nicht gefunden: ^Zum Live-Bild
+  nicht gefunden: ^Zum Live-Bild
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  nicht gefunden: ^Zum Live-Bild
+FEHLER Knopf „Zum Live-Bild“ nicht erreichbar
+OK     nicht mehr gespeichert: sagt es
+== Ergebnis: FEHLER
