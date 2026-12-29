@@ -1,4 +1,4 @@
-System: Linux 7.0.0-1024-azure · Java 17.0.21.1 · Schirm 1920×1080 · Fenster 1360×860 bei 280,110 · libmpv (Client-API 2.5)
+System: Linux 7.0.0-1021-aws · Java 17.0.21.1 · Schirm 1920×1080 · Fenster 1360×860 bei 280,110 · libmpv (Client-API 2.5)
 == Anbieter eintragen, Listen laden
 OK     Senderlisten geladen (510 Einträge)
 == Bereiche
@@ -115,12 +115,24 @@ OK     direkt zu Minute 20 (1200 s)
 OK     nach dem Spulen: Bild ist zu sehen und läuft
 OK     Esc beendet die Sendung
 OK     Stelle gemerkt (1201 s)
+== Zeitstempel springen mitten in der Sendung (Sender neu gestartet)
+OK     läuft
+FEHLER kurz vor dem Sprung (588 s)
+OK     im laufenden Bild darüber hinweg: zählt weiter (606 s)
+OK     über den Sprung hinweg: Bild ist zu sehen und läuft
+OK     nächste Sendung läuft
+OK     Minute 20, hinter dem Sprung (1200 s)
+OK     hinter dem Sprung: Bild ist zu sehen und läuft
+OK     2× → spult vor (von 1201 auf 1221 s)
+OK     noch weiter: Bild ist zu sehen und läuft
+OK     zurück zum Anfang (30 s)
+OK     wieder am Anfang: Bild ist zu sehen und läuft
 == Anbieter liefert nur einen Strom ohne Spulen
 OK     läuft trotzdem (andere Form der Adresse)
 OK     Strom: Bild ist zu sehen und läuft
-OK     Spulen verbindet neu ab der Minute (600 s)
+OK     Spulen verbindet neu ab der Minute (605 s)
 OK     nach dem Spulen im Strom: Bild ist zu sehen und läuft
-OK     ← geht zurück (von 601 auf 540 s)
+OK     ← geht zurück (von 660 auf 600 s)
 OK     nach einem Abbruch geht es weiter: Bild ist zu sehen und läuft
 == Laufende Sendung von Anfang an
 OK     live: Bild ist zu sehen und läuft
@@ -135,16 +147,16 @@ OK     keine Verbindung mehr offen (0)
 == Aufnehmen
 OK     Sender für die Aufnahme: Bild ist zu sehen und läuft
 OK     R beginnt die Aufnahme (Sport am Sonntag)
-OK     es wird mitgeschrieben (4864 KB)
+OK     es wird mitgeschrieben (5120 KB)
 OK     Bild läuft dabei weiter: Bild ist zu sehen und läuft
 OK     über dieselbe Verbindung (1)
 OK     Pause geht dabei nicht
 OK     Umschalten fragt vorher nach
 == Verbindung reißt während der Aufnahme ab
-OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.08 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 10.08.ts)
+OK     danach geht es in einer zweiten Datei weiter (Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.33 (Teil 2).ts, Sport am Sonntag – AR Steinwaldionton Iamiell Miell Exstertonach HEVC – 2026-12-29 11.33.ts)
 OK     nach dem Abbruch: Bild ist zu sehen und läuft
 OK     R beendet sie
-OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T10:08 · 8 MB
+OK     steht bei den Aufnahmen: Sport am Sonntag · AR Steinwaldionton Iamiell Miell Exstertonach HEVC · 2026-12-29T11:33 · 8 MB
 == Player zu, Aufnahme läuft weiter
 OK     anderer Sender: Bild ist zu sehen und läuft
 OK     ohne Bild weiter (3363 KB)
@@ -159,9 +171,9 @@ OK     Aufnahme läuft
 OK     Aufnahme: Bild ist zu sehen und läuft
 == Vorgemerkte Aufnahme
 OK     beginnt von selbst, ohne Player
-OK     nimmt auf (1536 KB)
+OK     nimmt auf (1280 KB)
 OK     ist dann nicht mehr vorgemerkt
-OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 10.10.ts)
+OK     Dateiname ohne verbotene Zeichen (Nachtfilm Größe Teil 1 – AR Ungionellex Red FHD – 2026-12-29 11.34.ts)
 OK     Beenden fragt während der Aufnahme nach
 OK     Löschen entfernt die Dateien (0 übrig)
 OK     keine Verbindung mehr offen (0)
@@ -171,4 +183,4 @@ OK     Fenster kommt von selbst wieder
 OK     zweiter Start beendet sich von selbst
 OK     stattdessen kommt das offene Fenster wieder
 Maus: java.awt.Point[x=1021,y=475] · Schirme: java.awt.Dimension[width=1920,height=1080]
-== Ergebnis: OK
+== Ergebnis: FEHLER
