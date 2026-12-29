@@ -708,25 +708,38 @@ control archiv=ts; Z="$(wc -l < fake-xtream.log)"; sendung "Vergangenes 94"; sle
 say "vorne $(top) · Ton $(sound) · Anbieter: $(neu | tr '\n' ' ')"
 [ "$(sound)" -ge 1 ] && neu | tail -1 | grep -q "[0-9]\.ts" && bewegt 28-strom && ok "läuft auch als Strom ohne Spulen" || bad "Strom ohne Spulen"
 a="$(weg head)"; vor; b="$(weg tail)"; shot 28-strom-gespult; say "Spulen: beginnt ${a:-?} s, dann ${b:-?} s zurück · Ton $(sound)"
-[ "$(sound)" -ge 1 ] && [ -n "$b" ] && [ $((a - b)) -ge 60 ] && [ $((a - b)) -le 240 ] && ok "Spulen verbindet neu, ab der richtigen Minute" || bad "Spulen im Strom"
+# 8× 10 s vor – kommen die Tasten am langsamen Emulator einzeln an, geht es jedes Mal zur nächsten Minute (genauer kann der Anbieter nicht)
+[ "$(sound)" -ge 1 ] && [ -n "$b" ] && [ $((a - b)) -ge 60 ] && [ $((a - b)) -le 540 ] && ok "Spulen verbindet neu, ab der richtigen Minute" || bad "Spulen im Strom"
 zu
 
 control archiv=hls
 while [ $(($(date +%s) % 1800)) -lt 150 ]; do sleep 10; done                        # die Sendung muss schon eine Weile laufen
 Z="$(wc -l < fake-xtream.log)"; start --es sd_screen LIVE --ez sd_hold true; sleep 2; zum_archiv; sleep 10; n1="$(streams)"
+LINKS=2; BEI="2060 937"                                # wo der Knopf ist, falls sich die Oberfläche nicht ablesen lässt (Zeitanzeige läuft)
 anfang() {                                             # Knopf in der Leiste unten: am Fernseher OK, OK, ▼, dann nach links bzw. rechts
-  local i
-  if [ $TV = 0 ]; then key KEYCODE_MEDIA_PAUSE; for i in 1 2 3; do tippe "$1" && return 0; adb shell input tap 500 500; sleep 1; done; return 1; fi
+  local i f l t r b
+  if [ $TV = 0 ]; then
+    key KEYCODE_MEDIA_PAUSE
+    read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] && BEI="$(((l + r) / 2)) $(((t + b) / 2))" || { say "  blind auf $BEI"; adb shell input tap 500 500; sleep 1; }
+    shot "28-knopf${2:-}"; adb shell input tap $BEI; return 0
+  fi
   adb shell "input keyevent KEYCODE_DPAD_CENTER; sleep 1.5; input keyevent KEYCODE_DPAD_CENTER; sleep 1; input keyevent KEYCODE_MEDIA_PAUSE; input keyevent KEYCODE_DPAD_DOWN; input keyevent KEYCODE_DPAD_DOWN"
-  for i in 1 2 3 4 5 6; do sleep 1; focus | grep -qE "$1" && { key KEYCODE_DPAD_CENTER; return 0; }; adb shell input keyevent KEYCODE_DPAD_LEFT; done
-  return 1
+  for i in 0 1 2 3 4 5; do
+    sleep 1; f="$(focus)"
+    [ -n "$f" ] || break
+    grep -qE "$1" <<< "$f" && { LINKS=$i; shot "28-knopf${2:-}"; key KEYCODE_DPAD_CENTER; return 0; }
+    adb shell input keyevent KEYCODE_DPAD_LEFT
+  done
+  [ -z "$f" ] || return 1
+  say "  blind $LINKS× nach links"; while [ $i -lt $LINKS ]; do adb shell input keyevent KEYCODE_DPAD_LEFT; i=$((i + 1)); done
+  sleep 1; shot "28-knopf${2:-}"; key KEYCODE_DPAD_CENTER
 }
 if anfang "^Sendung von Anfang an"; then
   sleep 12; shot 28-von-anfang; say "Anbieter: $(neu | tr '\n' ' ') · Ton $(sound) · seit Beginn $(($(date +%s) % 1800)) s"
-  c="$(weg tail)"; [ -n "$c" ] && [ "$c" -le 1810 ] && [ "$(sound)" -ge 1 ] && ok "laufende Sendung von Anfang an" || bad "laufende Sendung von Anfang an"
-  if anfang "^Zum Live-Bild"; then sleep 10; say "Verbindungen $n1 → $(streams) · Ton $(sound)"; [ "$(streams)" -gt "$n1" ] && [ "$(sound)" -ge 1 ] && ok "und zurück zum laufenden Bild" || bad "zurück zum laufenden Bild"
-  elif [ "$SDK" -ge 31 ]; then say "HINWEIS Knopf „Zum Live-Bild“ hier nicht ablesbar"; else bad "Knopf „Zum Live-Bild“ nicht erreichbar"; fi
-elif [ "$SDK" -ge 31 ]; then say "HINWEIS Knopf „Sendung von Anfang an“ hier nicht ablesbar (siehe Foto)"; shot 28-knopf
+  c="$(weg tail)"; [ -n "$c" ] && [ "$c" -le 1810 ] && [ "$(sound)" -ge 1 ] && ok "laufende Sendung von Anfang an" || bad "laufende Sendung von Anfang an (siehe Foto 28-knopf)"
+  n2="$(streams)"
+  if anfang "^Zum Live-Bild" -live; then sleep 10; shot 28-live; say "Verbindungen $n1 → $n2 → $(streams) · Ton $(sound)"; [ "$(streams)" -gt "$n2" ] && [ "$(sound)" -ge 1 ] && ok "und zurück zum laufenden Bild" || bad "zurück zum laufenden Bild (siehe Foto 28-knopf-live)"
+  else bad "Knopf „Zum Live-Bild“ nicht erreichbar"; fi
 else bad "Knopf „Sendung von Anfang an“ nicht erreichbar"; shot 28-knopf; fi
 start --es sd_screen LIVE --ez sd_hold false; sleep 1; zu
 control archiv=aus; sendung "Vergangenes 93"; sleep 14; shot 28-weg; da=0; for i in 1 2 3; do tree has "nicht \(mehr\) gespeichert" && { da=1; break; }; done
