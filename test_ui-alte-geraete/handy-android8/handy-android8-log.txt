@@ -1,0 +1,281 @@
+Gerät: Android SDK built for x86 · Android 8.0.0
+installiert
+Benutzer-Nummer der App: 10077
+== 1. Start, Anbieter eintragen, laden
+== 2. Filme (fremde Ziffern in den Namen)
+OK     Filme ohne Sortierfehler
+== 3. Live-Liste rundherum
+Fokus am Anfang: 
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Senderliste erreicht: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 1: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 2: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
+  ▲ 4: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 6: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6|Vergangene Sendungen abrufbar
+  ▲ 7: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3|Vergangene Sendungen abrufbar
+  ▲ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0|Vergangene Sendungen abrufbar
+  ▲ 9: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▲ 10: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▲ 11: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▲ 12: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▲ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
+  ▲ 14: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▲ 15: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▲ 16: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6|Vergangene Sendungen abrufbar
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach oben (oben → unten)
+  ▼ 1: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 2: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 3: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
+  ▼ 4: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 5: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 6: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  ▼ 7: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+  ▼ 8: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0|Vergangene Sendungen abrufbar
+  ▼ 9: EN: Sterrichia Star Neheit Nederia Ionsteinmi FHD|Nr. 4 · EN| Story Ungach 3|Vergangene Sendungen abrufbar
+  ▼ 10: ES: A Dream SD|Nr. 7 · ES| Waldellion Home 6|Vergangene Sendungen abrufbar
+  ▼ 11: FR: Life Sun SD|Nr. 5 · FR| Achheitman Waldsu 4
+  ▼ 12: IT: Berwald Linorung Road Burgder Star|Nr. 6 · IT| Lotoexor Richungra 5
+  ▼ 13: NL: Nederia Mister Time Toachexsu In SD|Nr. 10 · NL| And Family 9|Vergangene Sendungen abrufbar
+  ▼ 14: PL: War Linrichder World Story SD|Nr. 9 · PL| Derbernemi Ice 8
+  ▼ 15: TR: Richion Love Ellsu HEVC|Nr. 8 · TR| Nederia Sulorichheit 7
+  ▼ 16: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  → bleibt stehen: 0 · wiederholt sich alle 10 Schritte
+OK     Liste rundherum nach unten (unten → oben)
+== 4. Abspielen und kleines Bild
+vorne: .PlayerActivity · Ton: 1
+OK     Sender läuft im Vollbild mit Ton
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1354 1048 1590 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
+OK     Zurück: Liste vorne, kleines Bild mit Ton
+  ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 723–890 (Leiste ab 1354)
+  ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 896–1063 (Leiste ab 1354)
+  ▼ 3: EN: Sterrichia Star Neheit Nederia Ionst · 1069–1236 (Leiste ab 1354)
+  ▼ 4: ES: A Dream SD|Nr. 7 · ES| Waldellion Ho · 1168–1335 (Leiste ab 1354)
+  ▼ 5: FR: Life Sun SD|Nr. 5 · FR| Achheitman W · 1168–1335 (Leiste ab 1354)
+  ▼ 6: IT: Berwald Linorung Road Burgder Star|N · 1168–1335 (Leiste ab 1354)
+  ▼ 7: NL: Nederia Mister Time Toachexsu In SD| · 1168–1335 (Leiste ab 1354)
+  ▼ 8: PL: War Linrichder World Story SD|Nr. 9  · 1168–1335 (Leiste ab 1354)
+  ▼ 9: TR: Richion Love Ellsu HEVC|Nr. 8 · TR|  · 1168–1335 (Leiste ab 1354)
+  ▼ 10: AT: Water Waldrich Steinburgkaung Sport  · 550–717 (Leiste ab 1354)
+  ▼ 11: CH: Night Exsu First Waldkaachion HD|Nr. · 723–890 (Leiste ab 1354)
+OK     ausgewählter Sender nie verdeckt
+== 5. Anderen Sender wählen, denselben wieder groß
+vorne: .PlayerActivity · Ton: 1
+OK     anderer Sender groß mit Ton
+  Leiste 32 1354 1048 1590 · Bild: hell 100 % · 24 Farben · bewegt sich · eigene Videofläche
+OK     wieder klein mit Bild und Ton
+vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
+OK     gleicher Sender: groß ohne neue Verbindung
+  Leiste 32 1354 1048 1590 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
+OK     nochmal klein mit Bild und Ton
+== 6. Schnell: Zurück und sofort den nächsten Sender
+vorne: .PlayerActivity · Ton: 1
+OK     nächster Sender läuft
+  Leiste 32 1354 1048 1590 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
+OK     danach wieder klein
+== 7. Gestörter Sender
+vorne: .PlayerActivity · Ton: 0
+vorne: .MainActivity · Ton: 0
+OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
+== 8. Beenden über Zurück auf den Favoriten
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1354 1048 1590 · Bild: hell 100 % · 40 Farben · bewegt sich · eigene Videofläche
+vorne: .MainActivity · Ton: 1
+OK     läuft auf der Favoriten-Seite weiter
+vorne: .MainActivity · Ton: 0
+OK     kleines Bild beendet, App bleibt offen
+== 9. Handy: App verlassen, Player wieder öffnen, Zurück
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+vorne: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · Ton: 1
+vorne: .PlayerActivity · Ton: 1
+vorne: .MainActivity · Ton: 1
+  Leiste 32 1354 1048 1590 · Bild: hell 100 % · 35 Farben · bewegt sich · eigene Videofläche
+OK     Zurück landet in der App mit kleinem Bild
+== 10. Handy: App aus den letzten Apps wischen
+Startbildschirm, Ton: 1
+Aufgabe  (Stapel ?) entfernt, Ton: 1
+FEHLER Ton läuft nach dem Wegwischen weiter
+== 12. Bild steht, Ton läuft weiter
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+  Bild beim 1. Versuch: verändert 0.0 %
+  Bild steht wie gewollt · Ton 1
+Verbindungen vorher/nachher: 6/8 · Ton 1
+  Bild: verändert 3.9 %
+OK     stehendes Bild: einmal neu verbunden, läuft wieder
+== 13. Ton in einem Format, das dieses Gerät nicht kann
+  Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
+OK     Hinweis „Kein Ton“ im Player
+OK     Hinweis auch beim kleinen Bild
+== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten
+im Programm: Erst 100002 · Dann 100001
+nach „Erinnern“ vorne: .MainActivity
+vorgemerkt: Erst 100002 Dann 100001 
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:44 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 221 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 53 s vor Beginn
+OK     Benachrichtigung ist auch da
+OK     Erinnerung fragt im Vollbild
+danach: Sender 100002 · vorne .PlayerActivity · Ton 1
+OK     „Jetzt ansehen“ wechselt zum Sender
+Umschalten: Sender 100001 · 64 s vor Beginn · Senderliste war offen: 0
+OK     schaltet im Vollbild von selbst um
+OK     Benachrichtigung ist nach der Antwort weg
+neu gestartet, 29 s vor Beginn: vorne .MainActivity · Verbindungen 14 → 14
+OK     Erinnerung ist erledigt
+== 15. Handy quer
+Einstellungen in der Seitenleiste: 21 946 158 1072
+OK     quer: Einstellungen erreichbar
+== 17. Senderliste im Vollbild
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:44 Dann 100001
+OK     Senderliste offen
+vorher Sender 100001, jetzt 100003 · vorne .PlayerActivity · Ton 1
+OK     anderer Sender aus der Liste
+OK     Zurück schließt nur die Liste
+gewischt: 100003 → 100006 → 100003 · Ton 1
+OK     Wischen schaltet um
+== 17b. Letzter Sender
+Sender 100003 → 100006, letzter: 100003, nochmal: 100006 · vorne .PlayerActivity · Ton 1
+OK     hin und her zum letzten Sender
+OK     „Zuletzt gesehen“ ist da
+== 17c. Sendernummer mit den Zifferntasten
+  Fokus: Filtern …
+  Fokus: Alle|10
+  Fokus: Zuletzt gesehen|5
+  Fokus: AT| Secret Woman 1|1
+  Fokus: CH| Dermi Miburg 2|1
+  Fokus: DE| Ice Film 0|1
+  Fokus: EN| Story Ungach 3|1
+  Fokus: ES| Waldellion Home 6|1
+  Fokus: FR| Achheitman Waldsu 4|1
+  Fokus: IT| Lotoexor Richungra 5|1
+3: 100006, ▼: 100006 · 10: 100006, ▼: 100006 · 4: 100006 · 1 OK: 100006 · 11: 100006 · vorne .PlayerActivity · Ton 1
+FEHLER Zifferntasten
+== 17d. Einschlaf-Timer
+  Fokus: Kategorie|Treffer für „10“|0
+  Fokus: 10|Suche leeren
+  (Tastatur offen)
+  Fokus: ES: A Dream SD|Tippen: groß|Kleines Bild beenden
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
+  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
+  nicht gefunden: ^Einschlaf-Timer(, noch .*)?$
+FEHLER Knopf „Einschlaf-Timer“ nicht erreichbar
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+vorher: vorne .PlayerActivity, Ton 1 · danach: vorne .MainActivity, Ton 0, offene Verbindungen 0
+OK     Zeit um: Player zu, Ton aus, Verbindung frei
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+klein, vorher: vorne .MainActivity, Ton 1 · danach: vorne .MainActivity, Ton 0
+OK     Zeit um: auch das kleine Bild ist aus
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+gesperrt, vorher: Ton 1 · danach: Ton 0, offene Verbindungen 0 · entsperrt: vorne .MainActivity
+OK     Zeit um bei gesperrtem Handy: Ton aus, Verbindung frei
+== 18. Film: später dort weiter
+vorne .PlayerActivity · Ton 1
+vorne .MainActivity · Ton 0 · gemerkt: 141 s
+OK     Film zu, Stelle gemerkt
+OK     „Weiterschauen“ ist da
+  nicht gefunden: ^[A-Z][A-Z] - 
+Hinweis: 0 · geladen ab 0 % (gemerkt 47 %) · Ton 0
+FEHLER Film beginnt von vorn
+== 18b. Infos zum Film
+OK     Infos zum Film
+OK     von dort gleich weiterschauen
+== 19. Serie: Folgen nacheinander
+läuft: 9000341 · vorne .PlayerActivity · Ton 1
+danach: 9000342, 9000343 · vorne .MainActivity · Ton 0
+OK     nächste Folge startet von selbst
+OK     nach der letzten Folge zurück in der App
+== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
+vorher: vorne .MainActivity · Ton 1
+Bericht: 0 Zeichen
+FEHLER kein Bericht
+FEHLER Bericht sagt nicht, was lief
+OK     nur lesbare Zeichen
+OK     OK schließt den Hinweis
+== 20. Laufende Sendung bleibt aktuell
+Liste: „Jetzt: Sendung 29975637“ → „Jetzt: Sendung 29975638“
+OK     „Jetzt“ in der offenen Liste geht weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975639  ·  10:00 Sendung 29975640
+Sperrbildschirm: „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 09:59–10:00  Sendung 29975639, null“ → „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 10:00–10:01  Sendung 29975640, null“
+OK     auch am Sperrbildschirm
+== 21. Netz weg und wieder da
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975641  ·  10:02 Sendung 29975642
+OK     Hinweis „Kein Netz“ im Bild
+vorher Ton 1, ohne Netz Ton 0 · nach 1 s wieder verbunden, Ton 1
+OK     Netz wieder da: Sender läuft gleich weiter
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     ohne Netz gestartet: Senderliste kommt von selbst nach
+== 22. Vergangene Sendungen
+  nicht gefunden: ^Vergangene Sendungen …
+  nicht gefunden: Vergangenes 95
+vorne .MainActivity · Ton 0 · Anbieter: 
+FEHLER gespeicherte Sendung läuft nicht
+nach dem Spulen: Ton 0
+vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity · gemerkt: nichts s
+FEHLER Spulen in der gespeicherten Sendung
+  nicht gefunden: ^Vergangene Sendungen …
+  nicht gefunden: Vergangenes 94
+vorne .MainActivity · Ton 0 · Anbieter: 
+FEHLER Strom ohne Spulen
+Spulen: beginnt ? s, dann ? s zurück · Ton 0
+FEHLER Spulen im Strom
+  blind auf 1934 1002
+FEHLER Knopf „Sendung von Anfang an“ nicht erreichbar
+OK     nicht mehr gespeichert: sagt es
+ABSTURZ/FEHLER:
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: Process: at.streamdock.app, PID: 12685
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: android.app.RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1775)
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:105)
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:164)
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6541)
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: 	at com.android.internal.os.Zygote$MethodAndArgsCaller.run(Zygote.java:240)
+12-29 10:05:15.717 12685 12685 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:767)
+12-29 10:06:09.875 12988 12988 E AndroidRuntime: FATAL EXCEPTION: main
+12-29 10:06:09.875 12988 12988 E AndroidRuntime: Process: at.streamdock.app, PID: 12988
+12-29 10:06:09.875 12988 12988 E AndroidRuntime: android.app.RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()
+12-29 10:06:09.875 12988 12988 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1775)
+12-29 10:06:09.875 12988 12988 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:105)
+12-29 10:06:09.875 12988 12988 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:164)
+12-29 10:06:09.875 12988 12988 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6541)
+FEHLER Absturz/abgefangener Fehler in den letzten Schritten
+== Ergebnis: FEHLER

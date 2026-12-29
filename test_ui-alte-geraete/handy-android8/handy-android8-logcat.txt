@@ -1,0 +1,30 @@
+12-29 09:54:50.249  5048  5048 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:54:50.311  5048  5048 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 09:54:50.320  5048  5048 D AndroidRuntime: Shutting down VM
+12-29 09:54:50.797 23145 23145 I ExoPlayerImpl: Release f1c5c2d [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+12-29 09:55:04.064  5105  5105 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:55:04.103  5105  5105 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 09:55:05.125  5105  5105 D AndroidRuntime: Shutting down VM
+12-29 09:55:05.264  5119  5119 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:55:05.299  5119  5119 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 09:55:05.304  5119  5119 D AndroidRuntime: Shutting down VM
+12-29 09:55:13.652  5138  5138 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:55:13.689  5138  5138 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 09:55:14.728  5138  5138 D AndroidRuntime: Shutting down VM
+12-29 09:55:14.913  5153  5153 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:55:14.950  5153  5153 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 09:55:15.975  5153  5153 D AndroidRuntime: Shutting down VM
+12-29 09:55:16.136  5166  5166 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:55:16.176  5166  5166 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 09:55:16.191  5166  5166 D AndroidRuntime: Shutting down VM
+12-29 09:55:16.496 23145 23145 I ExoPlayerImpl: Init facac69 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-29 09:56:03.666 23145 23145 I ExoPlayerImpl: Release facac69 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+12-29 09:56:10.405  6421  6421 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:56:10.439  6421  6421 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 09:56:11.466  6421  6421 D AndroidRuntime: Shutting down VM
+12-29 09:56:11.613  6434  6434 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:56:11.656  6434  6434 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 09:56:11.669  6434  6434 D AndroidRuntime: Shutting down VM
+12-29 09:56:19.031  6450  6450 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-29 09:56:19.068  6450  6450 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 09:56:19.072  6450  6450 D AndroidRuntime: Shutting down VM

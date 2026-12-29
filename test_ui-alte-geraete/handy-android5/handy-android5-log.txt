@@ -1,0 +1,153 @@
+Gerät: Android SDK built for x86 · Android 5.0.2
+installiert
+Benutzer-Nummer der App: ?
+== 1. Start, Anbieter eintragen, laden
+ABSTURZ/FEHLER:
+cat: files/crash-last.txt: No such file or directory
+FEHLER Absturz beim Laden
+== 2. Filme (fremde Ziffern in den Namen)
+OK     Filme ohne Sortierfehler
+ABSTURZ/FEHLER:
+cat: files/crash-last.txt: No such file or directory
+FEHLER Absturz/abgefangener Fehler bei Filmen
+== 3. Live-Liste rundherum
+Fokus am Anfang: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  (Tastatur offen)
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+FEHLER Senderliste nicht erreicht
+  ▲ 1: 
+  ▲ 2: 
+  ▲ 3: 
+  ▲ 4: 
+  ▲ 5: 
+  ▲ 6: 
+  ▲ 7: 
+  ▲ 8: 
+  ▲ 9: 
+  ▲ 10: 
+  ▲ 11: 
+  ▲ 12: 
+  ▲ 13: 
+  ▲ 14: 
+  ▲ 15: 
+  ▲ 16: 
+  → bleibt stehen: 1 · wiederholt sich alle 2 Schritte
+FEHLER Liste rundherum nach oben
+  ▼ 1: 
+  ▼ 2: 
+  ▼ 3: 
+  ▼ 4: 
+  ▼ 5: 
+  ▼ 6: 
+  ▼ 7: 
+  ▼ 8: 
+  ▼ 9: 
+  ▼ 10: 
+  ▼ 11: 
+  ▼ 12: 
+  ▼ 13: 
+  ▼ 14: 
+  ▼ 15: 
+  ▼ 16: 
+  → bleibt stehen: 1 · wiederholt sich alle 2 Schritte
+FEHLER Liste rundherum nach unten
+== 4. Abspielen und kleines Bild
+vorne: .PlayerActivity · Ton: 0
+FEHLER Sender läuft nicht
+vorne: .MainActivity · Ton: 0
+FEHLER kleines Bild mit Ton
+  ▼ 1:  · 0–0 (Leiste ab 99999)
+  ▼ 2:  · 0–0 (Leiste ab 99999)
+  ▼ 3:  · 0–0 (Leiste ab 99999)
+  ▼ 4:  · 0–0 (Leiste ab 99999)
+  ▼ 5:  · 0–0 (Leiste ab 99999)
+  ▼ 6:  · 0–0 (Leiste ab 99999)
+  ▼ 7:  · 0–0 (Leiste ab 99999)
+  ▼ 8:  · 0–0 (Leiste ab 99999)
+  ▼ 9:  · 0–0 (Leiste ab 99999)
+  ▼ 10:  · 0–0 (Leiste ab 99999)
+  ▼ 11:  · 0–0 (Leiste ab 99999)
+FEHLER ausgewählter Sender unter dem kleinen Bild
+== 5. Anderen Sender wählen, denselben wieder groß
+vorne: .PlayerActivity · Ton: 0
+FEHLER anderer Sender
+FEHLER wieder klein
+vorne: .MainActivity · Ton: 0 · Verbindungen vorher/nachher: 13/13
+FEHLER gleicher Sender wieder groß
+FEHLER nochmal klein
+== 6. Schnell: Zurück und sofort den nächsten Sender
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+FEHLER nächster Sender nach schnellem Umschalten
+FEHLER klein nach schnellem Umschalten
+== 7. Gestörter Sender
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+FEHLER gestörter Sender im kleinen Bild
+== 8. Beenden über Zurück auf den Favoriten
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+FEHLER kleines Bild nach der Störung
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+FEHLER Ton weg beim Wechsel zu den Favoriten
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+FEHLER Beenden des kleinen Bilds
+== 9. Handy: App verlassen, Player wieder öffnen, Zurück
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  (Tastatur offen)
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+vorne: .PlayerActivity · Ton: 0
+vorne: com.android.launcher/com.android.launcher2.Launcher · Ton: 0
+FEHLER Zurück aus dem wieder geöffneten Player
+== 10. Handy: App aus den letzten Apps wischen
+Startbildschirm, Ton: 0
+Aufgabe  (Stapel ?) entfernt, Ton: 0
+OK     App weggewischt: Ton aus
+== 12. Bild steht, Ton läuft weiter
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  (Tastatur offen)
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Bild beim 1. Versuch: verändert 0.0 %
+  Bild steht wie gewollt · Ton 0
+Verbindungen vorher/nachher: 21/30 · Ton 0
+  Bild: verändert 6.9 %
+FEHLER stehendes Bild
+== 13. Ton in einem Format, das dieses Gerät nicht kann
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  (Tastatur offen)
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+  Fokus: 
+FEHLER kein Hinweis im Player
+FEHLER kein Hinweis beim kleinen Bild
+== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten
