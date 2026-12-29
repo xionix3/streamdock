@@ -348,18 +348,34 @@ final class AppTest: XCTestCase {
 
     /// Vergangene Sendungen: Liste, abspielen und spulen – als HLS (AVPlayer) und als Strom ohne Spulen (VLC); laufende von Anfang an.
     private func archive() {
-        let stored = app.buttons.matching(NSPredicate(format: "value CONTAINS %@", "vergangene Sendungen")).firstMatch
+        /// Zeile eines Senders, von dem es vergangene Sendungen gibt und dessen Programm bekannt ist – am Handy steht oben oft keine
+        func stored() -> XCUIElement? {
+            _ = app.buttons["Menü"].firstMatch.waitForExistence(timeout: 30)
+            pause(2)
+            for _ in 0..<9 {
+                let rows = app.buttons.matching(NSPredicate(format: "value CONTAINS %@ AND label CONTAINS %@", "vergangene Sendungen", "Jetzt:")).allElementsBoundByIndex
+                if let r = rows.first(where: { $0.frame.minY > 190 && $0.frame.maxY < app.frame.height - 90 }) { return r }
+                app.swipeUp(velocity: .slow)
+                pause(2)
+            }
+            bad("kein Sender mit Archiv in der Liste")
+            tree("archiv-liste")
+            return nil
+        }
         func open(_ show: String) -> Bool {
             start("live")
-            guard stored.waitForExistence(timeout: 30) else { bad("kein Sender mit Archiv in der Liste"); tree("archiv-liste"); return false }
-            stored.press(forDuration: 1.2)
+            guard let row = stored() else { return false }
+            let y = row.frame.midY
+            guard let menu = app.buttons.matching(NSPredicate(format: "label == %@", "Menü")).allElementsBoundByIndex.first(where: { $0.frame.minY < y && $0.frame.maxY > y })
+            else { bad("kein Menü an der Zeile"); return false }
+            menu.tap()
             pause(1.5)
             shot("archiv-menue")
             tap("Vergangene Sendungen", starts: true)
-            let row = element(show, contains: true)
-            check(row.waitForExistence(timeout: 12), "Liste mit „\(show)“")
+            let past = element(show, contains: true)
+            check(past.waitForExistence(timeout: 12), "Liste mit „\(show)“")
             shot("archiv-sendungen")
-            return tap(row, show)
+            return tap(past, show)
         }
         say("== Vergangene Sendung (HLS, über AVPlayer)")
         provider("archiv=hls")
@@ -396,7 +412,7 @@ final class AppTest: XCTestCase {
         say("== Laufende Sendung von Anfang an")
         provider("archiv=hls")
         start("live")
-        if stored.waitForExistence(timeout: 30), tap(stored, "Sender mit Archiv") {
+        if let row = stored(), tap(row, "Sender mit Archiv") {
             check(until(25) { self.picture(self.middle) }, "Sender läuft")
             controls()
             shot("archiv-live")
