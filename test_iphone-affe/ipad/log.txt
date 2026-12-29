@@ -1,6 +1,7 @@
-OK     live: 71 Schritte ohne Absturz
-OK     favorites: 103 Schritte ohne Absturz
-OK     movies: 129 Schritte ohne Absturz
-OK     series: 101 Schritte ohne Absturz
-OK     settings: 142 Schritte ohne Absturz
+OK     live: 57 Schritte ohne Absturz
+OK     favorites: 113 Schritte ohne Absturz
+OK     movies: 132 Schritte ohne Absturz
+OK     guide: 104 Schritte ohne Absturz
+OK     series: 138 Schritte ohne Absturz
+OK     settings: 161 Schritte ohne Absturz
 == Ergebnis: bestanden

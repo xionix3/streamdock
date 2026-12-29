@@ -1,3 +1,4 @@
+tippen 71,60
 tippen 18,32
 tippen 42,51
 tippen 38,80
@@ -22,4 +23,3 @@ drehen 1
 tippen 35,62
 wischen 72,28 → 51
 lang 31,55
-tippen 69,87

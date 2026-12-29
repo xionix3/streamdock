@@ -1,400 +1,400 @@
-2026-12-28 22:54:17.057 Df SpringBoard[26032:1b735] [com.apple.SplashBoard:FileManifest] <XBApplicationSnapshotManifestImpl: 0x11b5e5d80> [at.streamdock.app] Snapshot data for <XBApplicationSnapshot: 0x11b525180; …8F38B3ECC6AB> [at.streamdock.app] written to file: /Users/runner/Library/Developer/Cor
-2026-12-28 22:54:17.059 E  SpringBoard[26032:1b735] [com.apple.BaseBoard:Common] [BSBlockSentinel:XBLaunchImageProvider] unexpected signal! 3 of 1
-2026-12-28 22:54:17.059 Df SpringBoard[26032:1b735] [com.apple.SplashBoard:Capture] Image generation complete for: <XBLaunchStateRequest: 0x11b655b90; groupID: at.streamdock.app - {DEFAULT GROUP}; statusBar: hidden; refSize: {375, 667}; naturalSize: {667, 375}; orientation: LandscapeLeft; userInterf
-2026-12-28 22:54:17.060 Df SpringBoard[26032:1c7e4] [com.apple.SplashBoard:Capture] Asynchronously generating image data for request: <XBLaunchStateRequest: 0x11b6555e0; groupID: at.streamdock.app - {DEFAULT GROUP}; statusBar: hidden; refSize: {375, 667}; naturalSize: {667, 375}; orientation: Landsc
-2026-12-28 22:54:17.061 Df SpringBoard[26032:1c7e4] [com.apple.SplashBoard:Capture] Nothing to validate
-2026-12-28 22:54:17.062 Df SpringBoard[26032:1c7e4] [com.apple.SplashBoard:Capture] Validated OK
-2026-12-28 22:54:17.062 A  SpringBoard[26032:1cee5] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:17.067 Df SpringBoard[26032:1cee5] [com.apple.runningboard:monitor] Received state update for 26211 (osservice<com.apple.PosterBoard>, running-suspended-NotVisible
-2026-12-28 22:54:17.067 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:Common] Application process state changed for com.apple.PosterBoard: <SBApplicationProcessState: 0x1136bf5e0; pid: 26211; taskState: Running; visibility: Unknown>
-2026-12-28 22:54:17.068 Df SpringBoard[26032:1c778] [com.apple.FrontBoard:Process] [osservice<com.apple.PosterBoard>:26211] Setting process task state to: Suspended
-2026-12-28 22:54:17.069 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:Common] Application process state changed for com.apple.PosterBoard: <SBApplicationProcessState: 0x1136be0a0; pid: 26211; taskState: Suspended; visibility: Unknown>
-2026-12-28 22:54:17.155 Df SpringBoard[26032:1cee5] [com.apple.SplashBoard:FileManifest] <XBApplicationSnapshotManifestImpl: 0x11b5e5d80> [at.streamdock.app] Snapshot data for <XBApplicationSnapshot: 0x11b50ea00; …55C1959BA165> [at.streamdock.app] written to file: /Users/runner/Library/Developer/Cor
-2026-12-28 22:54:17.171 E  SpringBoard[26032:1cee5] [com.apple.BaseBoard:Common] [BSBlockSentinel:XBLaunchImageProvider] unexpected signal! 4 of 1
-2026-12-28 22:54:17.171 Df SpringBoard[26032:1cee5] [com.apple.SplashBoard:Capture] Image generation complete for: <XBLaunchStateRequest: 0x11b6555e0; groupID: at.streamdock.app - {DEFAULT GROUP}; statusBar: hidden; refSize: {375, 667}; naturalSize: {667, 375}; orientation: LandscapeLeft; userInterf
-2026-12-28 22:54:17.172 E  SpringBoard[26032:1c7e4] [com.apple.BaseBoard:Common] [BSBlockSentinel:XBLaunchImageProvider] unexpected signal! 5 of 1
-2026-12-28 22:54:17.172 Df SpringBoard[26032:1c778] [com.apple.xpc:connection] [0x1232dbd40] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:54:17.219 Df SpringBoard[26032:113c0] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x1233117c0; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
-2026-12-28 22:54:17.295 Df SpringBoard[26032:1c7cb] [com.apple.launchservices:progress] #LSInstallProgressList add subscriber: <_NSProgressSubscriber: 0x103c736c0> publishingString: at.streamdock.app
-2026-12-28 22:54:17.295 Df SpringBoard[26032:1c7cb] [com.apple.launchservices:progress] Subscribing to progress for app at.streamdock.app,
-2026-12-28 22:54:17.308 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:17.308 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 27409 (xpcservice<com.apple.ax.KonaTTSSupport.KonaSynthesizer([osservice<com.apple.accessibility.axassetsd>:26042])>{vt hash: 0}{definition:com.apple.ax.KonaTTSSupport.KonaSynthesizer[exten
-2026-12-28 22:54:17.321 Df SpringBoard[26032:1c7e4] [com.apple.launchservices:db] NotifyToken::RegisterDispatch(com.apple.LaunchServices.database) fired for session key LSSessionKey(system: 0 uid: 501)
-2026-12-28 22:54:17.944 A  SpringBoard[26032:1cee5] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:17.944 Df SpringBoard[26032:1cee5] [com.apple.runningboard:monitor] Received state update for 27395 (xpcservice<com.apple.texttospeech.SiriAUSP([osservice<com.apple.accessibility.axassetsd>:26042])>{vt hash: 0}{definition:com.apple.texttospeech.SiriAUSP[extension][client]}, running-
-2026-12-28 22:54:18.196 E  SpringBoard[26032:1c7e4] [com.apple.BaseBoard:Common] [BSBlockSentinel:XBApplicationController] unexpected signal! 2 of 1
-2026-12-28 22:54:18.783 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:18.783 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 26034 (osservice<com.apple.assistantd>, running-NotVisible
-2026-12-28 22:54:18.808 Df SpringBoard[26032:1c7cb] [com.apple.dmd:Policy] Received policy changed notification for registration dmf.policy.monitor.app
-2026-12-28 22:54:18.808 Df SpringBoard[26032:1c7e4] [com.apple.dmd:Policy] Received policy changed notification for registration dmf.policy.monitor.app
-2026-12-28 22:54:18.808 Df SpringBoard[26032:1c7cb] [com.apple.launchservices:dmfsupport] getMonitor_block_invoke_2: DMF policies changed.
-2026-12-28 22:54:18.809 Df SpringBoard[26032:1c7e4] [com.apple.dmd:Policy] Successfully requested policies for 0 bundleIdentifiers
-2026-12-28 22:54:18.809 Df SpringBoard[26032:1c7cb] [com.apple.dmd:Policy] Successfully requested policies for 33 bundleIdentifiers
-2026-12-28 22:54:18.809 Df SpringBoard[26032:1c7cb] [com.apple.dmd:Policy] Received policy changed notification for registration dmf.policy.monitor.communication
-2026-12-28 22:54:18.809 Df SpringBoard[26032:1c7cb] [com.apple.dmd:Policy] Successfully requested communication policies for 7 bundleIdentifiers
-2026-12-28 22:54:18.849 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:18.849 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 35261 (app<com.apple.mobilecal((null))>, running-active-NotVisible
-2026-12-28 22:54:19.489 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:19.489 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 35261 (app<com.apple.mobilecal((null))>, running-active-NotVisible
-2026-12-28 22:54:22.013 A  SpringBoard[26032:1cee5] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:22.013 Df SpringBoard[26032:1cee5] [com.apple.runningboard:monitor] Received state update for 27460 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-suspended-NotVisible
-2026-12-28 22:54:22.014 Df SpringBoard[26032:1c7cb] [com.apple.FrontBoard:Process] [app<com.apple.chrono.WidgetRenderer-Default>:27460] Setting process task state to: Suspended
-2026-12-28 22:54:22.015 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:Common] Application process state changed for com.apple.chrono.WidgetRenderer-Default: <SBApplicationProcessState: 0x1136bf1c0; pid: 27460; taskState: Suspended; visibility: Background>
-2026-12-28 22:54:22.021 Df SpringBoard[26032:1cee5] [com.apple.UserNotifications:RemoteNotifications] [com.apple.chrono.WidgetRenderer-Default] com.apple.chrono.WidgetRenderer-Default application state changed to <RBSProcessState| task:running-suspended debug:none>
-2026-12-28 22:54:22.290 Df SpringBoard[26032:1c7e4] [com.apple.UserNotifications:Connections] [com.apple.Preferences] Getting delivered notifications
-2026-12-28 22:54:22.779 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:22.779 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 27395 (xpcservice<com.apple.texttospeech.SiriAUSP([osservice<com.apple.accessibility.axassetsd>:26042])>{vt hash: 0}{definition:com.apple.texttospeech.SiriAUSP[extension][client]}, running-
-2026-12-28 22:54:22.780 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:22.780 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 27436 (xpcservice<com.apple.ax.MauiTTSSupport.MauiAUSP([osservice<com.apple.accessibility.axassetsd>:26042])>{vt hash: 0}{definition:com.apple.ax.MauiTTSSupport.MauiAUSP[extension][client]}
-2026-12-28 22:54:22.780 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 27450 (xpcservice<com.apple.speech.MacinTalkFramework.MacinTalkAUSP([osservice<com.apple.accessibility.axassetsd>:26042])>{vt hash: 0}{definition:com.apple.speech.MacinTalkFramework.MacinTa
-2026-12-28 22:54:22.780 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 27409 (xpcservice<com.apple.ax.KonaTTSSupport.KonaSynthesizer([osservice<com.apple.accessibility.axassetsd>:26042])>{vt hash: 0}{definition:com.apple.ax.KonaTTSSupport.KonaSynthesizer[exten
-2026-12-28 22:54:24.581 A  SpringBoard[26032:1b735] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:24.582 Df SpringBoard[26032:1b735] [com.apple.runningboard:monitor] Received state update for 35261 (app<com.apple.mobilecal((null))>, running-suspended-NotVisible
-2026-12-28 22:54:24.583 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:35261] Setting process task state to: Suspended
-2026-12-28 22:54:24.583 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x1136bd7a0; pid: 35261; taskState: Suspended; visibility: Background>
-2026-12-28 22:54:24.585 Df SpringBoard[26032:1c7e4] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-suspended debug:none>
-2026-12-28 22:54:26.358 Df SpringBoard[26032:1b735] [com.apple.xpc:connection] [0x11379b0c0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:54:26.358 Df SpringBoard[26032:1c7e4] [com.apple.accounts:core] "The connection to ACDAccountStore was invalidated."
-2026-12-28 22:54:30.223 A  SpringBoard[26032:1c7cb] (Accounts) accounts/account-type-with-identifier-sync
-2026-12-28 22:54:30.223 A  SpringBoard[26032:1c7cb] (Accounts) accounts/accounts-with-type-with-options-sync
-2026-12-28 22:54:30.283 A  SpringBoard[26032:1c7e4] (Accounts) accounts/accounts-with-types-sync
-2026-12-28 22:54:30.332 Df SpringBoard[26032:1c7e4] [com.apple.xpc:connection] [0x113798dc0] activating connection: mach=true listener=false peer=false name=com.apple.accountsd.accountmanager
-2026-12-28 22:54:30.338 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:30.338 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29761 (osservice<com.apple.coreidvd>, running-NotVisible
-2026-12-28 22:54:30.351 A  SpringBoard[26032:1c7e4] (Accounts) accounts/account-type-with-identifier-sync
-2026-12-28 22:54:30.351 A  SpringBoard[26032:1c7e4] (Accounts) accounts/accounts-with-type-with-options-sync
-2026-12-28 22:54:31.179 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.179 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 29962 (xpcservice<com.apple.news.tag([osservice<com.apple.chronod>:29831])>{vt hash: 206870429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.tag[extension][client]},
-2026-12-28 22:54:31.183 Df SpringBoard[26032:1b735] [com.apple.FrontBoard:Process] [xpcservice<com.apple.news.tag>:29962] Setting process task state to: Running
-2026-12-28 22:54:31.355 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.365 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:process] Hit the server for a process handle 14a2a0ad0000aaa4 that resolved to: [xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definitio
-2026-12-28 22:54:31.366 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 43684 (xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension][clie
-2026-12-28 22:54:31.367 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.367 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 43684 (xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension][clie
-2026-12-28 22:54:31.381 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.381 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29962 (xpcservice<com.apple.news.tag([osservice<com.apple.chronod>:29831])>{vt hash: 206870429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.tag[extension][client]},
-2026-12-28 22:54:31.411 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.411 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 29962 (xpcservice<com.apple.news.tag([osservice<com.apple.chronod>:29831])>{vt hash: 206870429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.tag[extension][client]},
-2026-12-28 22:54:31.466 A  SpringBoard[26032:1b735] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.466 Df SpringBoard[26032:1b735] [com.apple.runningboard:monitor] Received state update for 43684 (xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension][clie
-2026-12-28 22:54:31.467 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.467 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29962 (xpcservice<com.apple.news.tag([osservice<com.apple.chronod>:29831])>{vt hash: 206870429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.tag[extension][client]},
-2026-12-28 22:54:31.468 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:Process] [xpcservice<com.apple.news.tag>:29962] Setting process task state to: Suspended
-2026-12-28 22:54:31.491 A  SpringBoard[26032:1b735] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.491 Df SpringBoard[26032:1b735] [com.apple.runningboard:monitor] Received state update for 30118 (xpcservice<com.apple.news.widgetintents([osservice<com.apple.chronod>:29831])>{vt hash: 0}{definition:com.apple.news.widgetintents[extension][client]}, running-active-NotVisible
-2026-12-28 22:54:31.757 A  SpringBoard[26032:1b735] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.757 Df SpringBoard[26032:1b735] [com.apple.runningboard:monitor] Received state update for 29761 (osservice<com.apple.coreidvd>, running-NotVisible
-2026-12-28 22:54:31.774 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:31.774 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 30118 (xpcservice<com.apple.news.widgetintents([osservice<com.apple.chronod>:29831])>{vt hash: 0}{definition:com.apple.news.widgetintents[extension][client]}, running-active-NotVisible
-2026-12-28 22:54:31.783 Df SpringBoard[26032:1b735] [com.apple.BoardServices:XPCErrors] [S:7c] Alloc com.apple.frontboard.systemappservices
-2026-12-28 22:54:31.783 Df SpringBoard[26032:1b735] [com.apple.xpc:connection] [0x123372b80] activating connection: mach=false listener=false peer=true name=com.apple.frontboard.systemappservices.peer[29831].0x123372b80
-2026-12-28 22:54:32.074 A  SpringBoard[26032:1b735] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:32.074 Df SpringBoard[26032:1b735] [com.apple.runningboard:monitor] Received state update for 30118 (xpcservice<com.apple.news.widgetintents([osservice<com.apple.chronod>:29831])>{vt hash: 0}{definition:com.apple.news.widgetintents[extension][client]}, running-active-NotVisible
-2026-12-28 22:54:33.549 Df SpringBoard[26032:1c7cb] [com.apple.BoardServices:XPCErrors] [S:7d] Alloc com.apple.frontboard.systemappservices
-2026-12-28 22:54:33.549 Df SpringBoard[26032:1c7cb] [com.apple.xpc:connection] [0x123371f80] activating connection: mach=false listener=false peer=true name=com.apple.frontboard.systemappservices.peer[43684].0x123371f80
-2026-12-28 22:54:33.550 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:Process] Asked to bootstrap a new process for handle: [xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[exte
-2026-12-28 22:54:33.550 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:Process] Creating process (sync=true) for handle: [xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extensio
-2026-12-28 22:54:33.554 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:ProcessWorkspace] [xpcservice<com.apple.news.widget>:43684] Registering event dispatcher at init
-2026-12-28 22:54:33.554 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:ProcessWorkspace] Registering Source for 43684 : <FBWorkspaceEventDispatcherSource: 0x103924720>
-2026-12-28 22:54:33.554 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:ProcessWorkspace] Created <FBWorkspace: 0x123310500; <FBExtensionProcess: 0x11b50ef40; xpcservice<com.apple.news.widget>:43684(v158CE); typeID: com.apple.widgetkit-extension>>
-2026-12-28 22:54:33.554 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:Process] Bootstrapping xpcservice<com.apple.news.widget>
-2026-12-28 22:54:33.671 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:Process] [xpcservice<com.apple.news.widget>:43684] Bootstrap success!
-2026-12-28 22:54:33.673 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension]
-2026-12-28 22:54:33.673 Df SpringBoard[26032:1c7e4] [com.apple.FrontBoard:Process] Adding: <FBExtensionProcess: 0x11b50ef40; xpcservice<com.apple.news.widget>:43684(v158CE)>
-2026-12-28 22:54:34.127 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:34.127 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 43684 (xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension][clie
-2026-12-28 22:54:34.235 A  SpringBoard[26032:1b735] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:34.236 Df SpringBoard[26032:1b735] [com.apple.runningboard:monitor] Received state update for 43684 (xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension][clie
-2026-12-28 22:54:34.515 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:34.515 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29962 (xpcservice<com.apple.news.tag([osservice<com.apple.chronod>:29831])>{vt hash: 206870429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.tag[extension][client]},
-2026-12-28 22:54:34.565 Df SpringBoard[26032:1c7e4] [com.apple.UserNotifications:Connections] [com.apple.Passbook] Getting delivered notifications
-2026-12-28 22:54:35.349 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:35.350 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:process] Hit the server for a process handle 191f52ed000065b6 that resolved to: [osservice<com.apple.accountsd>:26038]
-2026-12-28 22:54:35.350 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 26038 (osservice<com.apple.accountsd>, running-NotVisible
-2026-12-28 22:54:36.112 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Connections] [com.apple.PassbookUIService] Getting delivered notifications
-2026-12-28 22:54:37.009 Df SpringBoard[26032:1c7e4] [com.apple.xpc:connection] [0x123372b80] invalidated because the client process (pid 29831) either cancelled the connection or exited
-2026-12-28 22:54:37.010 E  SpringBoard[26032:1c7e4] [com.apple.BoardServices:XPCErrors] [S:7c] Error received: Connection invalidated.
-2026-12-28 22:54:37.361 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:37.361 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 43684 (xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension][clie
-2026-12-28 22:54:37.366 A  SpringBoard[26032:1cef8] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:37.367 Df SpringBoard[26032:1cef8] [com.apple.runningboard:monitor] Received state update for 30118 (xpcservice<com.apple.news.widgetintents([osservice<com.apple.chronod>:29831])>{vt hash: 0}{definition:com.apple.news.widgetintents[extension][client]}, running-suspended-NotVisible
-2026-12-28 22:54:38.275 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:38.276 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 43684 (xpcservice<com.apple.news.widget([osservice<com.apple.chronod>:29831])>{vt hash: 21824429}[uuid:F89D9441-930C-4649-A9A4-5F85D31FB3E4]{definition:com.apple.news.widget[extension][clie
-2026-12-28 22:54:38.277 Df SpringBoard[26032:1cef8] [com.apple.FrontBoard:Process] [xpcservice<com.apple.news.widget>:43684] Setting process task state to: Suspended
-2026-12-28 22:54:38.950 Df SpringBoard[26032:1cef8] [com.apple.xpc:connection] [0x123371f80] invalidated because the client process (pid 43684) either cancelled the connection or exited
-2026-12-28 22:54:38.950 E  SpringBoard[26032:1cef8] [com.apple.BoardServices:XPCErrors] [S:7d] Error received: Connection invalidated.
-2026-12-28 22:54:39.251 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:39.252 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:process] Hit the server for a process handle cad791300008d29 that resolved to: [osservice<com.apple.brook.brookcompaniond>:36137]
-2026-12-28 22:54:39.253 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 36137 (osservice<com.apple.brook.brookcompaniond>, running-NotVisible
-2026-12-28 22:54:45.278 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Connections] [com.apple.Passbook] Getting delivered notifications
-2026-12-28 22:54:45.294 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:45.294 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:54:46.460 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Connections] [com.apple.Passbook] Getting delivered notifications
-2026-12-28 22:54:46.558 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Connections] [com.apple.PassbookUIService] Getting delivered notifications
-2026-12-28 22:54:46.661 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Connections] [com.apple.Passbook] Getting delivered notifications
-2026-12-28 22:54:46.819 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:46.820 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:process] Hit the server for a process handle 12fa5fc1000065c5 that resolved to: [osservice<com.apple.askpermissiond>:26053]
-2026-12-28 22:54:46.820 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26053 (osservice<com.apple.askpermissiond>, running-NotVisible
-2026-12-28 22:54:48.355 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:48.357 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:process] Hit the server for a process handle 8d701fc00006666 that resolved to: [osservice<com.apple.searchd>:26214]
-2026-12-28 22:54:48.357 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26214 (osservice<com.apple.searchd>, running-NotVisible
-2026-12-28 22:54:48.813 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:48.813 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 26161 (osservice<com.apple.appleaccountd>, running-NotVisible
-2026-12-28 22:54:51.906 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:51.906 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:54:54.111 A  SpringBoard[26032:1c7e4] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:54.111 Df SpringBoard[26032:1c7e4] [com.apple.runningboard:monitor] Received state update for 26161 (osservice<com.apple.appleaccountd>, running-NotVisible
-2026-12-28 22:54:54.767 Df SpringBoard[26032:1c7e4] [com.apple.UserNotifications:Connections] [com.apple.Passbook] Getting notification settings
-2026-12-28 22:54:54.771 Df SpringBoard[26032:1c7e4] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.Passbook
-2026-12-28 22:54:54.771 Df SpringBoard[26032:1c7e4] [com.apple.UserNotifications:Settings] [com.apple.Passbook] Getting effective section info
-2026-12-28 22:54:54.771 Df SpringBoard[26032:1c7e4] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
-2026-12-28 22:54:55.211 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:IconController] Profile connection settings changed; allowsUninstall: YES
-2026-12-28 22:54:55.215 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:Wallpaper] Profile connection settings changed, isWallpaperAllowed: true
-2026-12-28 22:54:55.217 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] Removing home override style for Assessment
-2026-12-28 22:54:55.230 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:55.240 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:55.244 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:55.244 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:55.246 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] Removing lock override style for Assessment
-2026-12-28 22:54:55.246 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:55.246 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:55.247 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:55.247 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:55.952 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:55.953 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26098 (osservice<com.apple.nsurlsessiond>, running-NotVisible
-2026-12-28 22:54:56.298 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:56.299 Df SpringBoard[26032:1e44f] [com.apple.runningboard:process] Hit the server for a process handle 19fb788200009a95 that resolved to: [osservice<com.apple.FileProvider>:39573]
-2026-12-28 22:54:56.299 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 39573 (osservice<com.apple.FileProvider>, running-NotVisible
-2026-12-28 22:54:56.572 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:IconController] Profile connection settings changed; allowsUninstall: YES
-2026-12-28 22:54:56.572 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:Wallpaper] Profile connection settings changed, isWallpaperAllowed: true
-2026-12-28 22:54:56.572 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] Removing home override style for Assessment
-2026-12-28 22:54:56.573 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:56.573 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:56.574 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:56.574 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:56.575 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] Removing lock override style for Assessment
-2026-12-28 22:54:56.575 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:56.575 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:56.575 Df SpringBoard[26032:113c0] [com.apple.PaperBoardUI:Common] activating lock scene
-2026-12-28 22:54:56.575 Df SpringBoard[26032:113c0] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
-2026-12-28 22:54:57.241 A  SpringBoard[26032:1e459] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:54:57.243 Df SpringBoard[26032:1e459] [com.apple.runningboard:monitor] Received state update for 26098 (osservice<com.apple.nsurlsessiond>, running-NotVisible
-2026-12-28 22:54:58.118 Df SpringBoard[26032:1c7e4] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
-2026-12-28 22:54:58.119 Df SpringBoard[26032:1c7e4] [com.apple.UserNotifications:Settings] [com.apple.Passbook] Got effective section info [ hasResult: 1 ]
-2026-12-28 22:54:59.967 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:StatusBarish] Handle mach timer callback
-2026-12-28 22:54:59.968 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:StatusBarish] Got date for next minute boundary: Mon Dec 28 22:55:00 2026
- now: 39373423530 seconds: 1798498499.967984 correction: 0.033333 remaining: 1439968386
-2026-12-28 22:54:59.968 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:StatusBarish] Re-arming timer at Mon Dec 28 22:55:00 2026 for 40813391916
-2026-12-28 22:55:02.375 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:02.375 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26068 (osservice<com.apple.amsaccountsd>, running-NotVisible
-2026-12-28 22:55:03.657 Df SpringBoard[26032:1e44f] [com.apple.accounts:core] "The connection to ACDAccountStore was invalidated."
-2026-12-28 22:55:03.657 Df SpringBoard[26032:1c7cb] [com.apple.xpc:connection] [0x113798dc0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:55:06.429 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:06.430 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29761 (osservice<com.apple.coreidvd>, running-NotVisible
-2026-12-28 22:55:06.827 Df SpringBoard[26032:1afbb] (CloudServices) daemonPasscodeRequestOpinion came back with no error
-2026-12-28 22:55:06.829 Df SpringBoard[26032:1afbb] [com.apple.xpc:connection] [0x11379b980] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:55:06.830 Df SpringBoard[26032:1afbb] (CloudServices) initial state fetch completed with: 1 (null)
-2026-12-28 22:55:07.430 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:07.430 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:07.974 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:07.975 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 29761 (osservice<com.apple.coreidvd>, running-NotVisible
-2026-12-28 22:55:08.071 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:08.072 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26223 (osservice<com.apple.amsengagementd>, running-NotVisible
-2026-12-28 22:55:08.416 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:08.416 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26053 (osservice<com.apple.askpermissiond>, running-NotVisible
-2026-12-28 22:55:09.017 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:09.017 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:09.036 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:09.036 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26038 (osservice<com.apple.accountsd>, running-NotVisible
-2026-12-28 22:55:09.712 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:09.712 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26223 (osservice<com.apple.amsengagementd>, running-NotVisible
-2026-12-28 22:55:10.464 Df SpringBoard[26032:1e44f] [com.apple.xpc:connection] [0x123372e80] activating connection: mach=false listener=false peer=true name=com.apple.usernotifications.usernotificationservice.peer[26091].0x123372e80
-2026-12-28 22:55:10.802 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Connections] [com.apple.weather] Getting notification settings
-2026-12-28 22:55:10.802 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.weather
-2026-12-28 22:55:10.802 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] [com.apple.weather] Getting effective section info
-2026-12-28 22:55:10.802 Df SpringBoard[26032:1e44f] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
-2026-12-28 22:55:10.803 Df SpringBoard[26032:1e44f] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
-2026-12-28 22:55:10.803 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] [com.apple.weather] Got effective section info [ hasResult: 0 ]
-2026-12-28 22:55:14.009 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Connections] [com.apple.weather] Getting notification settings
-2026-12-28 22:55:14.011 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.weather
-2026-12-28 22:55:14.011 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Settings] [com.apple.weather] Getting effective section info
-2026-12-28 22:55:14.011 Df SpringBoard[26032:1c7cb] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
-2026-12-28 22:55:14.011 Df SpringBoard[26032:1c7cb] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
-2026-12-28 22:55:14.011 Df SpringBoard[26032:1c7cb] [com.apple.UserNotifications:Settings] [com.apple.weather] Got effective section info [ hasResult: 0 ]
-2026-12-28 22:55:14.017 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:14.018 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26038 (osservice<com.apple.accountsd>, running-NotVisible
-2026-12-28 22:55:14.018 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:14.018 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:14.111 A  SpringBoard[26032:1e44f] (Accounts) accounts/account-type-with-identifier-sync
-2026-12-28 22:55:14.111 A  SpringBoard[26032:1e44f] (Accounts) accounts/accounts-with-type-with-options-sync
-2026-12-28 22:55:14.182 A  SpringBoard[26032:1c7cb] (Accounts) accounts/accounts-with-types-sync
-2026-12-28 22:55:14.201 Df SpringBoard[26032:1c7cb] [com.apple.xpc:connection] [0x1232d9040] activating connection: mach=true listener=false peer=false name=com.apple.accountsd.accountmanager
-2026-12-28 22:55:14.203 A  SpringBoard[26032:1c7cb] (Accounts) accounts/account-type-with-identifier-sync
-2026-12-28 22:55:14.203 A  SpringBoard[26032:1c7cb] (Accounts) accounts/accounts-with-type-with-options-sync
-2026-12-28 22:55:14.337 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:14.337 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26062 (osservice<com.apple.passd>, running-NotVisible
-2026-12-28 22:55:15.289 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:15.289 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26038 (osservice<com.apple.accountsd>, running-NotVisible
-2026-12-28 22:55:15.947 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:15.947 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 29761 (osservice<com.apple.coreidvd>, running-NotVisible
-2026-12-28 22:55:16.158 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:16.158 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29762 (osservice<com.apple.storekitd>, running-NotVisible
-2026-12-28 22:55:17.041 Df SpringBoard[26032:1e44f] [com.apple.UnifiedAssetFramework:UAFAssetUtilities] -[UAFAssetUtilities assetsAreAvailableForLanguage:completion:] #settings UOD check for language en-US
-2026-12-28 22:55:17.048 Df SpringBoard[26032:1e44f] [com.apple.xpc:connection] [0x1232db200] activating connection: mach=true listener=false peer=false name=com.apple.assistant.settings
-2026-12-28 22:55:17.062 Df SpringBoard[26032:1c7cb] [com.apple.xpc:connection] [0x1232db200] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:55:17.062 Df SpringBoard[26032:1c7cb] [com.apple.UnifiedAssetFramework:UAFAssetUtilities] -[UAFAssetUtilities _updateDelegateForUODAvailable:uodStatus:]_block_invoke #settings UOD check available:0 prev:0
-2026-12-28 22:55:17.069 Df SpringBoard[26032:1afbb] [com.apple.UnifiedAssetFramework:UAFAssetUtilities] -[UAFAssetUtilities assetsAreAvailableForLanguage:completion:] #settings UOD check for language en-US
-2026-12-28 22:55:17.070 Df SpringBoard[26032:1afbb] [com.apple.xpc:connection] [0x1232db200] activating connection: mach=true listener=false peer=false name=com.apple.assistant.settings
-2026-12-28 22:55:17.075 Df SpringBoard[26032:1c7cb] [com.apple.xpc:connection] [0x1232db200] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:55:17.075 Df SpringBoard[26032:1c7cb] [com.apple.UnifiedAssetFramework:UAFAssetUtilities] -[UAFAssetUtilities _updateDelegateForUODAvailable:uodStatus:]_block_invoke #settings UOD check available:0 prev:0
-2026-12-28 22:55:17.150 Df SpringBoard[26032:1c7cb] [com.apple.UnifiedAssetFramework:UAFAssetUtilities] -[UAFAssetUtilities assetsAreAvailableForLanguage:completion:] #settings UOD check for language en-US
-2026-12-28 22:55:17.151 Df SpringBoard[26032:1c7cb] [com.apple.xpc:connection] [0x1232db200] activating connection: mach=true listener=false peer=false name=com.apple.assistant.settings
-2026-12-28 22:55:17.159 Df SpringBoard[26032:1afbb] [com.apple.xpc:connection] [0x1232db200] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:55:17.159 Df SpringBoard[26032:1c7cb] [com.apple.UnifiedAssetFramework:UAFAssetUtilities] -[UAFAssetUtilities _updateDelegateForUODAvailable:uodStatus:]_block_invoke #settings UOD check available:0 prev:0
-2026-12-28 22:55:17.199 Df SpringBoard[26032:1e44f] [com.apple.GenerativeModels:availability] isOkayToHaveAsset: True
-2026-12-28 22:55:17.200 A  SpringBoard[26032:1e44f] (Accounts) accounts/accounts-with-type-with-options-sync
-2026-12-28 22:55:17.200 A  SpringBoard[26032:1e44f] (Accounts) accounts/accounts-with-type-with-options-sync
-2026-12-28 22:55:17.201 Df SpringBoard[26032:1e44f] [com.apple.GenerativeModels:availability] isOkayToHaveAsset: True
-2026-12-28 22:55:17.201 Df SpringBoard[26032:1e44f] [com.apple.siri:Utility] -[AFSystemAssistantExperienceStatusManager fetchGenerativeModelsAvailability] #SAEStatus #cacheUpdate Updating cache:
-deviceSupportsSAE: 0 (0)
-       saeEnabled: 0 (0)
-     saeAvailable: 0 (0)
-      swaiEnabled: 0 (0)
-        viEnabled: 0 (0)
-        siriAvailability:
-        <AFSiriAvailability: 0x123126540; isAvailable: NO; siriLocale: en-US; desiredOrchestrationMode: FullUOD; unavailabilityReasons: MissingAssets | Attention | NL>
-        (<AFSiriAvailability: 0x103eda140; isAvailable: NO; siriLocale: en-US; desiredOrchestrationMode: FullUOD; unavailabilityReasons: MissingAssets | Attention | NL | Speech>)
-2026-12-28 22:55:17.560 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:17.560 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 29762 (osservice<com.apple.storekitd>, running-NotVisible
-2026-12-28 22:55:17.748 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:17.748 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26144 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
-2026-12-28 22:55:18.255 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:18.255 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 29762 (osservice<com.apple.storekitd>, running-NotVisible
-2026-12-28 22:55:18.333 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:18.333 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26068 (osservice<com.apple.amsaccountsd>, running-NotVisible
-2026-12-28 22:55:19.367 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:19.367 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 27383 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:26230])>{vt hash: 160224357}[uuid:34308757-1446-441B-8BBA-A64E3ED66737]{definition:com.apple.Hos
-2026-12-28 22:55:19.569 Df SpringBoard[26032:1afbb] [com.apple.BoardServices:XPCErrors] [S:7e] Alloc com.apple.frontboard.systemappservices
-2026-12-28 22:55:19.570 Df SpringBoard[26032:1afbb] [com.apple.xpc:connection] [0x123371f80] activating connection: mach=false listener=false peer=true name=com.apple.frontboard.systemappservices.peer[26062].0x123371f80
-2026-12-28 22:55:19.639 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:19.639 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 29762 (osservice<com.apple.storekitd>, running-NotVisible
-2026-12-28 22:55:19.640 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:19.640 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26062 (osservice<com.apple.passd>, running-NotVisible
-2026-12-28 22:55:19.640 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26053 (osservice<com.apple.askpermissiond>, running-NotVisible
-2026-12-28 22:55:20.035 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:20.035 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 29761 (osservice<com.apple.coreidvd>, running-NotVisible
-2026-12-28 22:55:20.447 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:20.447 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26144 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
-2026-12-28 22:55:20.447 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:20.447 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26038 (osservice<com.apple.accountsd>, running-NotVisible
-2026-12-28 22:55:20.760 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:20.761 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26144 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
-2026-12-28 22:55:21.276 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Connections] [com.apple.Passbook] Getting notification settings
-2026-12-28 22:55:21.277 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.Passbook
-2026-12-28 22:55:21.277 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] [com.apple.Passbook] Getting effective section info
-2026-12-28 22:55:21.277 Df SpringBoard[26032:1e44f] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
-2026-12-28 22:55:21.293 Df SpringBoard[26032:1e44f] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
-2026-12-28 22:55:21.293 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] [com.apple.Passbook] Got effective section info [ hasResult: 1 ]
-2026-12-28 22:55:22.293 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:22.293 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:22.606 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:22.606 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 27383 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:26230])>{vt hash: 160224357}[uuid:34308757-1446-441B-8BBA-A64E3ED66737]{definition:com.apple.Hos
-2026-12-28 22:55:22.953 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:22.953 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26034 (osservice<com.apple.assistantd>, running-NotVisible
-2026-12-28 22:55:26.999 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:26.999 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 29230 (osservice<com.apple.fitcore>, running-NotVisible
-2026-12-28 22:55:28.607 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Connections] [com.apple.weather] Getting notification settings
-2026-12-28 22:55:28.608 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:Process] Asked to bootstrap a new process for handle: [osservice<com.apple.passd>:26062]
-2026-12-28 22:55:28.608 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:Process] Creating process (sync=true) for handle: [osservice<com.apple.passd>:26062]
-2026-12-28 22:55:28.608 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.weather
-2026-12-28 22:55:28.608 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] [com.apple.weather] Getting effective section info
-2026-12-28 22:55:28.608 Df SpringBoard[26032:1e44f] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
-2026-12-28 22:55:28.609 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:ProcessWorkspace] [osservice<com.apple.passd>:26062] Registering event dispatcher at init
-2026-12-28 22:55:28.609 Df SpringBoard[26032:1e44f] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
-2026-12-28 22:55:28.610 Df SpringBoard[26032:1e44f] [com.apple.UserNotifications:Settings] [com.apple.weather] Got effective section info [ hasResult: 0 ]
-2026-12-28 22:55:28.610 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:ProcessWorkspace] Registering Source for 26062 : <FBWorkspaceEventDispatcherSource: 0x115dd33f0>
-2026-12-28 22:55:28.610 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:ProcessWorkspace] Created <FBWorkspace: 0x123312b20; <FBProcess: 0x123373300; osservice<com.apple.passd>:26062(vD126)>>
-2026-12-28 22:55:28.611 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:Process] Bootstrapping osservice<com.apple.passd>
-2026-12-28 22:55:28.741 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:Process] [osservice<com.apple.passd>:26062] Bootstrap success!
-2026-12-28 22:55:28.743 Df SpringBoard[26032:1afbb] [com.apple.runningboard:process] Starting death monitoring for handle [osservice<com.apple.passd>:26062]
-2026-12-28 22:55:28.743 Df SpringBoard[26032:1afbb] [com.apple.FrontBoard:Process] Adding: <FBProcess: 0x123373300; osservice<com.apple.passd>:26062(vD126)>
-2026-12-28 22:55:28.764 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:28.764 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26034 (osservice<com.apple.assistantd>, running-NotVisible
-2026-12-28 22:55:29.783 Df SpringBoard[26032:1c7cb] [com.apple.FrontBoard:Common] [FBServiceFacilityServer] Client osservice<com.apple.passd>:26062 connected to service com.apple.springboardservices.application
-2026-12-28 22:55:29.841 Df SpringBoard[26032:1c7cb] [com.apple.SpringBoard:AppShortcuts] com.apple.Passbook: Updating app shortcut store...
-2026-12-28 22:55:29.841 Df SpringBoard[26032:1afbb] [com.apple.SpringBoard:AppShortcuts] com.apple.Passbook: Saving...
-2026-12-28 22:55:29.952 Df SpringBoard[26032:1afbb] [com.apple.SpringBoard:AppShortcuts] com.apple.Passbook: SBApplicationShortcutStore doesn't need truncation (truncation reason: _saveQueue_save); there are 0 application shortcut items.
-2026-12-28 22:55:30.046 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:30.047 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:31.037 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:31.037 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26144 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
-2026-12-28 22:55:31.335 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:31.335 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:31.647 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:31.647 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:33.398 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:33.401 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:process] Hit the server for a process handle 12e5696600007b41 that resolved to: [osservice<com.apple.Safari.passwordbreachd>:31553]
-2026-12-28 22:55:33.402 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 31553 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
-2026-12-28 22:55:33.659 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:33.659 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 31553 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
-2026-12-28 22:55:34.973 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:34.974 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:35.599 Df SpringBoard[26032:1afbb] [com.apple.xpc:connection] [0x123371f80] invalidated because the client process (pid 26062) either cancelled the connection or exited
-2026-12-28 22:55:35.599 E  SpringBoard[26032:1afbb] [com.apple.BoardServices:XPCErrors] [S:7e] Error received: Connection invalidated.
-2026-12-28 22:55:35.826 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:35.826 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29230 (osservice<com.apple.fitcore>, running-NotVisible
-2026-12-28 22:55:37.165 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:37.166 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 31553 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
-2026-12-28 22:55:38.053 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:38.053 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 31553 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
-2026-12-28 22:55:42.008 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:42.009 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 31553 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
-2026-12-28 22:55:44.210 Df SpringBoard[26032:1afbb] [com.apple.UserNotifications:Connections] [com.apple.weather] Getting notification settings
-2026-12-28 22:55:44.212 Df SpringBoard[26032:1f993] [com.apple.accounts:core] "The connection to ACDAccountStore was invalidated."
-2026-12-28 22:55:44.212 Df SpringBoard[26032:1afbb] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.weather
-2026-12-28 22:55:44.213 Df SpringBoard[26032:1afbb] [com.apple.UserNotifications:Settings] [com.apple.weather] Getting effective section info
-2026-12-28 22:55:44.213 Df SpringBoard[26032:1afbb] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
-2026-12-28 22:55:44.217 Df SpringBoard[26032:1afbb] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
-2026-12-28 22:55:44.217 Df SpringBoard[26032:1afbb] [com.apple.UserNotifications:Settings] [com.apple.weather] Got effective section info [ hasResult: 0 ]
-2026-12-28 22:55:44.235 Df SpringBoard[26032:1e44f] [com.apple.xpc:connection] [0x1232d9040] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
-2026-12-28 22:55:44.844 A  SpringBoard[26032:1afbb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:44.845 Df SpringBoard[26032:1afbb] [com.apple.runningboard:monitor] Received state update for 31553 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
-2026-12-28 22:55:45.466 A  SpringBoard[26032:1f993] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:45.466 Df SpringBoard[26032:1f993] [com.apple.runningboard:process] Hit the server for a process handle 1e0159a50000743f that resolved to: [osservice<com.apple.videosubscriptionsd>:29759]
-2026-12-28 22:55:45.466 Df SpringBoard[26032:1f993] [com.apple.runningboard:monitor] Received state update for 29759 (osservice<com.apple.videosubscriptionsd>, running-NotVisible
-2026-12-28 22:55:46.118 Df SpringBoard[26032:128dd] (Search) Finished getting 21 applications, took 439.155622 seconds updateApps ? YES
-2026-12-28 22:55:46.212 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:46.213 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 31553 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
-2026-12-28 22:55:47.426 Df SpringBoard[26032:128dd] (SpotlightUI) Send apps:21 hidden:0
-2026-12-28 22:55:47.457 Df SpringBoard[26032:128dd] (Search) Apps Source fired data:4
-2026-12-28 22:55:48.798 Df SpringBoard[26032:1afbb] [com.apple.UserNotifications:Connections] [com.apple.Fitness] Getting delivered notifications
-2026-12-28 22:55:48.802 E  SpringBoard[26032:1afbb] [com.apple.UserNotifications:DataStore] No data found at /Users/runner/Library/Developer/CoreSimulator/Devices/0516BB85-371A-47B4-8328-8FA409DD46CA/data/Library/UserNotifications/429AD1A4-6AA6-4F6C-9D36-5B4BAA9AF006/DeliveredNotifications.plist
-2026-12-28 22:55:49.639 Df SpringBoard[26032:128dd] (Search) Updated visible apps: 28 (1)
-2026-12-28 22:55:49.701 Df SpringBoard[26032:1afbb] [com.apple.UserNotifications:Connections] [com.apple.Fitness] Removing delivered notifications
-2026-12-28 22:55:49.703 E  SpringBoard[26032:1afbb] [com.apple.UserNotifications:DataStore] No data found at /Users/runner/Library/Developer/CoreSimulator/Devices/0516BB85-371A-47B4-8328-8FA409DD46CA/data/Library/UserNotifications/429AD1A4-6AA6-4F6C-9D36-5B4BAA9AF006/DeliveredNotifications.plist
-2026-12-28 22:55:49.704 Df SpringBoard[26032:1afbb] [com.apple.UserNotifications:DataStore] Saving file at /Users/runner/Library/Developer/CoreSimulator/Devices/0516BB85-371A-47B4-8328-8FA409DD46CA/data/Library/UserNotifications/429AD1A4-6AA6-4F6C-9D36-5B4BAA9AF006/DeliveredNotifications.plist with 
-2026-12-28 22:55:49.709 Df SpringBoard[26032:1afbb] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/0516BB85-371A-47B4-8328-8FA409DD46CA/data/Library/UserNotifications/429AD1A4-6AA6-4F6C-9D36-5B4BAA9AF006/DeliveredNotificati
-2026-12-28 22:55:49.795 Df SpringBoard[26032:128dd] (Search) Finished getting 21 applications, took 2.336810 seconds updateApps ? YES
-2026-12-28 22:55:49.796 Df SpringBoard[26032:128dd] (SpotlightUI) Send apps:21 hidden:0
-2026-12-28 22:55:51.274 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:51.274 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 27383 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:26230])>{vt hash: 160224357}[uuid:34308757-1446-441B-8BBA-A64E3ED66737]{definition:com.apple.Hos
-2026-12-28 22:55:52.244 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:52.245 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 27383 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:26230])>{vt hash: 160224357}[uuid:34308757-1446-441B-8BBA-A64E3ED66737]{definition:com.apple.Hos
-2026-12-28 22:55:53.311 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:53.311 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26201 (osservice<com.apple.mobileassetd>, running-NotVisible
-2026-12-28 22:55:53.565 A  SpringBoard[26032:128dd] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:53.565 Df SpringBoard[26032:128dd] [com.apple.runningboard:monitor] Received state update for 26034 (osservice<com.apple.assistantd>, running-NotVisible
-2026-12-28 22:55:56.623 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:56.623 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 26147 (osservice<com.apple.weatherd>, running-NotVisible
-2026-12-28 22:55:59.427 A  SpringBoard[26032:1f993] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:55:59.427 Df SpringBoard[26032:1f993] [com.apple.runningboard:monitor] Received state update for 26034 (osservice<com.apple.assistantd>, running-NotVisible
-2026-12-28 22:55:59.967 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:StatusBarish] Handle mach timer callback
-2026-12-28 22:55:59.968 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:StatusBarish] Got date for next minute boundary: Mon Dec 28 22:56:00 2026
- now: 40813431148 seconds: 1798498559.968302 correction: 0.033333 remaining: 1439960752
-2026-12-28 22:55:59.969 Df SpringBoard[26032:113c0] [com.apple.SpringBoard:StatusBarish] Re-arming timer at Mon Dec 28 22:56:00 2026 for 42253391900
-2026-12-28 22:56:05.503 A  SpringBoard[26032:1c7cb] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:56:05.504 Df SpringBoard[26032:1c7cb] [com.apple.runningboard:monitor] Received state update for 29759 (osservice<com.apple.videosubscriptionsd>, running-NotVisible
-2026-12-28 22:56:05.605 A  SpringBoard[26032:1e44f] (RunningBoardServices) observedProcessStatesDidChange
-2026-12-28 22:56:05.605 Df SpringBoard[26032:1e44f] [com.apple.runningboard:monitor] Received state update for 26201 (osservice<com.apple.mobileassetd>, running-NotVisible
-2026-12-28 22:56:15.491 Df SpringBoard[26032:2080f] [com.apple.corespotlight:query] [qid=8343735397167136771] Results type: SPQueryFinished
-2026-12-28 22:56:15.492 Df SpringBoard[26032:2080f] [com.apple.corespotlight:query] [qid=8343735397167136771] Finished
+2026-12-29 00:08:34.396 Df SpringBoard[26491:1cf3c] [com.apple.runningboard:monitor] Received state update for 27492 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-suspended-NotVisible
+2026-12-29 00:08:34.397 Df SpringBoard[26491:1cf3c] [com.apple.FrontBoard:Process] [app<com.apple.chrono.WidgetRenderer-Default>:27492] Setting process task state to: Suspended
+2026-12-29 00:08:34.397 Df SpringBoard[26491:11525] [com.apple.SpringBoard:Common] Application process state changed for com.apple.chrono.WidgetRenderer-Default: <SBApplicationProcessState: 0x1147b1500; pid: 27492; taskState: Suspended; visibility: Background>
+2026-12-29 00:08:34.413 Df SpringBoard[26491:1cf3c] [com.apple.UserNotifications:RemoteNotifications] [com.apple.chrono.WidgetRenderer-Default] com.apple.chrono.WidgetRenderer-Default application state changed to <RBSProcessState| task:running-suspended debug:none>
+2026-12-29 00:08:35.163 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:35.163 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27492 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-active-NotVisible
+2026-12-29 00:08:35.165 Df SpringBoard[26491:1cfb4] [com.apple.FrontBoard:Process] [app<com.apple.chrono.WidgetRenderer-Default>:27492] Setting process task state to: Running
+2026-12-29 00:08:35.165 Df SpringBoard[26491:11525] [com.apple.SpringBoard:Common] Application process state changed for com.apple.chrono.WidgetRenderer-Default: <SBApplicationProcessState: 0x1147b3be0; pid: 27492; taskState: Running; visibility: Background>
+2026-12-29 00:08:35.167 Df SpringBoard[26491:1cfb4] [com.apple.UserNotifications:RemoteNotifications] [com.apple.chrono.WidgetRenderer-Default] com.apple.chrono.WidgetRenderer-Default application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-29 00:08:35.494 A  SpringBoard[26491:1cfb4] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:35.494 Df SpringBoard[26491:1cfb4] [com.apple.runningboard:monitor] Received state update for 43190 (osservice<com.apple.newsd>, running-NotVisible
+2026-12-29 00:08:35.958 A  SpringBoard[26491:1c34c] (Accounts) accounts/accounts-with-types-sync
+2026-12-29 00:08:35.959 A  SpringBoard[26491:1cf90] (Accounts) accounts/account-type-with-identifier-sync
+2026-12-29 00:08:35.959 A  SpringBoard[26491:1cf90] (Accounts) accounts/accounts-with-type-with-options-sync
+2026-12-29 00:08:35.960 A  SpringBoard[26491:1c34c] (Accounts) accounts/accounts-with-types-sync
+2026-12-29 00:08:35.960 A  SpringBoard[26491:1cfb4] (Accounts) accounts/account-type-with-identifier-sync
+2026-12-29 00:08:35.960 A  SpringBoard[26491:1cfb4] (Accounts) accounts/accounts-with-type-with-options-sync
+2026-12-29 00:08:35.972 A  SpringBoard[26491:1cf90] (Accounts) accounts/account-type-with-identifier-sync
+2026-12-29 00:08:35.973 A  SpringBoard[26491:1cf90] (Accounts) accounts/accounts-with-type-with-options-sync
+2026-12-29 00:08:36.115 Df SpringBoard[26491:1c34c] [com.apple.dmd:Policy] Received policy changed notification for registration dmf.policy.monitor.app
+2026-12-29 00:08:36.115 Df SpringBoard[26491:1cf90] [com.apple.dmd:Policy] Received policy changed notification for registration dmf.policy.monitor.app
+2026-12-29 00:08:36.115 Df SpringBoard[26491:1c34c] [com.apple.launchservices:dmfsupport] getMonitor_block_invoke_2: DMF policies changed.
+2026-12-29 00:08:36.116 Df SpringBoard[26491:1cf90] [com.apple.dmd:Policy] Successfully requested policies for 0 bundleIdentifiers
+2026-12-29 00:08:36.116 Df SpringBoard[26491:1c34c] [com.apple.dmd:Policy] Received policy changed notification for registration dmf.policy.monitor.communication
+2026-12-29 00:08:36.117 Df SpringBoard[26491:1cf90] [com.apple.dmd:Policy] Successfully requested policies for 33 bundleIdentifiers
+2026-12-29 00:08:36.117 Df SpringBoard[26491:1c34c] [com.apple.dmd:Policy] Successfully requested communication policies for 7 bundleIdentifiers
+2026-12-29 00:08:37.371 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:37.371 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 30571 (osservice<com.apple.storekitd>, running-NotVisible
+2026-12-29 00:08:37.631 Df SpringBoard[26491:1c345] [com.apple.launchservices:progress] #LSInstallProgressList add subscriber: <_NSProgressSubscriber: 0x1147ba8b0> publishingString: at.streamdock.app
+2026-12-29 00:08:37.631 Df SpringBoard[26491:1c345] [com.apple.launchservices:progress] Subscribing to progress for app at.streamdock.app,
+2026-12-29 00:08:39.240 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:39.241 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:08:39.242 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:39.242 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 30571 (osservice<com.apple.storekitd>, running-NotVisible
+2026-12-29 00:08:39.242 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 30569 (osservice<com.apple.coreidvd>, running-NotVisible
+2026-12-29 00:08:39.308 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:39.308 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 30571 (osservice<com.apple.storekitd>, running-NotVisible
+2026-12-29 00:08:39.605 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:39.605 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 27492 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-suspended-NotVisible
+2026-12-29 00:08:39.607 Df SpringBoard[26491:1c345] [com.apple.FrontBoard:Process] [app<com.apple.chrono.WidgetRenderer-Default>:27492] Setting process task state to: Suspended
+2026-12-29 00:08:39.607 Df SpringBoard[26491:11525] [com.apple.SpringBoard:Common] Application process state changed for com.apple.chrono.WidgetRenderer-Default: <SBApplicationProcessState: 0x1147b1380; pid: 27492; taskState: Suspended; visibility: Background>
+2026-12-29 00:08:39.610 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:RemoteNotifications] [com.apple.chrono.WidgetRenderer-Default] com.apple.chrono.WidgetRenderer-Default application state changed to <RBSProcessState| task:running-suspended debug:none>
+2026-12-29 00:08:39.989 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:39.989 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 30569 (osservice<com.apple.coreidvd>, running-NotVisible
+2026-12-29 00:08:40.298 A  SpringBoard[26491:1cf90] (Accounts) accounts/account-type-with-identifier-sync
+2026-12-29 00:08:40.298 A  SpringBoard[26491:1cf90] (Accounts) accounts/accounts-with-type-with-options-sync
+2026-12-29 00:08:40.564 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:40.565 Df SpringBoard[26491:1c345] [com.apple.runningboard:process] Hit the server for a process handle b8000d600006781 that resolved to: [osservice<com.apple.accountsd>:26497]
+2026-12-29 00:08:40.565 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 26497 (osservice<com.apple.accountsd>, running-NotVisible
+2026-12-29 00:08:40.667 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:40.667 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26497 (osservice<com.apple.accountsd>, running-NotVisible
+2026-12-29 00:08:40.735 A  SpringBoard[26491:1cfb9] (Accounts) accounts/accounts-with-types-sync
+2026-12-29 00:08:40.906 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:40.906 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 27442 (osservice<com.apple.itunesstored>, running-NotVisible
+2026-12-29 00:08:40.973 A  SpringBoard[26491:1cfb9] (Accounts) accounts/account-type-with-identifier-sync
+2026-12-29 00:08:40.974 A  SpringBoard[26491:1cfb9] (Accounts) accounts/accounts-with-type-with-options-sync
+2026-12-29 00:08:41.115 A  SpringBoard[26491:1cfb9] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:41.115 Df SpringBoard[26491:1cfb9] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:08:41.228 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Connections] [com.apple.Preferences] Getting delivered notifications
+2026-12-29 00:08:41.432 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:41.433 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:08:41.765 A  SpringBoard[26491:1cfb9] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:41.766 Df SpringBoard[26491:1cfb9] [com.apple.runningboard:monitor] Received state update for 26497 (osservice<com.apple.accountsd>, running-NotVisible
+2026-12-29 00:08:42.090 Df SpringBoard[26491:1cfb9] [com.apple.UserNotifications:Connections] [com.apple.tv] Getting notification settings
+2026-12-29 00:08:42.090 Df SpringBoard[26491:1cfb9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.tv
+2026-12-29 00:08:42.090 Df SpringBoard[26491:1cfb9] [com.apple.UserNotifications:Settings] [com.apple.tv] Getting effective section info
+2026-12-29 00:08:42.090 Df SpringBoard[26491:1cfb9] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:08:42.092 Df SpringBoard[26491:1cfb9] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:08:42.092 Df SpringBoard[26491:1cfb9] [com.apple.UserNotifications:Settings] [com.apple.tv] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:08:42.251 A  SpringBoard[26491:1cfb9] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:42.251 Df SpringBoard[26491:1cfb9] [com.apple.runningboard:monitor] Received state update for 27442 (osservice<com.apple.itunesstored>, running-NotVisible
+2026-12-29 00:08:42.264 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Connections] [com.apple.Music] Getting notification settings
+2026-12-29 00:08:42.264 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.Music
+2026-12-29 00:08:42.264 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Settings] [com.apple.Music] Getting effective section info
+2026-12-29 00:08:42.264 Df SpringBoard[26491:1c345] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:08:42.265 Df SpringBoard[26491:1c345] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:08:42.265 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Settings] [com.apple.Music] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:08:42.382 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Connections] [com.apple.news] Getting notification settings
+2026-12-29 00:08:42.383 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.news
+2026-12-29 00:08:42.383 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Settings] [com.apple.news] Getting effective section info
+2026-12-29 00:08:42.383 Df SpringBoard[26491:1c345] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:08:42.383 Df SpringBoard[26491:1c345] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:08:42.383 Df SpringBoard[26491:1c345] [com.apple.UserNotifications:Settings] [com.apple.news] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:08:42.534 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:42.535 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 26575 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:08:42.603 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.iBooks] Getting notification settings
+2026-12-29 00:08:42.603 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.iBooks
+2026-12-29 00:08:42.604 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.iBooks] Getting effective section info
+2026-12-29 00:08:42.604 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:08:42.604 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:08:42.604 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.iBooks] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:08:42.706 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.AppStore] Getting notification settings
+2026-12-29 00:08:42.706 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.AppStore
+2026-12-29 00:08:42.706 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Getting effective section info
+2026-12-29 00:08:42.706 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:08:42.707 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:08:42.707 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:08:42.824 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.podcasts] Getting notification settings
+2026-12-29 00:08:42.824 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.podcasts
+2026-12-29 00:08:42.824 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.podcasts] Getting effective section info
+2026-12-29 00:08:42.824 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:08:42.824 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:08:42.825 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.podcasts] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:08:42.893 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:42.893 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:08:43.726 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:43.727 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 26575 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:08:43.727 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:43.727 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:08:44.406 A  SpringBoard[26491:1c345] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:44.406 Df SpringBoard[26491:1c345] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:08:44.486 Df SpringBoard[26491:1b9ac] [com.apple.SpringBoard:Icon] Finished pre-caching in 572.410309s (1)
+2026-12-29 00:08:44.486 Df SpringBoard[26491:1c345] [com.apple.SpringBoard:Icon] Finished pre-caching in 537.480247s (2)
+2026-12-29 00:08:44.486 Df SpringBoard[26491:1c345] [com.apple.SpringBoard:Icon] Finished pre-caching in 66.841936s (3)
+2026-12-29 00:08:44.799 Df SpringBoard[26491:1cf90] [com.apple.xpc:connection] [0x1227a2e80] activating connection: mach=false listener=false peer=true name=com.apple.usernotifications.usernotificationservice.peer[26559].0x1227a2e80
+2026-12-29 00:08:44.801 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.weather] Getting notification settings
+2026-12-29 00:08:44.804 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.weather
+2026-12-29 00:08:44.804 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.weather] Getting effective section info
+2026-12-29 00:08:44.804 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:08:44.810 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:08:44.810 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.weather] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:08:44.851 A  SpringBoard[26491:1b9ac] (Accounts) accounts/account-type-with-identifier-sync
+2026-12-29 00:08:44.851 A  SpringBoard[26491:1b9ac] (Accounts) accounts/accounts-with-type-with-options-sync
+2026-12-29 00:08:44.949 A  SpringBoard[26491:1cf90] (Accounts) accounts/accounts-with-types-sync
+2026-12-29 00:08:44.960 A  SpringBoard[26491:1c345] (Accounts) accounts/account-type-with-identifier-sync
+2026-12-29 00:08:44.960 A  SpringBoard[26491:1c345] (Accounts) accounts/accounts-with-type-with-options-sync
+2026-12-29 00:08:45.251 Df SpringBoard[26491:1c34b] (Search) Finished getting 21 applications, took 22.205936 seconds updateApps ? YES
+2026-12-29 00:08:45.307 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:45.308 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27493 (xpcservice<com.apple.texttospeech.SiriAUSP([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.texttospeech.SiriAUSP[extension][client]}, running-
+2026-12-29 00:08:45.346 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:45.346 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27466 (xpcservice<com.apple.ax.MauiTTSSupport.MauiAUSP([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.ax.MauiTTSSupport.MauiAUSP[extension][client]}
+2026-12-29 00:08:45.350 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:45.350 Df SpringBoard[26491:1cf90] [com.apple.runningboard:process] Hit the server for a process handle c7eea990000678e that resolved to: [osservice<com.apple.wcd>:26510]
+2026-12-29 00:08:45.351 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26510 (osservice<com.apple.wcd>, running-NotVisible
+2026-12-29 00:08:45.363 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:45.363 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 27479 (xpcservice<com.apple.ax.KonaTTSSupport.KonaSynthesizer([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.ax.KonaTTSSupport.KonaSynthesizer[exten
+2026-12-29 00:08:45.376 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:45.377 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:08:45.393 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:45.393 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27438 (xpcservice<com.apple.speech.MacinTalkFramework.MacinTalkAUSP([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.speech.MacinTalkFramework.MacinTa
+2026-12-29 00:08:45.577 Df SpringBoard[26491:1c34b] (SpotlightUI) Send apps:21 hidden:0
+2026-12-29 00:08:45.771 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:45.772 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 30571 (osservice<com.apple.storekitd>, running-NotVisible
+2026-12-29 00:08:45.777 Df SpringBoard[26491:1c34b] (Search) Apps Source fired data:4
+2026-12-29 00:08:45.829 Df SpringBoard[26491:1c34b] (Search) Updated visible apps: 28 (1)
+2026-12-29 00:08:45.972 Df SpringBoard[26491:1c34b] (Search) Finished getting 21 applications, took 0.191392 seconds updateApps ? YES
+2026-12-29 00:08:45.996 Df SpringBoard[26491:1c34b] (SpotlightUI) Send apps:21 hidden:0
+2026-12-29 00:08:47.686 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:47.687 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27493 (xpcservice<com.apple.texttospeech.SiriAUSP([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.texttospeech.SiriAUSP[extension][client]}, running-
+2026-12-29 00:08:47.687 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:47.688 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:08:47.688 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27466 (xpcservice<com.apple.ax.MauiTTSSupport.MauiAUSP([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.ax.MauiTTSSupport.MauiAUSP[extension][client]}
+2026-12-29 00:08:47.943 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:47.943 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27479 (xpcservice<com.apple.ax.KonaTTSSupport.KonaSynthesizer([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.ax.KonaTTSSupport.KonaSynthesizer[exten
+2026-12-29 00:08:47.943 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:47.944 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27438 (xpcservice<com.apple.speech.MacinTalkFramework.MacinTalkAUSP([osservice<com.apple.accessibility.axassetsd>:26500])>{vt hash: 0}{definition:com.apple.speech.MacinTalkFramework.MacinTa
+2026-12-29 00:08:48.275 A  SpringBoard[26491:1c34b] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:48.275 Df SpringBoard[26491:1c34b] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:08:48.594 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:48.594 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 30571 (osservice<com.apple.storekitd>, running-NotVisible
+2026-12-29 00:08:52.189 A  SpringBoard[26491:1c34b] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:52.189 Df SpringBoard[26491:1c34b] [com.apple.runningboard:monitor] Received state update for 27450 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:26634])>{vt hash: 160224357}[uuid:FDCB2D71-6079-4415-AF5C-7F544C8CBAB3]{definition:com.apple.Hos
+2026-12-29 00:08:52.764 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:52.764 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:08:53.680 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:53.680 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26681 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
+2026-12-29 00:08:55.047 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:55.047 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:08:55.714 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:55.714 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 30571 (osservice<com.apple.storekitd>, running-NotVisible
+2026-12-29 00:08:57.306 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:57.306 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26681 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
+2026-12-29 00:08:57.647 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:57.647 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26681 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
+2026-12-29 00:08:59.291 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:59.291 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 30569 (osservice<com.apple.coreidvd>, running-NotVisible
+2026-12-29 00:08:59.345 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:59.345 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26681 (osservice<com.apple.ap.adprivacyd>, running-NotVisible
+2026-12-29 00:08:59.345 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:59.345 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 30571 (osservice<com.apple.storekitd>, running-NotVisible
+2026-12-29 00:08:59.521 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:59.523 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:process] Hit the server for a process handle c4d0bef00007c51 that resolved to: [osservice<com.apple.brook.brookcompaniond>:31825]
+2026-12-29 00:08:59.523 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 31825 (osservice<com.apple.brook.brookcompaniond>, running-NotVisible
+2026-12-29 00:08:59.633 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:08:59.634 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 26618 (osservice<com.apple.appleaccountd>, running-NotVisible
+2026-12-29 00:08:59.967 Df SpringBoard[26491:11525] [com.apple.SpringBoard:StatusBarish] Handle mach timer callback
+2026-12-29 00:08:59.968 Df SpringBoard[26491:11525] [com.apple.SpringBoard:StatusBarish] Got date for next minute boundary: Tue Dec 29 00:09:00 2026
+ now: 39541422430 seconds: 1798502939.968041 correction: 0.033333 remaining: 1439967018
+2026-12-29 00:08:59.968 Df SpringBoard[26491:11525] [com.apple.SpringBoard:StatusBarish] Re-arming timer at Tue Dec 29 00:09:00 2026 for 40981389448
+2026-12-29 00:09:02.549 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:02.549 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:09:04.381 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:04.381 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26618 (osservice<com.apple.appleaccountd>, running-NotVisible
+2026-12-29 00:09:07.411 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:07.412 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 27450 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:26634])>{vt hash: 160224357}[uuid:FDCB2D71-6079-4415-AF5C-7F544C8CBAB3]{definition:com.apple.Hos
+2026-12-29 00:09:10.119 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:10.119 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 26575 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:09:13.597 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:13.597 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26575 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:09:15.980 Df SpringBoard[26491:1cf90] [com.apple.xpc:connection] [0x122703c00] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-29 00:09:15.980 Df SpringBoard[26491:1a4ff] [com.apple.accounts:core] "The connection to ACDAccountStore was invalidated."
+2026-12-29 00:09:18.378 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.Music] Getting notification settings
+2026-12-29 00:09:18.380 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.Music
+2026-12-29 00:09:18.380 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.Music] Getting effective section info
+2026-12-29 00:09:18.380 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:18.381 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:18.381 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.Music] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:19.022 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:19.023 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:09:19.081 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:19.081 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 30569 (osservice<com.apple.coreidvd>, running-NotVisible
+2026-12-29 00:09:19.263 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.AppStore] Getting notification settings
+2026-12-29 00:09:19.263 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.AppStore
+2026-12-29 00:09:19.264 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Getting effective section info
+2026-12-29 00:09:19.264 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:19.264 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:19.264 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:19.265 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.AppStore] Getting notification settings
+2026-12-29 00:09:19.265 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.AppStore
+2026-12-29 00:09:19.265 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Getting effective section info
+2026-12-29 00:09:19.265 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:19.265 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:19.265 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:19.266 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.AppStore] Getting notification settings
+2026-12-29 00:09:19.266 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.AppStore
+2026-12-29 00:09:19.266 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Getting effective section info
+2026-12-29 00:09:19.266 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:19.266 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:19.266 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:19.267 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.AppStore] Getting notification settings
+2026-12-29 00:09:19.267 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.AppStore
+2026-12-29 00:09:19.267 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Getting effective section info
+2026-12-29 00:09:19.267 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:19.268 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:19.268 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:20.150 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Connections] [com.apple.tv] Getting notification settings
+2026-12-29 00:09:20.150 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.tv
+2026-12-29 00:09:20.150 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] [com.apple.tv] Getting effective section info
+2026-12-29 00:09:20.150 Df SpringBoard[26491:1a4ff] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:20.151 Df SpringBoard[26491:1a4ff] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:20.151 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] [com.apple.tv] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:20.166 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Connections] [com.apple.Music] Getting notification settings
+2026-12-29 00:09:20.166 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.Music
+2026-12-29 00:09:20.166 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] [com.apple.Music] Getting effective section info
+2026-12-29 00:09:20.166 Df SpringBoard[26491:1a4ff] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:20.166 Df SpringBoard[26491:1a4ff] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:20.166 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] [com.apple.Music] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:20.247 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Connections] [com.apple.news] Getting notification settings
+2026-12-29 00:09:20.247 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.news
+2026-12-29 00:09:20.247 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] [com.apple.news] Getting effective section info
+2026-12-29 00:09:20.247 Df SpringBoard[26491:1a4ff] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:20.248 Df SpringBoard[26491:1a4ff] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:20.248 Df SpringBoard[26491:1a4ff] [com.apple.UserNotifications:Settings] [com.apple.news] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:20.330 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Connections] [com.apple.iBooks] Getting notification settings
+2026-12-29 00:09:20.330 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.iBooks
+2026-12-29 00:09:20.330 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] [com.apple.iBooks] Getting effective section info
+2026-12-29 00:09:20.330 Df SpringBoard[26491:1cfb5] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:20.330 Df SpringBoard[26491:1cfb5] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:20.330 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] [com.apple.iBooks] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:20.417 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Connections] [com.apple.AppStore] Getting notification settings
+2026-12-29 00:09:20.417 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.AppStore
+2026-12-29 00:09:20.417 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Getting effective section info
+2026-12-29 00:09:20.417 Df SpringBoard[26491:1cfb5] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:20.418 Df SpringBoard[26491:1cfb5] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:20.418 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] [com.apple.AppStore] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:20.514 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Connections] [com.apple.podcasts] Getting notification settings
+2026-12-29 00:09:20.515 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.podcasts
+2026-12-29 00:09:20.515 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] [com.apple.podcasts] Getting effective section info
+2026-12-29 00:09:20.515 Df SpringBoard[26491:1cfb5] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:20.515 Df SpringBoard[26491:1cfb5] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:20.515 Df SpringBoard[26491:1cfb5] [com.apple.UserNotifications:Settings] [com.apple.podcasts] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:22.561 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:22.561 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:09:22.919 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:22.932 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:process] Hit the server for a process handle c796f670000b219 that resolved to: [xpcservice<com.apple.extensionkitservice([osservice<com.apple.amsengagementd>:26663])>{vt hash: 0}{definition:com.apple.extensionkitservice[stan
+2026-12-29 00:09:22.932 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 45593 (xpcservice<com.apple.extensionkitservice([osservice<com.apple.amsengagementd>:26663])>{vt hash: 0}{definition:com.apple.extensionkitservice[standard][client]}:45593, running-NotVisib
+2026-12-29 00:09:23.148 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:23.149 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:process] Hit the server for a process handle 1d7f57260000b21b that resolved to: [xpcservice<com.apple.AppleMediaDiscovery.AMDEngagementExtension([osservice<com.apple.amsengagementd>:26663])>{vt hash: 167154051}{definition:co
+2026-12-29 00:09:23.149 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 45595 (xpcservice<com.apple.AppleMediaDiscovery.AMDEngagementExtension([osservice<com.apple.amsengagementd>:26663])>{vt hash: 167154051}{definition:com.apple.AppleMediaDiscovery.AMDEngageme
+2026-12-29 00:09:23.152 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:23.152 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 45595 (xpcservice<com.apple.AppleMediaDiscovery.AMDEngagementExtension([osservice<com.apple.amsengagementd>:26663])>{vt hash: 167154051}{definition:com.apple.AppleMediaDiscovery.AMDEngageme
+2026-12-29 00:09:23.845 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:23.845 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:process] Hit the server for a process handle 6ba2a170000678f that resolved to: [osservice<com.apple.askpermissiond>:26511]
+2026-12-29 00:09:23.845 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26511 (osservice<com.apple.askpermissiond>, running-NotVisible
+2026-12-29 00:09:24.848 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:24.849 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:09:25.950 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:25.950 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26663 (osservice<com.apple.amsengagementd>, running-NotVisible
+2026-12-29 00:09:30.620 Df SpringBoard[26491:1cfb5] [com.apple.corespotlight:query] [qid=7935019905483538435] Results type: SPQueryFinished
+2026-12-29 00:09:30.621 Df SpringBoard[26491:1cfb5] [com.apple.corespotlight:query] [qid=7935019905483538435] Finished
+2026-12-29 00:09:30.637 Df SpringBoard[26491:1cfb5] [com.apple.usernotificationsd:SummaryService] Indexing list state
+2026-12-29 00:09:30.649 Df SpringBoard[26491:1cfb5] [com.apple.corespotlight:query] [qid=6970806417615749124][QoS=25] Starting <CSSearchQuery:0x1227a2700 qid=6970806417615749124 flag=0x200000 count=0 started=true queryString:(_k...)<65 chars>>
+2026-12-29 00:09:31.610 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:31.611 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:process] Hit the server for a process handle 10ef6ba300007c9f that resolved to: [osservice<com.apple.Safari.passwordbreachd>:31903]
+2026-12-29 00:09:31.611 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 31903 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
+2026-12-29 00:09:31.818 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:31.818 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 31903 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
+2026-12-29 00:09:32.409 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:32.409 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26511 (osservice<com.apple.askpermissiond>, running-NotVisible
+2026-12-29 00:09:35.078 Df SpringBoard[26491:1b9aa] (CloudServices) daemonPasscodeRequestOpinion came back with no error
+2026-12-29 00:09:35.079 Df SpringBoard[26491:1b9aa] [com.apple.xpc:connection] [0x122701b80] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-29 00:09:35.079 Df SpringBoard[26491:1b9aa] (CloudServices) initial state fetch completed with: 1 (null)
+2026-12-29 00:09:35.359 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:35.359 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26511 (osservice<com.apple.askpermissiond>, running-NotVisible
+2026-12-29 00:09:35.651 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:35.651 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 26511 (osservice<com.apple.askpermissiond>, running-NotVisible
+2026-12-29 00:09:36.881 Df SpringBoard[26491:1a4ff] [com.apple.corespotlight:query] [qid=6970806417615749124] Results type: SPQueryFinished
+2026-12-29 00:09:36.881 Df SpringBoard[26491:1a4ff] [com.apple.corespotlight:query] [qid=6970806417615749124] Finished
+2026-12-29 00:09:37.201 Df SpringBoard[26491:11525] [com.apple.SpringBoard:Wallpaper] Profile connection settings changed, isWallpaperAllowed: true
+2026-12-29 00:09:37.203 Df SpringBoard[26491:11525] [com.apple.PaperBoardUI:Common] Removing home override style for Assessment
+2026-12-29 00:09:37.209 Df SpringBoard[26491:11525] [com.apple.PaperBoardUI:Common] activating lock scene
+2026-12-29 00:09:37.211 Df SpringBoard[26491:11525] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
+2026-12-29 00:09:37.218 Df SpringBoard[26491:11525] [com.apple.PaperBoardUI:Common] activating lock scene
+2026-12-29 00:09:37.218 Df SpringBoard[26491:11525] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
+2026-12-29 00:09:37.220 Df SpringBoard[26491:11525] [com.apple.PaperBoardUI:Common] Removing lock override style for Assessment
+2026-12-29 00:09:37.220 Df SpringBoard[26491:11525] [com.apple.PaperBoardUI:Common] activating lock scene
+2026-12-29 00:09:37.221 Df SpringBoard[26491:11525] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
+2026-12-29 00:09:37.221 Df SpringBoard[26491:11525] [com.apple.PaperBoardUI:Common] activating lock scene
+2026-12-29 00:09:37.221 Df SpringBoard[26491:11525] [com.apple.paperboard.rendering:FenceReason] Poster scenes un-fenced update for reasons: UpdateForActiveVariant
+2026-12-29 00:09:37.238 Df SpringBoard[26491:11525] [com.apple.SpringBoard:IconController] Profile connection settings changed; allowsUninstall: YES
+2026-12-29 00:09:39.365 A  SpringBoard[26491:1a4ff] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:39.366 Df SpringBoard[26491:1a4ff] [com.apple.runningboard:monitor] Received state update for 26511 (osservice<com.apple.askpermissiond>, running-NotVisible
+2026-12-29 00:09:42.765 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:42.765 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26511 (osservice<com.apple.askpermissiond>, running-NotVisible
+2026-12-29 00:09:43.011 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:43.011 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 31903 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
+2026-12-29 00:09:43.605 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:43.606 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 31903 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
+2026-12-29 00:09:47.077 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:47.078 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 26511 (osservice<com.apple.askpermissiond>, running-NotVisible
+2026-12-29 00:09:47.579 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:47.579 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 31903 (osservice<com.apple.Safari.passwordbreachd>, running-NotVisible
+2026-12-29 00:09:49.006 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:49.007 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 42225 (osservice<com.apple.fitcore>, running-NotVisible
+2026-12-29 00:09:49.351 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:49.352 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:process] Hit the server for a process handle 1c32a6410000b92e that resolved to: [osservice<com.apple.ctkd>:47406]
+2026-12-29 00:09:49.352 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 47406 (osservice<com.apple.ctkd>, running-NotVisible
+2026-12-29 00:09:49.569 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:49.571 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:process] Hit the server for a process handle 1485579e0000b975 that resolved to: [xpcservice<com.apple.CryptoTokenKit.pivtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.pivtoken[exten
+2026-12-29 00:09:49.571 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 47477 (xpcservice<com.apple.CryptoTokenKit.pivtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.pivtoken[extension][client]}, running-suspended-NotVi
+2026-12-29 00:09:49.614 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:49.614 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 47477 (xpcservice<com.apple.CryptoTokenKit.pivtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.pivtoken[extension][client]}, running-active-NotVisib
+2026-12-29 00:09:50.330 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:50.330 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:process] Hit the server for a process handle 1ea8c4180000b976 that resolved to: [xpcservice<com.apple.CryptoTokenKit.secelemtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.secelemtok
+2026-12-29 00:09:50.330 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 47478 (xpcservice<com.apple.CryptoTokenKit.secelemtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.secelemtoken[extension][client]}, running-suspend
+2026-12-29 00:09:50.434 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:50.434 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 47478 (xpcservice<com.apple.CryptoTokenKit.secelemtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.secelemtoken[extension][client]}, running-active-
+2026-12-29 00:09:53.283 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.weather] Getting notification settings
+2026-12-29 00:09:53.288 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.weather
+2026-12-29 00:09:53.288 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.weather] Getting effective section info
+2026-12-29 00:09:53.289 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:09:53.290 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:09:53.291 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.weather] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:09:54.412 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:54.412 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 34721 (xpcservice<com.apple.PassKit.PassKitSpotlightIndexExtension([osservice<com.apple.searchd>:26709])>{vt hash: 0}{definition:com.apple.PassKit.PassKitSpotlightIndexExtension[extension][
+2026-12-29 00:09:55.711 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:55.712 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:09:56.943 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:56.944 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:process] Hit the server for a process handle 144380dd00007766 that resolved to: [osservice<com.apple.videosubscriptionsd>:30566]
+2026-12-29 00:09:56.944 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 30566 (osservice<com.apple.videosubscriptionsd>, running-NotVisible
+2026-12-29 00:09:57.848 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:57.848 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 42225 (osservice<com.apple.fitcore>, running-NotVisible
+2026-12-29 00:09:59.069 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:09:59.069 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 26493 (osservice<com.apple.assistantd>, running-NotVisible
+2026-12-29 00:09:59.982 Df SpringBoard[26491:11525] [com.apple.SpringBoard:StatusBarish] Handle mach timer callback
+2026-12-29 00:09:59.983 Df SpringBoard[26491:11525] [com.apple.SpringBoard:StatusBarish] Got date for next minute boundary: Tue Dec 29 00:10:00 2026
+ now: 40981785022 seconds: 1798502999.983149 correction: 0.033333 remaining: 1439604424
+2026-12-29 00:09:59.983 Df SpringBoard[26491:11525] [com.apple.SpringBoard:StatusBarish] Re-arming timer at Tue Dec 29 00:10:00 2026 for 42421389446
+2026-12-29 00:10:03.617 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:03.618 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 30566 (osservice<com.apple.videosubscriptionsd>, running-NotVisible
+2026-12-29 00:10:04.983 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:04.983 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26493 (osservice<com.apple.assistantd>, running-NotVisible
+2026-12-29 00:10:05.240 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:05.240 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 47477 (xpcservice<com.apple.CryptoTokenKit.pivtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.pivtoken[extension][client]}, running-suspended-NotVi
+2026-12-29 00:10:06.098 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:06.098 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 47478 (xpcservice<com.apple.CryptoTokenKit.secelemtoken([osservice<com.apple.ctkd>:47406])>{vt hash: 0}{definition:com.apple.CryptoTokenKit.secelemtoken[extension][client]}, running-suspend
+2026-12-29 00:10:09.873 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:09.873 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 30566 (osservice<com.apple.videosubscriptionsd>, running-NotVisible
+2026-12-29 00:10:12.096 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:12.097 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 30566 (osservice<com.apple.videosubscriptionsd>, running-NotVisible
+2026-12-29 00:10:13.259 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Connections] [com.apple.weather] Getting notification settings
+2026-12-29 00:10:13.261 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.apple.weather
+2026-12-29 00:10:13.262 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.weather] Getting effective section info
+2026-12-29 00:10:13.262 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Getting requested effective section info (sync)
+2026-12-29 00:10:13.276 Df SpringBoard[26491:1cf90] [com.apple.BulletinBoard:Connection] Got effective section info [ result: 0 ]
+2026-12-29 00:10:13.276 Df SpringBoard[26491:1cf90] [com.apple.UserNotifications:Settings] [com.apple.weather] Got effective section info [ hasResult: 0 ]
+2026-12-29 00:10:13.452 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:13.452 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 30566 (osservice<com.apple.videosubscriptionsd>, running-NotVisible
+2026-12-29 00:10:14.400 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:14.400 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:10:15.569 A  SpringBoard[26491:1cfb5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:15.569 Df SpringBoard[26491:1cfb5] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:10:19.989 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:19.990 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:10:22.588 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:22.589 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:10:24.920 A  SpringBoard[26491:1b9aa] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:24.920 Df SpringBoard[26491:1b9aa] [com.apple.runningboard:monitor] Received state update for 27021 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:10:25.541 A  SpringBoard[26491:1cf90] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:10:25.542 Df SpringBoard[26491:1cf90] [com.apple.runningboard:monitor] Received state update for 26493 (osservice<com.apple.assistantd>, running-NotVisible

@@ -1,0 +1,400 @@
+2026-12-29 00:22:16.181 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.181 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70345 (xpcservice<com.apple.MobileSMS.MessagesActionExtension([osservice<com.apple.linkd>:49892])>{vt hash: 240390563}{definition:com.apple.MobileSMS.MessagesActionExtension[extension][clie
+2026-12-29 00:22:16.303 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.303 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70343 (xpcservice<com.apple.mobilecal.CalendarIntentsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 50924332}{definition:com.apple.mobilecal.CalendarIntentsExtension[extension][cli
+2026-12-29 00:22:16.304 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.304 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70345 (xpcservice<com.apple.MobileSMS.MessagesActionExtension([osservice<com.apple.linkd>:49892])>{vt hash: 240390563}{definition:com.apple.MobileSMS.MessagesActionExtension[extension][clie
+2026-12-29 00:22:16.305 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.305 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70341 (xpcservice<com.apple.mobilesafari.SafariLinkExtension([osservice<com.apple.linkd>:49892])>{vt hash: 51030686}{definition:com.apple.mobilesafari.SafariLinkExtension[extension][client]
+2026-12-29 00:22:16.421 A  SpringBoard[49882:2db91] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.422 Df SpringBoard[49882:2db91] [com.apple.runningboard:monitor] Received state update for 70341 (xpcservice<com.apple.mobilesafari.SafariLinkExtension([osservice<com.apple.linkd>:49892])>{vt hash: 51030686}{definition:com.apple.mobilesafari.SafariLinkExtension[extension][client]
+2026-12-29 00:22:16.423 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.424 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70343 (xpcservice<com.apple.mobilecal.CalendarIntentsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 50924332}{definition:com.apple.mobilecal.CalendarIntentsExtension[extension][cli
+2026-12-29 00:22:16.424 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70345 (xpcservice<com.apple.MobileSMS.MessagesActionExtension([osservice<com.apple.linkd>:49892])>{vt hash: 240390563}{definition:com.apple.MobileSMS.MessagesActionExtension[extension][clie
+2026-12-29 00:22:16.639 Df SpringBoard[49882:2d54f] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.644 Df SpringBoard[49882:2d54f] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.644 Df SpringBoard[49882:2d54f] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.645 Df SpringBoard[49882:2d54f] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.645 Df SpringBoard[49882:2d54f] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.645 Df SpringBoard[49882:2d54f] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.647 A  SpringBoard[49882:2db91] (DoNotDisturb) com.apple.donotdisturb.DNDModeConfigurationService.getAppConfigurationTargetContentIdentifierPrefixes
+2026-12-29 00:22:16.650 Df SpringBoard[49882:2db91] [com.apple.donotdisturb:ModeConfiguration] [com.apple.springboard.focusappconfigurationcontextmonitor:7F24DD4A-CC9C-4567-AC1A-5F0C32F43E92] Got 0 target content identifier prefixes for modeIdentifier (null)
+2026-12-29 00:22:16.650 Df SpringBoard[49882:2db91] [com.apple.SpringBoard:FocusModes] FocusAppConfigurationContextMonitor updated prefixes. prefixes={
+}
+2026-12-29 00:22:16.674 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.677 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70341 (xpcservice<com.apple.mobilesafari.SafariLinkExtension([osservice<com.apple.linkd>:49892])>{vt hash: 51030686}{definition:com.apple.mobilesafari.SafariLinkExtension[extension][client]
+2026-12-29 00:22:16.680 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.680 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70343 (xpcservice<com.apple.mobilecal.CalendarIntentsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 50924332}{definition:com.apple.mobilecal.CalendarIntentsExtension[extension][cli
+2026-12-29 00:22:16.680 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70345 (xpcservice<com.apple.MobileSMS.MessagesActionExtension([osservice<com.apple.linkd>:49892])>{vt hash: 240390563}{definition:com.apple.MobileSMS.MessagesActionExtension[extension][clie
+2026-12-29 00:22:16.710 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.710 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70341 (xpcservice<com.apple.mobilesafari.SafariLinkExtension([osservice<com.apple.linkd>:49892])>{vt hash: 51030686}{definition:com.apple.mobilesafari.SafariLinkExtension[extension][client]
+2026-12-29 00:22:16.720 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.720 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 49945 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-active-NotVisible
+2026-12-29 00:22:16.722 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] [app<com.apple.chrono.WidgetRenderer-Default>:49945] Setting process task state to: Running
+2026-12-29 00:22:16.725 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.chrono.WidgetRenderer-Default: <SBApplicationProcessState: 0x1170e1820; pid: 49945; taskState: Running; visibility: Background>
+2026-12-29 00:22:16.786 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.786 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:16.788 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] [xpcservice<com.apple.mobilecal.CalendarWidgetExtension>:59170] Setting process task state to: Running
+2026-12-29 00:22:16.874 Df SpringBoard[49882:2db92] [com.apple.UserNotifications:RemoteNotifications] [com.apple.chrono.WidgetRenderer-Default] com.apple.chrono.WidgetRenderer-Default application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-29 00:22:16.887 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:16.895 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:16.938 Df SpringBoard[49882:2d5b5] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.938 Df SpringBoard[49882:2d5b5] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.938 Df SpringBoard[49882:2d5b5] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.938 Df SpringBoard[49882:2d5b5] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.938 Df SpringBoard[49882:2d5b5] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.938 Df SpringBoard[49882:2d5b5] [com.apple.donotdisturb:ModeConfiguration] received updated app configuration context for mode identifier: identifier=(null)
+2026-12-29 00:22:16.938 A  SpringBoard[49882:2c648] (DoNotDisturb) com.apple.donotdisturb.DNDModeConfigurationService.getAppConfigurationTargetContentIdentifierPrefixes
+2026-12-29 00:22:16.939 Df SpringBoard[49882:2c648] [com.apple.donotdisturb:ModeConfiguration] [com.apple.springboard.focusappconfigurationcontextmonitor:F265AA39-ACFC-41C4-BD42-84ECB8EA1D38] Got 0 target content identifier prefixes for modeIdentifier (null)
+2026-12-29 00:22:16.939 Df SpringBoard[49882:2c648] [com.apple.SpringBoard:FocusModes] FocusAppConfigurationContextMonitor updated prefixes. prefixes={
+}
+2026-12-29 00:22:16.967 Df SpringBoard[49882:2e1a0] [com.apple.FrontBoard:Common] [FBSystemService][0x999] Received request to open "com.apple.mobilecal" from calaccessd:49919.
+2026-12-29 00:22:16.968 Df SpringBoard[49882:2e1a0] [com.apple.FrontBoard:Common] [FBSystemService][0x999] Trusting entitled client calaccessd:49919.
+2026-12-29 00:22:16.968 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Workspace] Received trusted open application request for "com.apple.mobilecal" from <FBProcess: 0x108279980; osservice<com.apple.calaccessd>:49919(v1896B)>.
+2026-12-29 00:22:16.988 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Executing request: <SBMainWorkspaceTransitionRequest: 0x11e24b0c0; eventLabel: OpenApplication(sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588)ForRequester(calaccessd.49919); display: Main; source: FB
+2026-12-29 00:22:16.989 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Workspace] Executing suspended-activation immediately: OpenApplication(sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588)ForRequester(calaccessd.49919)
+2026-12-29 00:22:16.990 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Common] [FBWorkspaceEvent] Executing: <FBWorkspaceEvent: 0x11952f040; OpenApplication(sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588)ForRequester(calaccessd.49919)>
+2026-12-29 00:22:16.990 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Common] [FBWorkspaceEvent] Executing: <FBWorkspaceEvent: 0x11d155480; OpenApplication(sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588)ForRequester(calaccessd.49919)>
+2026-12-29 00:22:16.991 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] [92869424] unlockedEnvironmentMode: home-screen
+2026-12-29 00:22:16.991 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:TraitsArbiter] [SwitcherOrientation] transition source: FBSystemService
+2026-12-29 00:22:16.991 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:TraitsArbiter] [SwitcherOrientation] switcherPolicy[Active Below primaryOverlaysPolicy[Device Orientation]
+2026-12-29 00:22:16.994 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:TraitsArbiter] Window(0x108304c00)(SBTraitsParticipantRoleControlCenter-0) validates resolution: NO. isHidden
+2026-12-29 00:22:16.994 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] [SwitcherOrientation] _updateParticipantsAndPoliciesWithSwitcherPolicy:[Active Below] nonPrimaryOverlayPolicy:[Device Orientation]
+2026-12-29 00:22:16.994 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:TraitsArbiter] [SwitcherOrientation] animation duration set to 0.00
+2026-12-29 00:22:16.994 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:TraitsArbiter] [SwitcherOrientation] outSwitcherOrientation: portrait (1), outElementsOrientations: (null)
+2026-12-29 00:22:16.994 Df SpringBoard[49882:20d30] [com.apple.network:activity] Create activity <nw_activity 50:1>
+2026-12-29 00:22:16.994 Df SpringBoard[49882:20d30] [com.apple.network:activity] Create activity <nw_activity 50:2>
+2026-12-29 00:22:16.995 Df SpringBoard[49882:20d30] [com.apple.network:activity] Activated <nw_activity 50:1 [B2F3DCE3-1140-4B0E-8248-731D2FA5EAB8] (reporting strategy default)>
+2026-12-29 00:22:16.995 Df SpringBoard[49882:20d30] [com.apple.network:activity] Activated <nw_activity 50:2 [60BD597C-75EF-4777-8552-52B3E822F68F] (reporting strategy default)>
+2026-12-29 00:22:16.995 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Process] Asked to bootstrap a new process with identity: app<com.apple.mobilecal((null))>
+2026-12-29 00:22:16.995 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Process] Creating process (sync=false) with identity: app<com.apple.mobilecal((null))>
+2026-12-29 00:22:16.995 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:ProcessWorkspace] Created <FBWorkspace: 0x11e24a120; <FBApplicationProcess: 0x11707e400; app<com.apple.mobilecal>:<invalid>>>
+2026-12-29 00:22:16.995 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] Bootstrapping app<com.apple.mobilecal> with intent background
+2026-12-29 00:22:17.044 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.044 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70341 (xpcservice<com.apple.mobilesafari.SafariLinkExtension([osservice<com.apple.linkd>:49892])>{vt hash: 51030686}{definition:com.apple.mobilesafari.SafariLinkExtension[extension][client]
+2026-12-29 00:22:17.268 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.270 Df SpringBoard[49882:2db92] [com.apple.runningboard:process] Hit the server for a process handle 1df22937000112cc that resolved to: [app<com.apple.mobilecal((null))>:70348]
+2026-12-29 00:22:17.270 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Bootstrap success!
+2026-12-29 00:22:17.270 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:17.271 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Running
+2026-12-29 00:22:17.271 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process visibility to: Background
+2026-12-29 00:22:17.274 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Registering event dispatcher after bootstrap
+2026-12-29 00:22:17.274 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:ProcessWorkspace] Registering Source for 70348 : <FBWorkspaceEventDispatcherSource: 0x11a4358c0>
+2026-12-29 00:22:17.274 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Initial launch state: BG-Active[40].
+2026-12-29 00:22:17.274 Df SpringBoard[49882:2db91] [com.apple.runningboard:process] Starting death monitoring for handle [app<com.apple.mobilecal((null))>:70348]
+2026-12-29 00:22:17.275 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] Adding: <FBApplicationProcess: 0x11707e400; app<com.apple.mobilecal>:70348(v22810)>
+2026-12-29 00:22:17.276 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Common] [FBSystemService][0x999] Request complete; no error reported.
+2026-12-29 00:22:17.276 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Executing <SBBackgroundFetchTask: app<com.apple.mobilecal((null))>; seq: 3>
+2026-12-29 00:22:17.276 Df SpringBoard[49882:20d30] [com.apple.runningboard:assertion] RBSCPUAccessGrant with role: 4
+2026-12-29 00:22:17.277 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x11a473a20; pid: 70348; taskState: Running; visibility: Background>
+2026-12-29 00:22:17.277 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Generating initialization context on main thread for: com.apple.mobilecal
+2026-12-29 00:22:17.338 Df SpringBoard[49882:2e1a0] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-29 00:22:17.374 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.380 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:17.432 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.432 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:17.473 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.474 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:17.556 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Icon] 0x107c6dbc0-SBHCalendarApplicationIcon Data source did change: <SBApplication: 0x106617d00; com.apple.mobilecal> {
+    processState = <SBApplicationProcessState: 0x11a473a20; pid: 70348; taskState: Running; visibility: Background>;
+} (SBApplication)
+2026-12-29 00:22:17.559 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.559 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:17.560 Df SpringBoard[49882:20d30] [com.apple.uikitservices.servicefacilities:stateService] Client "<BSXPC(com.apple.frontboard.systemappservices[S:69-2r])-from(49919:[C:1-2])-as(com.apple.uis.applicationStateService):0x11e2b3340>" set the badge value of com.apple.mobilecal to 0
+2026-12-29 00:22:17.609 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.609 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50145 (xpcservice<com.apple.Batteries.BatteriesAvocadoWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 224486580}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.ap
+2026-12-29 00:22:17.610 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [xpcservice<com.apple.Batteries.BatteriesAvocadoWidgetExtension>:50145] Setting process task state to: Running
+2026-12-29 00:22:17.625 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.626 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50076 (xpcservice<com.apple.Maps.GeneralMapsWidget([osservice<com.apple.chronod>:49856])>{vt hash: 65357341}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.Maps.GeneralMaps
+2026-12-29 00:22:17.627 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [xpcservice<com.apple.Maps.GeneralMapsWidget>:50076] Setting process task state to: Running
+2026-12-29 00:22:17.659 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.659 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:17.679 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.679 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:17.680 Df SpringBoard[49882:2e1a0] [com.apple.FrontBoard:Process] [xpcservice<com.apple.mobilecal.CalendarWidgetExtension>:59170] Setting process task state to: Suspended
+2026-12-29 00:22:17.711 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.711 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50145 (xpcservice<com.apple.Batteries.BatteriesAvocadoWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 224486580}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.ap
+2026-12-29 00:22:17.728 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.728 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50076 (xpcservice<com.apple.Maps.GeneralMapsWidget([osservice<com.apple.chronod>:49856])>{vt hash: 65357341}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.Maps.GeneralMaps
+2026-12-29 00:22:17.778 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.778 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 50145 (xpcservice<com.apple.Batteries.BatteriesAvocadoWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 224486580}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.ap
+2026-12-29 00:22:17.791 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.791 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50145 (xpcservice<com.apple.Batteries.BatteriesAvocadoWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 224486580}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.ap
+2026-12-29 00:22:17.792 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.792 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 59170 (xpcservice<com.apple.mobilecal.CalendarWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 50924332}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.mobil
+2026-12-29 00:22:17.793 Df SpringBoard[49882:2e1a0] [com.apple.FrontBoard:Process] [xpcservice<com.apple.Batteries.BatteriesAvocadoWidgetExtension>:50145] Setting process task state to: Suspended
+2026-12-29 00:22:17.900 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:17.900 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50145 (xpcservice<com.apple.Batteries.BatteriesAvocadoWidgetExtension([osservice<com.apple.chronod>:49856])>{vt hash: 224486580}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.ap
+2026-12-29 00:22:18.478 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:18.479 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 49945 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-active-NotVisible
+2026-12-29 00:22:18.935 Df SpringBoard[49882:2db92] [com.apple.BoardServices:XPCErrors] [S:72] Alloc com.apple.frontboard.systemappservices
+2026-12-29 00:22:18.935 Df SpringBoard[49882:2db92] [com.apple.xpc:connection] [0x11707cd80] activating connection: mach=false listener=false peer=true name=com.apple.frontboard.systemappservices.peer[70348].0x11707cd80
+2026-12-29 00:22:18.952 Df SpringBoard[49882:2d54f] [com.apple.SpringBoard:Common] Fetching initialization context for: com.apple.mobilecal
+2026-12-29 00:22:18.952 Df SpringBoard[49882:2d54f] [com.apple.SpringBoard:Common] Returning cached initialization context for com.apple.mobilecal
+2026-12-29 00:22:18.952 Df SpringBoard[49882:2d54f] [com.apple.SpringBoard:Common] Returning cached initialization context for com.apple.mobilecal
+2026-12-29 00:22:18.982 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Connection established.
+2026-12-29 00:22:18.982 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] created proxy of <BSXPCServiceConnectionProxy<FBSWorkspaceServiceServerInterface>: 0x11e3fd2d0>
+2026-12-29 00:22:18.982 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Connection to remote process established!
+2026-12-29 00:22:18.983 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:ProcessWorkspace] received incoming handshake : process=<FBApplicationProcess: 0x11707e400; app<com.apple.mobilecal>:70348(v22810); taskState: Running; visibility: Background> remote=<BSAuditToken: 0x11e30c540; AUID: 501; EUID
+2026-12-29 00:22:18.984 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] No capture application found for the com.apple.mobilecal, launchCameraCapture: NO, isCaptureApplication: NO
+2026-12-29 00:22:18.987 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:TraitsArbiter] [DeviceSceneHandle] Participant not found for scene identifier: sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588
+2026-12-29 00:22:18.988 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:ContinuitySession] modifying scene setting userInterfaceStyle to Light displayIdentity: Main forSceneManagers: Main <SBDeviceApplicationSceneHandle: 0x11fbb7600; sceneID: sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4
+2026-12-29 00:22:18.993 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Initialized with connection: 0x11fab24c0.
+2026-12-29 00:22:18.993 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Registered new scene: <FBUIApplicationWorkspaceScene: 0x1083cdf80; (FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588> (fromRemnant = 0)
+2026-12-29 00:22:18.993 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Scene] [(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588][1] Scene activated.
+2026-12-29 00:22:18.993 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Workspace interruption policy did change: reconnect
+2026-12-29 00:22:19.003 Df SpringBoard[49882:20d30] [com.apple.UIKit:KBProxyForwarding] <StateMachine:0x11fa4aa40> Created with presentation environment: <0x11fab0750:<_UISceneKeyboardProxyLayerForwardingPresentationScene: 0x11fab0750> Tracking scene: <FBScene: 0x11f9fd400; FBSceneManager:sceneID:co
+2026-12-29 00:22:19.006 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Scene] [(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Sending action(s) in update: <UIFetchContentInBackgroundAction: 0xc2da0038>
+2026-12-29 00:22:19.007 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Scene lifecycle state did change: Background
+2026-12-29 00:22:19.007 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Scene state did change: BG-Active[40].
+2026-12-29 00:22:19.007 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x11d038500; pid: 70348; taskState: Running; visibility: Background>
+2026-12-29 00:22:19.007 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Workspace state did change: XX-None[0] --> BG-Active[40] (assertion acquired).
+2026-12-29 00:22:19.008 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8d480-com.apple.SpringBoard.SceneWorkspace.PrototypeTools] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.008 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Sending scene action [Logical Activate][0x15ed] to process 0x11707e400 (watchdog: 8.86s cpu over 28.29s)
+2026-12-29 00:22:19.008 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Sending scene create.
+2026-12-29 00:22:19.008 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d2b260-com.apple.SpringBoard.SceneWorkspace.DruidUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.008 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8cce0-com.apple.SpringBoard.SceneWorkspace.FullKeyboardAccessUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0
+2026-12-29 00:22:19.008 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8d740-com.apple.SpringBoard.SceneWorkspace.SiriHUD] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.008 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8d320-com.apple.SpringBoard.SceneWorkspace.AudioHUD] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.009 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8d060-com.apple.SpringBoard.SceneWorkspace.PerfPowerHUD] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.009 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d2b520-com.apple.SpringBoard.SceneWorkspace.InputUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.009 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8d5e0-com.apple.SpringBoard.SceneWorkspace.GlitchHUD] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.009 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8c2a0-com.apple.SpringBoard.SceneWorkspace.AssistiveTouchUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.009 A  SpringBoard[49882:2db91] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:19.010 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d2b3c0-com.apple.SpringBoard.SceneWorkspace.OverlayUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.010 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8c940-com.apple.SpringBoard.SceneWorkspace.VoiceControlUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.010 Df SpringBoard[49882:2db91] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:19.010 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8c680-com.apple.SpringBoard.SceneWorkspace.EyedropperUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.010 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8d1c0-com.apple.SpringBoard.SceneWorkspace.InternalPerfPowerHUD] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0
+2026-12-29 00:22:19.010 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8cf00-com.apple.SpringBoard.SceneWorkspace.Moments] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.010 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8c7e0-com.apple.SpringBoard.SceneWorkspace.AccessibilityUIServerUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnant
+2026-12-29 00:22:19.010 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] SceneWorkspaceDelegate[0x106d8c5a0-com.apple.SpringBoard.SceneWorkspace.LiveTranscriptionUI] client did connect with handshake: <FBSceneClientHandshake:0x11d0388a0; [app<com.apple.mobilecal((null))>:70348] remnants=0>
+2026-12-29 00:22:19.012 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Sending scene action [Forward Event][0xe731] to process 0x11707e400 (watchdog: 30.00s)
+2026-12-29 00:22:19.106 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:19.106 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 49945 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-active-NotVisible
+2026-12-29 00:22:19.194 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:19.195 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70333 (xpcservice<com.apple.CloudDocs.iCloudDriveFileProvider([osservice<com.apple.FileProvider>:58826])>{vt hash: 29234620}[uuid:89D23DFC-45D2-4E35-A8CF-FABA18B0B0E8]{definition:com.apple.
+2026-12-29 00:22:19.753 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:19.754 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:20.014 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Dropping launch assertion.
+2026-12-29 00:22:20.118 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:20.118 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:20.378 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:20.378 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:20.379 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Scene action [Logical Activate][0x15ed] completed with success: 1
+2026-12-29 00:22:20.395 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:20.396 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:20.579 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:StatusBarish] Verify background audio activity for com.apple.mobilecal, Recording: 0
+2026-12-29 00:22:20.737 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Scene action [Forward Event][0xe731] completed with success: 1
+2026-12-29 00:22:20.839 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Scene state did change: XX-None[0].
+2026-12-29 00:22:20.839 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Workspace state did change: BG-Active[40] --> XX-None[0] (assertion dropped).
+2026-12-29 00:22:20.949 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:20.949 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:23.393 A  SpringBoard[49882:2db91] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:23.393 Df SpringBoard[49882:2db91] [com.apple.runningboard:monitor] Received state update for 50076 (xpcservice<com.apple.Maps.GeneralMapsWidget([osservice<com.apple.chronod>:49856])>{vt hash: 65357341}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.Maps.GeneralMaps
+2026-12-29 00:22:23.497 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:23.497 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 50076 (xpcservice<com.apple.Maps.GeneralMapsWidget([osservice<com.apple.chronod>:49856])>{vt hash: 65357341}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.Maps.GeneralMaps
+2026-12-29 00:22:23.499 Df SpringBoard[49882:2db91] [com.apple.FrontBoard:Process] [xpcservice<com.apple.Maps.GeneralMapsWidget>:50076] Setting process task state to: Suspended
+2026-12-29 00:22:23.605 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:23.605 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 50076 (xpcservice<com.apple.Maps.GeneralMapsWidget([osservice<com.apple.chronod>:49856])>{vt hash: 65357341}[uuid:4C04AD36-B78A-4665-99BA-C1B4482438C0]{definition:com.apple.Maps.GeneralMaps
+2026-12-29 00:22:23.766 A  SpringBoard[49882:2db91] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:23.767 Df SpringBoard[49882:2db91] [com.apple.runningboard:monitor] Received state update for 49945 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-active-NotVisible
+2026-12-29 00:22:24.381 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:24.381 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 49945 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-active-NotVisible
+2026-12-29 00:22:27.412 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:27.412 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70333 (xpcservice<com.apple.CloudDocs.iCloudDriveFileProvider([osservice<com.apple.FileProvider>:58826])>{vt hash: 29234620}[uuid:89D23DFC-45D2-4E35-A8CF-FABA18B0B0E8]{definition:com.apple.
+2026-12-29 00:22:27.414 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:27.414 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 49945 (app<com.apple.chrono.WidgetRenderer-Default((null))>, running-suspended-NotVisible
+2026-12-29 00:22:27.416 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:Process] [app<com.apple.chrono.WidgetRenderer-Default>:49945] Setting process task state to: Suspended
+2026-12-29 00:22:27.418 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.chrono.WidgetRenderer-Default: <SBApplicationProcessState: 0x119592d80; pid: 49945; taskState: Suspended; visibility: Background>
+2026-12-29 00:22:27.421 Df SpringBoard[49882:2db92] [com.apple.UserNotifications:RemoteNotifications] [com.apple.chrono.WidgetRenderer-Default] com.apple.chrono.WidgetRenderer-Default application state changed to <RBSProcessState| task:running-suspended debug:none>
+2026-12-29 00:22:28.183 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:28.183 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 49869 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:22:29.583 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:29.583 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:29.595 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:29.595 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 49869 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:22:29.596 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:29.596 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70333 (xpcservice<com.apple.CloudDocs.iCloudDriveFileProvider([osservice<com.apple.FileProvider>:58826])>{vt hash: 29234620}[uuid:89D23DFC-45D2-4E35-A8CF-FABA18B0B0E8]{definition:com.apple.
+2026-12-29 00:22:29.669 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Scene] [(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Received action(s): <FBSSceneSnapshotRequestAction: 0x112cc0000>
+2026-12-29 00:22:29.669 A  SpringBoard[49882:20d30] XBCapture
+2026-12-29 00:22:29.669 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:SceneSnapshots] <SBSceneSnapshotRequestor: 0x106d584e0; debugName: LCD> [sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Got FBSSceneSnapshotRequestTypePerform (0x11d0385e0)
+2026-12-29 00:22:29.680 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Scene] [(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Delegate <SBSceneManagerCoordinator: 0x106747ae0> handled action(s): <FBSSceneSnapshotRequestAction: 0x112cc0000>
+2026-12-29 00:22:29.904 Df SpringBoard[49882:2e1a0] [com.apple.SplashBoard:FileManifest] <XBApplicationSnapshotManifestImpl: 0x11e38a480> [com.apple.mobilecal] Snapshot data for <XBApplicationSnapshot: 0x11e342680; …DA80CE359634> [com.apple.mobilecal] written to file: /Users/runner/Library/Developer
+2026-12-29 00:22:29.904 Df SpringBoard[49882:2d54f] [com.apple.SplashBoard:FileManifest] [com.apple.mobilecal] START liquidating the old, as snapshot generation succeeded
+2026-12-29 00:22:29.904 A  SpringBoard[49882:2db92] (SplashBoard) XBCapture
+2026-12-29 00:22:29.905 Df SpringBoard[49882:2d54f] [com.apple.SplashBoard:FileManifest] [com.apple.mobilecal] deleting old snapshots: (
+)
+2026-12-29 00:22:29.905 A  SpringBoard[49882:2d54f] (SplashBoard) XBCapture
+2026-12-29 00:22:29.905 Df SpringBoard[49882:2d54f] [com.apple.SplashBoard:FileManifest] [com.apple.mobilecal] deleting old suspend snapshots using predicate: <XBApplicationSnapshotPredicate: 0x11709d080> {
+    name = SBSuspendSnapshot;
+    contentTypeMask = SceneContent;
+}
+2026-12-29 00:22:29.905 A  SpringBoard[49882:2d54f] (SplashBoard) XBCapture
+2026-12-29 00:22:29.905 Df SpringBoard[49882:2d54f] [com.apple.SplashBoard:FileManifest] [com.apple.mobilecal] STOP liquidating the old
+2026-12-29 00:22:29.906 Df SpringBoard[49882:2d54f] [com.apple.SpringBoard:SceneSnapshots] <SBSceneSnapshotRequestor: 0x106d584e0; debugName: LCD> [sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Snapshot request (0x11d0385e0) complete with error: 0
+2026-12-29 00:22:29.914 F  SpringBoard[49882:2d54f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-29 00:22:29.914 A  SpringBoard[49882:2d54f] (libsystem_trace.dylib) Activity for state dumps
+2026-12-29 00:22:29.915 Sd SpringBoard[49882:0] (21AB2359-DEEC-3444-94FE-B7257E43BE34) IOHIDManager State
+{
+    DispatchQueue = 0;
+    RunLoop = 1;
+    createOptions = 0;
+    isOpen = 0;
+    openOptions = 0;
+}
+2026-12-29 00:22:29.950 Sd SpringBoard[49882:0] (40710312-8A06-3D69-BA85-194E3F3A3704) BLSHLocalAssertionService
+activeAssertions: [
+    1: <BLSAssertion: 0x106c0a920; state: acquired; acquired: 42069836319 approx:00:10:45.319; duration: 11min 44s 602ms; descriptor: <BLSAssertionDescriptor: 0x106c82140; explanation: "alwaysFillFlipbook default set"> attributes = {
+    <BLSAlwaysFillFlipbookAttribute: 0x1066c1290>;
+}; identifier: <BLSAssertionIdentifier: 0x106c81860; clientPid: 49882; hostPid: 49882; count: 2>; service: 0x106c09c70; observerCount: 0>;
+]; pausedAssertions: [
+]; longHeldAssertions: [
+]
+2026-12-29 00:22:29.951 Sd SpringBoard[49882:0] (40710312-8A06-3D69-BA85-194E3F3A3704) BLSHServiceBudget
+enabled
+2026-12-29 00:22:29.968 Sd SpringBoard[49882:0] (40710312-8A06-3D69-BA85-194E3F3A3704) BLSHBacklightDisplayStateMachine
+<BLSHBacklightDisplayStateMachine: 0x106699e00; displayMode: Live; transitioning: NO; prewarmedDisplayMode: Live; liveAssertion: <SWSystemActivityAssertion: 0x117046a00; identifier: BacklightServices.liveRendering; state: 4; assertionID: 1>; caDisplayState: on; cbDisplayMode: ActiveOn; cbFlipbookSta
+2026-12-29 00:22:29.969 Df SpringBoard[49882:2e1a0] [com.apple.SplashBoard:FileManifest] <XBApplicationSnapshotManifestImpl: 0x11e38a480> [com.apple.mobilecal] Snapshot data for <XBApplicationSnapshot: 0x11e340540; …9366EFE45C1E> [com.apple.mobilecal] written to file: /Users/runner/Library/Developer
+2026-12-29 00:22:29.974 Sd SpringBoard[49882:0] (40710312-8A06-3D69-BA85-194E3F3A3704) BLSHBacklightTransitionStateMachine
+<BLSHBacklightTransitionStateMachine: 0x106c9c500; backlightState: ActiveOn for 11 Min., 39 Sek. since 00:10:50.933; flipbookState: Off; flipbookState (immediate-engine): Off; currentState: <BLSHBacklightAggregateState: 0x106c81720; displayMode: Live; presentation: 0x0>; targetState: <BLSHBacklightM
+
+)
+; pendingPrewarmedEvent: 0x0>
+2026-12-29 00:22:29.976 Sd SpringBoard[49882:0] (21AB2359-DEEC-3444-94FE-B7257E43BE34) IOHIDManager State
+{
+    DispatchQueue = 0;
+    RunLoop = 1;
+    createOptions = 0;
+    isOpen = 0;
+    openOptions = 0;
+}
+2026-12-29 00:22:29.978 Sd SpringBoard[49882:0] (7D813155-8C9C-3F02-B5AA-234349C93FF6) TCC Authorization Cache
+{
+}
+2026-12-29 00:22:29.983 Sd SpringBoard[49882:0] (438B9CA3-9602-3367-90E2-8A0D745CC6C7) CLLocationManagerStateTracker
+
+2026-12-29 00:22:29.985 Sd SpringBoard[49882:0] (21AB2359-DEEC-3444-94FE-B7257E43BE34) IOHIDManager State
+{
+    DispatchQueue = 0;
+    RunLoop = 1;
+    createOptions = 0;
+    isOpen = 0;
+    openOptions = 0;
+}
+2026-12-29 00:22:29.985 Sd SpringBoard[49882:0] (21AB2359-DEEC-3444-94FE-B7257E43BE34) IOHIDManager State
+{
+    DispatchQueue = 0;
+    RunLoop = 1;
+    createOptions = 0;
+    isOpen = 0;
+    openOptions = 0;
+}
+2026-12-29 00:22:30.018 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:30.018 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:30.020 Df SpringBoard[49882:2d5b5] [com.apple.SpringBoard:Common] Finished <SBBackgroundFetchTask: app<com.apple.mobilecal((null))>; seq: 3> with result: NoNewDataAvailable
+2026-12-29 00:22:30.188 A  SpringBoard[49882:2e1a0] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:30.188 Df SpringBoard[49882:2e1a0] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:30.324 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:30.325 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 50690 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:22:31.546 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:31.546 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-suspended-NotVisible
+2026-12-29 00:22:31.547 Df SpringBoard[49882:2d5b5] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Suspended
+2026-12-29 00:22:31.547 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x119592f20; pid: 70348; taskState: Suspended; visibility: Background>
+2026-12-29 00:22:31.553 Df SpringBoard[49882:2d5b5] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-suspended debug:none>
+2026-12-29 00:22:32.247 Df SpringBoard[49882:2d5b5] [com.apple.UserNotifications:Connections] [com.apple.shortcuts] Getting delivered notifications
+2026-12-29 00:22:32.281 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:32.281 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:32.282 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Running
+2026-12-29 00:22:32.282 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x1195929e0; pid: 70348; taskState: Running; visibility: Background>
+2026-12-29 00:22:32.284 Df SpringBoard[49882:2db92] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-29 00:22:35.333 A  SpringBoard[49882:2d5b5] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:35.334 Df SpringBoard[49882:2d5b5] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-suspended-NotVisible
+2026-12-29 00:22:35.335 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Suspended
+2026-12-29 00:22:35.337 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x119590f40; pid: 70348; taskState: Suspended; visibility: Background>
+2026-12-29 00:22:35.355 Df SpringBoard[49882:2db92] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-suspended debug:none>
+2026-12-29 00:22:35.373 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:35.379 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 52037 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:52022])>{vt hash: 160224357}[uuid:749BBCDB-8721-438E-AFF7-D35FB350AC6F]{definition:com.apple.Hos
+2026-12-29 00:22:35.784 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:35.785 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 52037 (xpcservice<com.apple.HostInferenceProviderService([osservice<com.apple.modelmanagerd>:52022])>{vt hash: 160224357}[uuid:749BBCDB-8721-438E-AFF7-D35FB350AC6F]{definition:com.apple.Hos
+2026-12-29 00:22:37.309 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:37.309 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:37.310 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Running
+2026-12-29 00:22:37.311 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x119593620; pid: 70348; taskState: Running; visibility: Background>
+2026-12-29 00:22:37.314 Df SpringBoard[49882:2d54f] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-29 00:22:37.631 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:37.631 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-suspended-NotVisible
+2026-12-29 00:22:37.635 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Suspended
+2026-12-29 00:22:37.635 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x119590fe0; pid: 70348; taskState: Suspended; visibility: Background>
+2026-12-29 00:22:37.637 Df SpringBoard[49882:2db92] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-suspended debug:none>
+2026-12-29 00:22:40.100 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:40.101 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:40.103 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Running
+2026-12-29 00:22:40.104 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x119592300; pid: 70348; taskState: Running; visibility: Background>
+2026-12-29 00:22:40.107 Df SpringBoard[49882:2d54f] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-29 00:22:40.725 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:40.726 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-suspended-NotVisible
+2026-12-29 00:22:40.726 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:40.726 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 50690 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:22:40.727 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Suspended
+2026-12-29 00:22:40.727 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x119590620; pid: 70348; taskState: Suspended; visibility: Background>
+2026-12-29 00:22:40.728 Df SpringBoard[49882:2e73a] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-suspended debug:none>
+2026-12-29 00:22:42.581 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:42.582 Df SpringBoard[49882:2d54f] [com.apple.runningboard:process] Hit the server for a process handle 9e6f2bd000115df that resolved to: [xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 258932905}{definition:com.apple.Sh
+2026-12-29 00:22:42.582 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 71135 (xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 258932905}{definition:com.apple.ShortcutsActions.ShortcutsTopHitsExtensi
+2026-12-29 00:22:42.587 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:42.587 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 71135 (xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 258932905}{definition:com.apple.ShortcutsActions.ShortcutsTopHitsExtensi
+2026-12-29 00:22:42.692 A  SpringBoard[49882:2d54f] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:42.692 Df SpringBoard[49882:2d54f] [com.apple.runningboard:monitor] Received state update for 71135 (xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 258932905}{definition:com.apple.ShortcutsActions.ShortcutsTopHitsExtensi
+2026-12-29 00:22:42.755 A  SpringBoard[49882:2e73a] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:42.755 Df SpringBoard[49882:2e73a] [com.apple.runningboard:monitor] Received state update for 71135 (xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 258932905}{definition:com.apple.ShortcutsActions.ShortcutsTopHitsExtensi
+2026-12-29 00:22:43.078 A  SpringBoard[49882:2e73a] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:43.078 Df SpringBoard[49882:2e73a] [com.apple.runningboard:monitor] Received state update for 71135 (xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:49892])>{vt hash: 258932905}{definition:com.apple.ShortcutsActions.ShortcutsTopHitsExtensi
+2026-12-29 00:22:43.307 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:43.307 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, running-active-NotVisible
+2026-12-29 00:22:43.309 Df SpringBoard[49882:2e73a] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Running
+2026-12-29 00:22:43.311 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: <SBApplicationProcessState: 0x1195931e0; pid: 70348; taskState: Running; visibility: Background>
+2026-12-29 00:22:43.318 Df SpringBoard[49882:2d54f] [com.apple.xpc:connection] [0x11707cd80] invalidated because the client process (pid 70348) either cancelled the connection or exited
+2026-12-29 00:22:43.318 E  SpringBoard[49882:2d54f] [com.apple.BoardServices:XPCErrors] [S:72] Error received: Connection invalidated.
+2026-12-29 00:22:43.318 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Workspace connection invalidated.
+2026-12-29 00:22:43.318 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Now flagged as pending exit for reason: workspace client connection invalidated
+2026-12-29 00:22:43.345 Df SpringBoard[49882:2d54f] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-29 00:22:43.348 A  SpringBoard[49882:2db92] (RunningBoardServices) assertionsDidInvalidate
+2026-12-29 00:22:43.354 A  SpringBoard[49882:2db92] (RunningBoardServices) processDidExit
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2db92] [com.apple.runningboard:process] Firing exit handlers for 70348 with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:signal(2) code:SIGKILL(9)>>
+2026-12-29 00:22:43.354 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessExitEvents
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2d54f] [com.apple.runningboard:process] Calling process death completion block for handle [app<com.apple.mobilecal((null))>:70348]
+2026-12-29 00:22:43.354 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Process exited: <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:signal(2) code:SIGKILL(9)>>.
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 70348 (app<com.apple.mobilecal((null))>, none-NotVisible
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process task state to: Not Running
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2d54f] [com.apple.FrontBoard:Process] [app<com.apple.mobilecal>:70348] Setting process visibility to: Unknown
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessWorkspace] [app<com.apple.mobilecal>:70348] Invalidating workspace.
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessWorkspace] Removing source registration for processHandle: [app<com.apple.mobilecal((null))>:70348]
+2026-12-29 00:22:43.354 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:ProcessScene] [0x1083cdf80:(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588] Invalidated for connection: 0x11fab24c0.
+2026-12-29 00:22:43.355 Df SpringBoard[49882:2db92] [com.apple.FrontBoard:Process] Removing: <FBApplicationProcess: 0x11707e400; app<com.apple.mobilecal>:70348(v22810)>
+2026-12-29 00:22:43.355 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Workspace] Process exited: <FBApplicationProcess: 0x11707e400; app<com.apple.mobilecal>:70348(v22810)> -> <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:signal(2) code:SIGKILL(9)>>
+2026-12-29 00:22:43.358 Df SpringBoard[49882:2db92] [com.apple.UserNotifications:RemoteNotifications] [com.apple.mobilecal] com.apple.mobilecal application state changed to <RBSProcessState| task:none debug:none>
+2026-12-29 00:22:43.362 Df SpringBoard[49882:20d30] [com.apple.SpringBoard.buttons:Lock] reconfigured lock button: <SBMutableHardwareButtonGestureParameters: 0x11fa49ec0; maximumPressCount: 1; longPressTimeInterval: 2.50s; multiplePressTimeInterval: 0.30s>
+2026-12-29 00:22:43.366 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:Common] Application process state changed for com.apple.mobilecal: (null)
+2026-12-29 00:22:43.367 E  SpringBoard[49882:20d30] [com.apple.UIKit:PPT] Error creating the CFMessagePort needed to communicate with PPT.
+2026-12-29 00:22:43.368 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Scene] Invalidating scene: (FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588
+2026-12-29 00:22:43.369 Df SpringBoard[49882:20d30] [com.apple.FrontBoard:Scene] [(FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588][1] Scene invalidated.
+2026-12-29 00:22:43.370 E  SpringBoard[49882:20d30] [com.apple.FrontBoard:Scene] Ignoring update for invalidated scene: (FBSceneManager):sceneID:com.apple.mobilecal-7CD80B6D-CB87-4757-83B5-A4B266B09588
+2026-12-29 00:22:43.372 Df SpringBoard[49882:20d30] [com.apple.UIKit:KBProxyForwarding] <StateMachine:0x11fa4aa40> Presentation environment invalidated: <_UISceneKeyboardProxyLayerForwardingPresentationScene: 0x11fab0750> Tracking scene: <FBScene: 0x11f9fd400; (null):sceneID:com.apple.mobilecal-7CD8
+2026-12-29 00:22:43.372 Df SpringBoard[49882:20d30] [com.apple.UIKit:KBProxyForwarding] <StateMachine:0x11fa4aa40> Dealloc.
+2026-12-29 00:22:59.970 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:StatusBarish] Handle mach timer callback
+2026-12-29 00:22:59.971 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:StatusBarish] Got date for next minute boundary: Tue Dec 29 00:23:00 2026
+ now: 59701502329 seconds: 1798503779.971371 correction: 0.033333 remaining: 1439887098
+2026-12-29 00:22:59.972 Df SpringBoard[49882:20d30] [com.apple.SpringBoard:StatusBarish] Re-arming timer at Tue Dec 29 00:23:00 2026 for 61141389427
+2026-12-29 00:23:01.471 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:23:01.472 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50690 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:23:02.874 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:23:02.874 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 50690 (osservice<com.apple.weatherd>, running-NotVisible
+2026-12-29 00:23:04.597 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:23:04.597 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 49869 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:23:05.832 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:23:05.832 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 49869 (osservice<com.apple.nsurlsessiond>, running-NotVisible
+2026-12-29 00:23:07.823 A  SpringBoard[49882:2db92] (RunningBoardServices) observedProcessStatesDidChange
+2026-12-29 00:23:07.824 Df SpringBoard[49882:2db92] [com.apple.runningboard:process] Hit the server for a process handle f623f440000c29f that resolved to: [osservice<com.apple.biomed>:49823]
+2026-12-29 00:23:07.824 Df SpringBoard[49882:2db92] [com.apple.runningboard:monitor] Received state update for 49823 (osservice<com.apple.biomed>, running-NotVisible

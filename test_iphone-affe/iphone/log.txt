@@ -1,6 +1,9 @@
-OK     live: 88 Schritte ohne Absturz
-OK     favorites: 148 Schritte ohne Absturz
+OK     live: 140 Schritte ohne Absturz
+OK     favorites: 143 Schritte ohne Absturz
 HINWEIS movies: Der Simulator hat die App nicht gestartet (Versuch 1)
-OK     movies: 146 Schritte ohne Absturz
-OK     settings: 176 Schritte ohne Absturz
+OK     movies: 137 Schritte ohne Absturz
+OK     guide: 155 Schritte ohne Absturz
+OK     series: 138 Schritte ohne Absturz
+HINWEIS settings: Der Simulator hat die App nicht gestartet (Versuch 1)
+OK     settings: 175 Schritte ohne Absturz
 == Ergebnis: bestanden
