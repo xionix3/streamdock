@@ -12,9 +12,9 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:31 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 197 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 56 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:57 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 194 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 54 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
@@ -22,19 +22,17 @@ OK     „Jetzt ansehen“ wechselt zum Sender
 Umschalten: Sender 100001 · 53 s vor Beginn · Senderliste war offen: 0
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
+neu gestartet, 14 s vor Beginn: vorne .MainActivity · Verbindungen 6 → 6
+OK     Erinnerung ist erledigt
 == 20. Laufende Sendung bleibt aktuell
-Liste: „“ → „“
-FEHLER „Jetzt“ in der offenen Liste bleibt stehen
+Liste: „Jetzt: Sendung 29975157“ → „Jetzt: Sendung 29975158“
+OK     „Jetzt“ in der offenen Liste geht weiter
   Fokus: 
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-Sperrbildschirm: „description=AT: Water Waldrich Steinburgkaung Sport Light HD, null, null“ → „description=AT: Water Waldrich Steinburgkaung Sport Light HD, null, null“
-FEHLER keine Sendung am Sperrbildschirm
-== Ergebnis: FEHLER
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975159  ·  02:00 Sendung 29975160
+Sperrbildschirm: „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 01:59–02:00  Sendung 29975159, null“ → „description=AT: Water Waldrich Steinburgkaung Sport Light HD, 02:01–02:02  Sendung 29975161, null“
+OK     auch am Sperrbildschirm
+== Ergebnis: bestanden

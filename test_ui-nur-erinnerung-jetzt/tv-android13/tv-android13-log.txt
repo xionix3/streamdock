@@ -11,31 +11,27 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:31 Dann 100001
-läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 202 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 62 s vor Beginn
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:55 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 200 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 61 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:31 Dann 100001
-bis dahin: Sender 100002 · vorne .PlayerActivity · 141 s vor Beginn
-Umschalten: Sender 100001 · 53 s vor Beginn · Senderliste war offen: 1
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:55 Dann 100001
+bis dahin: Sender 100002 · vorne .PlayerActivity · 140 s vor Beginn
+Umschalten: Sender 100001 · 59 s vor Beginn · Senderliste war offen: 1
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
+neu gestartet, 20 s vor Beginn: vorne .MainActivity · Verbindungen 8 → 8
+OK     Erinnerung ist erledigt
 == 20. Laufende Sendung bleibt aktuell
-Liste: „“ → „“
-FEHLER „Jetzt“ in der offenen Liste bleibt stehen
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-  Fokus: Show player controls
-FEHLER ☰ öffnet kein Menü
+Liste: „Jetzt: Sendung 29975155“ → „Jetzt: Sendung 29975156“
+OK     „Jetzt“ in der offenen Liste geht weiter
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975157  ·  01:58 Sendung 29975158
+OK     ☰ öffnet das Menü
 OK     INFO zeigt die Sendung
-== Ergebnis: FEHLER
+== Ergebnis: bestanden

@@ -12,14 +12,14 @@ GET get_series_categories 23393
 GET get_series 19537
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
+GET get_short_epg 19
 STREAM-ZU 100001.ts
 STREAM 100002.ts stream.ts
 GET get_short_epg 19
-STREAM-ZU 100002.ts
 STREAM 100000.ts stream.ts
-GET get_short_epg 19
-GET get_short_epg 19
+STREAM-ZU 100002.ts
 STREAM-ZU 100000.ts
+GET get_short_epg 19
 STREAM 100002.ts stream.ts
 STREAM-ZU 100002.ts
 STREAM 100001.ts stream.ts
@@ -30,8 +30,15 @@ STREAM 100002.ts stream.ts
 GET get_short_epg 19
 STREAM-ZU 100002.ts
 STREAM 100001.ts stream.ts
-CONTROL epg=60 · offen: 1
 STREAM-ZU 100001.ts
+CONTROL epg=60 · offen: 0
+GET get_short_epg 434
+GET get_short_epg 434
+GET get_short_epg 434
+GET get_short_epg 434
+GET get_short_epg 434
+GET get_short_epg 434
+GET get_short_epg 434
 GET get_short_epg 434
 GET get_short_epg 434
 GET get_short_epg 434
@@ -40,9 +47,6 @@ GET get_short_epg 434
 GET get_short_epg 434
 GET get_short_epg 434
 STREAM 100001.ts stream.ts
-GET get_short_epg 434
-GET get_short_epg 434
-GET get_short_epg 434
 GET get_short_epg 434
 GET get_short_epg 434
 GET get_short_epg 434
