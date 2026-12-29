@@ -242,7 +242,7 @@ def save_catalog(prov, channels, state_dir, stype):
         n = c.norm
         rows.append([c.stream_id, c.name, c.category_name, c.epg_id, prov.url(c), n.key, n.extra, n.quality, n.slot_key,
                      n.event_text, c.category_key, sdcore.core_key_of(n.tokens, n.key).replace(" ", ""), c.logo or None,
-                     prov.category_of(c)])
+                     prov.category_of(c), c.archive])
     data = {"v": 2, "time": int(time.time()), "stype": stype, "source": prov.source_id, "account": prov.account is not None,
             "rows": rows}
     _write_json("catalog.json", data, state_dir, separators=(",", ":"))
@@ -262,7 +262,7 @@ def load_catalog_fast(state_dir=None):
     except Exception:
         return None, [], sdcore.Catalog([])
     if d.get("v") != 2:            # ältere Form: Namen einmal aufbereiten und gleich in der schnellen Form speichern
-        chans = [sdcore.Channel(x["i"], x.get("n") or "", sdcore.LIVE, None, x.get("c"), x.get("e"), None, None, x.get("u"))
+        chans = [sdcore.Channel(x["i"], x.get("n") or "", sdcore.LIVE, None, x.get("c"), x.get("e"), None, None, x.get("u"), archive=None)
                  for x in d.pop("channels", [])]
         try:
             prov = Provider(source_id=d.get("source"), account=True if d.get("account") else None)
@@ -279,6 +279,7 @@ def load_catalog_fast(state_dir=None):
         c.kind, c.category_id, c.number, c.extension = LIVE, None, None, None
         c.logo = r[12] if len(r) > 12 else None
         c.category_id = r[13] if len(r) > 13 else None
+        c.archive = r[14] if len(r) > 14 else None          # None: Senderliste von einem älteren Plugin, das sagt es noch nicht
         c.norm = Norm(r[1], r[5], r[5].split(" ") if r[5] else [], r[6], r[7], r[8], r[9])
         c.category_key = r[10]
         chans.append(c)

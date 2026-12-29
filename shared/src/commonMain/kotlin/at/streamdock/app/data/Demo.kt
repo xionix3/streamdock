@@ -30,6 +30,9 @@ object Demo {
     // Apples HLS-Beispiel (fMP4) – der frühere Akamai-Teststream antwortet nicht überall (404)
     private const val LIVE = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
 
+    /** Sender mit einem Teststream, der Anfang und Ende hat: Dort gibt es auch vergangene Sendungen. */
+    private val FILMS = setOf(BUNNY, TEARS)
+
     private data class Def(val id: String, val name: String, val category: String, val url: String, val theme: Theme)
 
     private enum class Theme(val shows: List<Pair<String, String>>, val minutes: Int) {
@@ -93,7 +96,7 @@ object Demo {
     fun channels(): List<Channel> =
         defs.mapIndexed { i, d ->
             Channel(streamId = d.id, name = d.name, kind = MediaKind.LIVE, categoryId = d.category, categoryName = d.category,
-                epgId = "demo." + d.id, number = i + 1, url = d.url)
+                epgId = "demo." + d.id, number = i + 1, url = d.url, archive = if (d.url in FILMS) 2 else 0)
         } + movies.map { (id, name, url) ->
             Channel(streamId = id, name = name, kind = MediaKind.MOVIE, categoryId = "Open Movies", categoryName = "Open Movies (CC BY)",
                 url = url, extension = url.substringAfterLast('.').takeIf { it.length <= 4 } ?: "m3u8")
@@ -112,6 +115,13 @@ object Demo {
             "$ID|${d.id}" to epg(d.id, (38 * 60) / d.theme.minutes + 2, from)
         }
         return Guide(nowSeconds, byUid)
+    }
+
+    /** Vergangene Sendungen eines Senders, neueste zuerst. */
+    fun past(streamId: String, days: Int, nowSeconds: Long = currentTimeMillis() / 1000): List<PastShow> {
+        val from = nowSeconds - days * 86_400L
+        val len = (defs.firstOrNull { it.id == streamId } ?: return emptyList()).theme.minutes * 60L
+        return Archive.usable(epg(streamId, (days * 86_400L / len).toInt() + 1, from).map { PastShow(it.title, it.start, it.end, it.desc) }, days, nowSeconds)
     }
 
     /** Erzeugtes Programm: [count] Sendungen ab der laufenden, für jeden Tag gleich und ohne Netz. */

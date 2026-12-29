@@ -52,7 +52,10 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
     fun deleteFavoritesBase() = favoritesBase.delete()
 
     /** Zwischengespeicherte Liste – jeder Eintrag kennt seine Quelle (mehrere Anbieter gleichzeitig). */
-    fun cached(p: PlaylistConfig): List<Channel>? = catalogs.load(p.id, source = p.id)
+    fun cached(p: PlaylistConfig): List<Channel>? = catalogs.load(p.id, source = p.id).also {
+        // Von einer früheren Fassung: gleich im Hintergrund neu holen, sonst fehlten die Angaben zum Archiv bis zum nächsten Tag
+        if (it != null && catalogs.outdated && settings.retryAt(p.id) == 0L) settings.setRetryAt(p.id, 1L)
+    }
     fun deleteCache(id: String) = catalogs.delete(id)
 
     fun sync(account: Account) = SyncClient(http, account.serverUrl, account.token, settings.deviceName)
@@ -77,7 +80,7 @@ class Repository(dirPath: String, val settings: Settings, val http: HttpClient =
                 val x = xtream(p)
                 x.reuse = reuse
                 progress("${p.name}: Anmelden …")
-                account(x.authenticate())
+                account(x.authenticate().also { a -> a.shift?.let { settings.setArchiveShift(p.id, it) } })
                 val live = if (settings.loadLive) {
                     progress("${p.name}: Live-Sender …")
                     x.liveStreams(x.categories("get_live_categories")).also { list ->
@@ -178,6 +181,8 @@ data class PlayItem(
     /** Film oder Folge: Kennung, unter der [Positions] den Stand merkt; [parent] = Serie. */
     val key: String? = null,
     val parent: String? = null,
+    /** Gespeicherte Sendung aus dem Archiv des Anbieters – die Adressen dazu baut [at.streamdock.app.player.ArchiveTrack]. */
+    val archive: ArchiveShow? = null,
     /** Erwachsenen-Sender: taucht nicht unter „Zuletzt gesehen“ auf. */
     val adult: Boolean = false,
 )
@@ -197,4 +202,8 @@ interface PlayerActions {
     fun favoriteGroups(): List<String>
     /** -> Meldung für den Nutzer */
     fun addToFavorites(item: PlayItem, group: String): String
+    /** Hat der Anbieter die laufende Sendung dieses Senders von Anfang an gespeichert? */
+    fun canReplay(item: PlayItem): Boolean
+    /** Diese Sendung zum Abspielen, null = geht nicht. */
+    suspend fun fromStart(item: PlayItem): PlayItem?
 }

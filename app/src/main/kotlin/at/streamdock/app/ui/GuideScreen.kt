@@ -118,8 +118,13 @@ fun GuideScreen(s: UiState, vm: AppViewModel) {
 private fun ChannelProgrammeDialog(vm: AppViewModel, guide: Guide, c: IndexedChannel, onPick: (EpgEntry) -> Unit, onDismiss: () -> Unit) {
     val now = System.currentTimeMillis() / 1000
     val list = guide.forChannel(c.channel.uid).filter { it.end == 0L || it.end > now }
+    var past by remember { mutableStateOf(false) }
+    if (past) { ArchiveDialog(vm, c, c.channel.name, onDismiss); return }
     DialogFrame(c.channel.name, onDismiss) {
-        ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
+        Buttons {
+            ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
+            if (vm.hasArchive(c)) ActionButton("Vergangene Sendungen", primary = false) { past = true }
+        }
         Spacer(Modifier.height(10.dp))
         if (list.isEmpty()) Hint("Für diesen Sender gibt es kein Programm.")
         var lastDay = ""
@@ -364,13 +369,16 @@ private fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: 
         Spacer(Modifier.height(18.dp))
         Buttons {
             when {
-                running -> ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
+                running -> {
+                    ActionButton("Jetzt ansehen") { onDismiss(); vm.play(listOf(c), 0) }
+                    if (vm.canReplay(c, e)) ActionButton("Von Anfang an", primary = false) { onDismiss(); vm.playPast(c, e) }
+                }
                 e.start > now && has -> ActionButton("Erinnerung entfernen") { vm.removeReminder(id); onDismiss() }
                 e.start > now -> {
                     ActionButton("Erinnern") { remind(e, false) }
                     ActionButton("Umschalten", primary = false) { remind(e, true) }
                 }
-                else -> {}
+                vm.canReplay(c, e) -> ActionButton("Ansehen") { onDismiss(); vm.playPast(c, e) }
             }
             ActionButton("Schließen", primary = false) { onDismiss() }
         }

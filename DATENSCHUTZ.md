@@ -1,6 +1,6 @@
 # Datenschutzerklärung StreamDock
 
-Stand: 19. Dezember 2026
+Stand: 29. Dezember 2026
 
 StreamDock ist ein Abspielprogramm für IPTV-Zugänge (Xtream Codes, M3U) für Android, Google TV, iPhone, iPad,
 Windows, macOS, Linux, Enigma2 und Fernseher (LG, Samsung). Diese Erklärung gilt für die Apps aus den App-Stores,
@@ -21,7 +21,7 @@ Kontakt: [streamdock@geister-it.at](mailto:streamdock@geister-it.at) oder über
 | Wohin | Was | Wozu |
 |---|---|---|
 | **Dein IPTV-Anbieter** (Adresse, die du einträgst) | Benutzername und Passwort des Zugangs, Abrufe der Senderliste, des Programms, von Senderlogos und der Streams; dabei sieht der Anbieter wie jeder Server deine IP-Adresse | Anmelden, Senderliste und Programm laden, abspielen |
-| **Ein StreamDock-Sync-Server**, nur wenn du dich mit einem Konto anmeldest (Adresse, die du einträgst, z. B. ein eigener Server im Heimnetz) | Benutzername, Passwort (nur bei der Anmeldung), Gerätename (Hersteller und Modell bzw. Rechnername), Favoriten, Einstellungen, Anbieter-Zugänge, Erinnerungen, wie weit Filme und Folgen angesehen sind (Kennung und Stelle, für „Weiterschauen“); nach einem Absturz ein Fehlerbericht (Fehlermeldung, App-Version, kein Inhalt) | Favoriten, Einstellungen und „Weiterschauen“ zwischen deinen Geräten abgleichen, App-Updates für die direkt installierte Fassung |
+| **Ein StreamDock-Sync-Server**, nur wenn du dich mit einem Konto anmeldest (Adresse, die du einträgst, z. B. ein eigener Server im Heimnetz) | Benutzername, Passwort (nur bei der Anmeldung), Gerätename (Hersteller und Modell bzw. Rechnername), Favoriten, Einstellungen, Anbieter-Zugänge, Erinnerungen, wie weit Filme, Folgen und vergangene Sendungen angesehen sind (Kennung und Stelle, für „Weiterschauen“); nach einem Absturz ein Fehlerbericht (Fehlermeldung, App-Version, kein Inhalt) | Favoriten, Einstellungen und „Weiterschauen“ zwischen deinen Geräten abgleichen, App-Updates für die direkt installierte Fassung |
 | **Google Play-Dienste** (nur Android, nur beim Scannen eines QR-Codes unter „Gerät hinzufügen“) | Das Kamerabild wird auf dem Gerät ausgewertet; StreamDock bekommt nur den Inhalt des QR-Codes. Google kann laut eigenen Angaben Nutzungs- und Diagnosedaten des Scanners erheben | Gerät per QR-Code anmelden |
 | **Geräte in deinem Heimnetz** (nur während „Mit Handy anmelden“ angezeigt wird) | Das neue Gerät öffnet kurz einen Empfänger im WLAN (Port 8790); das Handy schickt ihm Serveradresse und einen einmal gültigen Code | Anmelden ohne Tippen |
 
@@ -34,6 +34,9 @@ Zugangsdaten, Favoriten, Einstellungen, Erinnerungen und ein Zwischenspeicher de
 im privaten Speicher der App. Auf Android kann die Datensicherung des Systems (Google-Konto) diese
 App-Daten sichern, wenn du sie eingeschaltet hast.
 
+Aufnahmen (nur Windows, macOS und Linux) liegen als Videodateien in deinem Ordner *Videos* (am Mac *Filme*) unter
+*StreamDock* oder dort, wo du es einstellst. Sie bleiben auf deinem PC, StreamDock lädt sie nirgends hoch.
+
 ## Berechtigungen (Android)
 
 Internet und Netzwerkstatus (Streams laden), Wiedergabe im Hintergrund (Ton bei gesperrtem Bildschirm),
@@ -43,7 +46,7 @@ Google-Scanner, StreamDock selbst hat kein Kamera-Recht.
 ## Löschen
 
 „Abmelden“ bzw. „Alle Daten löschen“ in den Einstellungen löscht die Daten auf dem Gerät, Deinstallieren löscht
-alles. Daten auf einem Sync-Server löscht dessen Betreiber (Verwaltung → Benutzer).
+alles. Aufnahmen am PC löschst du selbst (in der App unter „Aufnahmen“ oder im Ordner). Daten auf einem Sync-Server löscht dessen Betreiber (Verwaltung → Benutzer).
 
 ## App-Stores
 

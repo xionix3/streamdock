@@ -32,6 +32,8 @@ def day_label(ts, now=None):
         return "Heute"
     if days == 1:
         return "Morgen"
+    if days == -1:
+        return "Gestern"
     return "%s %s" % (WEEKDAYS[d.tm_wday], time.strftime("%d.%m.", d))
 
 
@@ -263,6 +265,13 @@ class Box(object):
             return self.account.epg_channel(self.source_id, c.stream_id, hours)
         prov = self.provider()
         return prov.xt.short_epg(c.stream_id) if prov.xt is not None else []
+
+    def past(self, c):
+        """Vergangene Sendungen dieses Senders, älteste zuerst – leer, wenn der Anbieter nichts speichert."""
+        if c.archive == 0:
+            return []
+        xt = self.provider().xt
+        return xt.past_shows(c.stream_id, c.archive) if xt is not None else []
 
     def programmes_many(self, chans, hours=30):
         """{stream_id: [{start, stop, title, desc}]} – für das TV-Programm (Jetzt, Danach, 20:15 …)."""
@@ -503,6 +512,15 @@ class Box(object):
         """Vollständige Service-Referenz (gleich wie in den Senderlisten -> EPG passt)."""
         stype = self.meta.get("stype") or self.settings.get("stype", "4097")
         return "%s%s:%s" % (sdbouquets.service_ref(stype, c.stream_id), (c.url or "").replace(":", "%3a"), c.name)
+
+    def archive_ref(self, c, p):
+        """Service-Referenz für eine gespeicherte Sendung (prüft, unter welcher Adresse der Anbieter sie hat)."""
+        xt = self.provider().xt
+        if xt is None:
+            raise IOError("Bei diesem Zugang gibt es keine vergangenen Sendungen.")
+        url = xt.archive_open(c.stream_id, int(p["start"]), int(p["stop"]))
+        title = "%s · %s %s" % (p.get("title") or c.name, day_label(p["start"]), hhmm(p["start"]))
+        return "4097:0:1:0:0:0:0:0:0:0:%s:%s" % (url.replace(":", "%3a"), title.replace(":", "."))
 
     def channel_from_ref(self, refstr):
         p = parse_ref(refstr)

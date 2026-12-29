@@ -107,7 +107,7 @@ class ChaosBox(demo.DemoBox):
     def __getattribute__(self, name):
         v = object.__getattribute__(self, name)
         if callable(v) and name in ("load_group", "programmes", "programmes_many", "nownext", "search_channels", "search_programmes", "add_favorites", "add_favorite",
-                                    "remove_favorites", "refresh_favorites", "source_categories", "channels_of_category", "category_channels"):
+                                    "past", "archive_ref", "remove_favorites", "refresh_favorites", "source_categories", "channels_of_category", "category_channels"):
             return lambda *a, **k: stoerung(lambda: v(*a, **k))
         return v
 
@@ -137,7 +137,7 @@ def oeffnen():
         return s.open(plugin.StreamDockBrowse, plugin._box["box"])
     if x < 0.92:
         return s.open(plugin.StreamDockCategories, R.choice(["LIVE", "MOVIE", "SERIES"]))
-    return s.open(plugin.StreamDockProgramme, plugin._box["box"], R.choice(plugin._box["box"].channels))
+    return s.open(plugin.StreamDockProgramme, plugin._box["box"], R.choice(plugin._box["box"].channels), R.random() < 0.3)
 
 
 plugin.cfg.source.value = "account"

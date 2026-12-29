@@ -31,7 +31,7 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from . import db, epg, sdcore
+from . import db, epg, net, sdcore
 from .security import Throttle
 
 log = logging.getLogger("streamdock.tv")
@@ -77,7 +77,7 @@ def ffmpeg_path() -> Optional[str]:
 
 def audio_fix_cmd(ff: str, url: str) -> List[str]:
     """Bild unverändert, erster Tonkanal als AAC-Stereo, wieder als MPEG-TS."""
-    return [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-user_agent", UPSTREAM_UA, "-i", url,
+    return [ff, "-nostdin", "-hide_banner", "-loglevel", "error", *net.FFMPEG, "-user_agent", UPSTREAM_UA, "-i", url,
             "-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2",
             "-f", "mpegts", "pipe:1"]
 CACHE_SECONDS = 6 * 3600
@@ -106,7 +106,9 @@ def _creds(src: dict):
 def _m3u_urls(src_row, m3u: str) -> Dict[str, str]:
     if not m3u:
         return {}
-    path = epg._fetch(m3u, os.path.join(epg.cache_dir(), "m3u-%s" % re.sub(r"[^A-Za-z0-9_-]", "_", src_row["id"])),
+    # Die Zugangsdaten stehen in jeder Adresse – jeder Zugang zu diesem Anbieter hat deshalb seine eigene Liste
+    path = epg._fetch(m3u, os.path.join(epg.cache_dir(), "m3u-%s-%s" % (re.sub(r"[^A-Za-z0-9_-]", "_", src_row["id"]),
+                                                                        hashlib.sha256(m3u.encode("utf-8", "replace")).hexdigest()[:12])),
                       max_age=CACHE_SECONDS)
     with epg._open(path) as fh:
         lines = fh.read().decode("utf-8", "replace").splitlines()
@@ -129,7 +131,7 @@ def catalog(src_row, src: dict) -> dict:
             hit = _cache.get(sid)
             if hit and hit["stamp"] == stamp and (hit["from_db"] or time.time() - hit["time"] < CACHE_SECONDS):
                 return hit
-            rows = c.execute("SELECT stream_id, name, category, epg_id, logo, num FROM channels WHERE source_id = ? "
+            rows = c.execute("SELECT stream_id, name, category, epg_id, logo, num, archive FROM channels WHERE source_id = ? "
                              "ORDER BY rowid", (sid,)).fetchall()
             from_db = bool(rows)
             if not rows:
@@ -143,15 +145,15 @@ def catalog(src_row, src: dict) -> dict:
                         raise
                     hit["stamp"], hit["time"] = stamp, time.time() - CACHE_SECONDS + 600     # die bisherige gilt weiter, in 10 min neuer Versuch
                     return hit
-                rows = [(ch.stream, ch.name, ch.category, ch.epg, ch.logo, ch.num) for ch in chans]
-            chans = [sdcore.Channel(r[0], r[1] or "", sdcore.LIVE, None, r[2] or None, r[3], r[4] or None, r[5])
+                rows = [(ch.stream, ch.name, ch.category, ch.epg, ch.logo, ch.num, ch.archive) for ch in chans]
+            chans = [sdcore.Channel(r[0], r[1] or "", sdcore.LIVE, None, r[2] or None, r[3], r[4] or None, r[5], archive=r[6] or 0)
                      for r in rows]
             by_cat: Dict[str, List[sdcore.Channel]] = {}
             for ch in chans:
                 by_cat.setdefault(ch.category_name or "Ohne Kategorie", []).append(ch)
             entry = {"stamp": stamp, "time": time.time(), "from_db": from_db, "chans": chans,
                      "catalog": sdcore.Catalog(chans), "by_id": dict((ch.stream_id, ch) for ch in chans),
-                     "by_cat": by_cat, "sorted": set(), "urls": None}
+                     "by_cat": by_cat, "sorted": set(), "urls": {}}
             _cache[sid] = entry
             return entry
     finally:
@@ -164,6 +166,8 @@ def channel_json(ch, groups=None, fav_id=None) -> dict:
         d["g"] = groups
     if fav_id:
         d["f"] = fav_id
+    if ch.archive:
+        d["a"] = ch.archive                              # vergangene Sendungen: so viele Tage zurück
     return d
 
 
@@ -278,9 +282,10 @@ def upstream_url(src_row, src: dict, stream: str) -> Optional[str]:
         return "%s/live/%s/%s/%s.ts" % (base, urllib.parse.quote(user, safe=""), urllib.parse.quote(pw, safe=""),
                                         urllib.parse.quote(stream, safe=""))
     cat = catalog(src_row, src)
-    if cat["urls"] is None:
-        cat["urls"] = _m3u_urls(src_row, m3u)
-    return cat["urls"].get(stream)
+    if m3u not in cat["urls"]:
+        cat["urls"][m3u] = _m3u_urls(src_row, m3u)
+    url = cat["urls"][m3u].get(stream)
+    return url if net.is_web(url) else None
 
 
 # ------------------------------------------------------------------ Schnittstelle

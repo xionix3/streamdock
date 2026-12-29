@@ -216,7 +216,7 @@ class DesktopPlatform(private val dir: File, private val player: PlayerControlle
     private fun exitSoon() {
         Thread {
             Thread.sleep(600)
-            runCatching { player.close() }
+            runCatching { player.recorder.stop(); player.close() }
             System.exit(0)
         }.apply { isDaemon = true }.start()
     }
@@ -379,7 +379,7 @@ fun main() {
 
         Window(
             // Das kleine Fenster schließen beendet nur die Wiedergabe
-            onCloseRequest = { if (player.popup) player.close() else { player.close(); exitApplication() } },
+            onCloseRequest = { if (player.popup) player.close() else player.quit(vm.state.value.reminders) { exitApplication() } },
             state = ws,
             title = "StreamDock",
             icon = painterResource("icon.png"),

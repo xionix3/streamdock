@@ -44,7 +44,8 @@ nutzen, für die du die nötigen Rechte hast.
 | JNA | Windows, macOS, Linux | Apache-2.0 oder LGPL-2.1 |
 | libmpv / mpv mit FFmpeg (Windows-Paket: Build von shinchiro/mpv-winbuild-cmake) | Windows | GPL-2.0-or-later bzw. GPL-3.0; Quelltext: github.com/mpv-player/mpv, ffmpeg.org, github.com/shinchiro/mpv-winbuild-cmake |
 | libmpv (Linux: aus der Distribution) | Linux | wie von der Distribution geliefert |
-| libmpv mit FFmpeg u. a. (macOS-Paket: LGPL-Build von media-kit/libmpv-darwin-build) | macOS | LGPL-2.1-or-later bzw. LGPL-3.0; Quelltext: github.com/media-kit/libmpv-darwin-build |
+| libmpv mit FFmpeg, x264 u. a. (macOS-Paket: Build „encodersgpl“ von media-kit/libmpv-darwin-build) | macOS (Download) | GPL-2.0-or-later; Quelltext: github.com/media-kit/libmpv-darwin-build |
+| libmpv mit FFmpeg u. a. (LGPL-Build von media-kit/libmpv-darwin-build) | macOS (Mac App Store) | LGPL-2.1-or-later bzw. LGPL-3.0; Quelltext: github.com/media-kit/libmpv-darwin-build |
 | MobileVLCKit (libVLC, VideoLAN) | iPhone/iPad | LGPL-2.1-or-later; Quelltext: code.videolan.org/videolan/VLCKit |
 | FastAPI, Starlette, Pydantic, Uvicorn | Sync-Server | MIT bzw. BSD-3-Clause |
 | segno | Sync-Server, Enigma2 | BSD-3-Clause |

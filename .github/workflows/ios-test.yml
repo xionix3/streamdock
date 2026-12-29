@@ -4,7 +4,7 @@ name: iPhone-Test
 # Testserver: kleines iPhone und iPad. Starten: Actions → iPhone-Test → Run workflow, oder Push auf einen Branch test/iphone…
 # Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<Gerät>/.
 # Branch test/iphone-affe…: zufällige Bedienung, findet Abstürze und Hänger (AffeTest.swift).
-# Branch test/iphone-nur-…: nur einzelne Teile, z. B. test/iphone-nur-erinnerung-hintergrund (live filme serien bereiche erinnerung hintergrund)
+# Branch test/iphone-nur-…: nur einzelne Teile, z. B. test/iphone-nur-erinnerung-hintergrund (menue live filme serien bereiche erinnerung hintergrund archiv)
 on:
   workflow_dispatch:
     inputs:

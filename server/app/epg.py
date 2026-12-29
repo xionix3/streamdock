@@ -27,7 +27,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 from defusedxml.ElementTree import iterparse
 
-from . import db, sdcore
+from . import db, net, sdcore  # noqa: F401 – net: nur http und https
 
 log = logging.getLogger("streamdock.epg")
 
@@ -188,17 +188,18 @@ def countries_of(name: str, category: Optional[str]) -> List[str]:
 # ------------------------------------------------------------------ Senderlisten der Anbieter
 
 class Chan:
-    __slots__ = ("source", "stream", "name", "epg", "category", "logo", "num", "countries")
+    __slots__ = ("source", "stream", "name", "epg", "category", "logo", "num", "archive", "countries")
 
-    def __init__(self, source, stream, name, epg, category, logo, num):
+    def __init__(self, source, stream, name, epg, category, logo, num, archive=0):
         self.source, self.stream, self.name, self.epg = source, stream, name, epg
         self.category, self.logo, self.num = category, logo, num
+        self.archive = archive                       # so viele Tage speichert der Anbieter die Sendungen, 0 = gar nicht
         self.countries = countries_of(name, category)
 
 
 def _last_channels(c, sid: str) -> List[Chan]:
     """Senderliste dieses Anbieters vom letzten Lauf."""
-    return [Chan(sid, r["stream_id"], r["name"], r["epg_id"], r["category"], r["logo"], r["num"])
+    return [Chan(sid, r["stream_id"], r["name"], r["epg_id"], r["category"], r["logo"], r["num"], r["archive"])
             for r in c.execute("SELECT * FROM channels WHERE source_id = ?", (sid,))]
 
 
@@ -231,6 +232,14 @@ def _text(v) -> str:
     if isinstance(v, bool) or not isinstance(v, (str, int, float)):
         return ""
     return str(v).replace("\x00", "").encode("utf-8", "replace").decode("utf-8").strip()
+
+
+def archive_days(row: dict) -> int:
+    """So viele Tage hebt der Anbieter die Sendungen dieses Senders auf, 0 = gar nicht."""
+    if row.get("tv_archive") is not True and _text(row.get("tv_archive")).lower() not in ("1", "true"):
+        return 0
+    n = re.match(r"\d{1,6}", _text(row.get("tv_archive_duration")))
+    return min(int(n.group()), 31) if n and int(n.group()) > 0 else 3
 
 
 def xtream_base(server: str) -> str:
@@ -267,7 +276,7 @@ def load_channels(src, user: str, pw: str, m3u: str) -> Tuple[List[Chan], List[s
             if not stream:
                 continue
             out.append(Chan(sid, stream, _text(r.get("name"))[:300], _text(r.get("epg_channel_id")) or None,
-                            cats.get(_text(r.get("category_id"))), _text(r.get("stream_icon")) or None, _text(r.get("num"))))
+                            cats.get(_text(r.get("category_id"))), _text(r.get("stream_icon")) or None, _text(r.get("num")), archive_days(r)))
         return out, _provider_guide(src, user, pw)
     # M3U
     if not m3u:
@@ -561,9 +570,9 @@ def _save_channels(channels: List[Chan]) -> None:
     with db.tx() as c:
         c.execute("DELETE FROM channels")
         c.executemany(
-            "INSERT OR IGNORE INTO channels (source_id, stream_id, name, key, epg_id, category, logo, num) VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT OR IGNORE INTO channels (source_id, stream_id, name, key, epg_id, category, logo, num, archive) VALUES (?,?,?,?,?,?,?,?,?)",
             [(ch.source, ch.stream, ch.name, name_key(ch.name), ch.epg, ch.category, ch.logo,
-              int(ch.num) if str(ch.num or "").isdigit() else None) for ch in channels])
+              int(ch.num) if str(ch.num or "").isdigit() else None, ch.archive) for ch in channels])
 
 
 def _housekeeping(notes: List[str]) -> None:
@@ -573,7 +582,9 @@ def _housekeeping(notes: List[str]) -> None:
     for name in os.listdir(d):
         p = os.path.join(d, name)
         try:
-            if name.endswith(".part") or now - os.path.getmtime(p) > 3 * 86400:
+            # Film- und Serienlisten (vod.py) bleiben länger: Wer nur ab und zu schaut, wartet sonst jedes Mal auf die ganze Liste
+            days = 45 if name.startswith("vod-") and name.endswith(".db") else 3
+            if name.endswith(".part") or now - os.path.getmtime(p) > days * 86400:
                 os.remove(p)
         except OSError:
             pass

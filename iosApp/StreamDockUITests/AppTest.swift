@@ -1,3 +1,4 @@
+import Vision
 import XCTest
 
 /// Bedienungstest am iPhone und iPad (Workflow ios-test.yml) mit nachgemachtem Anbieter (scripts/fake-xtream.py) und
@@ -35,12 +36,14 @@ final class AppTest: XCTestCase {
         shot("favoriten")
         tree("favoriten")
 
+        part("menue", rowMenu)
         part("live", live)
         part("filme", films)
         part("serien", series)
         part("bereiche", areas)
         part("erinnerung", reminder)
         part("hintergrund", background)
+        part("archiv", archive)
         say(errors == 0 ? "== Ergebnis: bestanden" : "== Ergebnis: FEHLER (\(errors))")
         XCTAssertEqual(errors, 0)
     }
@@ -84,6 +87,28 @@ final class AppTest: XCTestCase {
         pause(20)
         check(!element("Testsendung", contains: true).exists && !app.buttons["Schließen"].exists, "beantwortet: fragt nach dem Neustart nicht wieder")
         shot("erinnerung-neustart")
+    }
+
+    /// Menü einer Senderzeile: über ⋮ und durch langes Drücken, auch gleich nach dem Scrollen. Darüber gehen Favoriten, Programm …
+    private func rowMenu() {
+        say("== Menü einer Zeile")
+        start("live")
+        _ = app.buttons["Menü"].firstMatch.waitForExistence(timeout: 30)
+        pause(3)
+        let dots = app.buttons.matching(NSPredicate(format: "label == %@", "Menü"))
+        func menu(_ how: String, _ open: () -> Void) {
+            open()
+            let there = wait(5, for: "Zu Favoriten") != nil
+            check(there, how)
+            shot("menue")
+            if !there { tree("menue") }
+            tap(at: pad ? CGPoint(x: 150, y: 75) : CGPoint(x: 60, y: 40))
+            check(find("Zu Favoriten") == nil, "Tippen daneben schließt es")
+        }
+        menu("⋮ öffnet das Menü") { tap(dots.element(boundBy: 1), "Menü") }
+        menu("lange drücken öffnet es auch") { app.buttons.matching(channel).element(boundBy: 1).press(forDuration: 1.5) }
+        scroll()
+        menu("⋮ gleich nach dem Scrollen") { tap(dots.element(boundBy: 2), "Menü") }
     }
 
     private func allow() -> Bool {
@@ -345,6 +370,124 @@ final class AppTest: XCTestCase {
         press("Schließen")
     }
 
+    /// Vergangene Sendungen: Liste, abspielen und spulen – als HLS (AVPlayer) und als Strom ohne Spulen (VLC); laufende von Anfang an.
+    private func archive() {
+        /// Zeile eines Senders, von dem es vergangene Sendungen gibt und dessen Programm bekannt ist – am Handy steht oben oft keine
+        func stored() -> XCUIElement? {
+            _ = app.buttons["Menü"].firstMatch.waitForExistence(timeout: 30)
+            pause(3)
+            for _ in 0..<9 {
+                let top = app.buttons["Mehrere auswählen"].frame.maxY + 8
+                let rows = app.buttons.matching(NSPredicate(format: "value CONTAINS %@ AND label CONTAINS %@", "vergangene Sendungen", "Jetzt:")).allElementsBoundByIndex
+                if let r = rows.first(where: { $0.frame.minY > top && $0.frame.maxY < app.frame.height - 90 }) { return r }
+                scroll()
+            }
+            bad("kein Sender mit Archiv in der Liste")
+            tree("archiv-liste")
+            return nil
+        }
+        func open(_ show: String) -> Bool {
+            start("live")
+            guard let row = stored() else { return false }
+            let y = row.frame.midY
+            guard let menu = app.buttons.matching(NSPredicate(format: "label == %@", "Menü")).allElementsBoundByIndex.first(where: { $0.frame.minY < y && $0.frame.maxY > y })
+            else { bad("kein Menü an der Zeile"); return false }
+            tap(menu, "Menü")
+            let entry = wait(6, for: "Vergangene Sendungen")
+            shot("archiv-menue")
+            guard let entry else { bad("im Menü steht nichts von vergangenen Sendungen"); tree("archiv-menue"); return false }
+            tap(at: entry)
+            let past = wait(12, for: show)
+            shot("archiv-sendungen")
+            check(past != nil, "Liste mit „\(show)“")
+            guard let past else { tree("archiv-sendungen"); return false }
+            tap(at: past)
+            return true
+        }
+        say("== Vergangene Sendung (HLS, über AVPlayer)")
+        provider("archiv=hls")
+        if open("Vergangenes 95") {
+            check(until(30) { self.picture(self.middle) }, "Bild ist zu sehen")
+            check(until(10) { self.moving(self.whole) }, "Bild läuft")
+            let a = clock2()
+            for _ in 0..<3 { press("10 s vor") }
+            pause(3)
+            let b = clock2()
+            check(a >= 0 && b >= a + 25 && b < a + 60, "3 × 10 s vor (\(a) → \(b) s)")
+            drag(0.6)
+            let c = clock2()
+            check(c > 900 && c < 2_100, "ziehen am Balken springt weit nach vorn (\(c) s)")
+            check(until(15) { self.moving(self.whole) }, "Bild läuft nach dem Spulen")
+            shot("archiv-gespult")
+            press("Schließen")
+            pause(2)
+        }
+        say("== Vergangene Sendung (Strom ohne Spulen, über VLC)")
+        provider("archiv=ts")
+        if open("Vergangenes 94") {
+            check(until(45) { self.picture(self.middle) }, "Bild ist zu sehen")
+            check(until(10) { self.moving(self.whole) }, "Bild läuft")
+            drag(0.5)
+            pause(5)
+            let c = clock2()
+            check(c > 700 && c < 1_900, "Spulen verbindet neu (\(c) s)")
+            check(until(25) { self.moving(self.whole) }, "danach läuft es weiter")
+            shot("archiv-strom")
+            press("Schließen")
+            pause(2)
+        }
+        say("== Laufende Sendung von Anfang an")
+        // Die Sendungen des Testservers beginnen zur Viertelstunde: In der ersten Minute gibt es noch nichts von Anfang an
+        let quarter = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 900)
+        if quarter < 80 { pause(80 - quarter) } else if quarter > 820 { pause(980 - quarter) }
+        provider("archiv=hls")
+        start("live")
+        if let row = stored(), tap(row, "Sender mit Archiv") {
+            check(until(25) { self.picture(self.middle) }, "Sender läuft")
+            controls()
+            shot("archiv-live")
+            press("Sendung von Anfang an")
+            check(until(25) { self.controls(); return self.app.buttons["Zum Live-Bild"].exists }, "läuft aus dem Archiv")
+            check(until(20) { self.moving(self.whole) }, "Bild läuft")
+            let a = clock2()
+            check(a >= 0 && a < 90, "beginnt vorne (\(a) s)")
+            shot("archiv-von-anfang")
+            press("Zum Live-Bild")
+            check(until(25) { self.picture(self.middle) } && until(8) { self.controls(); return self.app.buttons["Senderliste"].exists }, "zurück zum laufenden Bild")
+            press("Schließen")
+        }
+    }
+
+    /// Stelle in der Sendung: die erste Zeitangabe, sobald die Steuerung da ist.
+    private func clock2() -> Int { controls(); return clock() }
+
+    /// Am Balken unten bis zu diesem Anteil der Breite ziehen.
+    private func drag(_ to: Double) {
+        controls()
+        let y = app.frame.height - (pad ? 42 : 44), zero = app.coordinate(withNormalizedOffset: .zero), a = Double(clock2())
+        // Der Balken geht von 24 % bis rund 82 % der Breite; er beginnt dort, wo die Sendung gerade steht
+        let from = 0.24 + 0.55 * max(0, a) / 2_400
+        zero.withOffset(CGVector(dx: app.frame.width * from, dy: y)).press(forDuration: 0.15, thenDragTo: zero.withOffset(CGVector(dx: app.frame.width * to, dy: y)))
+        pause(5)
+    }
+
+    /// Verhalten des nachgemachten Anbieters ändern (siehe scripts/fake-xtream.py) – ohne URLSession, die unverschlüsselt nicht darf.
+    private func provider(_ query: String) {
+        let s = socket(AF_INET, SOCK_STREAM, 0)
+        var a = sockaddr_in()
+        a.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        a.sin_family = sa_family_t(AF_INET)
+        a.sin_port = in_port_t(8080).bigEndian
+        a.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let open = withUnsafePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        guard open == 0 else { bad("Anbieter nicht erreichbar"); return }
+        let request = Array("GET /control?\(query) HTTP/1.0\r\n\r\n".utf8)
+        send(s, request, request.count, 0)
+        var answer = [UInt8](repeating: 0, count: 500)
+        recv(s, &answer, 500, 0)
+        close(s)
+    }
+
     private func away(_ what: String, runs: Bool = true) {
         check(until(25) { self.picture(self.middle) }, "\(what): Film läuft")
         check(!app.keyboards.firstMatch.exists, "\(what): keine Tastatur über dem Bild")
@@ -426,6 +569,39 @@ final class AppTest: XCTestCase {
         else { say("       laut System nicht antippbar: \(name)"); e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         pause(0.6)
         return there
+    }
+    /// Text auf dem Schirm suchen, auch in Menüs und Dialogen, die Compose nicht meldet (dann im Bild) -> Mitte in Punkten
+    private func find(_ text: String) -> CGPoint? {
+        let e = element(text, contains: true)
+        if e.exists && !e.frame.isEmpty { return CGPoint(x: e.frame.midX, y: e.frame.midY) }
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return nil }
+        for level in [VNRequestTextRecognitionLevel.accurate, .fast] {
+            let r = VNRecognizeTextRequest()
+            r.recognitionLevel = level
+            r.usesLanguageCorrection = false
+            guard (try? VNImageRequestHandler(cgImage: image).perform([r])) != nil else { continue }
+            for o in r.results ?? [] {
+                guard let t = o.topCandidates(1).first?.string, t.range(of: text, options: .caseInsensitive) != nil else { continue }
+                return CGPoint(x: o.boundingBox.midX * app.frame.width, y: (1 - o.boundingBox.midY) * app.frame.height)
+            }
+        }
+        return nil
+    }
+    private func wait(_ sec: Double, for text: String) -> CGPoint? {
+        let end = Date().addingTimeInterval(sec)
+        repeat { if let p = find(text) { return p }; pause(0.7) } while Date() < end
+        return nil
+    }
+    private func tap(at p: CGPoint) {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p.x, dy: p.y)).tap()
+        pause(0.8)
+    }
+    /// Senderliste ein Stück weiter, ohne dass sie nachläuft (am iPad steht links daneben die Liste der Kategorien).
+    private func scroll() {
+        let x = pad ? 0.75 : 0.5
+        app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.75))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.45)), withVelocity: .slow, thenHoldForDuration: 0.5)
+        pause(1)
     }
     /// Steuerung des Players einblenden (verschwindet von selbst: sonst nach 4,5 s, im Test nach 15 s).
     private func controls() {

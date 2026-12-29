@@ -5,15 +5,18 @@ package at.streamdock.ios
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import at.streamdock.app.data.Archive
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.Positions
 import at.streamdock.app.data.Recents
 import at.streamdock.app.data.XtreamClient.EpgEntry
+import at.streamdock.app.player.ArchiveTrack
 import at.streamdock.app.player.LiveRecovery
 import at.streamdock.app.player.SleepTimer
 import at.streamdock.app.player.StallDetector
 import at.streamdock.app.sys.currentTimeMillis
 import at.streamdock.app.sys.fileSystem
+import at.streamdock.app.ui.AppViewModel
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -189,6 +192,9 @@ internal object IosPlayer {
 
     fun close() {
         notePosition(now = true)
+        seekJob?.cancel()
+        show = null
+        goal = null
         tellSystem(null)
         keepAwake(false)
         retryJob?.cancel(); zapJob?.cancel(); watchJob?.cancel(); hideJob?.cancel(); messageJob?.cancel(); epgJob?.cancel()
@@ -324,6 +330,7 @@ internal object IosPlayer {
     fun seekTo(seconds: Double) {
         val e = engine ?: return
         if (current?.live != false) return
+        show?.let { seekShow(it, e, seconds.toLong()); return }
         val to = seconds.coerceIn(0.0, if (duration > 1) duration - 1 else Double.MAX_VALUE)
         e.seekTo(to)
         position = to
@@ -334,6 +341,100 @@ internal object IosPlayer {
     }
 
     fun seekBy(seconds: Int) = seekTo(position + seconds)
+
+    // ------------------------------------------------ Gespeicherte Sendung (Archiv des Anbieters)
+    /** null = Sender, Film oder Folge. */
+    var show by mutableStateOf<ArchiveTrack?>(null)
+        private set
+    /** Der geöffnete Abschnitt läuft; dorthin wird gerade gespult (Sekunden seit Beginn der Sendung). */
+    private var opened = false
+    private var goal: Long? = null
+    private var openedAt = 0L
+    private var seekJob: Job? = null
+
+    /** Öffnen ab dieser Stelle. */
+    private fun openShow(at: Long) {
+        val t = show ?: return
+        val ahead = t.open(at)
+        stall.reset(now())
+        // Läuft die Sendung noch, finge der Player ohne Angabe beim laufenden Bild an
+        load(t.url, startAt = maxOf(ahead.toDouble(), 0.1))
+        opened = false
+        openedAt = now()
+        goal = t.base + ahead
+        target = -1.0
+        position = maxOf(t.base + ahead, 0L).toDouble()
+        duration = t.length.toDouble()
+    }
+
+    /** Zu dieser Stelle. Muss dafür neu verbunden werden, erst, wenn man kurz nicht mehr tippt. */
+    private fun seekShow(t: ArchiveTrack, e: VideoEngine, seconds: Long) {
+        val from = position.toLong()
+        val to = seconds.coerceIn(0L, maxOf(t.available - 30, 0L))
+        val inside = to - t.base
+        val here = t.seekable && opened && goal == null && inside >= 0 && inside < e.duration() - 5
+        position = to.toDouble()
+        jumps++
+        showControls()
+        if (here) {
+            e.seekTo(inside.toDouble())
+            target = position
+            targetUntil = now() + 3_000
+            return
+        }
+        goal = to
+        seekJob?.cancel()
+        seekJob = scope.launch { delay(700); seekJob = null; if (show === t) openShow(t.target(from, to)) }
+    }
+
+    /** Der geöffnete Abschnitt ist zu Ende bzw. abgerissen oder ging gar nicht erst auf. */
+    private fun showOver(t: ArchiveTrack, item: PlayItem) {
+        val at = goal ?: position.toLong()
+        if (!opened) {
+            if (t.next()) openShow(at) else { vodFailed = true; message = "Diese Sendung hat dein Anbieter nicht (mehr) gespeichert." }
+            return
+        }
+        when (t.ended(at)) {
+            ArchiveTrack.End.ON -> openShow(at)
+            ArchiveTrack.End.LIVE -> if (t.show.live != null) goLive() else close()
+            ArchiveTrack.End.BROKEN -> { vodFailed = true; message = "Hier endet, was dein Anbieter gespeichert hat." }
+            ArchiveTrack.End.OVER -> { positions?.note(item, t.length, t.length, last = true, now = true); position = 0.0; close() }
+        }
+    }
+
+    /** Läuft die Sendung noch? Dann geht es vom Archiv auch zurück zum laufenden Bild. */
+    fun canGoLive(): Boolean = show?.show?.let { it.live != null && now() / 1000 < it.endsAt } == true
+    fun goLive() { val item = current ?: return; show?.show?.live?.let { replace(item, it) } }
+
+    /** Statt des Senders seine gespeicherte Sendung zeigen bzw. umgekehrt – die Senderliste bleibt dieselbe. */
+    fun replace(old: PlayItem, new: PlayItem) {
+        val s = session ?: return
+        if (current !== old) return
+        notePosition(now = true)
+        session = Session(s.items.toMutableList().also { it[index] = new }, s.userAgent)
+        startCurrent()
+    }
+
+    /** Laufende Sendung von Anfang an, soweit sie der Anbieter gespeichert hat. */
+    fun fromStart(vm: AppViewModel) {
+        val item = current ?: return
+        scope.launch { vm.fromStart(item)?.let { replace(item, it) } ?: say("Diese Sendung ist nicht von Anfang an gespeichert.", 5_000) }
+    }
+
+    /** Jede Sekunde: Stelle in der Sendung, Ende oder Störung erkennen. */
+    private fun tickShow(t: ArchiveTrack, e: VideoEngine, item: PlayItem, raw: Double) {
+        if (!opened && raw >= 0 && !e.isBuffering() && seekJob?.isActive != true) { opened = true; goal = null; t.works() }
+        if (opened && goal == null && raw >= 0) {
+            val pos = t.position(raw)
+            if (target < 0 || abs(pos - target) < 5 || now() > targetUntil) { target = -1.0; position = pos.coerceIn(0.0, t.length.toDouble()) }
+        }
+        duration = t.length.toDouble()
+        if (held || paused || vodFailed || seekJob?.isActive == true) { stall.reset(now()); return }
+        val stuck = stall.sample(now(), buffering, raw.takeIf { it >= 0 })
+        val over = e.errorText() != null || e.hasEnded() || stuck == StallDetector.Result.BUFFERING || stuck == StallDetector.Result.FROZEN ||
+            !opened && now() - openedAt > 25_000
+        if (over) showOver(t, item)
+    }
 
     // ------------------------------------------------ Ton, Untertitel, Bild
     private fun readTracks(kind: String): List<Track> = engine?.tracks(kind).orEmpty().lines().mapNotNull { line ->
@@ -376,7 +477,10 @@ internal object IosPlayer {
     // ------------------------------------------------------------------ intern
     private fun startCurrent() {
         val item = current ?: return
-        retryJob?.cancel(); zapJob?.cancel()
+        session = session?.let { s -> Archive.restore(s.items, index).let { if (it === s.items) s else Session(it, s.userAgent) } }
+        retryJob?.cancel(); zapJob?.cancel(); seekJob?.cancel()
+        goal = null
+        show = item.archive?.let { ArchiveTrack(it) }
         message = null
         vodFallback = false
         vodFailed = false
@@ -391,7 +495,7 @@ internal object IosPlayer {
         playingSince = 0
         // Film bzw. Folge: dort weiter, wo man aufgehört hat
         val from = positions?.startAt(item) ?: 0L
-        load(urls[0], startAt = from.toDouble())
+        if (show != null) { recovery = null; openShow(from) } else load(urls[0], startAt = from.toDouble())
         if (from > 0) say("Weiter ab ${Positions.clock(from)}", 5_000)
         showControls()
         loadEpg(item)
@@ -502,12 +606,13 @@ internal object IosPlayer {
         val item = current ?: return
         val e = engine ?: return
         val pos = e.position()
-        if (pos >= 0) {
+        val stored = show
+        if (stored == null && pos >= 0) {
             if (target >= 0 && targetUntil == Long.MAX_VALUE) targetUntil = now() + 5_000      // erst jetzt ist der Film geladen
             if (target < 0 || abs(pos - target) < 5 || now() > targetUntil) { target = -1.0; position = pos }
         }
         val length = e.duration()
-        if (length > 0) duration = length
+        if (stored == null && length > 0) duration = length
         buffering = e.isBuffering() || pos < 0
         if (hidden) {
             if (background) e.setHidden(true)                // auch nach dem Umschalten am Sperrbildschirm
@@ -526,6 +631,7 @@ internal object IosPlayer {
         if (item.live && until in 1..now() / 1000 && now() - epgAt > 60_000) loadEpg(item)
         if (filmTries > 0 && position > tornAt + 60) filmTries = 0
         if (IosShots.uiTest && now() - startedAt < 16_000) log("t=${(now() - startedAt) / 1000}s engine=$engineKind pos=$pos buffering=$buffering error=${e.errorText()}")
+        if (stored != null) { tickShow(stored, e, item, pos); return }
         if (held || retryJob?.isActive == true || zapJob?.isActive == true) { stall.reset(now()); return }
         val err = e.errorText()
         if (!item.live) {

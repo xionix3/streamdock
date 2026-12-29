@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
@@ -83,7 +84,7 @@ private const val HOURS = 36
 /** TV-Programm: Raster (Sender × Zeit) und Suche über Sender und Sendungen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun GuideScreen(s: UiState, vm: AppViewModel) {
+fun GuideScreen(s: UiState, vm: AppViewModel, player: PlayerController) {
     val guide by vm.guide.collectAsState()
     val loading by vm.guideLoading.collectAsState()
     var query by remember { mutableStateOf("") }
@@ -137,7 +138,7 @@ fun GuideScreen(s: UiState, vm: AppViewModel) {
         ActionDialog("Kategorie wählen", liveCats.map { c -> c.name to { chosen = "c:${c.key}" } }) { pickCategory = false }
     }
     channelFor?.let { c -> guide?.let { g -> ChannelProgrammeDialog(vm, g, c, onPick = { e -> detail = c to e }) { channelFor = null } } }
-    detail?.let { (c, e) -> ProgrammeDetail(s, vm, c, e) { detail = null } }
+    detail?.let { (c, e) -> ProgrammeDetail(s, vm, player, c, e) { detail = null } }
 }
 
 /** Programm eines Senders (aus der Suche). */
@@ -145,10 +146,13 @@ fun GuideScreen(s: UiState, vm: AppViewModel) {
 private fun ChannelProgrammeDialog(vm: AppViewModel, guide: Guide, c: IndexedChannel, onPick: (EpgEntry) -> Unit, onDismiss: () -> Unit) {
     val now = System.currentTimeMillis() / 1000
     val list = guide.forChannel(c.channel.uid).filter { it.end == 0L || it.end > now }
+    var past by remember { mutableStateOf(false) }
+    if (past) { ArchiveDialog(vm, c, c.channel.name, onDismiss); return }
     SimpleDialog(
         c.channel.name, onDismiss,
         confirm = { TextButton(onClick = { onDismiss(); vm.play(listOf(c), 0) }) { Text("Ansehen") } },
     ) {
+        if (vm.hasArchive(c)) { Chip("Vergangene Sendungen", false, Icons.Rounded.History) { past = true }; Spacer(Modifier.height(4.dp)) }
         if (list.isEmpty()) Hint("Für diesen Sender gibt es kein Programm.")
         else LazyColumn(Modifier.heightIn(max = 480.dp)) {
             var lastDay = ""
@@ -377,7 +381,7 @@ private fun GuideSearch(vm: AppViewModel, guide: Guide, query: String, onChannel
 }
 
 @Composable
-fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: EpgEntry, onDismiss: () -> Unit) {
+fun ProgrammeDetail(s: UiState, vm: AppViewModel, player: PlayerController, c: IndexedChannel, e: EpgEntry, onDismiss: () -> Unit) {
     val now = System.currentTimeMillis() / 1000
     val running = e.start <= now && now < e.end
     val id = "${c.channel.uid}@${e.start}"
@@ -388,14 +392,18 @@ fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: EpgEntry
         e.title, onDismiss,
         confirm = {
             when {
-                running -> TextButton(onClick = { onDismiss(); vm.play(listOf(c), 0) }) { Text("Jetzt ansehen") }
-                e.start > now && has -> TextButton(onClick = { vm.removeReminder(id); onDismiss() }) {
-                    Text(if (s.reminders.first { it.id == id }.switch) "Umschalten entfernen" else "Erinnerung entfernen")
+                running -> Row {
+                    if (Recordings.available) TextButton(onClick = { onDismiss(); player.recordShow(vm, c, e) }) { Text("Aufnehmen") }
+                    if (vm.canReplay(c, e)) TextButton(onClick = { onDismiss(); vm.playPast(c, e) }) { Text("Von Anfang an") }
+                    TextButton(onClick = { onDismiss(); vm.play(listOf(c), 0) }) { Text("Jetzt ansehen") }
                 }
+                e.start > now && has -> TextButton(onClick = { vm.removeReminder(id); onDismiss() }) { Text(s.reminders.first { it.id == id }.removeText) }
                 e.start > now -> Row {
                     TextButton(onClick = { vm.addReminder(c, e, c.channel.name); onDismiss() }) { Text("Erinnern") }
                     TextButton(onClick = { vm.addReminder(c, e, c.channel.name, switch = true); onDismiss() }) { Text("Umschalten") }
+                    if (Recordings.available) TextButton(onClick = { vm.addReminder(c, e, c.channel.name, record = true); onDismiss() }) { Text("Aufnehmen") }
                 }
+                vm.canReplay(c, e) -> TextButton(onClick = { onDismiss(); vm.playPast(c, e) }) { Text("Ansehen") }
                 else -> TextButton(onClick = onDismiss) { Text("Schließen") }
             }
         },
@@ -425,7 +433,7 @@ fun ProgrammeDetail(s: UiState, vm: AppViewModel, c: IndexedChannel, e: EpgEntry
         }
         if (!has && e.start > now) {
             Spacer(Modifier.height(12.dp))
-            Hint(REMINDERS_NEED_APP)
+            Hint(if (Recordings.available) "Erinnern, Umschalten und Aufnehmen funktionieren, solange StreamDock läuft – auch, wenn das Fenster verkleinert ist." else REMINDERS_NEED_APP)
         }
     }
 }

@@ -9,6 +9,7 @@ Bild-Adressen wie bei echten großen Anbietern; Bilder gibt es nicht (404), Stre
 Steuerung im Test: /control?bad=1 (alle Streams gestört, bad=0 wieder gut), /control?next=<Datei> (die nächste
 Live-Verbindung bekommt diese Datei, die danach wieder das Testbild), /control?all=<Datei> (alle; all= wieder normal),
 /control?open=1 (Antwort: Zahl der gerade offenen Stream-Verbindungen), /control?cut=1 (alle offenen Streams abbrechen),
+/control?archiv=ts (vergangene Sendungen nur als Strom ohne Spulen, archiv=hls wieder als HLS, archiv=springt als HLS mit springenden Zeiten, archiv=aus gar nicht mehr),
 /control?stats=1 (offen, insgesamt, höchstens gleichzeitig – seit /control?reset=1), /control?epg=60 (jeder Sender hat ein
 Programm mit so langen Sendungen in Sekunden, epg=0 wieder keines).
 STREAM_SECONDS=<Länge des Testbilds>; mit REALTIME=1 kommen Live-Streams in Echtzeit wie bei einem richtigen Anbieter.
@@ -23,6 +24,7 @@ import json
 import os
 import random
 import sys
+import calendar
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -80,8 +82,8 @@ def live():
         q = rnd.choice(["HD", "FHD", "SD", "4K", "HEVC", ""])
         out.append({"num": i + 1, "name": "%s: %s %s" % (c["category_name"][:2], title(), q), "stream_type": "live",
                     "stream_id": 100000 + i, "stream_icon": logo(), "epg_channel_id": "%s.%s" % (title(1).lower(), c["category_name"][:2].lower()),
-                    "added": "1700000000", "category_id": c["category_id"], "custom_sid": "", "tv_archive": 0,
-                    "direct_source": "", "tv_archive_duration": 0})
+                    "added": "1700000000", "category_id": c["category_id"], "custom_sid": "", "tv_archive": 1 if i % 3 == 0 else 0,
+                    "direct_source": "", "tv_archive_duration": 2 if i % 3 == 0 else 0})
     return out
 
 
@@ -136,6 +138,22 @@ def film(vod_id):
                      "director": "Eva Muster", "cast": "Hans Beispiel, Ute Probe, Karl Test"}, "movie_data": {"stream_id": int(vod_id)}}
 
 
+ZONE = 19800                                  # der Anbieter steht in Indien: seine Uhr geht 5 1/2 Stunden vor
+
+
+def theirs(t):
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(t + ZONE))
+
+
+def archive_table():
+    """Programm samt Vergangenheit (get_simple_data_table): Sendungen zu je 30 Minuten, zwei Tage zurück bis morgen."""
+    now, b64 = int(time.time()), lambda t: base64.b64encode(t.encode()).decode()
+    first = now // 1800 * 1800 - 96 * 1800
+    return {"epg_listings": [{"id": str(i), "title": b64("Vergangenes %d" % i), "description": b64("Worum es in Folge %d ging." % i), "start": theirs(t), "end": theirs(t + 1800),
+                              "start_timestamp": str(t), "stop_timestamp": str(t + 1800), "now_playing": int(t <= now < t + 1800),
+                              "has_archive": int(t + 1800 <= now)} for i in range(144) for t in [first + i * 1800]]}
+
+
 def epg_file(path, streams):
     """Programm wie vom Sync-Server (/api/v1/epg): je Stream eine Liste, HD/FHD/4K-Varianten (je 3 Streams) mit
     gleichem Programm, 70 % der Sender mit Programm, -3 h bis +36 h."""
@@ -162,7 +180,7 @@ def epg_file(path, streams):
 print("erzeuge Listen …", flush=True)
 DATA = {
     None: {"user_info": {"username": "test", "auth": 1, "status": "Active", "exp_date": "1893456000", "max_connections": "1"},
-           "server_info": {"url": "10.0.2.2", "port": str(PORT)}},
+           "server_info": {"url": "10.0.2.2", "port": str(PORT), "timezone": "Asia/Kolkata", "timestamp_now": int(time.time()), "time_now": theirs(time.time())}},
     "get_live_categories": LIVE_CATS, "get_vod_categories": VOD_CATS, "get_series_categories": SER_CATS,
     "get_live_streams": live(), "get_vod_streams": vod(), "get_series": series(),
     "get_short_epg": {"epg_listings": []},
@@ -209,6 +227,38 @@ def unsinn(action, body):
     return 200, body
 
 
+ROUNDS = 80                                  # so oft läuft das Testbild im Archiv, bis dessen Zeiten wieder bei null beginnen (6,7 Stunden)
+
+
+def times(k, first):
+    """Um so viele Sekunden sind die Zeiten im Abschnitt k des Archivs zu verschieben. „springt“: Der Sender ist während der Aufzeichnung
+    alle zehn Minuten neu gestartet, die Zeiten beginnen (ab dem ersten Abschnitt der Sendung gerechnet) jedes Mal bei null."""
+    n = len(SEGMENTS)
+    return ((k - first) % 150 - k % n) * 4 if ARCHIVE == "springt" else k // n % ROUNDS * n * 4
+
+
+def later(ts, seconds):
+    """Alle Zeiten eines MPEG-TS um so viele Sekunden nach hinten schieben."""
+    b, add, top = bytearray(ts), seconds * 90000, (1 << 33) - 1
+
+    def stamp(i):
+        t = ((b[i] >> 1 & 7) << 30 | b[i + 1] << 22 | (b[i + 2] >> 1) << 15 | b[i + 3] << 7 | b[i + 4] >> 1) + add & top
+        b[i:i + 5] = bytes([b[i] & 0xF0 | (t >> 30) << 1 | 1, t >> 22 & 255, (t >> 15 & 127) << 1 | 1, t >> 7 & 255, (t & 127) << 1 | 1])
+    for p in range(0, len(b) - 187, 188):
+        i, kind = p + 4, b[p + 3] >> 4 & 3
+        if kind & 2:
+            if b[i] and b[i + 1] & 0x10:             # Uhr des Senders (PCR)
+                t = (int.from_bytes(b[i + 2:i + 6], "big") << 1 | b[i + 6] >> 7) + add & top
+                b[i + 2:i + 7] = (t >> 1).to_bytes(4, "big") + bytes([(t & 1) << 7 | b[i + 6] & 127])
+            i += 1 + b[i]
+        if kind & 1 and b[p + 1] & 0x40 and i < p + 170 and b[i:i + 3] == b"\0\0\1" and (0xC0 <= b[i + 3] < 0xF0 or b[i + 3] == 0xBD):
+            if b[i + 7] & 0x80:
+                stamp(i + 9)
+            if b[i + 7] & 0x40:
+                stamp(i + 14)
+    return bytes(b)
+
+
 EPG_LEN = 0                                  # Länge der Sendungen in Sekunden, 0 = kein Programm
 
 
@@ -219,6 +269,7 @@ def programm():
 
 
 BAD = False
+ARCHIVE = "hls"
 NEXT = None                                  # Datei für die nächste Live-Verbindung
 ALL = None                                   # Datei für alle Live-Verbindungen
 OPEN = set()                                 # gerade offene Stream-Verbindungen
@@ -228,7 +279,7 @@ LOCK = threading.Lock()
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        global BAD, NEXT, ALL, TOTAL, MOST, CUT, EPG_LEN
+        global BAD, NEXT, ALL, TOTAL, MOST, CUT, EPG_LEN, ARCHIVE
         u = urlparse(self.path)
         if u.path == "/control":
             q = parse_qs(u.query, keep_blank_values=True)
@@ -242,6 +293,8 @@ class H(BaseHTTPRequestHandler):
                 CUT += 1
             if "epg" in q:
                 EPG_LEN = int(q["epg"][0] or 0)
+            if "archiv" in q:
+                ARCHIVE = q["archiv"][0]
             if "reset" in q:
                 TOTAL, MOST = 0, len(OPEN)
             self.send_response(200); self.end_headers()
@@ -250,6 +303,8 @@ class H(BaseHTTPRequestHandler):
         if BAD and u.path.startswith("/live/"):
             print("STREAM-GESTOERT", self.path.rsplit("/", 1)[-1], flush=True)
             self.send_response(404); self.end_headers(); return
+        if u.path.startswith("/timeshift/"):
+            self.timeshift(u.path.split("/")); return
         if SEGMENTS and u.path.startswith("/live/") and (u.path.endswith(".m3u8") or "/seg" in u.path):
             self.hls(u.path); return
         if STREAM and u.path.startswith(("/live/", "/movie/", "/series/")):
@@ -259,7 +314,8 @@ class H(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         action = q.get("action", [None])[0]
         body = json.dumps(episodes(q.get("series_id", ["0"])[0])).encode() if action == "get_series_info" else \
-            json.dumps(film(q.get("vod_id", ["0"])[0])).encode() if action == "get_vod_info" else BODY.get(action, b"[]")
+            json.dumps(film(q.get("vod_id", ["0"])[0])).encode() if action == "get_vod_info" else \
+            json.dumps(archive_table()).encode() if action == "get_simple_data_table" else BODY.get(action, b"[]")
         if EPG_LEN and action == "get_short_epg":
             body = programm()
         code, body = unsinn(action, body) if UNSINN else (200, body)
@@ -269,6 +325,36 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
         print("GET", action, len(body), flush=True)
+
+    def timeshift(self, path):
+        """Vergangene Sendung: /timeshift/<Benutzer>/<Passwort>/<Minuten>/<2026-12-28:20-15>/<Sender>.m3u8 (fertige HLS-Liste) bzw. .ts (Strom ohne Länge)."""
+        minutes, at, ending = int(path[4]), path[5], path[6].rsplit(".", 1)[-1]
+        begin = calendar.timegm(time.strptime(at, "%Y-%m-%d:%H-%M")) - ZONE
+        first = begin // 4
+        if len(path) > 7:                            # Abschnitt der HLS-Liste – die Zeiten laufen weiter, obwohl das Testbild von vorn beginnt
+            k = int(path[7][3:-3])
+            with open(SEGMENTS[k % len(SEGMENTS)], "rb") as f:
+                self.answer(later(f.read(), times(k, first)), "video/mp2t")
+            return
+        seconds = min(minutes * 60, int(time.time()) - begin)
+        print("ARCHIV %s %d min ab %s (%+d s)" % (path[6], minutes, at, begin - time.time()), flush=True)
+        if seconds <= 0 or ARCHIVE == "aus" or ending == "m3u8" and (ARCHIVE not in ("hls", "springt") or not SEGMENTS):
+            self.send_response(404); self.end_headers(); return
+        if ending == "m3u8":
+            out = ["#EXTM3U", "#EXT-X-VERSION:3", "#EXT-X-TARGETDURATION:4", "#EXT-X-MEDIA-SEQUENCE:0", "#EXT-X-PLAYLIST-TYPE:VOD"]
+            for k in range(first, first + seconds // 4):
+                jump = (k - first) % 150 == 0 if ARCHIVE == "springt" else k % (len(SEGMENTS) * ROUNDS) == 0
+                out += (["#EXT-X-DISCONTINUITY"] if jump else []) + ["#EXTINF:4.0,", "%s/seg%d.ts" % (path[6], k)]
+            self.answer(("\n".join(out) + "\n#EXT-X-ENDLIST\n").encode(), "application/vnd.apple.mpegurl")
+        else:
+            self.stream()
+
+    def answer(self, body, kind):
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def hls(self, path):
         """Laufender HLS-Stream: Liste mit den letzten fünf Abschnitten, das Testbild beginnt am Ende wieder von vorn."""
@@ -284,17 +370,13 @@ class H(BaseHTTPRequestHandler):
             with open(SEGMENTS[k % len(SEGMENTS)], "rb") as f:
                 body, kind = f.read(), "video/mp2t"
             print("HLS", "/".join(path.split("/")[-2:]), flush=True)
-        self.send_response(200)
-        self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        self.answer(body, kind)
 
     def stream(self):
         global NEXT, TOTAL, MOST
         # Testbild mit Ton (STREAM_FILE, MPEG-TS) für jeden Sender und Film
-        file, is_live, start = STREAM, self.path.startswith("/live/"), 0
-        if is_live:
+        file, is_live, start = STREAM, self.path.startswith(("/live/", "/timeshift/")), 0
+        if self.path.startswith("/live/"):
             file, NEXT = NEXT or ALL or STREAM, None
         ending = self.path.rsplit(".", 1)[-1]
         if self.path.startswith("/movie/"):

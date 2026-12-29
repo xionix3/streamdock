@@ -50,6 +50,7 @@ class MeanProviderTest {
     private val faults = Collections.synchronizedList(ArrayList<String>())
     /** null = anständig, sonst wird gewürfelt. */
     @Volatile private var dice: Random? = null
+    @Volatile private var started: PlayItem? = null
     /** Feste Antwort je Aktion (geht vor). */
     private val fixed = HashMap<String, String>()
 
@@ -67,7 +68,7 @@ class MeanProviderTest {
         override fun addReminder(r: Reminder) {}
         override fun removeReminder(id: String) {}
         override fun upcomingReminders(): List<Reminder> = emptyList()
-        override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) { check(index in items.indices) }
+        override fun startPlayer(items: List<PlayItem>, index: Int, playlists: Map<String, PlaylistConfig>) { check(index in items.indices); started = items[index] }
     }
     private val settings = Settings(MemoryKv(), "Test").apply {
         playlists = listOf(PlaylistConfig("p1", "Test", PlaylistConfig.Type.XTREAM, server = "http://127.0.0.1:${server.address.port}", username = "u", password = "p"))
@@ -80,20 +81,30 @@ class MeanProviderTest {
 
     // ---------------------------------------------------------------- Anbieter
 
+    /** Uhrzeit beim Anbieter – er steht in Indien (5½ Stunden voraus). */
+    private fun theirs(t: Long) = java.time.LocalDateTime.ofEpochSecond(t + 19_800, 0, java.time.ZoneOffset.UTC).toString().replace('T', ' ').let { if (it.length == 16) "$it:00" else it }
     private fun obj(vararg v: Pair<String, Any?>) = linkedMapOf(*v)
     private fun cats(what: String) = List(4) { obj("category_id" to "${it + 1}", "category_name" to "$what ${"ABCD"[it]}", "parent_id" to 0) }
 
     private fun good(q: Map<String, String>): Any = when (q["action"]) {
-        null -> obj("user_info" to obj("auth" to 1, "status" to "Active", "exp_date" to "1893456000", "max_connections" to "1"), "server_info" to obj("url" to "x"))
+        null -> obj("user_info" to obj("auth" to 1, "status" to "Active", "exp_date" to "1893456000", "max_connections" to "1"),
+            "server_info" to obj("url" to "x", "timezone" to "Asia/Kolkata", "timestamp_now" to System.currentTimeMillis() / 1000, "time_now" to theirs(System.currentTimeMillis() / 1000)))
         "get_live_categories" -> cats("AT|")
         "get_vod_categories" -> cats("DE| Filme")
         "get_series_categories" -> cats("Serien")
-        "get_live_streams" -> List(40) { obj("num" to it, "name" to "AT: Sender ${it + 1} HD", "stream_id" to 100 + it, "stream_icon" to "", "epg_channel_id" to "s$it.at", "category_id" to "${it % 4 + 1}") }
+        "get_live_streams" -> List(40) { obj("num" to it, "name" to "AT: Sender ${it + 1} HD", "stream_id" to 100 + it, "stream_icon" to "", "epg_channel_id" to "s$it.at", "category_id" to "${it % 4 + 1}",
+            "tv_archive" to if (it % 2 == 0) 1 else 0, "tv_archive_duration" to if (it % 2 == 0) "7" else 0) }
         "get_vod_streams" -> List(30) { obj("name" to "DE - Film $it", "stream_id" to 500 + it, "category_id" to "${it % 4 + 1}", "container_extension" to "mkv") }
         "get_series" -> List(12) { obj("name" to "Serie $it", "series_id" to 900 + it, "cover" to null, "category_id" to "${it % 4 + 1}") }
         "get_vod_info" -> obj("info" to obj("plot" to "Handlung &amp; <i>mehr</i>", "releasedate" to "2021-02-03", "duration_secs" to 5400, "rating" to 6.5, "cast" to "A, B", "genre" to "Drama"),
             "movie_data" to obj("stream_id" to 500, "name" to "Film"))
         "get_series_info" -> obj("info" to obj("name" to "x", "plot" to "Worum es geht", "releaseDate" to "2020-01-01"), "episodes" to (1..2).associate { s -> "$s" to List(3) { obj("id" to "${s * 10 + it}", "episode_num" to it + 1, "title" to "Folge $it", "container_extension" to "mp4", "season" to s) } })
+        // Zwei Tage zurück und einer voraus, je eine Stunde; die ältesten gibt es nicht mehr
+        "get_simple_data_table" -> obj("epg_listings" to List(72) {
+            val start = System.currentTimeMillis() / 1000 / 3600 * 3600 + (it - 48) * 3600
+            obj("title" to "Folge $it".encodeUtf8().base64(), "description" to "Text &uuml; $it".encodeUtf8().base64(), "start" to theirs(start), "end" to theirs(start + 3600),
+                "start_timestamp" to "$start", "stop_timestamp" to "${start + 3600}", "now_playing" to if (it == 48) 1 else 0, "has_archive" to if (it in 10..47) 1 else 0)
+        })
         else -> {
             val now = System.currentTimeMillis() / 1000
             obj("epg_listings" to List(5) { obj("title" to "Sendung $it".encodeUtf8().base64(), "start_timestamp" to "${now + it * 1800 - 600}", "stop_timestamp" to "${now + it * 1800 + 1200}") })
@@ -187,6 +198,10 @@ class MeanProviderTest {
                     unique("Runde $round, Player-Programm", vm.epgFor(PlayItem("", "", true, c.channel.streamId, c.channel.source), 12).map { "${it.start}-${it.title}" })
                     vm.requestEpg(c)
                     vm.play(listOf(c), 0)
+                    val past = tolerant { vm.pastShows(c) }
+                    unique("Runde $round, Archiv von ${c.channel.name}", past.map { it.start })
+                    assertTrue(past.isEmpty() || vm.hasArchive(c))
+                    past.randomOrNull(r)?.let { vm.playPast(c, it) }
                 }
                 for (c in List(3) { s.catalog!!.items.random(r) }) { vm.play(listOf(c), 0); vm.closeSeries(); vm.alternatives(s.favorites.random(r)) }
                 val serie = s.catalog!!.items.filter { it.channel.kind == MediaKind.SERIES }.randomOrNull(r)
@@ -233,6 +248,42 @@ class MeanProviderTest {
         runBlocking { withContext(main) { vm.onNetwork(); vm.requestEpg(live[8]); vm.requestEpg(live[0]) }; kotlinx.coroutines.delay(300) }
         assertEquals(9, asked["get_short_epg"])
         assertEquals(5, vm.epg.value[live[8].channel.uid]?.size)
+    }
+
+    /** Archiv: neueste zuerst, nur was es noch gibt, und die Adresse in der Ortszeit des Anbieters. */
+    @Test
+    fun pastShows() {
+        refresh()
+        val live = vm.state.value.catalog!!.items.filter { it.channel.kind == MediaKind.LIVE }
+        val c = live.first { it.channel.streamId == "100" }
+        assertEquals(listOf(7, 0), listOf(c, live.first { it.channel.streamId == "101" }).map { it.channel.archive })
+        val list = runBlocking(main) { vm.pastShows(c) }
+        assertEquals((48 downTo 10).map { "Folge $it" }, list.map { it.title }, "die laufende zuerst, die ältesten gibt es nicht mehr")
+        assertTrue(list[0].running() && !list[1].running())
+        val show = list[3]
+        fun play(c: at.streamdock.core.IndexedChannel, s: at.streamdock.app.data.PastShow): PlayItem {
+            started = null
+            runBlocking(main) { vm.playPast(c, s) }
+            return generateSequence { Thread.sleep(20); started ?: "" }.take(200).firstOrNull { it is PlayItem } as PlayItem
+        }
+        val item = play(c, show)
+        val at = theirs(show.start).let { it.substring(0, 10) + ":" + it.substring(11, 13) + "-" + it.substring(14, 16) }
+        val base = "http://127.0.0.1:${server.address.port}"
+        assertEquals(listOf("$base/timeshift/u/p/70/$at/100.m3u8", "$base/timeshift/u/p/70/$at/100.ts"), item.archive!!.urls(show.start, 70).take(2))
+        assertTrue(!item.live && item.key == "a|p1|100|${show.start}" && item.archive!!.live == null)
+        assertEquals("AT: Sender 1 HD", play(c, list[0]).archive!!.live?.title, "eingeholt geht es mit dem Sender weiter")
+        // Merkt sich, welche Form der Adresse der Anbieter nimmt
+        item.archive!!.works(1)
+        assertEquals(1, play(c, show).archive!!.form)
+        // Kein Programm beim Anbieter: Stunden, und die Zeitzone von der Anmeldung
+        for (nothing in listOf("[]", "{\"epg_listings\":[]}", "<html>")) {
+            fixed["get_simple_data_table"] = nothing
+            val hours = runBlocking(main) { vm.pastShows(c) }
+            assertEquals(7 * 24, hours.size)
+            assertTrue(hours[0].running() && hours[5].title.endsWith(" Uhr"))
+            assertTrue(theirs(hours[5].start).substring(11, 13) in play(c, hours[5]).archive!!.urls(hours[5].start, 60)[1].substringAfter("/60/").substring(11, 13))
+        }
+        assertEquals(emptyList(), faults.toList())
     }
 
     /** Antwort an jeder erdenklichen Stelle abgerissen oder verfälscht: ein sauberer Fehler, nie eine Endlosschleife. */

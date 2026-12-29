@@ -1,7 +1,8 @@
 name: PC-Test
 
-# Bedienungstest der PC-App (Windows, macOS, Linux) mit nachgemachtem Anbieter und Testbild (desktop/src/test/…/PcTest.kt).
-# Starten: Actions → PC-Test → Run workflow, oder Push auf einen Branch test/pc…
+# Bedienungstest der PC-App (Windows, macOS, Linux) mit nachgemachtem Anbieter und Testbild (desktop/src/test/…/PcTest.kt)
+# und der Fernseher-Seite im Browser (server/tests/tv_film.py; nur diese: Branch test/pc-nur-browser).
+# Starten: Actions → PC-Test → Run workflow, oder Push auf einen Branch test/pc… (test/pc-nur-archiv-aufnahme: nur diese Teile)
 # Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<System>/.
 on:
   workflow_dispatch:
@@ -20,11 +21,45 @@ jobs:
           which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
             -t 600 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -b:a 96k -f mpegts stream.ts
-          ls -l stream.ts
+          # Dasselbe in Abschnitten zu 4 s: vergangene Sendungen als HLS
+          mkdir bild && ffmpeg -loglevel error -i stream.ts -t 300 -c copy -f segment -segment_time 4 -segment_format mpegts bild/seg%03d.ts
+          mv stream.ts bild/ && ls -l bild | head -5
       - uses: actions/upload-artifact@v4
-        with: { name: testbild, path: stream.ts, retention-days: 1 }
+        with: { name: testbild, path: bild, retention-days: 1 }
+
+  browser:
+    if: ${{ !startsWith(github.ref_name, 'test/pc-nur-') || contains(github.ref_name, 'browser') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fernseher-Seite im Browser
+        id: test
+        continue-on-error: true
+        run: |
+          which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 -m venv /tmp/sv && /tmp/sv/bin/pip install -q -r server/requirements.txt playwright pillow
+          mkdir -p out/browser && set -o pipefail && /tmp/sv/bin/python server/tests/tv_film.py out/browser 2>&1 | tee out/browser/log.txt
+      - name: In Branch tv-test-ergebnis ablegen
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+        run: |
+          for i in 1 2 3 4 5; do
+            rm -rf res
+            git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res || { sleep 5; continue; }
+            D="res/${SRC//\//_}/browser"
+            rm -rf "$D" && mkdir -p "$D" && cp -r out/browser/. "$D/"
+            (cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Browser-Test $SRC ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis) && break
+            sleep $((i * 3))
+          done
+      - name: Ergebnis
+        if: steps.test.outcome != 'success'
+        run: exit 1
 
   pc:
+    if: ${{ github.ref_name != 'test/pc-nur-browser' }}
     needs: testbild
     strategy:
       fail-fast: false
@@ -37,7 +72,7 @@ jobs:
           - { name: linux-alt, os: ubuntu-22.04, mpv: common }
           - { name: windows-150, os: windows-latest, mpv: windows, scale: '1.5' }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 50
     defaults:
       run:
         shell: bash
@@ -47,7 +82,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v5
       - uses: actions/download-artifact@v4
-        with: { name: testbild }
+        with: { name: testbild, path: bild }
       - name: libmpv
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,7 +94,7 @@ jobs:
         env: { PYTHONUTF8: '1' }
         run: |
           PY=$(command -v python3 || command -v python)
-          STREAM_FILE="$PWD/stream.ts" STREAM_SECONDS=600 REALTIME=1 nohup "$PY" scripts/fake-xtream.py 8080 60 400 50 > anbieter.txt 2>&1 &
+          HLS_DIR="$PWD/bild" STREAM_FILE="$PWD/bild/stream.ts" STREAM_SECONDS=600 REALTIME=1 nohup "$PY" scripts/fake-xtream.py 8080 60 400 50 > anbieter.txt 2>&1 &
           for i in $(seq 1 30); do curl -sf "http://127.0.0.1:8080/player_api.php?username=t&password=t" >/dev/null && break; sleep 2; done
           curl -s "http://127.0.0.1:8080/control?stats=1"
       - name: App bauen
@@ -68,16 +103,17 @@ jobs:
         id: test
         continue-on-error: true
         run: |
-          RUN="./gradlew --no-daemon :desktop:pcTest -Pout=$PWD/out/${{ matrix.name }} -PmpvDir=${{ matrix.mpv }} -Pscale=${{ matrix.scale || '1' }}"
+          NUR=""; case "$GITHUB_REF_NAME" in test/pc-nur-*) NUR="-Pnur=$(echo "${GITHUB_REF_NAME#test/pc-nur-}" | tr - ,)";; esac
+          RUN="./gradlew --no-daemon :desktop:pcTest $NUR -Pout=$PWD/out/${{ matrix.name }} -PmpvDir=${{ matrix.mpv }} -Pscale=${{ matrix.scale || '1' }}"
           mkdir -p "out/${{ matrix.name }}"
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1920x1080x24" bash -c "openbox & sleep 2; $RUN"
           elif [ "$RUNNER_OS" = Windows ]; then
             [ -n "${{ matrix.scale }}" ] && powershell -Command "Set-DisplayResolution -Width 1920 -Height 1080 -Force" || true
-            ./gradlew --no-daemon :desktop:pcTest "-Pout=$(cygpath -m "$PWD")/out/${{ matrix.name }}" -PmpvDir=windows -Pscale=${{ matrix.scale || '1' }}
+            ./gradlew --no-daemon :desktop:pcTest $NUR "-Pout=$(cygpath -m "$PWD")/out/${{ matrix.name }}" -PmpvDir=windows -Pscale=${{ matrix.scale || '1' }}
           else $RUN; fi
       - name: Anbieter-Protokoll
         if: always()
-        run: cp anbieter.txt "out/${{ matrix.name }}/anbieter.txt" || true
+        run: cp anbieter.txt "out/${{ matrix.name }}/anbieter.txt"; rm -rf "out/${{ matrix.name }}/aufnahmen"
       - name: Klassen mit ablegen (zum Nachstellen von Fehlern ohne Gradle)
         if: always() && matrix.name == 'linux'
         run: |

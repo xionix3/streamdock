@@ -286,13 +286,14 @@ def similarity(a, b):
 
 class Channel(object):
     __slots__ = ("stream_id", "name", "kind", "category_id", "category_name", "epg_id", "logo", "number", "url",
-                 "extension", "norm", "category_key")
+                 "extension", "archive", "norm", "category_key")
 
     def __init__(self, stream_id, name, kind=LIVE, category_id=None, category_name=None, epg_id=None, logo=None,
-                 number=None, url=None, extension=None):
+                 number=None, url=None, extension=None, archive=0):
         self.stream_id, self.name, self.kind = str(stream_id), name, kind
         self.category_id, self.category_name = category_id, category_name
         self.epg_id, self.logo, self.number, self.url, self.extension = epg_id or None, logo, number, url, extension
+        self.archive = archive                  # so viele Tage speichert der Anbieter die Sendungen, 0 = gar nicht
         self.norm = normalize(name)
         self.category_key = category_key(category_name)
 

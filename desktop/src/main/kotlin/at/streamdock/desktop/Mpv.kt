@@ -127,6 +127,13 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
     @Volatile private var closing = false
     private val thread = Thread({ loop() }, "mpv-events").apply { isDaemon = true }
 
+    @Volatile private var seekingSince = 0L
+    @Volatile private var soughtAt = 0L
+    /** So lange (ms) sucht mpv schon die Stelle, zu der gespult wurde, 0 = gar nicht. */
+    val seekingFor: Long get() = seekingSince.let { if (it == 0L) 0L else System.currentTimeMillis() - it }
+    /** Gerade geöffnet oder gespult (auch über die Leiste von mpv): Nur dann darf die Stelle springen. */
+    val moved: Boolean get() = seekingSince > 0 || System.currentTimeMillis() - soughtAt < 5_000
+
     /** Zuletzt gemeldete Werte der beobachteten Eigenschaften ([WATCHED]). */
     private val seen = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -180,7 +187,9 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             val err = ev.getInt(4)
             val data: Pointer? = ev.getPointer(16)
             when (id) {
-                EV_FILE_LOADED -> post { listener.onFileLoaded() }
+                EV_FILE_LOADED -> { settled(); post { listener.onFileLoaded() } }
+                EV_SEEK -> seekingSince = System.currentTimeMillis()
+                EV_PLAYBACK_RESTART -> if (seekingSince > 0) settled()
                 EV_LOG_MESSAGE -> if (!drawSimply && data?.getPointer(16)?.getString(0, "UTF-8")?.contains("software renderer") == true) {
                     drawSimply = true
                     set("vo", "x11")
@@ -188,6 +197,7 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
                     Thread { X11Errors.guard { Thread.sleep(1_500) } }.apply { isDaemon = true }.start()
                 }
                 EV_END_FILE -> {
+                    seen.remove("time-pos")                      // gehört noch zur alten Datei
                     val reason = data?.getInt(0) ?: 0
                     val error = data?.getInt(4) ?: err
                     post { listener.onEndFile(reason, error) }
@@ -234,6 +244,8 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
         }
     }
 
+    private fun settled() { seekingSince = 0L; soughtAt = System.currentTimeMillis() }
+
     private fun post(f: () -> Unit) = SwingUtilities.invokeLater { if (alive && !closing) f() }
 
     companion object {
@@ -242,6 +254,8 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
         private const val EV_END_FILE = 7
         private const val EV_FILE_LOADED = 8
         private const val EV_CLIENT_MESSAGE = 16
+        private const val EV_SEEK = 20
+        private const val EV_PLAYBACK_RESTART = 21
         private const val EV_PROPERTY_CHANGE = 22
         private const val FORMAT_STRING = 1
         private const val FORMAT_FLAG = 3
@@ -300,19 +314,43 @@ class MpvPlayer private constructor(private val lib: LibMpv, private val h: Poin
             m cycle mute
             a cycle audio
             u cycle sub
-            LEFT seek -10
+            LEFT script-message sd left
             RIGHT script-message sd right
-            SPACE cycle pause
-            MBTN_RIGHT cycle pause
-            PLAYPAUSE cycle pause
-            PLAY cycle pause
-            PAUSE cycle pause
+            HOME script-message sd start
+            r script-message sd record
+            SPACE script-message sd pause
+            MBTN_RIGHT script-message sd pause
+            PLAYPAUSE script-message sd pause
+            PLAY script-message sd pause
+            PAUSE script-message sd pause
             NEXT script-message sd next
             PREV script-message sd prev
             MUTE cycle mute
         """.trimIndent() + (0..9).joinToString("") { "\n$it script-message sd digit $it\nKP$it script-message sd digit $it" } +
             listOf("q", "Q", "Ctrl+w", "Ctrl+c", "STOP", "POWER", "CLOSE_WIN", "s", "S", "Ctrl+s", "[", "]", "{", "}", "d", "`", "T", "<", ">", ".", ",")
                 .joinToString("") { "\n$it ignore" }
+
+        /**
+         * Ohne Bild und Ton, nur zum Mitschreiben (siehe [Recorder]). Vom Bild wird nur entschlüsselt, was nötig ist, damit es
+         * weitergeht – das braucht kaum Rechenzeit. Ganz ohne bliebe es stehen, und der Ton stapelte sich im Speicher.
+         */
+        fun createUnseen(userAgent: String?, listener: MpvListener): MpvPlayer {
+            val lib = MpvLib.lib ?: throw IllegalStateException(MpvLib.error ?: "libmpv nicht verfügbar")
+            val h = lib.mpv_create() ?: throw IllegalStateException("mpv konnte nicht gestartet werden")
+            val opts = mapOf(
+                "vo" to "null", "ao" to "null", "hwdec" to "no", "vd-lavc-skipframe" to "nonkey", "vd-lavc-threads" to "1", "osc" to "no", "input-default-bindings" to "no",
+                "idle" to "yes", "keep-open" to "no", "ytdl" to "no", "cache" to "yes", "demuxer-max-bytes" to "64MiB", "demuxer-max-back-bytes" to "4MiB",
+                "network-timeout" to "20", "terminal" to "no",
+            )
+            opts.forEach { (k, v) -> lib.mpv_set_option_string(h, k, v) }
+            if (!userAgent.isNullOrBlank()) lib.mpv_set_option_string(h, "user-agent", userAgent)
+            val rc = lib.mpv_initialize(h)
+            if (rc < 0) {
+                lib.mpv_terminate_destroy(h)
+                throw IllegalStateException("mpv: " + lib.mpv_error_string(rc))
+            }
+            return MpvPlayer(lib, h, listener).also { it.thread.start() }
+        }
 
         /**
          * Erzeugt mpv und bindet es an das native Fenster [wid]. wid = 0: kein Fenster (macOS) – mpv zeichnet über die

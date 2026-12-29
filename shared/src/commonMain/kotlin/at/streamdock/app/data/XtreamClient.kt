@@ -26,7 +26,8 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     val base: String = normalizeBase(cfg.server)
 
-    data class Account(val status: String?, val expires: Long?, val maxConnections: String?)
+    /** [shift]: So viele Sekunden geht die Uhr des Anbieters gegenüber der Weltzeit vor (seine Zeitzone), null = sagt er nicht. */
+    data class Account(val status: String?, val expires: Long?, val maxConnections: String?, val shift: Int? = null)
     data class Episode(val id: String, val season: Int, val number: Int, val title: String, val extension: String)
     data class EpgEntry(val title: String, val start: Long, val end: Long, val desc: String = "")
 
@@ -37,15 +38,21 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         }
         var auth: String? = null
         var acc = Account(null, null, null)
+        var shift: Int? = null
         r.beginObject()
         while (r.hasNext()) {
-            if (r.nextName() == "user_info" && r.peek() == JsonToken.BEGIN_OBJECT) {
+            val name = r.nextName()
+            if (name == "user_info" && r.peek() == JsonToken.BEGIN_OBJECT) {
                 val m = r.readObject(setOf("auth", "status", "exp_date", "max_connections"))
                 auth = m["auth"]
                 acc = Account(m["status"], Abo.fromProvider(m["exp_date"]), m["max_connections"])
+            } else if (name == "server_info" && r.peek() == JsonToken.BEGIN_OBJECT) {
+                val m = r.readObject(setOf("time_now", "timestamp_now"))
+                shift = Archive.shift(m["time_now"], m["timestamp_now"]?.toLongOrNull() ?: 0L)
             } else r.skipValue()
         }
         r.endObject()
+        acc = acc.copy(shift = shift)
         // Üblich ist 1, manche Panels schreiben true oder lassen es weg und nennen nur den Zustand des Zugangs
         val ok = auth == "1" || auth.equals("true", ignoreCase = true) || auth == null && !acc.status.isNullOrBlank()
         if (!ok) throw IOException("Anmeldung fehlgeschlagen – Benutzername/Passwort prüfen")
@@ -66,7 +73,7 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         val out = ArrayList<Channel>()
         val list = r.peek() == JsonToken.BEGIN_ARRAY
         val strings = Interner()
-        r.forEachObject(setOf("num", "name", "stream_id", "stream_icon", "epg_channel_id", "category_id")) { m ->
+        r.forEachObject(setOf("num", "name", "stream_id", "stream_icon", "epg_channel_id", "category_id", "tv_archive", "tv_archive_duration")) { m ->
             val id = m["stream_id"] ?: return@forEachObject
             val cat = strings.ofOrNull(m["category_id"])
             out += reuse(Channel(
@@ -75,6 +82,7 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
                 epgId = m["epg_channel_id"]?.takeIf { it.isNotBlank() },
                 logo = m["stream_icon"]?.takeIf { it.isNotBlank() },
                 number = m["num"]?.toIntOrNull(),
+                archive = archiveDays(m["tv_archive"], m["tv_archive_duration"]),
             ))
         }
         if (out.isEmpty() && !list) throw IOException(NONSENSE)
@@ -188,15 +196,47 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
         while (r.hasNext()) {
             if (r.nextName() != "epg_listings") { r.skipValue(); continue }
             r.forEachObject(setOf("title", "start_timestamp", "stop_timestamp")) { m ->
-                val raw = m["title"].orEmpty()
-                // Manche Panels schicken den Titel unverschlüsselt: „News“ ist zufällig auch gültiges Base64 und ergäbe Zeichensalat
-                val title = raw.decodeBase64()?.utf8()?.takeIf { t -> t.none { it == '\uFFFD' || it < ' ' && !it.isWhitespace() } } ?: raw
-                out += EpgEntry(title.trim(), m["start_timestamp"]?.toLongOrNull() ?: 0, m["stop_timestamp"]?.toLongOrNull() ?: 0)
+                out += EpgEntry(text(m["title"]), m["start_timestamp"]?.toLongOrNull() ?: 0, m["stop_timestamp"]?.toLongOrNull() ?: 0)
             }
         }
         r.endObject()
         // Zweimal eingelesenes Programm: Gleiche Einträge brächten die Programmliste zum Absturz (gleicher Schlüssel)
         out.sortedBy { it.start }.distinctBy { it.start to it.title }
+    }
+
+    /** Manche Panels schicken Texte unverschlüsselt: „News“ ist zufällig auch gültiges Base64 und ergäbe Zeichensalat. */
+    private fun text(raw: String?): String =
+        (raw.orEmpty().decodeBase64()?.utf8()?.takeIf { t -> t.none { it == '\uFFFD' || it < ' ' && !it.isWhitespace() } } ?: raw.orEmpty()).trim()
+
+    /**
+     * Sendungen eines Senders, die der Anbieter gespeichert hat – samt der laufenden. Er liefert sein ganzes Programm, auch das
+     * künftige; was es wirklich gibt, sagt „has_archive“ (steht das nirgends, gelten alle).
+     */
+    fun pastShows(streamId: String, days: Int, now: Long): List<PastShow> = get(api("get_simple_data_table", "stream_id" to streamId)) { r ->
+        val out = ArrayList<Pair<PastShow, Boolean>>()
+        if (r.peek() != JsonToken.BEGIN_OBJECT) { r.skipValue(); return@get emptyList() }
+        r.beginObject()
+        while (r.hasNext()) {
+            if (r.nextName() != "epg_listings") { r.skipValue(); continue }
+            r.forEachObject(setOf("title", "description", "start", "end", "start_timestamp", "stop_timestamp", "has_archive")) { m ->
+                val start = m["start_timestamp"]?.toLongOrNull() ?: return@forEachObject
+                val end = m["stop_timestamp"]?.toLongOrNull() ?: return@forEachObject
+                if (start !in now - days * 86_400L until now) return@forEachObject
+                out += PastShow(text(m["title"]).take(300), start, end, text(m["description"]).take(3_000), Archive.shift(m["start"], start)) to
+                    (m["has_archive"] == "1" || end > now)
+            }
+        }
+        r.endObject()
+        val known = out.any { (show, has) -> has && show.end <= now }
+        Archive.usable(out.filter { (_, has) -> has || !known }.map { it.first }, days, now)
+    }
+
+    /** Gespeicherte Sendung ab [from] (Unix-Sekunden): als HLS, als MPEG-TS und über die ältere Adresse derselben Panels. */
+    fun archiveUrls(id: String, from: Long, minutes: Int, shift: Int): List<String> {
+        val at = Archive.stamp(from, shift)
+        val stem = "$base/timeshift/${cfg.username}/${cfg.password}/$minutes/$at/$id"
+        return listOf("$stem.m3u8", "$stem.ts", Url.withQuery("$base/streaming/timeshift.php",
+            listOf("username" to cfg.username, "password" to cfg.password, "stream" to id, "start" to at, "duration" to minutes.toString())))
     }
 
     fun liveUrl(id: String, format: String) = "$base/live/${cfg.username}/${cfg.password}/$id.$format"
@@ -225,6 +265,11 @@ class XtreamClient(private val http: HttpClient, private val cfg: PlaylistConfig
 
     companion object {
         private const val NONSENSE = "Unerwartete Antwort vom Anbieter – bitte später nochmal versuchen"
+
+        /** So viele Tage zurück sind Sendungen gespeichert; fehlt die Zahl, sind drei Tage üblich. */
+        internal fun archiveDays(on: String?, days: String?): Int =
+            if (on != "1" && !on.equals("true", ignoreCase = true)) 0
+            else days?.trim()?.takeWhile { it in '0'..'9' }?.toIntOrNull()?.takeIf { it > 0 }?.coerceAtMost(31) ?: 3
 
         /** Was eine Fehlernummer des Anbieters für den Benutzer heißt. */
         fun refusal(code: Int): String = when (code) {

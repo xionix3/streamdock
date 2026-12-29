@@ -114,7 +114,19 @@ def setting_has_admin() -> bool:
 
 
 app = FastAPI(title="StreamDock Sync", version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(GZipMiddleware, minimum_size=2000)
+
+
+class _Zip(GZipMiddleware):
+    """Antworten packen – Bild und Ton nicht: Das kostet nur Rechenzeit, und Abschnitte (Spulen im Film) gingen damit gar nicht."""
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http" and scope["path"].startswith(("/tv/play/", "/tv/film/", "/tv/bild")):
+            await self.app(scope, receive, send)
+        else:
+            await super().__call__(scope, receive, send)
+
+
+app.add_middleware(_Zip, minimum_size=2000)
 
 # ------------------------------------------------------------------ Modelle
 
@@ -623,6 +635,7 @@ def update_source(sid: str, body: SourceIn, u=Depends(current_user)):
         _own_source(c, sid, u)
         write_source(c, sid, body, None, insert=False)
         row = c.execute("SELECT * FROM sources WHERE id = ?", (sid,)).fetchone()
+    vod.forget(sid)
     return source_json(row, u["id"])
 
 
@@ -655,6 +668,7 @@ def delete_source(sid: str, u=Depends(current_user)):
     with db.tx() as c:
         _own_source(c, sid, u)
         c.execute("DELETE FROM sources WHERE id = ?", (sid,))
+    vod.forget(sid)
     return Response(status_code=204)
 
 
@@ -1464,13 +1478,16 @@ def admin_update_source(sid: str, body: SourceIn, _a=Depends(admin_user)):
         if c.execute("SELECT 1 FROM sources WHERE id = ?", (sid,)).fetchone() is None:
             raise HTTPException(404, "Anbieter nicht gefunden")
         write_source(c, sid, body, None, insert=False)
-        return source_json(c.execute("SELECT * FROM sources WHERE id = ?", (sid,)).fetchone())
+        out = source_json(c.execute("SELECT * FROM sources WHERE id = ?", (sid,)).fetchone())
+    vod.forget(sid)
+    return out
 
 
 @app.delete("/api/admin/sources/{sid}", status_code=204)
 def admin_delete_source(sid: str, _a=Depends(admin_user)):
     with db.tx() as c:
         c.execute("DELETE FROM sources WHERE id = ?", (sid,))
+    vod.forget(sid)
     return Response(status_code=204)
 
 
@@ -2026,6 +2043,12 @@ async def _too_big(_request: Request, _exc: OverflowError):
     return JSONResponse({"detail": "Ungültige Zahl"}, status_code=400)
 
 
+@app.exception_handler(UnicodeEncodeError)
+async def _bad_text(_request: Request, _exc: UnicodeEncodeError):
+    """Halbes Zeichen in der Eingabe (abgeschnittenes Emoji), das keine Datenbank annimmt."""
+    return JSONResponse({"detail": "Unlesbare Zeichen in der Eingabe"}, status_code=400)
+
+
 @app.exception_handler(sqlite3.OperationalError)
 async def _database(_request: Request, exc: sqlite3.OperationalError):
     """Platte voll, Datenbank gerade gesperrt (Sicherung …): sagen, was los ist, statt „Internal Server Error“."""
@@ -2060,7 +2083,7 @@ def admin_static(name: str, _ip: str = Depends(admin_network)):
 
 # ------------------------------------------------------------------ StreamDock im Browser des Fernsehers (/tv)
 
-from . import tv  # noqa: E402
+from . import tv, tvmedia, vod  # noqa: E402
 
 def _tv_home(request: Request) -> bool:
     """Fernseher steht im Heimnetz des Servers (direkt verbunden oder über einen eingetragenen Reverse-Proxy von dort)."""
@@ -2085,6 +2108,7 @@ def _tv_relay_ok(request: Request) -> bool:
 
 
 app.include_router(tv.make_router(current_user, visible_sources, source_json, _tv_relay_ok))
+app.include_router(tvmedia.make_router(current_user, visible_sources, source_json, _tv_relay_ok))
 
 
 class TvSettingsIn(BaseModel):

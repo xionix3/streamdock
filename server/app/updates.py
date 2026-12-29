@@ -67,7 +67,7 @@ def set_token(value: str) -> None:
         return
     fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        fh.write(value.strip())
+        fh.write(value.strip().encode("utf-8", "ignore").decode())
 
 
 class _DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
