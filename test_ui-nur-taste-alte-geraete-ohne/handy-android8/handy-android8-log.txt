@@ -1,0 +1,59 @@
+Gerät: Android SDK built for x86 · Android 8.0.0
+installiert
+Benutzer-Nummer der App: 10077
+== 1. Start, Anbieter eintragen, laden
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+Ton vorher 1, zu 0 · Prozess 4344
+4344 → 4344
+4344 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 1 · beendet: 4344
+4344 → 6345
+6345 · nach der Taste: 6345
+6345 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+ABSTURZ/FEHLER:
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: Process: at.streamdock.app, PID: 6345
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: android.app.RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1775)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:105)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:164)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6541)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at com.android.internal.os.Zygote$MethodAndArgsCaller.run(Zygote.java:240)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:767)Absturz in Thread main
+Zeit: 2026-12-29 11:02:27
+App: 1.1.1 (1, direct)
+Gerät: Google Android SDK built for x86, Android 8.0.0 (API 26)
+Speicher: 1 / 512 MB
+
+android.app.RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1775)
+	at android.os.Handler.dispatchMessage(Handler.java:105)
+	at android.os.Looper.loop(Looper.java:164)
+	at android.app.ActivityThread.main(ActivityThread.java:6541)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.Zygote$MethodAndArgsCaller.run(Zygote.java:240)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:767)
+FEHLER Absturz: Wiedergabetaste, nachdem Android die App beendet hat
+ABSTURZ/FEHLER:
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: Process: at.streamdock.app, PID: 6345
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: android.app.RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1775)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:105)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:164)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6541)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at com.android.internal.os.Zygote$MethodAndArgsCaller.run(Zygote.java:240)
+12-29 11:02:27.830  6345  6345 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:767)
+FEHLER Absturz/abgefangener Fehler in den letzten Schritten
+== Ergebnis: FEHLER

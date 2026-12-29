@@ -1,0 +1,206 @@
+12-29 10:59:52.115 W/BroadcastQueue( 1630): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 10:59:54.009 I/Dialer  ( 2179): PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, [e2f7d48dd2b5ca523e7313cf4ba0f6ea830b6281], UserHandle{0} already migrated
+12-29 11:00:07.386 I/TelephonySpam( 2113): TelephonySpamChimeraService - Running Telephony Spam Chimera Service
+12-29 11:00:17.129 I/ActivityManager( 1630): Killing 2245:com.google.android.deskclock/u0a67 (adj 906): empty #17
+12-29 11:00:24.939 I/ChimeraConfigService( 2113): Scheduling checkin for one-off execution between [3300,43200] seconds from now (1798542024939)
+12-29 11:00:24.941 W/zygote  ( 2113): Long monitor contention with owner [com.google.android.gms.chimera.GmsIntentOperationService$ChimeraService-Executor] processing qlx for action com.google.android.chimera.container.REQUESTED_FEATURES_CHANGED (4376) at void
+12-29 11:00:24.948 W/ChimeraConfigService( 2113): Retry attempt was throttled.
+12-29 11:00:24.950 I/ChimeraConfigService( 2113): Scheduling checkin every 43200 seconds, with flex of 1800 seconds
+12-29 11:00:42.908 D/AndroidRuntime( 4860): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:43.055 D/AndroidRuntime( 4860): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:00:44.097 D/AndroidRuntime( 4860): Shutting down VM
+12-29 11:00:46.183 I/ActivityManager( 1630): START u0 {flg=0x10000000 cmp=at.streamdock.app/.MainActivity (has extras)} from uid 2000
+12-29 11:00:46.249 I/zygote  ( 4344): JIT allocated 69KB for stack maps of void at.streamdock.app.ui.BrowseScreenKt.BrowseScreen(at.streamdock.app.ui.UiState, at.streamdock.app.ui.AppViewModel, at.streamdock.core.MediaKind, androidx.compose.runtime.Composer, i
+12-29 11:00:50.304 D/AndroidRuntime( 4900): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:50.339 D/AndroidRuntime( 4900): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:00:51.396 D/AndroidRuntime( 4900): Shutting down VM
+12-29 11:00:51.552 D/AndroidRuntime( 4918): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:51.585 D/AndroidRuntime( 4918): Calling main entry com.android.commands.input.Input
+12-29 11:00:51.601 D/AndroidRuntime( 4918): Shutting down VM
+12-29 11:00:53.216 D/AndroidRuntime( 4930): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:53.252 D/AndroidRuntime( 4930): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:00:54.283 D/AndroidRuntime( 4930): Shutting down VM
+12-29 11:00:54.417 D/AndroidRuntime( 4949): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:54.448 D/AndroidRuntime( 4949): Calling main entry com.android.commands.input.Input
+12-29 11:00:54.460 D/AndroidRuntime( 4949): Shutting down VM
+12-29 11:00:56.098 D/AndroidRuntime( 4976): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:56.133 D/AndroidRuntime( 4976): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:00:57.162 D/AndroidRuntime( 4976): Shutting down VM
+12-29 11:00:57.304 D/AndroidRuntime( 4995): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:57.335 D/AndroidRuntime( 4995): Calling main entry com.android.commands.input.Input
+12-29 11:00:57.338 D/AutofillManagerService( 1630): onBackKeyPressed()
+12-29 11:00:57.343 D/AndroidRuntime( 4995): Shutting down VM
+12-29 11:00:57.406 I/Icing   ( 2113): IndexChimeraService.getServiceInterface callingPackage=com.google.android.inputmethod.latin componentName=null serviceId=66
+12-29 11:00:57.459 I/Icing   ( 2113): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 11:00:58.964 D/AndroidRuntime( 5009): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:00:58.996 D/AndroidRuntime( 5009): Calling main entry com.android.commands.input.Input
+12-29 11:00:59.002 D/AndroidRuntime( 5009): Shutting down VM
+12-29 11:00:59.038 I/Dialer  ( 2179): PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, [e2f7d48dd2b5ca523e7313cf4ba0f6ea830b6281], UserHandle{0} already migrated
+12-29 11:00:59.648 W/BroadcastQueue( 1630): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 11:01:00.616 D/AndroidRuntime( 5025): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:00.652 D/AndroidRuntime( 5025): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:01:01.677 D/AndroidRuntime( 5025): Shutting down VM
+12-29 11:01:01.815 D/AndroidRuntime( 5043): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:01.846 D/AndroidRuntime( 5043): Calling main entry com.android.commands.input.Input
+12-29 11:01:01.850 I/ActivityManager( 1630): START u0 {flg=0x30000000 cmp=at.streamdock.app/.player.PlayerActivity (has extras)} from uid 10077
+12-29 11:01:01.854 D/AndroidRuntime( 5043): Shutting down VM
+12-29 11:01:01.887 I/ActivityManager( 1630): Config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w683dp h387dp 420dpi nrml land finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1794, 1080) s.8}
+12-29 11:01:01.892 I/ActivityManager( 1630): Override config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w683dp h387dp 420dpi nrml land finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1794, 1080) s.8} for displayId=0
+12-29 11:01:01.917 I/WindowManager( 1630): Failed to capture screenshot of Token{9404b90 ActivityRecord{342a653 u0 at.streamdock.app/.MainActivity t6}} appWin=Window{1b75f41 u0 at.streamdock.app/at.streamdock.app.MainActivity} drawState=4
+12-29 11:01:01.997 I/ExoPlayerImpl( 4344): Init 9ec1000 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-29 11:01:02.033 I/MediaFocusControl( 1630):  AudioFocus  requestAudioFocus() from uid/pid 10077/4344 clientId=android.media.AudioManager@e0f0756androidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@32683d7 req=1 flags=0x0
+12-29 11:01:02.265 I/MediaCodec( 4344): [OMX.google.h264.decoder] setting surface generation to 4448257
+12-29 11:01:02.289 I/MediaSessionImpl( 4344): Init 6a6f089 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-29 11:01:02.328 I/MediaController( 4344): Init 695d4bc [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-29 11:01:02.354 W/NotificationProvider( 4344): Failed to load bitmap: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-29 11:01:02.367 D/ZenLog  ( 1630): disable_effects: 0|at.streamdock.app|1001|null|10077,booleanState
+12-29 11:01:02.397 D/MediaSessionService( 1630): Media button session is changed to at.streamdock.app/androidx.media3.session.id. (userId=0)
+12-29 11:01:02.424 D/MediaCodec( 4344): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-29 11:01:02.464 I/zygote  ( 1775): Deoptimizing void com.android.systemui.statusbar.notification.NotificationHeaderViewWrapper.onContentUpdated(com.android.systemui.statusbar.ExpandableNotificationRow) due to JIT inline cache
+12-29 11:01:02.540 I/MediaCodec( 4344): [OMX.google.h264.decoder] setting surface generation to 4448258
+12-29 11:01:02.593 I/ActivityManager( 1630): Displayed at.streamdock.app/.player.PlayerActivity: +739ms
+12-29 11:01:02.599 I/WindowManager( 1630): Screen frozen for +746ms due to Window{4f000fa u0 at.streamdock.app/at.streamdock.app.player.PlayerActivity}
+12-29 11:01:02.838 W/zygote  ( 1630): Long monitor contention with owner android.anim (1690) at void com.android.server.wm.WindowSurfacePlacer.lambda$-com_android_server_wm_WindowSurfacePlacer_5337()(WindowSurfacePlacer.java:107) waiters=0 in boolean com.andro
+12-29 11:01:02.857 W/NotificationProvider( 4344): Failed to load bitmap: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-29 11:01:02.859 W/MediaSessionLegacyStub( 4344): Failed to load bitmap: Response code: 404
+12-29 11:01:02.859 D/ZenLog  ( 1630): disable_effects: 0|at.streamdock.app|1001|null|10077,booleanState
+12-29 11:01:02.944 W/NotificationProvider( 4344): Failed to load bitmap: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-29 11:01:02.946 D/ZenLog  ( 1630): disable_effects: 0|at.streamdock.app|1001|null|10077,booleanState
+12-29 11:01:07.163 W/ActivityManager( 1630): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-29 11:01:13.601 D/AndroidRuntime( 5359): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:13.656 D/AndroidRuntime( 5359): Calling main entry com.android.commands.input.Input
+12-29 11:01:13.669 D/AutofillManagerService( 1630): onBackKeyPressed()
+12-29 11:01:13.683 D/AndroidRuntime( 5359): Shutting down VM
+12-29 11:01:13.737 I/ActivityManager( 1630): Config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h659dp 420dpi nrml port finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1080, 1794) s.9}
+12-29 11:01:13.743 I/ActivityManager( 1630): Override config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h659dp 420dpi nrml port finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1080, 1794) s.9} for displayId=0
+12-29 11:01:13.851 I/MediaCodec( 4344): [OMX.google.h264.decoder] setting surface generation to 4448259
+12-29 11:01:14.021 I/WindowManager( 1630): Failed to capture screenshot of Token{49eeea8 ActivityRecord{ba806cb u0 at.streamdock.app/.player.PlayerActivity t7 f}} appWin=Window{4f000fa u0 at.streamdock.app/at.streamdock.app.player.PlayerActivity} drawState=4
+12-29 11:01:14.096 I/MediaCodec( 4344): [OMX.google.h264.decoder] setting surface generation to 4448260
+12-29 11:01:14.282 I/WindowManager( 1630): Screen frozen for +597ms due to Window{1b75f41 u0 at.streamdock.app/at.streamdock.app.MainActivity}
+12-29 11:01:17.161 W/ChimeraConfigService( 2113): Retry attempt was throttled.
+12-29 11:01:17.361 D/AndroidRuntime( 5468): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:17.421 D/AndroidRuntime( 5468): Calling main entry com.android.commands.input.Input
+12-29 11:01:17.430 D/AutofillManagerService( 1630): onBackKeyPressed()
+12-29 11:01:17.438 D/AndroidRuntime( 5468): Shutting down VM
+12-29 11:01:19.968 I/ActivityManager( 1630): START u0 {flg=0x10000000 cmp=at.streamdock.app/.MainActivity (has extras)} from uid 2000
+12-29 11:01:22.132 D/AndroidRuntime( 5601): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:22.183 D/AndroidRuntime( 5601): Calling main entry com.android.commands.input.Input
+12-29 11:01:22.192 D/AutofillManagerService( 1630): onBackKeyPressed()
+12-29 11:01:22.193 I/MediaFocusControl( 1630):  AudioFocus  abandonAudioFocus() from uid/pid 10077/4344 clientId=android.media.AudioManager@e0f0756androidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@32683d7
+12-29 11:01:22.199 I/ExoPlayerImpl( 4344): Release 9ec1000 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+12-29 11:01:22.215 D/AndroidRuntime( 5601): Shutting down VM
+12-29 11:01:22.226 E/SurfaceFlinger( 1401): Failed to find layer (SurfaceView - at.streamdock.app/at.streamdock.app.MainActivity#0) in layer parent (no-parent).
+12-29 11:01:22.228 W/ExoPlayerImplInternal( 4344): Ignoring messages sent after release.
+12-29 11:01:22.229 E/SurfaceFlinger( 1401): Failed to find layer (Background for - SurfaceView - at.streamdock.app/at.streamdock.app.MainActivity#0) in layer parent (no-parent).
+12-29 11:01:22.250 I/MediaSessionImpl( 4344): Release 6a6f089 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+12-29 11:01:22.250 D/MediaSessionService( 1630): Media button session is changed to null
+12-29 11:01:22.251 I/MediaController( 4344): Release 695d4bc [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+12-29 11:01:26.864 D/AndroidRuntime( 5621): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:26.896 D/AndroidRuntime( 5621): Calling main entry com.android.commands.input.Input
+12-29 11:01:26.900 I/ActivityManager( 1630): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 1000
+12-29 11:01:26.908 D/AndroidRuntime( 5621): Shutting down VM
+12-29 11:01:26.910 I/AndroidRuntime( 5621): NOTE: attach of thread 'Binder:5621_1' failed
+12-29 11:01:30.605 D/AndroidRuntime( 5659): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:30.641 D/AndroidRuntime( 5659): Calling main entry com.android.commands.input.Input
+12-29 11:01:30.645 D/AndroidRuntime( 5659): Shutting down VM
+12-29 11:01:36.253 D/AndroidRuntime( 5673): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:36.286 D/AndroidRuntime( 5673): Calling main entry com.android.commands.input.Input
+12-29 11:01:36.289 D/AndroidRuntime( 5673): Shutting down VM
+12-29 11:01:41.898 D/AndroidRuntime( 5693): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:41.931 D/AndroidRuntime( 5693): Calling main entry com.android.commands.input.Input
+12-29 11:01:41.933 D/AndroidRuntime( 5693): Shutting down VM
+12-29 11:01:51.549 I/ActivityManager( 1630): START u0 {flg=0x10000000 cmp=at.streamdock.app/.MainActivity (has extras)} from uid 2000
+12-29 11:01:51.881 W/SearchService( 2559): Abort, client detached.
+12-29 11:01:51.881 W/SearchService( 2559): Abort, client detached.
+12-29 11:01:55.682 D/AndroidRuntime( 5731): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:55.719 D/AndroidRuntime( 5731): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:01:56.746 D/AndroidRuntime( 5731): Shutting down VM
+12-29 11:01:56.884 D/AndroidRuntime( 5751): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:56.932 D/AndroidRuntime( 5751): Calling main entry com.android.commands.input.Input
+12-29 11:01:56.937 D/AndroidRuntime( 5751): Shutting down VM
+12-29 11:01:58.564 D/AndroidRuntime( 5772): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:58.606 D/AndroidRuntime( 5772): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:01:59.639 D/AndroidRuntime( 5772): Shutting down VM
+12-29 11:01:59.774 D/AndroidRuntime( 5791): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:01:59.806 D/AndroidRuntime( 5791): Calling main entry com.android.commands.input.Input
+12-29 11:01:59.813 D/AndroidRuntime( 5791): Shutting down VM
+12-29 11:02:01.467 D/AndroidRuntime( 5806): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:02:01.503 D/AndroidRuntime( 5806): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:02:01.794 W/BroadcastQueue( 1630): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 11:02:02.533 D/AndroidRuntime( 5806): Shutting down VM
+12-29 11:02:02.670 D/AndroidRuntime( 5825): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:02:02.701 D/AndroidRuntime( 5825): Calling main entry com.android.commands.input.Input
+12-29 11:02:02.705 D/AutofillManagerService( 1630): onBackKeyPressed()
+12-29 11:02:02.707 D/AndroidRuntime( 5825): Shutting down VM
+12-29 11:02:04.117 I/Dialer  ( 2179): PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, [e2f7d48dd2b5ca523e7313cf4ba0f6ea830b6281], UserHandle{0} already migrated
+12-29 11:02:04.320 D/AndroidRuntime( 5837): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:02:04.354 D/AndroidRuntime( 5837): Calling main entry com.android.commands.input.Input
+12-29 11:02:04.361 D/AndroidRuntime( 5837): Shutting down VM
+12-29 11:02:05.995 D/AndroidRuntime( 5849): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:02:06.031 D/AndroidRuntime( 5849): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 11:02:07.059 D/AndroidRuntime( 5849): Shutting down VM
+12-29 11:02:07.192 D/AndroidRuntime( 5867): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:02:07.228 D/AndroidRuntime( 5867): Calling main entry com.android.commands.input.Input
+12-29 11:02:07.230 I/ActivityManager( 1630): START u0 {flg=0x30000000 cmp=at.streamdock.app/.player.PlayerActivity (has extras)} from uid 10077
+12-29 11:02:07.232 D/AndroidRuntime( 5867): Shutting down VM
+12-29 11:02:07.270 I/ActivityManager( 1630): Config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w683dp h387dp 420dpi nrml land finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1794, 1080) s.10}
+12-29 11:02:07.271 I/ActivityManager( 1630): Override config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w683dp h387dp 420dpi nrml land finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1794, 1080) s.10} for displayId=0
+12-29 11:02:07.307 I/WindowManager( 1630): Failed to capture screenshot of Token{9404b90 ActivityRecord{342a653 u0 at.streamdock.app/.MainActivity t6}} appWin=Window{1b75f41 u0 at.streamdock.app/at.streamdock.app.MainActivity} drawState=4
+12-29 11:02:07.385 I/ExoPlayerImpl( 4344): Init 1b02fce [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-29 11:02:07.397 I/MediaFocusControl( 1630):  AudioFocus  requestAudioFocus() from uid/pid 10077/4344 clientId=android.media.AudioManager@e0f0756androidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@9462ce7 req=1 flags=0x0
+12-29 11:02:07.521 I/MediaCodec( 4344): [OMX.google.h264.decoder] setting surface generation to 4448261
+12-29 11:02:07.598 I/MediaSessionImpl( 4344): Init 1dbaee1 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-29 11:02:07.599 D/MediaSessionService( 1630): Media button session is changed to at.streamdock.app/androidx.media3.session.id. (userId=0)
+12-29 11:02:07.601 I/MediaCodec( 4344): [OMX.google.h264.decoder] setting surface generation to 4448262
+12-29 11:02:07.603 I/MediaController( 4344): Init a8c2ac7 [AndroidXMedia3/1.5.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-29 11:02:07.613 D/ZenLog  ( 1630): disable_effects: 0|at.streamdock.app|1001|null|10077,booleanState
+12-29 11:02:07.677 W/NotificationProvider( 4344): Failed to load bitmap: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-29 11:02:07.679 W/MediaSessionLegacyStub( 4344): Failed to load bitmap: Response code: 404
+12-29 11:02:07.680 D/ZenLog  ( 1630): disable_effects: 0|at.streamdock.app|1001|null|10077,booleanState
+12-29 11:02:07.684 I/ActivityManager( 1630): Displayed at.streamdock.app/.player.PlayerActivity: +451ms
+12-29 11:02:07.835 I/WindowManager( 1630): Screen frozen for +603ms due to Window{5ffe4fe u0 at.streamdock.app/at.streamdock.app.player.PlayerActivity}
+12-29 11:02:17.249 W/ChimeraConfigService( 2113): Retry attempt was throttled.
+12-29 11:02:18.956 D/AndroidRuntime( 6183): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:02:19.009 D/AndroidRuntime( 6183): Calling main entry com.android.commands.input.Input
+12-29 11:02:19.025 I/ActivityManager( 1630): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 1000
+12-29 11:02:19.030 D/AndroidRuntime( 6183): Shutting down VM
+12-29 11:02:19.160 I/ActivityManager( 1630): Config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h659dp 420dpi nrml port finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1080, 1794) s.11}
+12-29 11:02:19.161 I/ActivityManager( 1630): Override config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h659dp 420dpi nrml port finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1080, 1794) s.11} for displayId=0
+12-29 11:02:19.637 I/ActivityManager( 1630): START u0 {cmp=com.android.systemui/.pip.phone.PipMenuActivity (has extras)} from uid 10027
+12-29 11:02:19.638 W/ActivityManager( 1630): startActivity called from non-Activity context; forcing Intent.FLAG_ACTIVITY_NEW_TASK for: Intent { flg=0x800000 cmp=com.android.systemui/.pip.phone.PipMenuActivity (has extras) }
+12-29 11:02:19.661 D/ZenLog  ( 1630): disable_effects: 0|com.android.systemui|0|com.android.systemui.pip.phone.PipNotificationController|10027,booleanState
+12-29 11:02:19.786 W/zygote  ( 1630): Long monitor contention with owner android.anim (1690) at void com.android.server.wm.WindowSurfacePlacer.lambda$-com_android_server_wm_WindowSurfacePlacer_5337()(WindowSurfacePlacer.java:107) waiters=0 in void com.android.
+12-29 11:02:19.932 I/ActivityManager( 1630): Displayed com.android.systemui/.pip.phone.PipMenuActivity: +273ms
+12-29 11:02:19.952 I/zygote  ( 1775): Deoptimizing void com.android.systemui.statusbar.notification.NotificationHeaderViewWrapper.onContentUpdated(com.android.systemui.statusbar.ExpandableNotificationRow) due to JIT same target
+12-29 11:02:23.719 W/InputDispatcher( 1630): channel '1b75f41 at.streamdock.app/at.streamdock.app.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-29 11:02:23.719 E/InputDispatcher( 1630): channel '1b75f41 at.streamdock.app/at.streamdock.app.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-29 11:02:23.719 W/InputDispatcher( 1630): channel '5ffe4fe at.streamdock.app/at.streamdock.app.player.PlayerActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-29 11:02:23.719 E/InputDispatcher( 1630): channel '5ffe4fe at.streamdock.app/at.streamdock.app.player.PlayerActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-29 11:02:23.719 I/MediaFocusControl( 1630): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@a45f489
+12-29 11:02:23.719 D/MediaSessionService( 1630): Media button session is changed to null
+12-29 11:02:23.720 D/ConnectivityService( 1630): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=11, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND] ], android.os.BinderProxy@59ccaf)
+12-29 11:02:23.720 D/ConnectivityService( 1630): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=9, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND] ], android.os.BinderProxy@b410c8e)
+12-29 11:02:23.720 E/SurfaceFlinger( 1401): Failed to find layer (SurfaceView - at.streamdock.app/at.streamdock.app.player.PlayerActivity#0) in layer parent (no-parent).
+12-29 11:02:23.720 E/SurfaceFlinger( 1401): Failed to find layer (Background for - SurfaceView - at.streamdock.app/at.streamdock.app.player.PlayerActivity#0) in layer parent (no-parent).
+12-29 11:02:23.721 I/ActivityManager( 1630): Process at.streamdock.app (pid 4344) has died: vis  TOP 
+12-29 11:02:23.721 W/ActivityManager( 1630): Scheduling restart of crashed service at.streamdock.app/.player.PlaybackService in 1000ms
+12-29 11:02:23.721 W/ActivityManager( 1630): Force removing ActivityRecord{35baf38 u0 at.streamdock.app/.player.PlayerActivity t8}: app died, no saved state
+12-29 11:02:23.723 I/WindowManager( 1630): WIN DEATH: Window{5ffe4fe u0 at.streamdock.app/at.streamdock.app.player.PlayerActivity}
+12-29 11:02:23.723 W/InputDispatcher( 1630): Attempted to unregister already unregistered input channel '5ffe4fe at.streamdock.app/at.streamdock.app.player.PlayerActivity (server)'
+12-29 11:02:23.723 E/ConnectivityService( 1630): RemoteException caught trying to send a callback msg for NetworkRequest [ LISTEN id=11, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND] ]
+12-29 11:02:23.724 I/WindowManager( 1630): WIN DEATH: Window{1b75f41 u0 at.streamdock.app/at.streamdock.app.MainActivity}
+12-29 11:02:23.724 W/InputDispatcher( 1630): Attempted to unregister already unregistered input channel '1b75f41 at.streamdock.app/at.streamdock.app.MainActivity (server)'
+12-29 11:02:23.728 W/ActivityManager( 1630): setHasOverlayUi called on unknown pid: 4344
+12-29 11:02:23.736 E/ConnectivityService( 1630): RemoteException caught trying to send a callback msg for NetworkRequest [ LISTEN id=9, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND] ]
+12-29 11:02:24.240 W/BroadcastQueue( 1630): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 11:02:24.732 I/ActivityManager( 1630): Start proc 6345:at.streamdock.app/u0a77 for service at.streamdock.app/.player.PlaybackService
+12-29 11:02:24.738 D/ZenLog  ( 1630): disable_effects: 0|at.streamdock.app|1001|null|10077,booleanState
+12-29 11:02:24.827 I/ActivityManager( 1630): Killing 4215:com.google.android.gm/u0a69 (adj 906): empty #17
+12-29 11:02:27.790 D/AndroidRuntime( 6370): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 11:02:27.823 D/AndroidRuntime( 6370): Calling main entry com.android.commands.input.Input
+12-29 11:02:27.825 D/MediaSessionService( 1630): Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241837, downTime=241837, deviceId=-1, source=0x101 } to the last known PendingInten
+12-29 11:02:27.827 D/MediaSessionService( 1630): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241837, downTime=241837, deviceId=-1, source=0x101 } to the last known PendingIntent 
+12-29 11:02:27.827 D/AndroidRuntime( 6370): Shutting down VM
+12-29 11:02:27.828 W/ActivityManager( 1630): Bringing down service while still waiting for start foreground: ServiceRecord{71e9ee u0 at.streamdock.app/.player.PlaybackService}
+12-29 11:02:27.829 D/AndroidRuntime( 6345): Shutting down VM
+12-29 11:02:27.830 E/AndroidRuntime( 6345): FATAL EXCEPTION: main

@@ -1,0 +1,18 @@
+Gerät: sdk_google_atv_x86 · Android 7.1.1
+installiert
+Benutzer-Nummer der App: ?
+== 1. Start, Anbieter eintragen, laden
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+Ton vorher 0, zu 0 · Prozess 3096 → 3096 · vorne com.google.android.leanbacklauncher/.MainActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 0 · beendet: 3096 → keiner · nach der Taste: keiner · vorne com.google.android.leanbacklauncher/.MainActivity
+OK     Wiedergabetaste, nachdem Android die App beendet hat
+== Ergebnis: bestanden
