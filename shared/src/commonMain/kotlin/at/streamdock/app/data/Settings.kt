@@ -301,12 +301,6 @@ class Settings(private val p: KeyValueStore, val deviceName: String) {
     fun retryAt(playlistId: String): Long = p.getLong("retryAt_$playlistId", 0L)
     fun setRetryAt(playlistId: String, time: Long) = p.putLong("retryAt_$playlistId", time)
 
-    /** Gespeicherte Sendungen: Form der Adresse, die bei diesem Anbieter ging, und um wie viel seine Uhr vorgeht (Sekunden, null = unbekannt). */
-    fun archiveForm(playlistId: String): Int = p.getInt("archiveForm_$playlistId", 0)
-    fun setArchiveForm(playlistId: String, form: Int) = p.putInt("archiveForm_$playlistId", form)
-    fun archiveShift(playlistId: String): Int? = p.getInt("archiveShift_$playlistId", Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
-    fun setArchiveShift(playlistId: String, seconds: Int) = p.putInt("archiveShift_$playlistId", seconds)
-
     /** Wann der Anbieter zuletzt überhaupt Sender, Filme bzw. Serien geliefert hat (siehe [Repository]). */
     fun lastFilled(playlistId: String, kind: MediaKind): Long = p.getLong("lastFilled_${playlistId}_$kind", 0L)
     fun setLastFilled(playlistId: String, kind: MediaKind, time: Long) = p.putLong("lastFilled_${playlistId}_$kind", time)

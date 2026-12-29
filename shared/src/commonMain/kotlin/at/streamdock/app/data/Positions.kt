@@ -96,21 +96,17 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
         val now = _all.value
         gone = all.filterKeys { it !in now }
         if (now != before || theirsGone != gone) save()
-        return now.values.any { shared(it.key) && it.at > (theirs[it.key]?.at ?: 0L) } || gone.any { (k, t) -> shared(k) && t > (theirsGone[k] ?: 0L) }
+        return now.values.any { it.at > (theirs[it.key]?.at ?: 0L) } || gone.any { (k, t) -> t > (theirsGone[k] ?: 0L) }
     }
 
-    /** Eigene Aufnahmen („r|…“) liegen nur auf diesem PC – ihr Stand hat im Konto nichts verloren. */
-    private fun shared(key: String) = !key.startsWith("r|")
-
-    /** Stand für das Konto; [file] = für die Datei auf diesem Gerät, dort steht alles. */
-    fun export(file: Boolean = false): JSONObject {
+    /** Stand für das Konto (dieselbe Form wie in der Datei). */
+    fun export(): JSONObject {
         val items = JSONArray()
-        _all.value.values.filter { file || shared(it.key) }.forEach { e ->
+        _all.value.values.forEach { e ->
             items.put(JSONObject().put("k", e.key).put("p", e.pos).put("d", e.dur).put("t", e.at)
                 .apply { e.parent?.let { put("s", it) }; if (e.last) put("l", true) })
         }
         val o = JSONObject().put("v", 1).put("items", items)
-        val gone = gone.filterKeys { file || shared(it) }
         if (gone.isNotEmpty()) o.put("gone", JSONObject().apply { gone.forEach { (k, t) -> put(k, t) } })
         return o
     }
@@ -122,7 +118,7 @@ class Positions(private val file: Path, private val scope: CoroutineScope = Coro
         written = currentTimeMillis()
         scope.launch {
             lock.withLock {
-                val text = export(file = true).toString()
+                val text = export().toString()
                 runCatching { SafeFile.write(file, keep = true) { writeUtf8(text) } }
             }
         }

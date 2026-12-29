@@ -47,8 +47,6 @@ class StreamDockApp : Application(), ImageLoaderFactory {
                 override fun nowOn(item: PlayItem): String? = vm.nowOn(item)
                 override fun favoriteGroups(): List<String> = vm.state.value.editableGroups()
                 override fun addToFavorites(item: PlayItem, group: String): String = vm.addPlayingToFavorites(item, group)
-                override fun canReplay(item: PlayItem): Boolean = vm.canReplay(item)
-                override suspend fun fromStart(item: PlayItem): PlayItem? = vm.fromStart(item)
             }
         }
     }

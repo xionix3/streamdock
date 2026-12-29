@@ -89,7 +89,6 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     var picking by remember { mutableStateOf(false) }
     var programmeFor by remember { mutableStateOf<IndexedChannel?>(null) }
     var infoFor by remember { mutableStateOf<IndexedChannel?>(null) }
-    var pastFor by remember { mutableStateOf<IndexedChannel?>(null) }
     // Mehrfachauswahl: mehrere Sender/Filme auf einmal zu Favoriten
     var selecting by remember(kind) { mutableStateOf(false) }
     val chosen = remember(kind) { mutableStateMapOf<String, IndexedChannel>() }
@@ -206,7 +205,6 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
                     if (kind == MediaKind.SERIES) seriesFor = c else vm.play(selected.items, selected.items.indexOf(c))
                 })
                 if (kind == MediaKind.LIVE) add("Programm & Erinnerungen …" to { programmeFor = c })
-                if (vm.hasArchive(c)) add("Vergangene Sendungen …" to { pastFor = c })
                 if (vm.hasInfo(c)) add("Infos zum Film" to { infoFor = c })
                 if (kind == MediaKind.MOVIE && known[vm.resumeKey(c)]?.done == false) add("Von vorn abspielen" to { vm.forgetPosition(c); vm.play(listOf(c), 0) })
                 add("Zu Favoriten …" to { addFor = c })
@@ -225,7 +223,6 @@ fun BrowseScreen(s: UiState, vm: AppViewModel, kind: MediaKind) {
     }
     programmeFor?.let { c -> ProgrammeDialog(s, vm, c, c.channel.name) { programmeFor = null } }
     infoFor?.let { c -> FilmInfoDialog(vm, c) { infoFor = null } }
-    pastFor?.let { c -> ArchiveDialog(vm, c, c.channel.name) { pastFor = null } }
     addFor?.let { c -> AddToFavoritesDialog(s, vm, c) { addFor = null } }
     seriesFor?.let { c -> EpisodesDialog(vm, c) { seriesFor = null } }
 }

@@ -23,7 +23,7 @@ class CatalogStore(private val dir: Path) {
             for (c in channels) {
                 val fields = arrayOf(
                     c.kind.ordinal.toString(), c.streamId, c.name, c.categoryId, c.categoryName,
-                    c.epgId, c.logo, c.number?.toString(), c.url, c.extension, if (c.archive > 0) c.archive.toString() else null, c.catchup,
+                    c.epgId, c.logo, c.number?.toString(), c.url, c.extension,
                 )
                 fields.forEachIndexed { i, f -> if (i > 0) writeUtf8("\t"); writeUtf8(esc(f)) }
                 writeUtf8("\n")
@@ -37,9 +37,7 @@ class CatalogStore(private val dir: Path) {
         if (!fileSystem.exists(f)) return null
         return runCatching {
             fileSystem.read(f) {
-                val version = readUtf8Line()
-                if (version != VERSION && version != OLD) return@read null
-                outdated = version == OLD
+                if (readUtf8Line() != VERSION) return@read null
                 val out = ArrayList<Channel>()
                 val kinds = MediaKind.values()
                 val strings = Interner(1024)   // Kategorien und Dateiendungen wiederholen sich tausendfach
@@ -59,18 +57,12 @@ class CatalogStore(private val dir: Path) {
                         url = unesc(p[8]),
                         extension = strings.ofOrNull(unesc(p[9])),
                         source = source,
-                        archive = p.getOrNull(10)?.toIntOrNull() ?: 0,
-                        catchup = strings.ofOrNull(p.getOrNull(11)?.let { unesc(it) }),
                     )
                 }
                 out
             }
         }.getOrNull()
     }
-
-    /** Die zuletzt gelesene Liste stammt von einer früheren Fassung, die sich noch nicht alles gemerkt hat. */
-    var outdated = false
-        private set
 
     fun delete(id: String) { runCatching { fileSystem.delete(file(id)) } }
 
@@ -100,11 +92,7 @@ class CatalogStore(private val dir: Path) {
         return b.toString()
     }
 
-    private companion object {
-        const val VERSION = "streamdock-catalog-v2"
-        /** Noch ohne die gespeicherten Sendungen (Archiv). */
-        const val OLD = "streamdock-catalog-v1"
-    }
+    private companion object { const val VERSION = "streamdock-catalog-v1" }
 }
 
 data class FavoritesData(

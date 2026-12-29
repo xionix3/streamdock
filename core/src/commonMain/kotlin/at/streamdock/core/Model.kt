@@ -20,10 +20,6 @@ data class Channel(
     val extension: String? = null,
     /** Kennung der Quelle (Anbieter), wenn mehrere gleichzeitig geladen sind. */
     val source: String? = null,
-    /** So viele Tage zurück hat der Anbieter die Sendungen dieses Senders gespeichert (0 = gar nicht). */
-    val archive: Int = 0,
-    /** Nur M3U: wie man an die gespeicherten Sendungen kommt (siehe [Catchup]). */
-    val catchup: String? = null,
 ) {
     /** Eindeutig über alle Quellen hinweg. */
     val uid: String get() = if (source == null) streamId else "$source|$streamId"

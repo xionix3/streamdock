@@ -170,17 +170,14 @@ class PlayerActivity : ComponentActivity() {
             pipButton.visibility = if (v == View.VISIBLE && pipAllowed() && !inPip()) View.VISIBLE else View.GONE
             listButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.canZap()) View.VISIBLE else View.GONE
             lastButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.hasLast()) View.VISIBLE else View.GONE
-            if (v != View.VISIBLE) controllerByUser = false else { showSleep(); showReplay() }
+            if (v != View.VISIBLE) controllerByUser = false else showSleep()
             // Geht sie auf, während sie gerade erst verschwindet, stünde der Fokus sonst auf irgendeinem Knopf unten: OK hieße dann
             // „Einschlaf-Timer“ statt Pause
             val open = playerView.isControllerFullyVisible
             if (open && !controllerOpen) playerView.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus()
             controllerOpen = open
         })
-        sleepButton = addButton(R.drawable.ic_sleep) { chooseSleep() }
-        replayButton = addButton(R.drawable.ic_replay) { playerView.hideController(); if (Playback.canGoLive()) Playback.goLive() else Playback.fromStart() }
-        showSleep()
-        showReplay()
+        addSleepButton()
         player.addListener(listener)
         attachCallbacks()
         liveMode()
@@ -210,7 +207,7 @@ class PlayerActivity : ComponentActivity() {
 
     private fun attachCallbacks() {
         Playback.onMessage = { text, ms -> showInfo(text, ms) }
-        Playback.onChannelChanged = { liveMode(); showReplay(); showInfo(current().title); updatePip() }
+        Playback.onChannelChanged = { liveMode(); showInfo(current().title); updatePip() }
         Playback.onEpg = { item, lines ->
             val hint = if (isTv) (if (Playback.canZap()) "◀ Senderliste  ·  " else "") + (if (Playback.hasLast()) "▶ letzter Sender  ·  " else "") + "lange OK: zu Favoriten"
             else (if (Playback.canZap()) "Wischen: anderer Sender  ·  " else "") + "lange tippen: zu Favoriten"
@@ -277,35 +274,26 @@ class PlayerActivity : ComponentActivity() {
     // ------------------------------------------------ Einschlaf-Timer
     private var sleepButton: ImageButton? = null
 
-    /** Knopf in der Leiste unten, neben dem Zahnrad – dort kommt man am Fernseher auch mit den Pfeiltasten hin. */
-    private fun addButton(icon: Int, onClick: () -> Unit): ImageButton? {
-        val cog = playerView.findViewById<ImageButton>(androidx.media3.ui.R.id.exo_settings) ?: return null
-        val bar = cog.parent as? ViewGroup ?: return null
-        val size = cog.layoutParams as? ViewGroup.MarginLayoutParams ?: return null
-        return ImageButton(this).apply {
-            setImageResource(icon)
+    /** Mond in der Leiste unten, neben dem Zahnrad – dort kommt man am Fernseher auch mit den Pfeiltasten hin. */
+    private fun addSleepButton() {
+        val cog = playerView.findViewById<ImageButton>(androidx.media3.ui.R.id.exo_settings) ?: return
+        val bar = cog.parent as? ViewGroup ?: return
+        val size = cog.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        sleepButton = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_sleep)
             scaleType = cog.scaleType
             background = cog.background?.constantState?.newDrawable(resources)
             setPadding(cog.paddingLeft, cog.paddingTop, cog.paddingRight, cog.paddingBottom)
-            setOnClickListener { onClick() }
+            setOnClickListener { chooseSleep() }
             bar.addView(this, 0, LinearLayout.LayoutParams(size))
         }
+        showSleep()
     }
 
     private fun showSleep() {
         val left = Playback.sleep.left()
         sleepButton?.setColorFilter(if (left != null) 0xFF4FC3F7.toInt() else Color.WHITE)
         sleepButton?.contentDescription = "Einschlaf-Timer" + if (left != null) ", noch $left Minuten" else ""
-    }
-
-    // ------------------------------------------------ Laufende Sendung von Anfang an, danach zurück zum laufenden Bild
-    private var replayButton: ImageButton? = null
-
-    private fun showReplay() {
-        val live = Playback.canGoLive()
-        replayButton?.visibility = if (live || PlaybackQueue.actions?.canReplay(current()) == true) View.VISIBLE else View.GONE
-        replayButton?.setImageResource(if (live) R.drawable.ic_live else R.drawable.ic_replay)
-        replayButton?.contentDescription = if (live) "Zum Live-Bild" else "Sendung von Anfang an"
     }
 
     private fun chooseSleep() {
@@ -608,11 +596,11 @@ class PlayerActivity : ComponentActivity() {
         if (pausedByStop && !Playback.opening) Playback.comeBack()
         else if (!Playback.opening && player.playbackState == Player.STATE_IDLE && !player.playWhenReady && player.playerError == null && player.currentMediaItem != null) {
             // Vorher selbst angehalten: das Bild des Films wieder zeigen – bei Live-TV gibt es keins mehr, dann die Steuerung mit ▶
-            if (current().live) { controllerByUser = true; playerView.showController() } else Playback.still()
+            if (current().live) { controllerByUser = true; playerView.showController() } else player.prepare()
         }
         pausedByStop = false
         // Hintergrund-Dienst (Benachrichtigung/Sperrbildschirm) starten, solange das Fenster vorne ist – das erlaubt Android
-        if (PlayerPrefs.backgroundAllowed(this)) runCatching { startService(Intent(this, PlaybackService::class.java).putExtra(PlaybackService.EXTRA_FROM_WINDOW, true)) }
+        if (PlayerPrefs.backgroundAllowed(this)) runCatching { startService(Intent(this, PlaybackService::class.java)) }
     }
 
     override fun onStop() {

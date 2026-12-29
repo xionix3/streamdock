@@ -14,7 +14,6 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.common.Timeline
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
@@ -22,9 +21,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.exoplayer.source.SinglePeriodTimeline
 import at.streamdock.app.StreamDockApp
-import at.streamdock.app.data.Archive
 import at.streamdock.app.data.CrashLog
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
@@ -212,15 +209,11 @@ object Playback {
             override fun onPlayerError(error: PlaybackException) = handleError(error)
             override fun onTracksChanged(tracks: Tracks) = checkTracks(tracks)
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_READY) {
-                    trouble = null
-                    if (!opened) { opened = true; goal = null; track?.works() }
-                }
+                if (state == Player.STATE_READY) trouble = null
                 // Live-Stream „zu Ende“ heißt: Anbieter hat die Verbindung geschlossen
                 if (state == Player.STATE_ENDED && current()?.live == true && player?.playWhenReady == true) recover("Stream unterbrochen")
                 // Folge zu Ende: gleich die nächste. Film bzw. letzte Folge: zurück in die App
                 val film = current()?.takeIf { !it.live }
-                if (state == Player.STATE_ENDED && film != null && track != null) { showOver(film); return }
                 if (state == Player.STATE_ENDED && film != null) {
                     val dur = player?.duration?.takeIf { it != C.TIME_UNSET } ?: 0L
                     // Mitten im Film „zu Ende“ heißt: Der Anbieter hat die Verbindung getrennt
@@ -259,17 +252,12 @@ object Playback {
         val item = current() ?: return
         // Nur, wenn dieser Eintrag wirklich geladen ist – nicht gerade beim Wechsel zum nächsten
         if (item.live || p.currentMediaItem?.mediaId != currentUrl) return
-        track?.let { positions().note(item, showPosition() / 1000, it.length, last = true, now = now); return }
         val dur = p.duration.takeIf { it != C.TIME_UNSET && it > 0 }?.div(1000) ?: 0L
         positions().note(item, if (ended && dur > 0) dur else p.currentPosition / 1000, dur, last = index == items.lastIndex, now = now)
     }
 
     fun playCurrent() {
         val item = current() ?: return
-        PlaybackQueue.items = Archive.restore(items, index)
-        track = item.archive?.let { ArchiveTrack(it) }
-        seekJob?.cancel()
-        goal = null
         zapJob?.cancel()
         retryJob?.cancel()
         altIndex = 0
@@ -284,7 +272,7 @@ object Playback {
         limit = null
         epgEnds = 0
         val from = positions().startAt(item)
-        if (track != null) startShow(item, from) else start(item, item.url, from)
+        start(item, item.url, from)
         onChannelChanged?.invoke()
         if (from > 0) onMessage?.invoke("${item.title}\nWeiter ab ${Positions.clock(from)}  ·  ⏮ = von vorn", 7_000)
         loadEpg()
@@ -434,7 +422,6 @@ object Playback {
         when {
             freshOnReturn -> playCurrent()
             item.live && p.playbackState == Player.STATE_IDLE -> start(item, currentUrl ?: item.url)
-            track != null && p.playbackState == Player.STATE_IDLE -> startShow(item, showPosition() / 1000)
             else -> { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.playWhenReady = true }
         }
     }
@@ -448,7 +435,6 @@ object Playback {
         retryJob?.cancel()
         retryJob = null
         urlRetries = 0; rounds = 0; altIndex = 0; filmTries = 0
-        if (track != null) { startShow(item, showPosition() / 1000); return }
         start(item, if (item.live) item.url else currentUrl ?: item.url, at)
     }
 
@@ -507,103 +493,16 @@ object Playback {
             .build()
     }
 
-    // ------------------------------------------------ Gespeicherte Sendung (Archiv des Anbieters)
-    /** null = Sender, Film oder Folge. */
-    var track: ArchiveTrack? = null
-        private set
-    /** Der geöffnete Abschnitt läuft; dorthin wird gerade gespult (Sekunden seit Beginn der Sendung). */
-    private var opened = false
-    private var goal: Long? = null
-    private var seekJob: Job? = null
-
-    /** Stelle in der Sendung (ms). */
-    fun showPosition(): Long {
-        val t = track ?: return 0
-        goal?.let { return it.coerceAtLeast(0) * 1000 }
-        return (t.position((player?.currentPosition ?: 0L) / 1000.0) * 1000).toLong().coerceIn(0L, t.length * 1000)
-    }
-
-    private fun startShow(item: PlayItem, at: Long, play: Boolean = true) {
-        val t = track ?: return
-        val ahead = t.open(at)
-        start(item, t.url, ahead, play)
-        opened = false
-        goal = t.base + ahead
-    }
-
-    /** Zu dieser Stelle (ms). Muss dafür neu verbunden werden, erst, wenn kurz keine Taste mehr kommt. */
-    fun seekShow(ms: Long) {
-        val t = track ?: return
-        val p = player ?: return
-        val item = current() ?: return
-        val from = showPosition() / 1000
-        val to = (ms / 1000).coerceIn(0L, maxOf(t.available - 30, 0L))
-        val inside = (to - t.base) * 1000
-        if (t.seekable && opened && goal == null && inside >= 0 && p.duration != C.TIME_UNSET && inside < p.duration - 5_000) { p.seekTo(inside); return }
-        goal = to
-        onMessage?.invoke("${Positions.clock(to)} / ${Positions.clock(t.length)}", 3_000)
-        seekJob?.cancel()
-        seekJob = scope.launch { delay(700); seekJob = null; if (track === t && current() === item) startShow(item, t.target(from, to), p.playWhenReady) }
-    }
-
-    /** Der geöffnete Abschnitt ist zu Ende bzw. abgerissen oder ging gar nicht erst auf. */
-    private fun showOver(item: PlayItem) {
-        val t = track ?: return
-        if (seekJob?.isActive == true) return
-        val at = showPosition() / 1000
-        if (!opened) {
-            if (t.next()) startShow(item, at) else notice(item, "Diese Sendung hat dein Anbieter nicht (mehr) gespeichert.", 12_000)
-            return
-        }
-        when (t.ended(at)) {
-            ArchiveTrack.End.ON -> startShow(item, at)
-            ArchiveTrack.End.LIVE -> if (t.show.live != null) goLive() else onFinished?.invoke()
-            ArchiveTrack.End.BROKEN -> notice(item, "Hier endet, was dein Anbieter gespeichert hat.", 12_000)
-            ArchiveTrack.End.OVER -> { positions().note(item, t.length, t.length, last = true, now = true); onFinished?.invoke() }
-        }
-    }
-
-    /** Läuft die Sendung noch? Dann geht es vom Archiv auch zurück zum laufenden Bild. */
-    fun canGoLive(): Boolean = track?.show?.let { it.live != null && System.currentTimeMillis() / 1000 < it.endsAt } == true
-    fun goLive() { val item = current() ?: return; track?.show?.live?.let { replace(item, it) } }
-
-    /** Laufende Sendung von Anfang an, soweit sie der Anbieter gespeichert hat. */
-    fun fromStart() {
-        val item = current() ?: return
-        scope.launch {
-            val show = PlaybackQueue.actions?.fromStart(item)
-            if (current() !== item) return@launch
-            if (show != null) replace(item, show) else onMessage?.invoke("${item.title}\nDiese Sendung ist nicht von Anfang an gespeichert", 5_000)
-        }
-    }
-
-    /** Statt des Senders seine gespeicherte Sendung zeigen bzw. umgekehrt – die Senderliste bleibt dieselbe. */
-    private fun replace(old: PlayItem, new: PlayItem) {
-        val i = index
-        if (items.getOrNull(i) !== old) return
-        notePosition(now = true)
-        PlaybackQueue.items = items.toMutableList().also { it[i] = new }
-        playCurrent()
-    }
-
-    /** Vorher angehaltenen Film wieder ins Bild holen, ohne ihn weiterlaufen zu lassen. */
-    fun still() {
-        val item = current() ?: return
-        if (track != null) startShow(item, showPosition() / 1000, play = false) else player?.prepare()
-    }
-
-    private fun start(item: PlayItem, url: String, from: Long = 0, play: Boolean = true) {
+    private fun start(item: PlayItem, url: String, from: Long = 0) {
         val p = player ?: return
         currentUrl = url
         pausedAt = 0
         bufferingSince = 0; lastPos = -1; stableSince = 0; lastProgressAt = SystemClock.elapsedRealtime()
         lastFrames = -1; lastFrameAt = lastProgressAt
-        val media = MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null))
-        // Eine Sendung, die noch läuft, sieht für den Player wie Live-TV aus: Er soll trotzdem vorne anfangen und nicht schneller spielen
-        if (item.archive != null) media.setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
-        if (from > 0 || item.archive != null) p.setMediaItem(media.build(), from * 1000) else p.setMediaItem(media.build())
+        val media = MediaItem.Builder().setUri(url).setMediaId(url).setMediaMetadata(metadata(item, null)).build()
+        if (from > 0) p.setMediaItem(media, from * 1000) else p.setMediaItem(media)
         p.prepare()
-        p.playWhenReady = play
+        p.playWhenReady = true
     }
 
     /** Film: Versuche nach einem Abbruch mittendrin und die Stelle (ms), an der er abriss. */
@@ -639,7 +538,6 @@ object Playback {
         val item = current() ?: return
         if (item.live) { recover("Verbindung unterbrochen (${e.errorCodeName.removePrefix("ERROR_CODE_")})"); return }
         if (StreamDockApp.offline) { notice(item, NO_NETWORK, 15_000); return }
-        if (track != null) { showOver(item); return }
         if (filmAgain(item)) return
         if (altIndex < item.alternatives.size) {
             val url = item.alternatives[altIndex++]
@@ -698,9 +596,6 @@ object Playback {
         watchJob?.cancel()
         retryJob?.cancel()
         zapJob?.cancel()
-        seekJob?.cancel()
-        goal = null
-        track = null
         player?.let { it.stop(); it.release() }
         player = null
         currentUrl = null
@@ -712,39 +607,14 @@ object Playback {
 /**
  * ⏮/⏭ in der Steuerung im Bild, am Sperrbildschirm, in der Benachrichtigung und bei Bild-im-Bild: anderer Sender bzw. andere
  * Folge. [deferred]: Sender erst starten, wenn kurz nichts mehr kommt (mehrmals schnell hintereinander gedrückt).
- * Bei einer gespeicherten Sendung zählt außerdem deren Länge und Stelle – der Player selbst kennt nur den geöffneten Abschnitt.
  */
 @OptIn(UnstableApi::class)
 class SkipPlayer(player: Player, private val deferred: Boolean = false) : ForwardingPlayer(player) {
     private fun can(command: Int): Boolean = when (command) {
         Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> Playback.canSkip(+1)
         Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> Playback.canSkip(-1)
-        Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD -> Playback.track != null
         else -> false
     }
-
-    private var line: Pair<ArchiveTrack, Timeline>? = null
-
-    override fun getCurrentTimeline(): Timeline {
-        val t = Playback.track ?: return super.getCurrentTimeline()
-        line?.takeIf { it.first === t }?.let { return it.second }
-        return SinglePeriodTimeline(t.length * 1_000_000, true, false, false, null, currentMediaItem ?: MediaItem.EMPTY).also { line = t to it }
-    }
-    override fun getDuration(): Long = Playback.track?.let { it.length * 1000 } ?: super.getDuration()
-    override fun getContentDuration(): Long = Playback.track?.let { it.length * 1000 } ?: super.getContentDuration()
-    override fun getCurrentPosition(): Long = if (Playback.track != null) Playback.showPosition() else super.getCurrentPosition()
-    override fun getContentPosition(): Long = if (Playback.track != null) Playback.showPosition() else super.getContentPosition()
-    override fun getBufferedPosition(): Long = if (Playback.track != null) Playback.showPosition() + totalBufferedDuration else super.getBufferedPosition()
-    override fun getContentBufferedPosition(): Long = if (Playback.track != null) Playback.showPosition() + totalBufferedDuration else super.getContentBufferedPosition()
-    override fun isCurrentMediaItemSeekable(): Boolean = Playback.track != null || super.isCurrentMediaItemSeekable()
-    override fun isCurrentMediaItemLive(): Boolean = Playback.track == null && super.isCurrentMediaItemLive()
-    override fun isCurrentMediaItemDynamic(): Boolean = Playback.track == null && super.isCurrentMediaItemDynamic()
-    override fun seekTo(positionMs: Long) { if (Playback.track != null) Playback.seekShow(positionMs) else super.seekTo(positionMs) }
-    override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
-        if (Playback.track != null) Playback.seekShow(if (positionMs == C.TIME_UNSET) 0 else positionMs) else super.seekTo(mediaItemIndex, positionMs)
-    }
-    override fun seekBack() { if (Playback.track != null) Playback.seekShow(currentPosition - seekBackIncrement) else super.seekBack() }
-    override fun seekForward() { if (Playback.track != null) Playback.seekShow(currentPosition + seekForwardIncrement) else super.seekForward() }
 
     private fun go(delta: Int): Boolean = if (deferred && Playback.canZap()) Playback.zapDeferred(delta) else Playback.skip(delta)
 
@@ -772,7 +642,6 @@ class SkipPlayer(player: Player, private val deferred: Boolean = false) : Forwar
         val COMMANDS = intArrayOf(
             Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,
             Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-            Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD,
         )
     }
 }
