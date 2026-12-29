@@ -83,7 +83,8 @@ steht() {
 # Kleines Bild prüfen: Leiste da, Bild läuft (nicht schwarz), Fokus vollständig darüber. $1 = Name des Fotos
 mini_ok() {
   local bar f pic; shot "$1"
-  bar="$(tree bounds "$BAR")" || { say "  keine Leiste mit kleinem Bild"; return 1; }
+  for f in 1 2 3; do bar="$(tree bounds "$BAR")" && break; sleep 1; done               # läuft ein langer Name durch, geht das Ablesen nicht immer
+  [ -n "$bar" ] || { say "  keine Leiste mit kleinem Bild"; return 1; }
   read -r l t r b <<< "$bar"
   local h=$((b - t)) in; in=$((h / 12))
   local box="$((l + in * 2)) $((t + in * 2)) $((l + h * 16 / 9 - in * 4)) $((b - in * 2))"
