@@ -1,15 +1,14 @@
 Gerät: Android SDK built for x86 · Android 5.0.2 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 312 · Speicher: 91631 kB
+       Fenster: 2 · Ansichten: 257 · Speicher: 83311 kB
 OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 231 · Speicher: 116318 kB
+       Fenster: 2 · Ansichten: 294 · Speicher: 87218 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 316 · Speicher: 111134 kB
-HINWEIS 4: Systemfehler von Android 5.0 im Decoder nach 1575 Eingaben, neuer Versuch
+       Fenster: 2 · Ansichten: 276 · Speicher: 89285 kB
 OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 262 · Speicher: 84357 kB
+       Fenster: 2 · Ansichten: 182 · Speicher: 88212 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 204 · Speicher: 95867 kB
+       Fenster: 2 · Ansichten: 155 · Speicher: 90104 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 313 · Speicher: 101064 kB
+       Fenster: 2 · Ansichten: 134 · Speicher: 90077 kB
 == Ergebnis: OK

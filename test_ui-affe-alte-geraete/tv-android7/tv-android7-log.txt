@@ -1,14 +1,14 @@
 Gerät: sdk_google_atv_x86 · Android 7.1.1 · TV 1
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 6 · Speicher: 52449 kB
+       Fenster: 1 · Ansichten: 6 · Speicher: 51875 kB
 OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 6 · Speicher: 73226 kB
+       Fenster: 1 · Ansichten: 6 · Speicher: 75263 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 98 · Speicher: 126642 kB
+       Fenster: 2 · Ansichten: 97 · Speicher: 133284 kB
 OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 48 · Speicher: 188334 kB
+       Fenster: 1 · Ansichten: 6 · Speicher: 162809 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 87 · Speicher: 181395 kB
+       Fenster: 1 · Ansichten: 6 · Speicher: 169588 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 93 · Speicher: 182914 kB
+       Fenster: 2 · Ansichten: 83 · Speicher: 183886 kB
 == Ergebnis: OK

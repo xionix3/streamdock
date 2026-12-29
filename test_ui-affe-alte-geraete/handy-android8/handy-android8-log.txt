@@ -1,14 +1,14 @@
 Gerät: Android SDK built for x86 · Android 8.0.0 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 99 · Speicher: 112390 kB
+       Fenster: 2 · Ansichten: 109 · Speicher: 105917 kB
 OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 62 · Speicher: 134296 kB
+       Fenster: 2 · Ansichten: 100 · Speicher: 117571 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 135977 kB
+       Fenster: 1 · Ansichten: 8 · Speicher: 108885 kB
 OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 7 · Speicher: 160190 kB
+       Fenster: 1 · Ansichten: 49 · Speicher: 140248 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 7 · Speicher: 168265 kB
+       Fenster: 1 · Ansichten: 50 · Speicher: 156307 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 8 · Speicher: 193799 kB
+       Fenster: 1 · Ansichten: 49 · Speicher: 169056 kB
 == Ergebnis: OK

@@ -1,7 +1,3 @@
-:Sending Touch (ACTION_UP): 0:(553.4138,677.68585)
-:Sending Touch (ACTION_DOWN): 0:(1302.0,660.0)
-:Sending Touch (ACTION_UP): 0:(1307.9819,664.6528)
-:Sending Touch (ACTION_DOWN): 0:(1000.0,75.0)
 :Sending Touch (ACTION_UP): 0:(1001.90607,74.667305)
 :Sending Touch (ACTION_DOWN): 0:(775.0,411.0)
 :Sending Touch (ACTION_UP): 0:(774.37537,411.44083)
@@ -30,11 +26,15 @@
 :Sending Touch (ACTION_DOWN): 0:(1721.0,126.0)
 :Sending Touch (ACTION_UP): 0:(1727.3839,126.51102)
 :Sending Touch (ACTION_DOWN): 0:(1793.0,691.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
 :Sending Touch (ACTION_UP): 0:(1781.8585,688.4855)
+    // Injection Failed
 :Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=at.streamdock.app/.MainActivity;end
     // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=at.streamdock.app/.MainActivity } in package at.streamdock.app
 Events injected: 2200
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=6 trackballs=0 flips=0 rotations=0
-## Network stats: elapsed time=118776ms (0ms mobile, 0ms wifi, 118776ms not connected)
+:Dropped: keys=0 pointers=12 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=106549ms (0ms mobile, 0ms wifi, 106549ms not connected)
 // Monkey finished

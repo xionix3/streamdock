@@ -1,15 +1,14 @@
 Gerät: sdk_google_atv_x86 · Android 5.1.1 · TV 1
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 253 · Speicher: 63488 kB
+       Fenster: 1 · Ansichten: 159 · Speicher: 64031 kB
 OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 345 · Speicher: 78266 kB
-HINWEIS 3: Systemfehler von Android 5.0 im Decoder nach 1504 Eingaben, neuer Versuch
+       Fenster: 2 · Ansichten: 351 · Speicher: 77348 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 61 · Speicher: 58019 kB
+       Fenster: 2 · Ansichten: 319 · Speicher: 82054 kB
 OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 225 · Speicher: 72805 kB
+       Fenster: 2 · Ansichten: 361 · Speicher: 96315 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 111 · Speicher: 77541 kB
+       Fenster: 2 · Ansichten: 326 · Speicher: 92985 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 177 · Speicher: 78808 kB
+       Fenster: 2 · Ansichten: 285 · Speicher: 92108 kB
 == Ergebnis: OK
