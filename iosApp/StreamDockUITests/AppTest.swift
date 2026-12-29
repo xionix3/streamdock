@@ -410,13 +410,15 @@ final class AppTest: XCTestCase {
             pause(2)
         }
         say("== Laufende Sendung von Anfang an")
+        // Die Sendungen des Testservers beginnen zur Viertelstunde: In der ersten Minute gibt es noch nichts von Anfang an
+        let quarter = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 900)
+        if quarter < 80 { pause(80 - quarter) } else if quarter > 820 { pause(980 - quarter) }
         provider("archiv=hls")
         start("live")
         if let row = stored(), tap(row, "Sender mit Archiv") {
             check(until(25) { self.picture(self.middle) }, "Sender läuft")
             controls()
             shot("archiv-live")
-            // Die Sendungen des Testservers beginnen zur halben Stunde: In der ersten Minute gibt es noch nichts von Anfang an
             press("Sendung von Anfang an")
             check(until(25) { self.controls(); return self.app.buttons["Zum Live-Bild"].exists }, "läuft aus dem Archiv")
             check(until(20) { self.moving(self.whole) }, "Bild läuft")

@@ -620,6 +620,9 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         until(8) { streams().first == 0 }
 
         say("== Laufende Sendung von Anfang an")
+        // Die Sendungen des Testservers beginnen zur Viertelstunde: In der ersten Minute gibt es noch nichts von Anfang an
+        val quarter = System.currentTimeMillis() / 1000 % 900
+        if (quarter < 80) pause((80 - quarter) * 1000) else if (quarter > 840) pause((980 - quarter) * 1000)
         control("archiv=hls"); control("reset=1")
         ui { vm.play(live, live.indexOf(c)) }
         plays("live")

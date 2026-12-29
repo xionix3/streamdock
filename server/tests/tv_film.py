@@ -315,7 +315,15 @@ def series(pw, w):
     tv.close("Serien")
 
 
+def not_just_begun():
+    """Die Sendungen des Testservers beginnen zur Viertelstunde. In ihrer ersten Minute gibt es noch nichts „von Anfang an“."""
+    t = time.time() % 900
+    if t < 80 or t > 840:
+        time.sleep((80 - t) % 900)
+
+
 def archive(pw, w, base=None, https=False):
+    not_just_begun()
     print("== Vergangene Sendungen%s" % (" über https" if https else ""), flush=True)
     tv = Tv(pw, w, base, quiet=("/tv/film/", "502", "Loader error", "IOException", "CORS policy", "ERR_FAILED"))
     ways = []
@@ -343,6 +351,7 @@ def archive(pw, w, base=None, https=False):
         tv.wait("!StreamDockTV.film()", "Sendung zu")
     print("       Wege: %r" % ways)
     # laufende Sendung von Anfang an, zurück zum Live-Bild
+    not_just_begun()
     w.control("archiv=hls")
     tv.key("Enter")
     tv.wait("StreamDockTV.state.playing && document.getElementById('video').videoWidth > 0", "Sender läuft")
