@@ -55,7 +55,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 23 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 399–517 (Leiste ab 804)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 426–544 (Leiste ab 804)
@@ -82,16 +82,16 @@ OK     kleines Bild per Fernbedienung groß gemacht
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 25 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
-OK     nochmal klein mit Bild und Ton
+  keine Leiste mit kleinem Bild
+FEHLER nochmal klein
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 37 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 38 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -99,7 +99,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 34 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 36 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -115,21 +115,21 @@ OK     HOME: still und Verbindung frei
 App wieder geöffnet: vorne .MainActivity · Ton 0 · Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 2.9 %
+  Bild: verändert 6.9 %
 OK     nach HOME läuft der Sender wieder
 nach SLEEP: vorne ? · Ton 0 · offene Verbindungen 0
 OK     SLEEP: still und Verbindung frei
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 8.8 %
+  Bild: verändert 7.5 %
 OK     nach SLEEP läuft der Sender wieder
 == 12. Bild steht, Ton läuft weiter
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-  Bild beim 1. Versuch: verändert 0.0 %
+  Bild beim 2. Versuch: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
-Verbindungen vorher/nachher: 9/11 · Ton 1
-  Bild: verändert 3.5 %
+Verbindungen vorher/nachher: 8/10 · Ton 1
+  Bild: verändert 0.3 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
-dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 11/14 · Ton 1
+dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 10/13 · Ton 1
 OK     dauerhaft stehendes Bild: nach zwei Versuchen Ruhe, Ton läuft
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Film 0|Vergangene Sendungen abrufbar
@@ -144,25 +144,25 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:49 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  11:50 Dann 100001
 läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 200 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 59 s vor Beginn
+Frage zu sehen: 1 · vorne .PlayerActivity · 62 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:49 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  11:50 Dann 100001
 bis dahin: Sender 100002 · vorne .PlayerActivity · 140 s vor Beginn
-Umschalten: Sender 100001 · 55 s vor Beginn · Senderliste war offen: 1
+Umschalten: Sender 100001 · 59 s vor Beginn · Senderliste war offen: 1
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
-neu gestartet, 15 s vor Beginn: vorne .MainActivity · Verbindungen 22 → 22
+neu gestartet, 20 s vor Beginn: vorne .MainActivity · Verbindungen 22 → 22
 OK     Erinnerung ist erledigt
 == 17. Senderliste im Vollbild
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  09:49 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  11:50 Dann 100001
 OK     Senderliste offen
 vorher Sender 100001, jetzt 100002 · vorne .PlayerActivity · Ton 1
 OK     anderer Sender aus der Liste
@@ -204,13 +204,13 @@ OK     Zeit um: auch das kleine Bild ist aus
 == 18. Film: später dort weiter
   Fokus: AR - 7 Manberia Love (1987)
 vorne .PlayerActivity · Ton 1
-vorne .MainActivity · Ton 0 · gemerkt: 137 s
+vorne .MainActivity · Ton 0 · gemerkt: 138 s
 OK     Film zu, Stelle gemerkt
 OK     „Weiterschauen“ ist da
   Fokus: AR - 7 Manberia Love (1987)
-Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
+Hinweis: 0 · geladen ab 99 42 44  % (gemerkt 46 %) · Ton 1
 OK     Film läuft dort weiter
-Standby im Film: Ton 0, offene Verbindungen 0, bei 146 s · danach vorne .PlayerActivity, Ton 1, bei 159 s
+Standby im Film: Ton 0, offene Verbindungen 0, bei 149 s · danach vorne .PlayerActivity, Ton 1, bei 162 s
 OK     Standby im Film: still und Verbindung frei
 OK     Film läuft nach dem Standby an derselben Stelle weiter
 OK     angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort
@@ -231,9 +231,9 @@ OK     nach der letzten Folge zurück in der App
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .MainActivity · Ton 1
-Bericht: 3917 Zeichen
+Bericht: 4824 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-29 10:03:29
+Zeit: 2026-12-29 12:04:50
 App: 1.1.1 (1, direct)
 Gerät: Google AOSP TV on x86, Android 13 (API 33)
 Speicher der App beim Beenden: PSS 136 MB, RSS 226 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
@@ -241,90 +241,105 @@ Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 14 min 37 s
+App lief seit 14 min 44 s
 
-Abgestürzt in: .streamdock.app (10129)
+Abgestürzt in: .streamdock.app (10034)
   #00 __kernel_vsyscall ([vdso])
-  #01 __epoll_pwait (libc.so)
-  #02 epoll_wait (libc.so)
-  #03 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
-  #04 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long long, int) (libandroid_runtime.so)
-  #05 art_jni_trampoline (boot-framework.oat)
-  #06 android.os.MessageQueue.next (memfd:jit-cache (deleted))
-  #07 android.os.Looper.loopOnce (memfd:jit-cache (deleted))
-  #08 nterp_helper (libart.so)
-  #09 android.os.Looper.loop (framework.jar)
-  #10 nterp_helper (libart.so)
-  #11 android.app.ActivityThread.main (framework.jar)
-  #12 art_quick_invoke_static_stub (libart.so)
-  #13 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
-  #14 _jobject* art::InvokeMethod<(art::PointerSize)4>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int) (libart.so)
-  #15 art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (libart.so)
-  #16 art_jni_trampoline (boot.oat)
-  #17 nterp_helper (libart.so)
-  #18 com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run (framework.jar)
-  #19 com.android.internal.os.ZygoteInit.main (boot-framework.oat)
-  #20 art_quick_invoke_static_stub (libart.so)
-  #21 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
-  #22 art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, char*) (libart.so)
-  #23 art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*) (libart.so)
-  #24 art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, char*) (libart.so)
-  #25 _JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...) (libandroid_runtime.so)
-  #26 android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool) (libandroid_runtime.so)
-  #27 main (app_process32)
+  #01 syscall (libc.so)
+  #02 __futex_wait_ex(void volatile*, bool, int, bool, timespec const*) (libc.so)
+  #03 pthread_cond_wait (libc.so)
+  #04 android::uirenderer::renderthread::DrawFrameTask::postAndWait() (libhwui.so)
+  #05 android::uirenderer::renderthread::DrawFrameTask::drawFrame() (libhwui.so)
+  #06 android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long long, _jlongArray*, int) (.__uniq.98142604362848954914070330402921370559
+  #07 art_jni_trampoline (boot-framework.oat)
+  #08 android.graphics.HardwareRenderer.syncAndDrawFrame (memfd:jit-cache (deleted))
+  #09 android.view.ThreadedRenderer.draw (memfd:jit-cache (deleted))
+  #10 android.view.ViewRootImpl.draw (memfd:jit-cache (deleted))
+  #11 android.view.ViewRootImpl.performDraw (memfd:jit-cache (deleted))
+  #12 android.view.ViewRootImpl.performTraversals (memfd:jit-cache (deleted))
+  #13 android.view.ViewRootImpl.doTraversal (memfd:jit-cache (deleted))
+  #14 nterp_helper (libart.so)
+  #15 android.view.ViewRootImpl$TraversalRunnable.run (framework.jar)
+  #16 android.view.Choreographer$CallbackRecord.run (memfd:jit-cache (deleted))
+  #17 android.view.Choreographer$CallbackRecord.run (memfd:jit-cache (deleted))
+  #18 android.view.Choreographer.doCallbacks (memfd:jit-cache (deleted))
+  #19 android.view.Choreographer.doFrame (memfd:jit-cache (deleted))
+  #20 android.view.Choreographer$FrameDisplayEventReceiver.run (memfd:jit-cache (deleted))
+  #21 android.os.Handler.handleCallback (memfd:jit-cache (deleted))
+  #22 android.os.Handler.dispatchMessage (memfd:jit-cache (deleted))
+  #23 android.os.Looper.loopOnce (memfd:jit-cache (deleted))
+  #24 nterp_helper (libart.so)
+  #25 android.os.Looper.loop (framework.jar)
+  #26 nterp_helper (libart.so)
+  #27 android.app.ActivityThread.main (framework.jar)
 OK     Bericht ist da
 OK     Bericht sagt, was lief
 OK     Bericht nennt Signal, Stelle und offene Dateien
 OK     nur lesbare Zeichen
 OK     OK schließt den Hinweis
 == 20. Laufende Sendung bleibt aktuell
-Liste: „Jetzt: Sendung 29975644“ → „Jetzt: Sendung 29975645“
+Liste: „Jetzt: Sendung 29975765“ → „Jetzt: Sendung 29975766“
 OK     „Jetzt“ in der offenen Liste geht weiter
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975645  ·  10:06 Sendung 29975646
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975767  ·  12:08 Sendung 29975768
 OK     ☰ öffnet das Menü
 OK     INFO zeigt die Sendung
-== 21. Netz weg und wieder da
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975646  ·  10:07 Sendung 29975647
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975767  ·  12:08 Sendung 29975768
+Ton vorher 1, zu 0 · Prozess 12621
+12621 → 12621
+12621 · vorne com.google.android.tvlauncher/.MainActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 0 · beendet: 12621
+12621 → 12621
+12621 · nach der Taste: 12621
+12621 · vorne com.google.android.tvlauncher/.MainActivity
+OK     Wiedergabetaste, nachdem Android die App beendet hat
+== 21. Netz weg und wieder da
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
 HINWEIS Netz lässt sich an diesem Gerät nicht abschalten
 == 22. Vergangene Sendungen
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999188  ·  10:30 Sendung 999189
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999188  ·  10:30 Sendung 999189|Vergangene Sendungen abrufbar
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:15-00 (-2319 s) 
-  Bild: verändert 2.5 %
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999192  ·  12:30 Sendung 999193
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999192  ·  12:30 Sendung 999193|Vergangene Sendungen abrufbar
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:17-00 (-2506 s) 
+  Bild: verändert 0.3 %
 OK     gespeicherte Sendung läuft (HLS)
 nach dem Spulen: Ton 1
-vorne .MainActivity · gemerkt: 144 s
+vorne .MainActivity · gemerkt: 146 s
 OK     gespult, Stelle gemerkt
-  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999188  ·  10:30 Sendung 999189|Vergangene Sendungen abrufbar
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999188  ·  10:30 Sendung 999189|Vergangene Sendungen abrufbar
-vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4194 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4194 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4195 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:14-30 (-4197 s) ARCHIV 100000.ts 40 min ab 2026-12-29:14-30 (-4197 s) 
-  Bild: verändert 2.3 %
+  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999192  ·  12:30 Sendung 999193|Vergangene Sendungen abrufbar
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999192  ·  12:30 Sendung 999193|Vergangene Sendungen abrufbar
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-4382 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-4382 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-4383 s) ARCHIV 100000.m3u8 40 min ab 2026-12-29:16-30 (-4385 s) ARCHIV 100000.ts 40 min ab 2026-12-29:16-30 (-4385 s) 
+  Bild: verändert 6.9 %
 OK     läuft auch als Strom ohne Spulen
-Spulen: beginnt 4194 s, dann 4039 s zurück · Ton 1
+Spulen: beginnt 4382 s, dann 4229 s zurück · Ton 1
 OK     Spulen verbindet neu, ab der richtigen Minute
-  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999188  ·  10:30 Sendung 999189|Vergangene Sendungen abrufbar
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999188  ·  10:30 Sendung 999189|Vergangene Sendungen abrufbar
+  Fokus: DE: Orheitlo Moon 4K|Jetzt: Sendung 999192  ·  12:30 Sendung 999193|Vergangene Sendungen abrufbar
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999192  ·  12:30 Sendung 999193|Vergangene Sendungen abrufbar
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
   blind 0× nach links
-Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:15-30 (-675 s)  · Ton 1 · seit Beginn 690 s
+Anbieter: ARCHIV 100000.ts 40 min ab 2026-12-29:17-30 (-866 s)  · Ton 1 · seit Beginn 881 s
 OK     laufende Sendung von Anfang an
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
   blind 0× nach links
-Verbindungen 60 → 61 → 62 · Ton 1
+Verbindungen 61 → 62 → 63 · Ton 1
 OK     und zurück zum laufenden Bild
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999188  ·  10:30 Sendung 999189
-  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999188  ·  10:30 Sendung 999189|Vergangene Sendungen abrufbar
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 999192  ·  12:30 Sendung 999193
+  Sender: DE: Orheitlo Moon 4K|Jetzt: Sendung 999192  ·  12:30 Sendung 999193|Vergangene Sendungen abrufbar
 OK     nicht mehr gespeichert: sagt es
-== Ergebnis: bestanden
+== Ergebnis: FEHLER
