@@ -16,7 +16,8 @@ STREAM-AB-99% 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
 STREAM 501666.mkv stream.ts
 STREAM-ZU 501666.mkv
-GET get_series_info 374
+GET get_vod_info 613
+GET get_series_info 526
 STREAM 9000342.ts stream.ts
 STREAM-ZU 9000342.ts
 STREAM-AB-97% 9000342.ts stream.ts
@@ -29,9 +30,10 @@ STREAM-AB-97% 9000343.ts stream.ts
 STREAM-ZU 9000343.ts
 STREAM 9000343.ts stream.ts
 STREAM-ZU 9000343.ts
-GET get_series_info 374
+GET get_series_info 526
 STREAM 100001.ts stream.ts
 GET get_short_epg 19
 GET get_short_epg 19
-GET get_short_epg 19
+STREAM-ZU 100001.ts
+STREAM 100001.ts stream.ts
 STREAM-ZU 100001.ts

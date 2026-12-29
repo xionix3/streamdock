@@ -20,59 +20,60 @@ installiert · 1080x2400 · TV 0
 19 gruppe-loeschen
 20 sender-programm
 21 erinnern-waehlen
-22 programm   OHNE BESCHREIBUNG: 211 1090 271 1253;211 1782 271 1945;
+22 programm   OHNE BESCHREIBUNG: 211 1090 244 1253;1070 1436 1080 1599;211 1782 244 1945;
 23 sendung
 24 programm-abend
 25 filme   OHNE BESCHREIBUNG: 32 1755 357 2107;378 1755 703 2107;724 1755 1048 2107;
 26 film-steuerung
 27 filme-angefangen   OHNE BESCHREIBUNG: 32 1755 357 2107;378 1755 703 2107;724 1755 1048 2107;
 28 film-menue
-29 serien   OHNE BESCHREIBUNG: 32 1755 357 2107;378 1755 703 2107;724 1755 1048 2107;
-30 folgen
-31 folgen-gesehen
-32 suche
-33 suche-ohne-tastatur
-34 einstellungen-1
-35 anbieter-menue
-36 anbieter-bearbeiten
-37 abo-datum
-38 anbieter-loeschen
-39 einstellungen-2   OHNE BESCHREIBUNG: 53 145 1027 166;
-40 sprachen
-41 einstellungen-3   OHNE BESCHREIBUNG: 53 145 1027 210;
+29 film-infos
+30 serien   OHNE BESCHREIBUNG: 32 1755 357 2107;378 1755 703 2107;724 1755 1048 2107;
+31 folgen
+32 folgen-gesehen
+33 suche
+34 suche-ohne-tastatur
+35 einstellungen-1
+36 anbieter-menue
+37 anbieter-bearbeiten
+38 abo-datum
+39 anbieter-loeschen
+40 einstellungen-2   OHNE BESCHREIBUNG: 53 2098 1027 2107;
+41 sprachen
+42 einstellungen-3   OHNE BESCHREIBUNG: 53 145 1027 174;
    nicht gefunden: Jugendschutz-PIN
-42 einstellungen-4
-43 alles-loeschen
-44 player-info
-45 player-steuerung
-46 player-favoriten
-47 player-senderliste
-48 kleines-bild
-49 favoriten-kleines-bild
-50 quer-LIVE
-51 quer-FAVORITES
-52 quer-GUIDE   OHNE BESCHREIBUNG: 2267 605 2274 753;
-53 quer-SETTINGS
-54 quer-SEARCH
-55 gross-LIVE
-56 gross-FAVORITES
-57 gross-GUIDE   OHNE BESCHREIBUNG: 211 1154 214 1317;1040 1500 1080 1663;
-58 gross-SETTINGS
-59 gross-MOVIES
-60 gross-menue
-61 schmal-LIVE
-62 schmal-FAVORITES   OHNE BESCHREIBUNG: 27 1007 693 1034;
-63 schmal-GUIDE   OHNE BESCHREIBUNG: 687 546 720 685;27 993 181 1034;687 993 720 1070;
-64 schmal-SETTINGS
-65 schmal-MOVIES   OHNE BESCHREIBUNG: 27 885 237 1034;255 885 465 1034;483 885 693 1034;
-66 schmal-SEARCH
-67 schmal-menue
-68 tablet-LIVE
-69 tablet-FAVORITES
-70 tablet-GUIDE
-71 tablet-SETTINGS
-72 tablet-MOVIES
-73 tablet-quer-LIVE
-74 tablet-quer-GUIDE
-75 tablet-quer-MOVIES   OHNE BESCHREIBUNG: 224 1243 744 1268;
-fertig: 75 Bilder
+43 einstellungen-4
+44 alles-loeschen
+45 player-info
+46 player-steuerung
+47 player-favoriten
+48 player-senderliste
+49 kleines-bild
+50 favoriten-kleines-bild
+51 quer-LIVE
+52 quer-FAVORITES
+53 quer-GUIDE   OHNE BESCHREIBUNG: 2231 605 2274 753;
+54 quer-SETTINGS
+55 quer-SEARCH
+56 gross-LIVE
+57 gross-FAVORITES
+58 gross-GUIDE
+59 gross-SETTINGS
+60 gross-MOVIES
+61 gross-menue
+62 schmal-LIVE
+63 schmal-FAVORITES   OHNE BESCHREIBUNG: 27 1007 693 1037;
+64 schmal-GUIDE   OHNE BESCHREIBUNG: 27 939 180 1037;
+65 schmal-SETTINGS
+66 schmal-MOVIES   OHNE BESCHREIBUNG: 27 885 237 1037;255 885 465 1037;483 885 693 1037;
+67 schmal-SEARCH
+68 schmal-menue
+69 tablet-LIVE
+70 tablet-FAVORITES
+71 tablet-GUIDE   OHNE BESCHREIBUNG: 576 461 639 573;576 1061 639 1173;
+72 tablet-SETTINGS
+73 tablet-MOVIES
+74 tablet-quer-LIVE
+75 tablet-quer-GUIDE   OHNE BESCHREIBUNG: 576 461 634 573;2558 461 2560 573;2558 581 2560 693;2558 701 2560 813;2558 821 2560 933;2558 941 2560 1053;576 1061 634 1173;2558 1061 2560 1173;2558 1181 2560 1293;
+76 tablet-quer-MOVIES   OHNE BESCHREIBUNG: 224 1243 744 1268;
+fertig: 76 Bilder

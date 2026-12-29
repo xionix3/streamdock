@@ -19,39 +19,40 @@ installiert · 1920x1080 · TV 1
 18 gruppe-loeschen
 19 sender-programm
 20 erinnern-waehlen
-21 programm   OHNE BESCHREIBUNG: 832 797 866 909;
+21 programm   OHNE BESCHREIBUNG: 832 797 857 909;
 22 sendung
-23 programm-abend   OHNE BESCHREIBUNG: 1882 677 1904 789;1882 917 1904 1029;
+23 programm-abend
 24 filme   OHNE BESCHREIBUNG: 480 1055 1040 1080;1080 732 1328 1080;1344 732 1592 1080;1608 732 1856 1080;
 25 film-steuerung
 26 filme-angefangen   OHNE BESCHREIBUNG: 480 1055 1040 1080;1080 732 1328 1080;1344 732 1592 1080;1608 732 1856 1080;
 27 film-menue
-28 serien   OHNE BESCHREIBUNG: 480 1055 1040 1080;1080 732 1328 1080;1344 732 1592 1080;1608 732 1856 1080;
-29 folgen
-30 folgen-gesehen
-31 suche
-32 suche-ohne-tastatur
-33 einstellungen-1   OHNE BESCHREIBUNG: 496 1064 1840 1080;
-34 anbieter-menue
-35 anbieter-bearbeiten
-36 abo-datum
-37 anbieter-loeschen
-38 einstellungen-2
-39 sprachen   OHNE BESCHREIBUNG: 444 1026 708 1080;728 1026 865 1080;
-40 einstellungen-3
+28 film-infos
+29 serien   OHNE BESCHREIBUNG: 480 1055 1040 1080;1080 732 1328 1080;1344 732 1592 1080;1608 732 1856 1080;
+30 folgen
+31 folgen-gesehen
+32 suche
+33 suche-ohne-tastatur
+34 einstellungen-1   OHNE BESCHREIBUNG: 496 1064 1840 1080;
+35 anbieter-menue
+36 anbieter-bearbeiten
+37 abo-datum
+38 anbieter-loeschen
+39 einstellungen-2
+40 sprachen   OHNE BESCHREIBUNG: 444 1026 708 1080;728 1026 865 1080;
+41 einstellungen-3   OHNE BESCHREIBUNG: 496 1058 1840 1080;
    nicht gefunden: Jugendschutz-PIN
-41 einstellungen-4
-42 alles-loeschen
-43 player-info
-44 player-steuerung
-45 player-favoriten
-46 player-senderliste
-47 kleines-bild
-48 favoriten-kleines-bild
-49 gross-LIVE
-50 gross-FAVORITES
-51 gross-GUIDE
-52 gross-SETTINGS
-53 gross-MOVIES   OHNE BESCHREIBUNG: 1080 678 1262 804;1278 678 1460 804;1476 678 1658 804;1674 678 1856 804;
-54 gross-menue
-fertig: 54 Bilder
+42 einstellungen-4   OHNE BESCHREIBUNG: 496 112 1840 140;
+43 alles-loeschen
+44 player-info
+45 player-steuerung
+46 player-favoriten
+47 player-senderliste
+48 kleines-bild
+49 favoriten-kleines-bild
+50 gross-LIVE
+51 gross-FAVORITES
+52 gross-GUIDE
+53 gross-SETTINGS
+54 gross-MOVIES   OHNE BESCHREIBUNG: 1080 678 1262 804;1278 678 1460 804;1476 678 1658 804;1674 678 1856 804;
+55 gross-menue
+fertig: 55 Bilder
