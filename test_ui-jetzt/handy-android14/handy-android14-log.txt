@@ -53,7 +53,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 38 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 788–955 (Leiste ab 1897)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 961–1128 (Leiste ab 1897)
@@ -70,16 +70,16 @@ OK     ausgewählter Sender nie verdeckt
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 35 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 29 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 27 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 24 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -101,7 +101,7 @@ OK     kleines Bild beendet, App bleibt offen
 vorne: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · Ton: 1
 vorne: .PlayerActivity · Ton: 1
 vorne: .MainActivity · Ton: 1
-  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 23 Farben · bewegt sich · eigene Videofläche
+  Leiste 32 1897 1048 2133 · Bild: hell 100 % · 24 Farben · bewegt sich · eigene Videofläche
 OK     Zurück landet in der App mit kleinem Bild
 == 10. Handy: App aus den letzten Apps wischen
 Startbildschirm, Ton: 1
@@ -113,10 +113,10 @@ OK     App weggewischt: Ton aus
   Fokus: Sender suchen …
   (Tastatur offen)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
-  Bild beim 2. Versuch: verändert 0.0 %
+  Bild beim 2. Versuch: verändert 0.1 %
   Bild steht wie gewollt · Ton 1
-Verbindungen vorher/nachher: 6/8 · Ton 1
-  Bild: verändert 10.1 %
+Verbindungen vorher/nachher: 7/9 · Ton 1
+  Bild: verändert 8.9 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 == 13. Ton in einem Format, das dieses Gerät nicht kann
   Fokus: CH: Night Exsu First Waldkaachion HD|Nr. 3 · CH| Dermi Miburg 2
@@ -132,14 +132,14 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  23:08 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:30 Dann 100001
 läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 199 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 60 s vor Beginn
+Frage zu sehen: 1 · vorne .PlayerActivity · 61 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-Umschalten: Sender 100001 · 53 s vor Beginn
+Umschalten: Sender 100001 · 55 s vor Beginn
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
 == 15. Handy quer
@@ -151,7 +151,7 @@ OK     quer: Einstellungen erreichbar
   Fokus: Kategorie|Alle|10
   Fokus: Sender suchen …
   (Tastatur offen)
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  23:08 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:30 Dann 100001
 OK     Senderliste offen
 vorher Sender 100001, jetzt 100003 · vorne .PlayerActivity · Ton 1
 OK     anderer Sender aus der Liste
@@ -196,11 +196,14 @@ gesperrt, vorher: Ton 1 · danach: Ton 0, offene Verbindungen 0 · entsperrt: vo
 OK     Zeit um bei gesperrtem Handy: Ton aus, Verbindung frei
 == 18. Film: später dort weiter
 vorne .PlayerActivity · Ton 1
-vorne .MainActivity · Ton 0 · gemerkt: 135 s
+vorne .MainActivity · Ton 0 · gemerkt: 136 s
 OK     Film zu, Stelle gemerkt
 OK     „Weiterschauen“ ist da
 Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
 OK     Film läuft dort weiter
+== 18b. Infos zum Film
+OK     Infos zum Film
+OK     von dort gleich weiterschauen
 == 19. Serie: Folgen nacheinander
 läuft: 9000341 · vorne .PlayerActivity · Ton 1
 danach: 9000342, 9000343 · vorne .MainActivity · Ton 0
@@ -214,46 +217,46 @@ OK     nach der letzten Folge zurück in der App
   (Tastatur offen)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .MainActivity · Ton 1
-Bericht: 5391 Zeichen
+Bericht: 5529 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 23:20:57
+Zeit: 2026-12-29 00:43:52
 App: 1.1.1 (1, direct)
 Gerät: Google sdk_gphone64_x86_64, Android 14 (API 34)
-Speicher der App beim Beenden: PSS 127 MB, RSS 168 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
+Speicher der App beim Beenden: PSS 164 MB, RSS 261 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 18 min 51 s
+App lief seit 19 min 33 s
 
-Abgestürzt in: .streamdock.app (9098)
+Abgestürzt in: .streamdock.app (8950)
   #00 __epoll_pwait (libc.so)
   #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
   #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
   #03 art_quick_generic_jni_trampoline (libart.so)
   #04 android.os.MessageQueue.next (memfd:jit-cache (deleted))
-  #05 android.os.Looper.loopOnce (memfd:jit-cache (deleted))
-  #06 art_quick_invoke_static_stub (libart.so)
-  #07 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
-  #08 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
-  #09 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
-  #10 ExecuteSwitchImplAsm (libart.so)
-  #11 android.os.Looper.loop (framework.jar)
-  #12 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
-  #13 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
-  #14 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
-  #15 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
-  #16 ExecuteSwitchImplAsm (libart.so)
-  #17 android.app.ActivityThread.main (framework.jar)
-  #18 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
-  #19 artQuickToInterpreterBridge (libart.so)
-  #20 art_quick_to_interpreter_bridge (libart.so)
-  #21 art_quick_invoke_static_stub (libart.so)
-  #22 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
-  #23 _jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long) (libart.so
-  #24 art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277) (libart.so)
-  #25 art_quick_generic_jni_trampoline (libart.so)
-  #26 art_quick_invoke_stub (libart.so)
+  #05 art_quick_invoke_stub (libart.so)
+  #06 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #07 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #08 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #09 ExecuteSwitchImplAsm (libart.so)
+  #10 android.os.Looper.loopOnce (framework.jar)
+  #11 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #12 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #13 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #14 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #15 ExecuteSwitchImplAsm (libart.so)
+  #16 android.os.Looper.loop (framework.jar)
+  #17 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #18 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #19 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #20 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #21 ExecuteSwitchImplAsm (libart.so)
+  #22 android.app.ActivityThread.main (framework.jar)
+  #23 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #24 artQuickToInterpreterBridge (libart.so)
+  #25 art_quick_to_interpreter_bridge (libart.so)
+  #26 art_quick_invoke_static_stub (libart.so)
   #27 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
 OK     Bericht ist da
 OK     Bericht sagt, was lief
@@ -274,4 +277,19 @@ FEHLER „Jetzt“ in der offenen Liste bleibt stehen
   Fokus: OK
 Sperrbildschirm: „“ → „“
 FEHLER keine Sendung am Sperrbildschirm
+== 21. Netz weg und wieder da
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975089  ·  00:50 Sendung 29975090
+OK     Hinweis „Kein Netz“ im Bild
+vorher Ton 1, ohne Netz Ton 0 · nach 0 s wieder verbunden, Ton 1
+OK     Netz wieder da: Sender läuft gleich weiter
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     ohne Netz gestartet: Senderliste kommt von selbst nach
 == Ergebnis: FEHLER

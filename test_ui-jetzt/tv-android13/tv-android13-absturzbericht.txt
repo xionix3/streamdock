@@ -1,15 +1,15 @@
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 23:27:08
+Zeit: 2026-12-29 00:50:40
 App: 1.1.1 (1, direct)
 Gerät: Google AOSP TV on x86, Android 13 (API 33)
-Speicher der App beim Beenden: PSS 150 MB, RSS 242 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
+Speicher der App beim Beenden: PSS 143 MB, RSS 233 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 19 min 45 s
+App lief seit 20 min 35 s
 
-Abgestürzt in: .streamdock.app (8004)
+Abgestürzt in: .streamdock.app (8258)
   #00 __kernel_vsyscall ([vdso])
   #01 syscall (libc.so)
   #02 __futex_wait_ex(void volatile*, bool, int, bool, timespec const*) (libc.so)
@@ -52,7 +52,7 @@ Abgestürzt in: .streamdock.app (8004)
   #39 art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*) (libart.so)
   … 5 weitere
 
-Grafik: RenderThread (8024)
+Grafik: RenderThread (8279)
   #00 __kernel_vsyscall ([vdso])
   #01 __epoll_pwait (libc.so)
   #02 epoll_wait (libc.so)
@@ -63,6 +63,6 @@ Grafik: RenderThread (8024)
   #07 __pthread_start(void*) (libc.so)
   #08 __start_thread (libc.so)
 
-Threads: 58 – binder:#_# ×10, DefaultDispatch ×4, ExoPlayer:Media ×4, CodecLooper ×3, OkHttp Dispatch ×3, MediaCodec_loop ×2, OkHttp TaskRunn ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
-Offene Dateien: 273 – /dev/goldfish_pipe ×52, /dev/goldfish_address_space ×46, anon_inode:sync_file ×28, /dmabuf: ×27, /dev/ashmemd#-#-#e#a-#f#-#c#d# ×17, socket:[#] ×16, anon_inode:[eventfd] ×15, anon_inode:[eventpoll] ×13, /dev/null ×10, pipe:[#] ×2
-Adressraum: 2105 MB von höchstens 4096 MB (32 Bit), größte Lücke 796 MB – dalvik-main space (region space) 1024 MB, libwebview reservation 190 MB, /dev/goldfish_address_space 65 MB (35×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), stack_and_tls:# 57 MB (109×), dalvik-non moving space 56 MB (4×), icudt70l.dat 50 MB (2×), dalvik-classes.dex extracted in memory from /data/app/~~#eBo 41 MB, framework-res.apk 40 MB (2×)
+Threads: 56 – binder:#_# ×10, ExoPlayer:Media ×4, CodecLooper ×3, DefaultDispatch ×3, MediaCodec_loop ×2, OkHttp TaskRunn ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog, ConnectivityThr
+Offene Dateien: 276 – /dev/goldfish_pipe ×52, /dev/goldfish_address_space ×46, anon_inode:sync_file ×31, /dmabuf: ×26, /dev/ashmem#f#b#f-#a#-#e#d-#d#-#f#c#dcf#e# ×17, socket:[#] ×16, anon_inode:[eventfd] ×15, anon_inode:[eventpoll] ×13, /dev/null ×10, pipe:[#] ×2
+Adressraum: 2127 MB von höchstens 4096 MB (32 Bit), größte Lücke 905 MB – dalvik-main space (region space) 1024 MB, libwebview reservation 190 MB, /dev/goldfish_address_space 65 MB (35×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), dalvik-non moving space 56 MB (4×), stack_and_tls:# 55 MB (105×), icudt70l.dat 50 MB (2×), dalvik-classes.dex extracted in memory from /data/app/~~#Mt# 41 MB, framework-res.apk 40 MB (2×)

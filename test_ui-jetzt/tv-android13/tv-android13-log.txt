@@ -55,7 +55,7 @@ OK     Liste rundherum nach unten (unten → oben)
 vorne: .PlayerActivity · Ton: 1
 OK     Sender läuft im Vollbild mit Ton
 vorne: .MainActivity · Ton: 1
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 24 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
 OK     Zurück: Liste vorne, kleines Bild mit Ton
   ▼ 1: CH: Night Exsu First Waldkaachion HD|Nr. · 399–517 (Leiste ab 804)
   ▼ 2: DE: Orheitlo Moon 4K|Nr. 1 · DE| Ice Fil · 426–544 (Leiste ab 804)
@@ -82,16 +82,16 @@ OK     kleines Bild per Fernbedienung groß gemacht
 == 5. Anderen Sender wählen, denselben wieder groß
 vorne: .PlayerActivity · Ton: 1
 OK     anderer Sender groß mit Ton
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 33 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 26 Farben · bewegt sich · eigene Videofläche
 OK     wieder klein mit Bild und Ton
 vorne: .PlayerActivity · Ton: 1 · Verbindungen vorher/nachher: 3/3
 OK     gleicher Sender: groß ohne neue Verbindung
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 38 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 32 Farben · bewegt sich · eigene Videofläche
 OK     nochmal klein mit Bild und Ton
 == 6. Schnell: Zurück und sofort den nächsten Sender
 vorne: .PlayerActivity · Ton: 1
 OK     nächster Sender läuft
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 30 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 41 Farben · bewegt sich · eigene Videofläche
 OK     danach wieder klein
 == 7. Gestörter Sender
 vorne: .PlayerActivity · Ton: 0
@@ -99,7 +99,7 @@ vorne: .MainActivity · Ton: 0
 OK     gestörter Sender: Zurück beendet ihn (kein schwarzes kleines Bild)
 == 8. Beenden über Zurück auf den Favoriten
 vorne: .MainActivity · Ton: 1
-  Leiste 480 804 1856 1040 · Bild: hell 100 % · 43 Farben · bewegt sich · eigene Videofläche
+  Leiste 480 804 1856 1040 · Bild: hell 100 % · 31 Farben · bewegt sich · eigene Videofläche
 vorne: .MainActivity · Ton: 1
 OK     läuft auf der Favoriten-Seite weiter
 vorne: .MainActivity · Ton: 0
@@ -115,19 +115,19 @@ OK     HOME: still und Verbindung frei
 App wieder geöffnet: vorne .MainActivity · Ton 0 · Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 4.1 %
+  Bild: verändert 10.4 %
 OK     nach HOME läuft der Sender wieder
 nach SLEEP: vorne ? · Ton 0 · offene Verbindungen 0
 OK     SLEEP: still und Verbindung frei
 zurück: vorne .PlayerActivity · Ton 1 · offene Verbindungen 1
-  Bild: verändert 3.6 %
+  Bild: verändert 2.1 %
 OK     nach SLEEP läuft der Sender wieder
 == 12. Bild steht, Ton läuft weiter
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
   Bild beim 2. Versuch: verändert 0.0 %
   Bild steht wie gewollt · Ton 1
 Verbindungen vorher/nachher: 8/10 · Ton 1
-  Bild: verändert 0.3 %
+  Bild: verändert 3.6 %
 OK     stehendes Bild: einmal neu verbunden, läuft wieder
 dauerhaft gestörtes Bild: Verbindungen vorher/nachher: 10/13 · Ton 1
 OK     dauerhaft stehendes Bild: nach zwei Versuchen Ruhe, Ton läuft
@@ -144,18 +144,18 @@ vorgemerkt: Erst 100002 Dann 100001
   Fokus: Favoriten
   Fokus: Alle|10
   Fokus: Sender suchen …
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  23:14 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:36 Dann 100001
 läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 200 s bis zur ersten Sendung
-Frage zu sehen: 1 · vorne .PlayerActivity · 59 s vor Beginn
+Frage zu sehen: 1 · vorne .PlayerActivity · 58 s vor Beginn
 OK     Benachrichtigung ist auch da
 OK     Erinnerung fragt im Vollbild
 danach: Sender 100002 · vorne .PlayerActivity · Ton 1
 OK     „Jetzt ansehen“ wechselt zum Sender
-Umschalten: Sender 100001 · 55 s vor Beginn
+Umschalten: Sender 100001 · 54 s vor Beginn
 OK     schaltet im Vollbild von selbst um
 OK     Benachrichtigung ist nach der Antwort weg
 == 17. Senderliste im Vollbild
-  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  23:14 Dann 100001
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  00:36 Dann 100001
 OK     Senderliste offen
 vorher Sender 100001, jetzt 100002 · vorne .PlayerActivity · Ton 1
 OK     anderer Sender aus der Liste
@@ -187,6 +187,7 @@ OK     etwas längeres OK auf Pause hält an
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
   (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
 HINWEIS Knopf „Einschlaf-Timer“ hier nicht ablesbar (siehe Foto)
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .PlayerActivity, Ton 1 · danach: vorne .MainActivity, Ton 0, offene Verbindungen 0
@@ -197,16 +198,20 @@ OK     Zeit um: auch das kleine Bild ist aus
 == 18. Film: später dort weiter
   Fokus: AR - 7 Manberia Love (1987)
 vorne .PlayerActivity · Ton 1
-vorne .MainActivity · Ton 0 · gemerkt: 138 s
+vorne .MainActivity · Ton 0 · gemerkt: 137 s
 OK     Film zu, Stelle gemerkt
 OK     „Weiterschauen“ ist da
   Fokus: AR - 7 Manberia Love (1987)
-Hinweis: 0 · geladen ab 99 42 44  % (gemerkt 46 %) · Ton 1
+Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
 OK     Film läuft dort weiter
-Standby im Film: Ton 0, offene Verbindungen 0, bei 151 s · danach vorne .PlayerActivity, Ton 1, bei 164 s
+Standby im Film: Ton 0, offene Verbindungen 0, bei 149 s · danach vorne .PlayerActivity, Ton 1, bei 162 s
 OK     Standby im Film: still und Verbindung frei
 OK     Film läuft nach dem Standby an derselben Stelle weiter
 OK     angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort
+== 18b. Infos zum Film
+  Fokus: AR - 7 Manberia Love (1987)
+OK     Infos zum Film
+OK     von dort gleich weiterschauen
 == 19. Serie: Folgen nacheinander
   Fokus: AR - Lomansu Ellia Achheit
 läuft: 9000461 · vorne .PlayerActivity · Ton 1
@@ -220,19 +225,19 @@ OK     nach der letzten Folge zurück in der App
   Fokus: Sender suchen …
   Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Dann 100001
 vorher: vorne .MainActivity · Ton 1
-Bericht: 4813 Zeichen
+Bericht: 4821 Zeichen
 Absturz im System-Code (nativ)
-Zeit: 2026-12-28 23:27:08
+Zeit: 2026-12-29 00:50:40
 App: 1.1.1 (1, direct)
 Gerät: Google AOSP TV on x86, Android 13 (API 33)
-Speicher der App beim Beenden: PSS 150 MB, RSS 242 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
+Speicher der App beim Beenden: PSS 143 MB, RSS 233 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1966 MB
 Grund: 5 · Wichtigkeit 100 · crash
 Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
 
 Signal: SIGABRT (SI_USER)
-App lief seit 19 min 45 s
+App lief seit 20 min 35 s
 
-Abgestürzt in: .streamdock.app (8004)
+Abgestürzt in: .streamdock.app (8258)
   #00 __kernel_vsyscall ([vdso])
   #01 syscall (libc.so)
   #02 __futex_wait_ex(void volatile*, bool, int, bool, timespec const*) (libc.so)
@@ -268,4 +273,22 @@ OK     nur lesbare Zeichen
 == 20. Laufende Sendung bleibt aktuell
 Liste: „“ → „“
 FEHLER „Jetzt“ in der offenen Liste bleibt stehen
+  Fokus: OK
+  Fokus: Details
+  Fokus: Details
+  Fokus: Details
+  Fokus: Details
+  Fokus: Details
+  Fokus: Details
+  Fokus: Details
+  Fokus: Details
+  Fokus: Details
+FEHLER ☰ öffnet kein Menü
+FEHLER INFO zeigt nichts
+== 21. Netz weg und wieder da
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29975094  ·  00:55 Sendung 29975095
+HINWEIS Netz lässt sich an diesem Gerät nicht abschalten
 == Ergebnis: FEHLER
