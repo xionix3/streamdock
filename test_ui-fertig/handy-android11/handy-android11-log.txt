@@ -1,4 +1,4 @@
-Gerät: sdk_gphone_x86_64 · Android 11 · 3376 kB
+Gerät: sdk_gphone_x86_64 · Android 11 · 3392 kB
 OK     startet
 OK     Demo
        nicht gefunden: Live-TV
