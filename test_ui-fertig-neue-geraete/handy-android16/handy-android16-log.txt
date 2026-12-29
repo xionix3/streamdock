@@ -5,21 +5,26 @@ OK     Demo
 OK     alle Bereiche
 OK     Sender abspielen
 OK     zufällige Bedienung 1
-FEHLER zufällige Bedienung 2
-// NOT RESPONDING: at.streamdock.app (pid 3851)
-ANR in at.streamdock.app (at.streamdock.app/.player.PlayerActivity)
-PID: 3851
-Reason: Input dispatching timed out (Application does not have a focused window).
-Parent: at.streamdock.app/.player.PlayerActivity
-ErrorId: 4cd476df-a6e9-45ae-a02b-1f99333ebc1f
-Frozen: false
-Load: 17.11 / 14.1 / 6.94
------ Output from /proc/pressure/memory -----
-some avg10=0.44 avg60=1.56 avg300=2.11 total=15369926
-full avg10=0.00 avg60=0.06 avg300=0.24 total=2870116
------ End output from /proc/pressure/memory -----
------ Output from /proc/pressure/cpu -----
-some avg10=58.76 avg60=76.49 avg300=54.84 total=289438889
-full avg10=0.00 avg60=0.00 avg300=0.00 total=0
-OK     zufällige Bedienung 3
-== Ergebnis: FEHLER
+OK     zufällige Bedienung 2
+"main" prio=5 tid=1 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x72b70f98 self=0x756d02e60be0
+  | sysTid=4043 nice=-10 cgrp=top-app sched=0/0 handle=0x756f6b19f088
+  | state=S schedstat=( 4665248614 61243540913 26580 ) utm=382 stm=83 core=0 HZ=100
+  | stack=0x7ffc1a61d000-0x7ffc1a61f000 stackSize=8188KB
+  | held mutexes=
+  native: #00 pc 000ddbea  /apex/com.android.runtime/lib64/bionic/libc.so (__epoll_pwait+10) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+  native: #01 pc 0001707d  /system/lib64/libutils.so (android::Looper::pollOnce+413) (BuildId: 5cc628b071d29c54b7d93955e6a5c990)
+  native: #02 pc 001b92a6  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce+38) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+  at android.os.MessageQueue.nativePollOnce(Native method)
+  at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
+  at android.os.MessageQueue.next(MessageQueue.java:1025)
+  at android.os.Looper.loopOnce(Looper.java:196)
+  at android.os.Looper.loop(Looper.java:338)
+  at android.app.ActivityThread.main(ActivityThread.java:9067)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+DumpLatencyMs: 2.87329
+HINWEIS zufällige Bedienung 3: Der überlastete Emulator kam nicht nach – die App selbst wartete nur auf Arbeit
+OK     zufällige Bedienung 3 (abgekürzt)
+== Ergebnis: OK

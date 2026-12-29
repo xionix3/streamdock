@@ -3,8 +3,8 @@ OK     startet
 OK     Demo
 OK     alle Bereiche
 OK     Sender abspielen
-HINWEIS zufällige Bedienung 1: Emulator überlastet (// CRASH: com.google.android.inputmethod.latin (pid 1057))
-OK     zufällige Bedienung 1 (abgekürzt)
-OK     zufällige Bedienung 2
+OK     zufällige Bedienung 1
+HINWEIS zufällige Bedienung 2: Emulator überlastet (// CRASH: com.google.android.inputmethod.latin (pid 1069))
+OK     zufällige Bedienung 2 (abgekürzt)
 OK     zufällige Bedienung 3
 == Ergebnis: OK
