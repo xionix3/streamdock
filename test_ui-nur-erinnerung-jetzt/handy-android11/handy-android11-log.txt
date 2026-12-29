@@ -1,0 +1,39 @@
+Gerät: sdk_gphone_x86_64 · Android 11
+installiert
+Benutzer-Nummer der App: 10167
+== 1. Start, Anbieter eintragen, laden
+== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten
+im Programm: Erst 100002 · Dann 100001
+nach „Erinnern“ vorne: .MainActivity
+vorgemerkt: Erst 100002 Dann 100001 
+  Fokus: 
+  Fokus: Erinnerungen
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  01:32 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 203 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 48 s vor Beginn
+OK     Benachrichtigung ist auch da
+OK     Erinnerung fragt im Vollbild
+danach: Sender 100002 · vorne .PlayerActivity · Ton 1
+OK     „Jetzt ansehen“ wechselt zum Sender
+Umschalten: Sender 100001 · 60 s vor Beginn · Senderliste war offen: 0
+OK     schaltet im Vollbild von selbst um
+OK     Benachrichtigung ist nach der Antwort weg
+== 20. Laufende Sendung bleibt aktuell
+Liste: „“ → „“
+FEHLER „Jetzt“ in der offenen Liste bleibt stehen
+  Fokus: 
+  Fokus: 
+  Fokus: Show player controls
+  Fokus: Show player controls
+  Fokus: Show player controls
+  Fokus: Show player controls
+  Fokus: Show player controls
+  Fokus: Show player controls
+  Fokus: Show player controls
+  Fokus: Show player controls
+Sperrbildschirm: „description=AT: Water Waldrich Steinburgkaung Sport Light HD, null, null“ → „description=AT: Water Waldrich Steinburgkaung Sport Light HD, null, null“
+FEHLER keine Sendung am Sperrbildschirm
+== Ergebnis: FEHLER
