@@ -1,44 +1,15 @@
 Gerät: Android SDK built for x86 · Android 5.0.2 · TV 0
 OK     1 (LIVE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 315 · Speicher: 95307 kB
-FEHLER 2 (FAVORITES, Unsinn): Absturz nach 1047 Eingaben
-// CRASH: at.streamdock.app (pid 3400)
-// Short Msg: Native crash
-// Long Msg: Native crash: Segmentation fault
-// Build Label: generic_x86/sdk_google_phone_x86/generic_x86:5.0.2/LSY66K/6695550:eng/test-keys
-// Build Changelist: 6695550
-// Build Time: 1595298807000
-// *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
-// Build fingerprint: 'generic_x86/sdk_google_phone_x86/generic_x86:5.0.2/LSY66K/6695550:eng/test-keys'
-// Revision: '0'
-// ABI: 'x86'
-// pid: 3400, tid: 3618, name: ExoPlayer:Playb  >>> at.streamdock.app <<<
-// signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x14
-//     eax 00000000  ebx ac5902c4  ecx 00000000  edx 00000000
-//     esi 98381240  edi ae956dc0
-//     xcs 00000073  xds 0000007b  xes 0000007b  xfs 00000127  xss 0000007b
-       Fenster: 1 · Ansichten: 75 · Speicher: 51174 kB
+       Fenster: 2 · Ansichten: 312 · Speicher: 91631 kB
+OK     2 (FAVORITES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 231 · Speicher: 116318 kB
 OK     3 (MOVIES): 2200 Eingaben ohne Absturz
-       Fenster: 1 · Ansichten: 147 · Speicher: 89505 kB
-FEHLER 4 (SERIES, Unsinn): Absturz nach 650 Eingaben
-// CRASH: at.streamdock.app (pid 4075)
-// Short Msg: Native crash
-// Long Msg: Native crash: Segmentation fault
-// Build Label: generic_x86/sdk_google_phone_x86/generic_x86:5.0.2/LSY66K/6695550:eng/test-keys
-// Build Changelist: 6695550
-// Build Time: 1595298807000
-// *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
-// Build fingerprint: 'generic_x86/sdk_google_phone_x86/generic_x86:5.0.2/LSY66K/6695550:eng/test-keys'
-// Revision: '0'
-// ABI: 'x86'
-// pid: 4075, tid: 4518, name: ExoPlayer:Playb  >>> at.streamdock.app <<<
-// signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x14
-//     eax 00000000  ebx ac5902c4  ecx 00000000  edx 00000000
-//     esi b3311080  edi b337a180
-//     xcs 00000073  xds 0000007b  xes 0000007b  xfs 00000077  xss 0000007b
-       Fenster: 1 · Ansichten: 74 · Speicher: 52642 kB
+       Fenster: 2 · Ansichten: 316 · Speicher: 111134 kB
+HINWEIS 4: Systemfehler von Android 5.0 im Decoder nach 1575 Eingaben, neuer Versuch
+OK     4 (SERIES, Unsinn): 2200 Eingaben ohne Absturz
+       Fenster: 2 · Ansichten: 262 · Speicher: 84357 kB
 OK     5 (GUIDE): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 285 · Speicher: 91172 kB
+       Fenster: 2 · Ansichten: 204 · Speicher: 95867 kB
 OK     6 (SETTINGS, Unsinn): 2200 Eingaben ohne Absturz
-       Fenster: 2 · Ansichten: 202 · Speicher: 93056 kB
-== Ergebnis: FEHLER
+       Fenster: 2 · Ansichten: 313 · Speicher: 101064 kB
+== Ergebnis: OK
