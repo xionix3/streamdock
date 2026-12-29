@@ -1,6 +1,7 @@
 name: PC-Test
 
-# Bedienungstest der PC-App (Windows, macOS, Linux) mit nachgemachtem Anbieter und Testbild (desktop/src/test/…/PcTest.kt).
+# Bedienungstest der PC-App (Windows, macOS, Linux) mit nachgemachtem Anbieter und Testbild (desktop/src/test/…/PcTest.kt)
+# und der Fernseher-Seite im Browser (server/tests/tv_film.py; nur diese: Branch test/pc-nur-browser).
 # Starten: Actions → PC-Test → Run workflow, oder Push auf einen Branch test/pc… (test/pc-nur-archiv-aufnahme: nur diese Teile)
 # Ergebnis (Protokoll + Bildschirmfotos) im Branch tv-test-ergebnis unter <Branch>/<System>/.
 on:
@@ -26,7 +27,39 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: testbild, path: bild, retention-days: 1 }
 
+  browser:
+    if: ${{ !startsWith(github.ref_name, 'test/pc-nur-') || contains(github.ref_name, 'browser') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fernseher-Seite im Browser
+        id: test
+        continue-on-error: true
+        run: |
+          which ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 -m venv /tmp/sv && /tmp/sv/bin/pip install -q -r server/requirements.txt playwright pillow
+          mkdir -p out/browser && set -o pipefail && /tmp/sv/bin/python server/tests/tv_film.py out/browser 2>&1 | tee out/browser/log.txt
+      - name: In Branch tv-test-ergebnis ablegen
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+        run: |
+          for i in 1 2 3 4 5; do
+            rm -rf res
+            git clone -q --depth 1 --branch tv-test-ergebnis "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" res || { sleep 5; continue; }
+            D="res/${SRC//\//_}/browser"
+            rm -rf "$D" && mkdir -p "$D" && cp -r out/browser/. "$D/"
+            (cd res && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Browser-Test $SRC ${GITHUB_SHA::7}" && git push -q origin tv-test-ergebnis) && break
+            sleep $((i * 3))
+          done
+      - name: Ergebnis
+        if: steps.test.outcome != 'success'
+        run: exit 1
+
   pc:
+    if: ${{ github.ref_name != 'test/pc-nur-browser' }}
     needs: testbild
     strategy:
       fail-fast: false

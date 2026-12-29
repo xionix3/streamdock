@@ -1680,6 +1680,10 @@
     vodFocus('grid');
     if (V.stale) { vodRefresh(); }
   }
+  /** Film zu: Angaben auffrischen – ist man inzwischen schon weiter zurück, die Übersicht. */
+  function vodSeen(it) {
+    if (V && V.detail && V.detail.item === it) { vodDetail(it); } else if (V && inVod() && L.grid) { vodRefresh(); }
+  }
   function epName(e) { return 'S' + e.s + ' E' + e.e; }
   function detailButtons() {
     var d = V.detail, r = d.info, it = d.item, out = [], e;
@@ -1773,7 +1777,7 @@
     else if (b.v === 'unseen') { vodUnseen(it); }
     else if (r.episodes) { playEpisode(r.episodes[r.next]); }
     else {
-      filmStart({ k: 'movie', i: it.i, x: it.x, title: it.n, sub: r.facts, logo: it.l, dur: r.seconds, audio: r.audio, back: function () { vodDetail(it); } },
+      filmStart({ k: 'movie', i: it.i, x: it.x, title: it.n, sub: r.facts, logo: it.l, dur: r.seconds, audio: r.audio, back: function () { vodSeen(it); } },
         b.v === 'play' ? it.p - 5 : 0);
     }
   }
@@ -1782,7 +1786,7 @@
     function start(n, at) {
       var x = all[n], more = n + 1 < all.length;
       filmStart({ k: 'series', i: x.i, x: x.x, title: it.n, sub: epName(x) + '  ·  ' + x.t, logo: it.l, dur: x.d2 || x.d, audio: x.a, parent: it.i, last: !more,
-        back: function () { vodDetail(it); }, next: more ? function () { start(n + 1, 0); } : null, prev: n ? function () { start(n - 1, 0); } : null }, at);
+        back: function () { vodSeen(it); }, next: more ? function () { start(n + 1, 0); } : null, prev: n ? function () { start(n - 1, 0); } : null }, at);
     }
     start(n, e.p >= 60 && !e.done ? e.p - 5 : 0);
   }
