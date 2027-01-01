@@ -150,6 +150,7 @@ knopf() {                                              # Knopf in der Steuerung 
   local i l t r b=""
   adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1
   for i in 1 2 3 4; do read -r l t r b <<< "$(tree bounds "$1")"; [ -n "${b:-}" ] && break; adb shell input tap 500 500; sleep 0.5; done
+  [ -n "${2:-}" ] && shot "$2"
   adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 8
   [ -n "${b:-}" ] && POS="$(((l + r) / 2)) $(((t + b) / 2))" || { say "  kein Knopf $1"; return 1; }
 }
@@ -482,9 +483,9 @@ say "== 17b. Letzter Sender"                            # gezählt wird, was lä
 sleep 14; n1="$(letzter)"
 if [ $TV = 1 ]; then key KEYCODE_DPAD_DOWN; else adb shell input swipe 600 800 600 300 150; fi
 bis 25 '[ "$(letzter)" != "$n1" ]'; sleep 16; n2="$(letzter)"
-[ $TV = 1 ] || knopf "^Letzter Sender"
+[ $TV = 1 ] || knopf "^Letzter Sender" 21-letzter-knopf
 zurueck_zum_letzten() { if [ $TV = 1 ]; then key KEYCODE_DPAD_RIGHT; else adb shell "input tap 500 500; sleep 1; input tap ${POS:-0 0}"; fi; }
-zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n1" ]'; n3="$(letzter)"; shot 21-letzter-sender; sleep 6
+zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n1" ]'; n3="$(letzter)"; shot 21-letzter-sender; sleep 2; shot 21-letzter-hinweis; sleep 3
 zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n2" ]'; n4="$(letzter)"; sleep 3
 say "Sender $n1 → $n2, letzter: $n3, nochmal: $n4 · vorne $(top) · Ton $(sound)"
 [ "$n1" != "$n2" ] && [ "$n3" = "$n1" ] && [ "$n4" = "$n2" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "hin und her zum letzten Sender" || bad "letzter Sender"
