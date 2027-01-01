@@ -1,0 +1,49 @@
+== Startseite
+== Anmelden, Favoriten
+OK     angemeldet, Favoriten mit Sendern da
+== Live-TV: abspielen
+OK     Senderliste da
+OK     Player offen
+OK     Bild ist zu sehen
+OK     Bild läuft
+== klein weiter
+OK     läuft klein weiter
+OK     kleines Bild ist zu sehen
+OK     kleines Bild läuft
+OK     anderer Sender aus der Liste, während es klein läuft
+OK     sein Bild ist zu sehen
+OK     wieder klein
+       laut System nicht antippbar: Suche
+OK     Tipp daneben schließt die Tastatur
+OK     läuft beim Wechsel des Bereichs weiter
+OK     Tippen macht es wieder groß
+OK     wieder groß: Bild ist zu sehen
+== Ton & Bild, Senderliste, Wischen
+OK     Senderliste zeigt die laufenden Sendungen
+OK     anderer Sender aus der Liste
+OK     sein Bild ist zu sehen
+OK     nach oben wischen: nächster Sender
+OK     nach unten wischen: voriger Sender
+== Letzter Sender
+OK     weiter zum nächsten Sender
+OK     Knopf springt zum letzten Sender
+OK     sein Bild ist zu sehen
+OK     nochmal: wieder zurück
+OK     weiter zum nächsten Sender
+OK     nur kurz hineingeschaut: zurück
+OK     und wieder hin
+OK     und wieder zurück
+== Anruf, Kopfhörer
+OK     Anruf hält das Bild an
+OK     danach geht es von selbst weiter
+OK     Bild läuft wieder
+OK     Kopfhörer abgezogen: hält an
+OK     ein Anruf danach startet es nicht von selbst
+OK     mit „Weiter“ läuft es wieder
+== Einschlaf-Timer
+OK     Einschlaf-Timer eingestellt
+OK     Wischen auf der Leiste schaltet nicht um
+OK     läuft vorerst weiter
+OK     Zeit um: Player geht von selbst zu
+OK     „Zuletzt gesehen“ ist da
+== Ergebnis: bestanden

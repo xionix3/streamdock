@@ -1,0 +1,42 @@
+Testserver auf Port 8787, Datenbank /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp2pb7nk4o/test.db
+INFO:     Started server process [1721]
+INFO:     Waiting for application startup.
+================================================================
+StreamDock Sync – Einrichtungscode für die Weboberfläche: EB3079-4B451F-56B88D
+(gespeichert in /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp2pb7nk4o/setup-code.txt, wird nach der Einrichtung gelöscht)
+================================================================
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8787 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49232 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50709 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50709 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50709 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50709 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50709 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50738 - "PUT /api/v1/devices/cc4e49d51aa87a2d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50709 - "GET /api/v1/epg?hours=36 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50829 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50829 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50829 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50829 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51761 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52327 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52327 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52327 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52327 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53518 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53518 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53518 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53518 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53518 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53589 - "PUT /api/v1/devices/7d7e40f12a6336bf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53518 - "GET /api/v1/epg?hours=36 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53724 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53724 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53724 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53724 - "GET /api/v1/epg/info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54656 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55387 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55387 - "GET /api/v1/data/favorites HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55387 - "GET /api/v1/data/positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55387 - "GET /api/v1/epg/info HTTP/1.1" 200 OK

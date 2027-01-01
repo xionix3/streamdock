@@ -1,0 +1,147 @@
+erzeuge Listen …
+Größen: {}
+GET None 239
+GET get_live_streams 12664
+GET get_series 15858
+GET None 239
+GET get_live_categories 22778
+GET get_live_streams 12664
+GET get_vod_categories 46727
+GET get_vod_streams 96139
+GET get_series_categories 23393
+GET get_series 15858
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100010/seg300.ts
+HLS 100010/seg301.ts
+HLS 100010/seg302.ts
+HLS 100010/seg303.ts
+HLS 100010/seg304.ts
+GET get_short_epg 19
+HLS 100037/seg303.ts
+HLS 100037/seg304.ts
+HLS 100037/seg305.ts
+HLS 100037/seg306.ts
+HLS 100037/seg307.ts
+HLS 100037/seg308.ts
+HLS 100037/seg309.ts
+HLS 100037/seg310.ts
+HLS 100037/seg311.ts
+HLS 100037/seg312.ts
+HLS 100037/seg313.ts
+HLS 100037/seg314.ts
+HLS 100037/seg315.ts
+HLS 100037/seg316.ts
+HLS 100037/seg317.ts
+HLS 100037/seg318.ts
+HLS 100037/seg319.ts
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+HLS 100037/seg320.ts
+GET get_short_epg 19
+HLS 100034/seg319.ts
+HLS 100034/seg320.ts
+HLS 100034/seg321.ts
+GET get_short_epg 19
+HLS 100037/seg319.ts
+HLS 100037/seg320.ts
+HLS 100037/seg321.ts
+GET get_short_epg 19
+HLS 100034/seg319.ts
+HLS 100034/seg320.ts
+HLS 100034/seg321.ts
+HLS 100034/seg322.ts
+HLS 100034/seg323.ts
+HLS 100034/seg324.ts
+GET get_short_epg 19
+HLS 100037/seg323.ts
+HLS 100037/seg324.ts
+HLS 100037/seg325.ts
+HLS 100037/seg326.ts
+HLS 100037/seg327.ts
+HLS 100037/seg328.ts
+HLS 100037/seg329.ts
+HLS 100037/seg330.ts
+GET get_short_epg 19
+HLS 100034/seg329.ts
+HLS 100034/seg330.ts
+HLS 100034/seg331.ts
+HLS 100034/seg332.ts
+GET get_short_epg 19
+HLS 100037/seg330.ts
+HLS 100037/seg331.ts
+HLS 100037/seg332.ts
+HLS 100037/seg333.ts
+GET get_short_epg 19
+HLS 100025/seg333.ts
+HLS 100025/seg334.ts
+HLS 100025/seg335.ts
+GET get_short_epg 19
+HLS 100037/seg333.ts
+HLS 100037/seg334.ts
+HLS 100037/seg335.ts
+GET get_short_epg 19
+HLS 100025/seg334.ts
+HLS 100025/seg335.ts
+HLS 100025/seg336.ts
+GET get_short_epg 19
+HLS 100037/seg334.ts
+HLS 100037/seg335.ts
+HLS 100037/seg336.ts
+HLS 100037/seg337.ts
+HLS 100037/seg338.ts
+HLS 100037/seg339.ts
+HLS 100037/seg340.ts
+HLS 100037/seg341.ts
+HLS 100037/seg342.ts
+HLS 100037/seg343.ts
+HLS 100037/seg344.ts
+HLS 100037/seg345.ts
+HLS 100037/seg346.ts
+HLS 100037/seg347.ts
+HLS 100037/seg348.ts
+HLS 100037/seg349.ts
+HLS 100037/seg350.ts
+HLS 100037/seg351.ts
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52244)
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 474, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 462, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 309, in do_GET
+    self.hls(u.path); return
+    ~~~~~~~~^^^^^^^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 373, in hls
+    self.answer(body, kind)
+    ~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/runner/work/streamdock/streamdock/scripts/fake-xtream.py", line 357, in answer
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 842, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
+GET get_short_epg 19
