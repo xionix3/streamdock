@@ -482,12 +482,19 @@ say "== 17b. Letzter Sender"                            # gezählt wird, was lä
 sleep 14; n1="$(letzter)"
 if [ $TV = 1 ]; then key KEYCODE_DPAD_DOWN; else adb shell input swipe 600 800 600 300 150; fi
 bis 25 '[ "$(letzter)" != "$n1" ]'; sleep 16; n2="$(letzter)"
-[ $TV = 1 ] || knopf "^Letzter Sender$"
+[ $TV = 1 ] || knopf "^Letzter Sender"
 zurueck_zum_letzten() { if [ $TV = 1 ]; then key KEYCODE_DPAD_RIGHT; else adb shell "input tap 500 500; sleep 1; input tap ${POS:-0 0}"; fi; }
 zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n1" ]'; n3="$(letzter)"; shot 21-letzter-sender; sleep 6
 zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n2" ]'; n4="$(letzter)"; sleep 3
 say "Sender $n1 → $n2, letzter: $n3, nochmal: $n4 · vorne $(top) · Ton $(sound)"
 [ "$n1" != "$n2" ] && [ "$n3" = "$n1" ] && [ "$n4" = "$n2" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "hin und her zum letzten Sender" || bad "letzter Sender"
+# Nur kurz in einen dritten hineingeschaut: zurück und wieder hin
+if [ $TV = 1 ]; then key KEYCODE_DPAD_DOWN; else adb shell input swipe 600 800 600 300 150; fi
+bis 25 '[ "$(letzter)" != "$n2" ]'; n5="$(letzter)"; sleep 2; shot 21-kurz-hineingeschaut
+zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n2" ]'; n6="$(letzter)"; sleep 3
+zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n5" ]'; n7="$(letzter)"; sleep 3
+say "kurz in $n5, zurück: $n6, wieder hin: $n7 · vorne $(top)"
+[ "$n5" != "$n1" ] && [ "$n5" != "$n2" ] && [ "$n6" = "$n2" ] && [ "$n7" = "$n5" ] && ok "auch nach kurzem Hineinschauen hin und her" || bad "nach kurzem Hineinschauen nicht zurück"
 key KEYCODE_BACK; sleep 4; hoch; start --es sd_screen LIVE; sleep 4; [ $TV = 0 ] && tippe "^Kategorie"; shot 21-zuletzt-gesehen
 tree has "^Zuletzt gesehen" && ok "„Zuletzt gesehen“ ist da" || bad "„Zuletzt gesehen“ fehlt"
 [ $TV = 0 ] && key KEYCODE_BACK

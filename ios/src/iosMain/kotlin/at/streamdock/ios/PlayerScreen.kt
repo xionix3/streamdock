@@ -198,8 +198,15 @@ private fun PlayerControls(s: UiState, vm: AppViewModel, session: IosPlayer.Sess
                         RoundButton(Icons.Rounded.KeyboardArrowDown, "Nächster Sender", big = true) { IosPlayer.zap(1) }
                     }
                 }
-                if (IosPlayer.last != null) Box(Modifier.align(Alignment.CenterStart).padding(start = 8.dp)) {
-                    RoundButton(Icons.Rounded.SwapHoriz, "Letzter Sender", big = true) { IosPlayer.toLast() }
+                IosPlayer.last?.let { to ->
+                    Column(
+                        Modifier.align(Alignment.CenterStart).padding(start = 8.dp).width(104.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        RoundButton(Icons.Rounded.SwapHoriz, "Letzter Sender", big = true) { IosPlayer.toLast() }
+                        // Das Zeichen allein sagt nicht, wohin es geht
+                        Text(to.name, color = Color.White, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (!item.live) RoundButton(Icons.Rounded.Replay10, "10 s zurück", big = true) { IosPlayer.seekBy(-10) }

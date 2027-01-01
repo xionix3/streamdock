@@ -27,7 +27,11 @@ class Recents(private val file: Path, private val scope: CoroutineScope = Corout
     private val lock = Mutex()
 
     /** Sender samt der Liste, aus der er gestartet wurde: Nach dem Sprung zurück schaltet man wieder darin um. */
-    class Stop(val items: List<PlayItem>, val index: Int) { val item: PlayItem get() = items[index] }
+    class Stop(val items: List<PlayItem>, val index: Int) {
+        val item: PlayItem get() = items[index]
+        /** Name für „zurück zu …“, lange gekürzt. */
+        val name: String get() = item.title.trim().let { if (it.length <= NAME) it else it.take(NAME - 1).dropLastWhile(Char::isHighSurrogate).trimEnd() + "…" }
+    }
     private var stops: List<Stop> = emptyList()
 
     /** Der Sender [index] aus [items] läuft seit [STAY_MS]. */
@@ -43,6 +47,18 @@ class Recents(private val file: Path, private val scope: CoroutineScope = Corout
 
     /** Der letzte Sender vor dem, der gerade läuft ([current]) – null, wenn es noch keinen gibt. */
     fun last(current: PlayItem?): Stop? = stops.firstOrNull { current == null || !same(it.item, current) }
+
+    /**
+     * Sprung vom laufenden Sender ([index] aus [items]) zum letzten. Der verlassene ist danach selbst der letzte, auch wenn er noch
+     * keine [STAY_MS] lief: Wer nur kurz hineinschaut, kommt mit dem nächsten Druck wieder hin. Unter „Zuletzt gesehen“ steht er
+     * deshalb noch nicht.
+     */
+    fun jump(items: List<PlayItem>, index: Int): Stop? {
+        val from = items.getOrNull(index)?.takeIf { it.live } ?: return null
+        val to = last(from) ?: return null
+        if (!from.adult) stops = listOf(to, Stop(items, index))
+        return to
+    }
 
     fun forget(seen: Seen) {
         stops = stops.filterNot { it.item.sourceId == seen.source && it.item.streamId == seen.id }
@@ -74,5 +90,6 @@ class Recents(private val file: Path, private val scope: CoroutineScope = Corout
         const val MAX = 30
         /** So lange muss ein Sender laufen, bis er zählt. */
         const val STAY_MS = 10_000L
+        private const val NAME = 28
     }
 }

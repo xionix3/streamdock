@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Rational
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -69,7 +70,7 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var root: FrameLayout
     private lateinit var pipButton: ImageButton
     private lateinit var listButton: ImageButton
-    private lateinit var lastButton: ImageButton
+    private lateinit var lastButton: TextView
     /** Offene Senderliste. */
     private var list: ChannelList? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -141,7 +142,22 @@ class PlayerActivity : ComponentActivity() {
         }
         pipButton = button(R.drawable.ic_pip, "Kleines Fenster") { enterPip() }
         listButton = button(R.drawable.ic_list, "Senderliste öffnen") { openList() }
-        lastButton = button(R.drawable.ic_last, "Letzter Sender") { playerView.hideController(); Playback.toLast() }
+        // Mit dem Namen daneben: Das Zeichen allein sagt nicht, wohin es geht
+        lastButton = TextView(this).apply {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_last, 0, 0, 0)
+            compoundDrawablePadding = (8 * d).toInt()
+            setTextColor(Color.WHITE)
+            textSize = 15f
+            setSingleLine()
+            ellipsize = TextUtils.TruncateAt.END
+            maxWidth = (240 * d).toInt()
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(0x660E1013)
+            val pad = (12 * d).toInt()
+            setPadding(pad, pad, pad, pad)
+            visibility = View.GONE
+            setOnClickListener { playerView.hideController(); Playback.toLast() }
+        }
         val top = LinearLayout(this).apply {
             val gap = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (10 * d).toInt() }
             addView(lastButton, gap)
@@ -169,7 +185,9 @@ class PlayerActivity : ComponentActivity() {
         playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
             pipButton.visibility = if (v == View.VISIBLE && pipAllowed() && !inPip()) View.VISIBLE else View.GONE
             listButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.canZap()) View.VISIBLE else View.GONE
-            lastButton.visibility = if (v == View.VISIBLE && !isTv && !inPip() && Playback.hasLast()) View.VISIBLE else View.GONE
+            val last = if (v == View.VISIBLE && !isTv && !inPip()) Playback.last() else null
+            lastButton.visibility = if (last != null) View.VISIBLE else View.GONE
+            if (last != null) { lastButton.text = last.name; lastButton.contentDescription = "Letzter Sender: ${last.item.title}" }
             if (v != View.VISIBLE) controllerByUser = false else { showSleep(); showReplay() }
             // Geht sie auf, während sie gerade erst verschwindet, stünde der Fokus sonst auf irgendeinem Knopf unten: OK hieße dann
             // „Einschlaf-Timer“ statt Pause
@@ -212,7 +230,7 @@ class PlayerActivity : ComponentActivity() {
         Playback.onMessage = { text, ms -> showInfo(text, ms) }
         Playback.onChannelChanged = { liveMode(); showReplay(); showInfo(current().title); updatePip() }
         Playback.onEpg = { item, lines ->
-            val hint = if (isTv) (if (Playback.canZap()) "◀ Senderliste  ·  " else "") + (if (Playback.hasLast()) "▶ letzter Sender  ·  " else "") + "lange OK: zu Favoriten"
+            val hint = if (isTv) (if (Playback.canZap()) "◀ Senderliste  ·  " else "") + Playback.last()?.let { "▶ zurück zu ${it.name}  ·  " }.orEmpty() + "lange OK: zu Favoriten"
             else (if (Playback.canZap()) "Wischen: anderer Sender  ·  " else "") + "lange tippen: zu Favoriten"
             if (item === Playback.current() && list == null) showInfo(item.title + "\n" + lines.joinToString("\n") + "\n" + hint, 6000)
         }

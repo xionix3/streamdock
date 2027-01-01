@@ -223,8 +223,9 @@ internal object IosPlayer {
 
     /** Zurück zum letzten Sender, samt der Liste, aus der er kam – nochmal wechselt hin und her. */
     fun toLast() {
-        val to = last ?: return
-        session = Session(to.items, session?.userAgent)
+        val s = session ?: return
+        val to = recents?.jump(s.items, index) ?: return
+        session = Session(to.items, s.userAgent)
         index = to.index
         startSoon()
     }

@@ -178,6 +178,7 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         System.getProperty("nur")?.split(',')?.let { only ->
             if ("archiv" in only) archive(live)
             if ("aufnahme" in only) recording(live)
+            if ("letzter" in only) { ui { vm.play(live, 0) }; plays("Sender 1"); lastChannel() }
             say(if (failed) "== Ergebnis: FEHLER" else "== Ergebnis: OK")
             return
         }
@@ -407,6 +408,19 @@ private class PcRun(private val out: File, private val vm: AppViewModel, private
         check(until(5) { now() == b }, "nochmal → wieder zurück")
         check(vm.recentChannels().take(2).map { it.channel.streamId }.toSet() == setOf(a, b), "beide stehen unter „Zuletzt gesehen“")
         plays("wieder zurück")
+        // In einen dritten nur kurz hineingeschaut: → zurück und → wieder hin
+        key(KeyEvent.VK_DOWN)
+        check(until(5) { now() != b } && now() != a, "weiter zum nächsten Sender")
+        val c = now()
+        pause(4_000)
+        key(KeyEvent.VK_RIGHT)
+        check(until(5) { now() == b }, "nur kurz hineingeschaut: → zurück")
+        pause(3_000)
+        key(KeyEvent.VK_RIGHT)
+        check(until(5) { now() == c }, "→ wieder hin")
+        plays("nach kurzem Hineinschauen")
+        pause(1_500)
+        shot("letzter-sender")                                            // mit dem Hinweis „→ zurück zu …“
     }
 
     private fun numbers(live: List<at.streamdock.core.IndexedChannel>) {

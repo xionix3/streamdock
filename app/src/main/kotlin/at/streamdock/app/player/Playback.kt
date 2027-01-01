@@ -325,11 +325,12 @@ object Playback {
         zapJob = scope.launch { delay(450); zapJob = null; playCurrent() }
     }
 
-    fun hasLast() = current()?.live == true && recents().last(current()) != null
+    /** Der letzte Sender vor dem laufenden – null, wenn es noch keinen gibt. */
+    fun last(): Recents.Stop? = current()?.takeIf { it.live }?.let { recents().last(it) }
 
     /** Zurück zum letzten Sender (Fernseher ▶) und samt der Liste, aus der er kam – nochmal drücken wechselt hin und her. */
     fun toLast(): Boolean {
-        val s = current()?.takeIf { it.live }?.let { recents().last(it) } ?: return false
+        val s = recents().jump(items, index) ?: return false
         PlaybackQueue.items = s.items
         PlaybackQueue.index = s.index
         startSoon()
