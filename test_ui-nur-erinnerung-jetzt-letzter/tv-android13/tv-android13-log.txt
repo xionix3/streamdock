@@ -1,0 +1,37 @@
+Gerät: AOSP TV on x86 · Android 13
+installiert
+Benutzer-Nummer der App: 10093
+== 1. Start, Anbieter eintragen, laden
+== 14. Erinnerungen: im TV-Programm vormerken, im Vollbild gefragt werden, von selbst umschalten
+im Programm: Erst 100002 · Dann 100001
+nach „Erinnern“ vorne: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+OK     fragt nach der Erlaubnis für Benachrichtigungen
+vorgemerkt: Erst 100002 Dann 100001 
+  Fokus: 
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:48 Dann 100001
+läuft: Sender 100000 · vorne .PlayerActivity · Ton 1 · noch 198 s bis zur ersten Sendung
+Frage zu sehen: 1 · vorne .PlayerActivity · 59 s vor Beginn
+OK     Benachrichtigung ist auch da
+OK     Erinnerung fragt im Vollbild
+danach: Sender 100002 · vorne .PlayerActivity · Ton 1
+OK     „Jetzt ansehen“ wechselt zum Sender
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Vorher  ·  08:48 Dann 100001
+bis dahin: Sender 100002 · vorne .PlayerActivity · 137 s vor Beginn
+Umschalten: Sender 100001 · 50 s vor Beginn · Senderliste war offen: 1
+OK     schaltet im Vollbild von selbst um
+OK     Benachrichtigung ist nach der Antwort weg
+neu gestartet, 10 s vor Beginn: vorne .MainActivity · Verbindungen 8 → 8
+OK     Erinnerung ist erledigt
+== 20. Laufende Sendung bleibt aktuell
+Liste: „Jetzt: Sendung 29979888“ → „Jetzt: Sendung 29979889“
+OK     „Jetzt“ in der offenen Liste geht weiter
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Jetzt: Sendung 29979890  ·  08:51 Sendung 29979891
+OK     ☰ öffnet das Menü
+OK     INFO zeigt die Sendung
+== Ergebnis: bestanden
