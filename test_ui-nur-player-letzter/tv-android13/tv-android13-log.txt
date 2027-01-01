@@ -56,7 +56,7 @@ OK     „Weiterschauen“ ist da
   Fokus: AR - 7 Manberia Love (1987)
 Hinweis: 0 · geladen ab 99 42 44  % (gemerkt 46 %) · Ton 1
 OK     Film läuft dort weiter
-Standby im Film: Ton 0, offene Verbindungen 0, bei 155 s · danach vorne .PlayerActivity, Ton 1, bei 168 s
+Standby im Film: Ton 0, offene Verbindungen 0, bei 151 s · danach vorne .PlayerActivity, Ton 1, bei 164 s
 OK     Standby im Film: still und Verbindung frei
 OK     Film läuft nach dem Standby an derselben Stelle weiter
 OK     angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort

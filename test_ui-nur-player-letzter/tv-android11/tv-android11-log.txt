@@ -37,13 +37,13 @@ OK     Zeit um: auch das kleine Bild ist aus
 == 18. Film: später dort weiter
   Fokus: AR - 7 Manberia Love (1987)
 vorne .PlayerActivity · Ton 1
-vorne .MainActivity · Ton 0 · gemerkt: 147 s
+vorne .MainActivity · Ton 0 · gemerkt: 144 s
 OK     Film zu, Stelle gemerkt
 OK     „Weiterschauen“ ist da
   Fokus: AR - 7 Manberia Love (1987)
-Hinweis: 0 · geladen ab 99 44 47  % (gemerkt 49 %) · Ton 1
+Hinweis: 0 · geladen ab 99 44 46  % (gemerkt 48 %) · Ton 1
 OK     Film läuft dort weiter
-Standby im Film: Ton 0, offene Verbindungen 0, bei 158 s · danach vorne .PlayerActivity, Ton 1, bei 172 s
+Standby im Film: Ton 0, offene Verbindungen 0, bei 154 s · danach vorne .PlayerActivity, Ton 1, bei 169 s
 OK     Standby im Film: still und Verbindung frei
 OK     Film läuft nach dem Standby an derselben Stelle weiter
 OK     angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort
