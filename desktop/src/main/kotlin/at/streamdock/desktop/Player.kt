@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -417,8 +418,9 @@ class PlayerController(
     /** Zurück zum letzten Sender, samt der Liste, aus der er kam – nochmal wechselt hin und her. */
     fun toLast() {
         val s = session ?: return
-        val to = last ?: run { mpv?.osd("Noch kein letzter Sender", 2_000); return }
+        if (last == null) { mpv?.osd("Noch kein letzter Sender", 2_000); return }
         if (recorder.inPlayer) { leaving { toLast() }; return }
+        val to = recents.jump(s.items, index) ?: return
         session = s.copy(items = to.items)
         index = to.index
         showList = showList && to.items.size > 1
@@ -685,6 +687,7 @@ class PlayerController(
         val next = epg.firstOrNull { it.start > nowS }
         if (now != null) append("\nJetzt: ${hm(now.start)}–${hm(now.end)}  ${now.title}")
         if (next != null) append("\nDanach: ${hm(next.start)}  ${next.title}")
+        last?.let { append("\n→  zurück zu ${it.name}") }
     }
 
     private fun startCurrent(keepPosition: Boolean = false) {
@@ -1272,6 +1275,7 @@ private fun FavoritePanel(p: PlayerController, vm: AppViewModel) {
 @Composable
 private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?) = BoxWithConstraints {
     val tight = maxWidth < 1_100.dp                                       // sonst bliebe für den Titel kaum Platz
+    val roomy = maxWidth >= 1_400.dp
     val nowS by vm.clock.collectAsState()
     Row(
         Modifier.fillMaxWidth().background(Palette.Panel).padding(horizontal = 8.dp, vertical = 6.dp),
@@ -1315,7 +1319,14 @@ private fun PlayerHeader(p: PlayerController, vm: AppViewModel, item: PlayItem?)
             IconButton(onClick = { p.next() }, modifier = small) {
                 Icon(if (live) Icons.Rounded.SkipNext else Icons.Rounded.FastForward, if (live) "Nächster Sender (↓)" else "1 min vor (↓)", tint = Palette.Text)
             }
-            if (p.last != null) IconButton(onClick = { p.toLast() }, modifier = small) { Icon(Icons.Rounded.SwapHoriz, "Letzter Sender (→)", tint = Palette.Text) }
+            p.last?.let { to ->
+                IconButton(onClick = { p.toLast() }, modifier = small) { Icon(Icons.Rounded.SwapHoriz, "Letzter Sender (→): ${to.item.title}", tint = Palette.Text) }
+                // Bei genug Platz mit dem Namen: Das Zeichen allein sagt nicht, wohin es geht
+                if (roomy) Text(
+                    to.name, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 180.dp).clickable { p.toLast() }.padding(end = 8.dp),
+                )
+            }
             IconButton(onClick = { p.toggleMute() }, modifier = small) {
                 Icon(if (p.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, "Ton aus/an (M)",
                     tint = if (p.muted) Palette.Warn else Palette.Text)

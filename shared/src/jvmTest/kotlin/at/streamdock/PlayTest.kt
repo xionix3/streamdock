@@ -222,6 +222,43 @@ class PlayTest {
         assertEquals("Sender 3000", started!!.first.first().title, "am Ende der Liste die letzten 2000")
     }
 
+    /** Zwischen zwei Sendern wechseln, auch wenn man in den zweiten nur kurz hineinschaut. */
+    @Test
+    fun backAndForth() {
+        val r = repo.recents
+        fun open(id: String): Pair<List<PlayItem>, Int> { vm.play(listOf(item(id, MediaKind.LIVE)), 0); return started!! }
+        fun watch(id: String): Pair<List<PlayItem>, Int> = open(id).also { r.watched(it.first, it.second) }
+        fun jump(from: Pair<List<PlayItem>, Int>) = r.jump(from.first, from.second)?.item?.title
+        fun last(at: Pair<List<PlayItem>, Int>) = r.last(at.first[at.second])?.item?.title
+        assertNull(jump(open("1")), "noch kein letzter Sender")
+        assertNull(r.last(null), "…und dabei merkt er sich auch nichts")
+        watch("1")
+        val zdf = watch("3")
+        val orf2 = open("2")                                              // keine 10 s
+        assertEquals("ZDF", jump(orf2))
+        assertEquals("ORF 2", last(zdf), "zurück zu dem, der gerade lief, nicht zu einem dritten")
+        assertEquals(listOf("ZDF", "ORF 1"), vm.recentChannels().map { it.channel.name }, "„Zuletzt gesehen“ zählt weiter erst ab 10 s")
+        repeat(3) {
+            assertEquals("ORF 2", jump(zdf))
+            assertEquals("ZDF", jump(orf2))
+        }
+        r.watched(zdf.first, zdf.second)
+        assertEquals("ORF 2", last(zdf), "läuft er dann länger, bleibt das Paar")
+        val orf1 = watch("1")
+        assertEquals("ZDF", last(orf1), "ein dritter: zurück zu dem davor")
+        // Erwachsenen-Sender und Filme nie
+        assertEquals("ORF 1", jump(open("4")))
+        assertEquals("ZDF", last(orf1))
+        assertNull(r.jump(listOf(PlayItem("Film A", "x", live = false, streamId = "10", sourceId = "p1")), 0))
+        assertNull(r.jump(emptyList(), 0))
+        // Langer Name im Hinweis
+        fun name(t: String) = Recents.Stop(listOf(PlayItem(t, "x", live = true)), 0).name
+        assertEquals("ORF 1", name(" ORF 1 "))
+        assertEquals("1234567890123456789012345678", name("1234567890123456789012345678"))
+        assertEquals("123456789012345678901234567…", name("12345678901234567890123456789"))
+        assertEquals("12345678901234567890123456…", name("12345678901234567890123456\uD83D\uDCFA 4K"), "kein halbes Zeichen am Ende")
+    }
+
     @Test
     fun lastChannels() {
         val r = repo.recents

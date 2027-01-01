@@ -28,12 +28,10 @@ import at.streamdock.app.data.Archive
 import at.streamdock.app.data.CrashLog
 import at.streamdock.app.data.PlayItem
 import at.streamdock.app.data.PlaybackQueue
-import at.streamdock.app.data.PlaylistConfig
 import at.streamdock.app.data.Positions
 import at.streamdock.app.data.Recents
 import at.streamdock.app.reminders.Reminder
 import at.streamdock.app.ui.isTvDevice
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -43,7 +41,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -325,11 +322,12 @@ object Playback {
         zapJob = scope.launch { delay(450); zapJob = null; playCurrent() }
     }
 
-    fun hasLast() = current()?.live == true && recents().last(current()) != null
+    /** Der letzte Sender vor dem laufenden – null, wenn es noch keinen gibt. */
+    fun last(): Recents.Stop? = current()?.takeIf { it.live }?.let { recents().last(it) }
 
     /** Zurück zum letzten Sender (Fernseher ▶) und samt der Liste, aus der er kam – nochmal drücken wechselt hin und her. */
     fun toLast(): Boolean {
-        val s = current()?.takeIf { it.live }?.let { recents().last(it) } ?: return false
+        val s = recents().jump(items, index) ?: return false
         PlaybackQueue.items = s.items
         PlaybackQueue.index = s.index
         startSoon()
@@ -660,24 +658,21 @@ object Playback {
 
     /** Jetzt/Danach holen – fürs Fenster ([show]) und für Sperrbildschirm/Benachrichtigung. */
     fun loadEpg(show: Boolean = true) {
-        val item = current() ?: return
-        val pl: PlaylistConfig = PlaybackQueue.playlists[item.sourceId] ?: return
-        val id = item.streamId ?: return
-        if (!item.live || pl.type != PlaylistConfig.Type.XTREAM || !::app.isInitialized) return
-        val repo = (app as StreamDockApp).repo
+        val item = current()?.takeIf { it.live } ?: return
         epgJob?.cancel()
         epgJob = scope.launch {
-            val epg = withContext(Dispatchers.IO) { runCatching { repo.xtream(pl).shortEpg(id) }.getOrNull() }
-            if (epg.isNullOrEmpty() || current() !== item) return@launch
+            val epg = runCatching { PlaybackQueue.actions?.programme(item) }.getOrNull().orEmpty()
+            if (!isActive || current() !== item) return@launch
             val now = System.currentTimeMillis() / 1000
             val coming = epg.filter { it.end == 0L || it.end > now }.take(2)
             val lines = coming.mapIndexed { i, e ->
                 val span = if (e.start > 0) "${time.format(Date(e.start * 1000))}–${time.format(Date(e.end * 1000))}  " else ""
                 (if (i == 0) "Jetzt: " else "Danach: ") + span + e.title
             }
+            // Ohne Programm stehen dort wenigstens die Tasten – außer es läuft gerade eine Störungsmeldung
+            if (show && (lines.isNotEmpty() || trouble == null)) onEpg?.invoke(item, lines)
             if (lines.isEmpty()) return@launch
             epgEnds = coming.first().end
-            if (show) onEpg?.invoke(item, lines)
             // Sendung auch am Sperrbildschirm zeigen (gleiche Adresse → läuft ohne Unterbrechung weiter)
             val p = player ?: return@launch
             val mi = p.currentMediaItem ?: return@launch

@@ -1,6 +1,6 @@
 """
-Fernseher-Seite (/tv) im echten Browser: Filme, Serien und vergangene Sendungen mit Fernbedienung und Maus (Chrome + Playwright, ffmpeg).
-Aufruf: python3 server/tests/tv_film.py <Ausgabeordner>
+Fernseher-Seite (/tv) im echten Browser: Umschalten, Filme, Serien und vergangene Sendungen mit Fernbedienung und Maus (Chrome + Playwright, ffmpeg).
+Aufruf: python3 server/tests/tv_film.py <Ausgabeordner> [zapping films series archive mouse relayed dolby]   ohne Angabe: alles
 Startet einen nachgemachten Anbieter (scripts/fake-xtream.py) und einen echten Sync-Server (scripts/test-server.py). Ein Teil läuft über
 https wie hinter einem Reverse-Proxy: Dort darf der Browser nichts von http-Adressen laden, alles geht über den Server.
 """
@@ -221,6 +221,56 @@ class Tv:
         for p in self.problems:
             ok(False, "%s – %s" % (name, p))
         self.b.close()
+
+
+def zapping(pw, w):
+    print("== Zwischen zwei Sendern wechseln", flush=True)
+    tv = Tv(pw, w)
+
+    def now():
+        return tv.js("StreamDockTV.state.playing.n")
+
+    def leads_to(name):
+        """Steht im Hinweis, wohin ▶ führt? (lange Namen gekürzt)"""
+        h = tv.js("document.getElementById('ohint').textContent")
+        return "▶ zurück zu %s ·" % (name if len(name) <= 28 else name[:27].rstrip() + "…") in h
+
+    def runs(text):
+        for _ in range(12):                               # gleich nach dem Umschalten läuft kurz noch der vorige
+            tv.wait("document.getElementById('video').videoWidth > 0", text)
+            t = tv.js("document.getElementById('video').currentTime")
+            tv.page.wait_for_timeout(1500)
+            if tv.js("document.getElementById('video').currentTime") > t + 0.5:
+                return ok(True, text + ": Bild läuft")
+        return ok(False, text + ": Bild läuft nicht")
+
+    tv.key("Enter")
+    tv.wait("StreamDockTV.state.playing && document.getElementById('video').videoWidth > 0", "Sender läuft")
+    tv.key("Enter")
+    tv.wait("StreamDockTV.state.watching", "Vollbild")
+    a = now()
+    ok("▶" not in tv.js("document.getElementById('ohint').textContent"), "noch kein letzter Sender")
+    runs(a)
+    tv.page.wait_for_timeout(10500)                       # gezählt wird, was länger als 10 s läuft
+    tv.key("ArrowDown", ms=800)
+    b = now()
+    ok(b != a and leads_to(a), "%s → %s, ▶ führt zurück" % (a, b))
+    tv.shot("00-umgeschaltet", 100)
+    runs(b)
+    tv.key("ArrowRight", ms=800)
+    ok(now() == a and leads_to(b), "nur kurz hineingeschaut, ▶ zurück: %s" % now())
+    runs(a)
+    tv.key("ArrowRight", ms=800)
+    ok(now() == b, "▶ wieder hin: %s" % now())
+    runs(b)
+    tv.key("0", ms=800)
+    ok(now() == a, "0 geht auch: %s" % now())
+    tv.key("ArrowRight", "ArrowRight", "ArrowRight", ms=150)
+    ok(now() == b, "schnell dreimal: %s" % now())
+    runs(b)
+    tv.key("Escape", ms=600)
+    ok(not tv.js("StreamDockTV.state.watching"), "Zurück = Übersicht")
+    tv.close("Umschalten")
 
 
 def films(pw, w):
@@ -487,7 +537,9 @@ def main():
     base = a.https()
     d = World(ts, "dolby")
     with sync_playwright() as pw:
-        for part, args in ((films, (a,)), (series, (a,)), (archive, (a,)), (archive, (a, base, True)), (mouse, (a,)), (relayed, (a, base)), (dolby, (d,))):
+        for part, args in ((zapping, (a,)), (films, (a,)), (series, (a,)), (archive, (a,)), (archive, (a, base, True)), (mouse, (a,)), (relayed, (a, base)), (dolby, (d,))):
+            if sys.argv[2:] and part.__name__ not in sys.argv[2:]:
+                continue
             try:
                 part(pw, *args)
             except Exception as e:

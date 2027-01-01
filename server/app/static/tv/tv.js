@@ -1085,6 +1085,19 @@
     noteSeen();
     return S.seen.filter(function (x) { return x.source === S.source && S.playing && x.ch.i !== S.playing.i; })[0] || null;
   }
+  /** Zum letzten Sender. Der verlassene ist danach selbst der letzte, auch wenn er noch keine 10 s lief: Wer nur kurz
+      hineinschaut, kommt mit dem nächsten Druck wieder hin. */
+  function toLast() {
+    var l = lastSeen();
+    if (!l) { return false; }
+    S.seen = [l, { ch: S.playing, list: S.playList, idx: S.playIdx, group: S.playGroup, source: S.source }];
+    soon(l.ch, l.list, l.idx, l.group);
+    return true;
+  }
+  function lastName() {
+    var l = lastSeen(), n = l ? l.ch.n : '';
+    return n.length > 28 ? n.slice(0, 27).replace(/[\ud800-\udbff]$/, '').replace(/\s+$/, '') + '…' : n;
+  }
   function mseOk() {
     return !!(window.mpegts && window.mpegts.isSupported() && window.mpegts.getFeatureList().mseLivePlayback);
   }
@@ -1270,7 +1283,7 @@
     $('onow').textContent = p ? hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ' + p[2] : '';
     $('obar').firstChild.style.width = p ? pct(p) + '%' : '0';
     $('onext').textContent = x ? 'Danach  ' + hhmm(x[0]) + '  ' + x[2] : '';
-    $('ohint').textContent = '▲▼ Sender wechseln · ' + (lastSeen() ? '▶ letzter Sender · ' : '') + 'OK Senderliste · ' + (ch.a ? 'OK lang: von Anfang an · ' : '') + 'Zurück = Übersicht';
+    $('ohint').textContent = '▲▼ Sender wechseln · ' + (lastSeen() ? '▶ zurück zu ' + lastName() + ' · ' : '') + 'OK Senderliste · ' + (ch.a ? 'OK lang: von Anfang an · ' : '') + 'Zurück = Übersicht';
   }
   function osd() {
     osdFill();
@@ -1288,9 +1301,9 @@
   /** Sendernummer mit den Zifferntasten, gezählt wie in der Senderliste; 0 = letzter Sender. */
   var typed = '', typedTimer = null;
   function digit(d) {
-    var n = S.playList.length, l;
+    var n = S.playList.length;
     show('olist', false);
-    if (!typed && d === 0) { l = lastSeen(); if (l) { soon(l.ch, l.list, l.idx, l.group); } return; }
+    if (!typed && d === 0) { toLast(); return; }
     if (n < 2) { return; }
     typed += d;
     var ch = S.playList[+typed - 1];
@@ -1325,8 +1338,7 @@
     if (k === 'menu') { if (S.playing) { channelMenu(S.playing, S.playList, S.playIdx, S.playGroup); } return; }
     if (k === 'up' || k === 'pgup') { zap(-1); }
     else if (k === 'down' || k === 'pgdn') { zap(1); }
-    else if (k === 'right' && lastSeen()) { var l = lastSeen(); soon(l.ch, l.list, l.idx, l.group); }
-    else if (k === 'info' || k === 'right') { osd(); }
+    else if (k === 'info' || (k === 'right' && !toLast())) { osd(); }
     else if (k === 'ok') {
       if (S.playList.length > 1) {
         show('olist', true);
