@@ -1,0 +1,6 @@
+01-01 08:01:42.496  3485  3485 I ExoPlayerImpl: Release 9839231 [AndroidXMedia3/1.5.1] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.session]
+01-01 08:01:48.658  8935  8935 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 08:01:48.661  8935  8935 I AndroidRuntime: Using default boot image
+01-01 08:01:48.661  8935  8935 I AndroidRuntime: Leaving lock profiling enabled
+01-01 08:01:48.743  8935  8935 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 08:01:49.805  8935  8935 D AndroidRuntime: Shutting down VM

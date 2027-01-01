@@ -1,0 +1,61 @@
+Gerät: AOSP TV on x86 · Android 11
+installiert
+Benutzer-Nummer der App: 10076
+== 1. Start, Anbieter eintragen, laden
+== 17. Senderliste im Vollbild
+  Fokus: Favoriten
+  Fokus: Alle|10
+  Fokus: Sender suchen …
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Senderliste offen
+vorher Sender 100001, jetzt 100002 · vorne .PlayerActivity · Ton 1
+OK     anderer Sender aus der Liste
+OK     Zurück schließt nur die Liste
+== 17b. Letzter Sender
+Sender 100002 → 100000, letzter: 100002, nochmal: 100000 · vorne .PlayerActivity · Ton 1
+OK     hin und her zum letzten Sender
+kurz in 100003, zurück: 100000, wieder hin: 100003 · vorne .PlayerActivity
+OK     auch nach kurzem Hineinschauen hin und her
+OK     „Zuletzt gesehen“ ist da
+== 17c. Sendernummer mit den Zifferntasten
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+3: 100000, ▼: 100003 · 10: 100007, ▼: 100001 · 4: 100003 · 1 OK: 100001 · 11: 100001 · vorne .PlayerActivity · Ton 1
+OK     Zifferntasten schalten zur Nummer in der Liste
+OK, OK, langes OK: Ton 0 · danach ▶: Ton 1
+OK     etwas längeres OK auf Pause hält an
+== 17d. Einschlaf-Timer
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     OK, OK: Steuerung offen, Fokus auf Pause
+OK     Einschlaf-Timer eingestellt
+OK     und wieder ausgeschaltet
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+vorher: vorne .PlayerActivity, Ton 1 · danach: vorne .MainActivity, Ton 0, offene Verbindungen 0
+OK     Zeit um: Player zu, Ton aus, Verbindung frei
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+klein, vorher: vorne .MainActivity, Ton 1 · danach: vorne .MainActivity, Ton 0
+OK     Zeit um: auch das kleine Bild ist aus
+== 18. Film: später dort weiter
+  Fokus: AR - 7 Manberia Love (1987)
+vorne .PlayerActivity · Ton 1
+vorne .MainActivity · Ton 0 · gemerkt: 147 s
+OK     Film zu, Stelle gemerkt
+OK     „Weiterschauen“ ist da
+  Fokus: AR - 7 Manberia Love (1987)
+Hinweis: 0 · geladen ab 99 44 47  % (gemerkt 49 %) · Ton 1
+OK     Film läuft dort weiter
+Standby im Film: Ton 0, offene Verbindungen 0, bei 158 s · danach vorne .PlayerActivity, Ton 1, bei 172 s
+OK     Standby im Film: still und Verbindung frei
+OK     Film läuft nach dem Standby an derselben Stelle weiter
+OK     angehaltener Film bleibt nach dem Standby angehalten, ▶ setzt ihn fort
+== 18b. Infos zum Film
+  Fokus: AR - 7 Manberia Love (1987)
+OK     Infos zum Film
+OK     von dort gleich weiterschauen
+== 19. Serie: Folgen nacheinander
+  Fokus: AR - Lomansu Ellia Achheit
+läuft: 9000461 · vorne .PlayerActivity · Ton 1
+danach: 9000462, 9000463 · vorne .MainActivity · Ton 0
+OK     nächste Folge startet von selbst
+OK     nach der letzten Folge zurück in der App
+  Fokus: AR - Lomansu Ellia Achheit
+== Ergebnis: bestanden
