@@ -58,7 +58,7 @@ gesperrt, vorher: Ton 1 · danach: Ton 0, offene Verbindungen 0 · entsperrt: vo
 OK     Zeit um bei gesperrtem Handy: Ton aus, Verbindung frei
 == 18. Film: später dort weiter
 vorne .PlayerActivity · Ton 1
-vorne .MainActivity · Ton 0 · gemerkt: 136 s
+vorne .MainActivity · Ton 0 · gemerkt: 137 s
 OK     Film zu, Stelle gemerkt
 OK     „Weiterschauen“ ist da
 Hinweis: 0 · geladen ab 99 41 43  % (gemerkt 45 %) · Ton 1
