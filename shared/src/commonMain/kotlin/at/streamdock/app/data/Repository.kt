@@ -199,6 +199,8 @@ object PlaybackQueue {
 interface PlayerActions {
     /** Laufende Sendung (Senderliste im Player) – null, solange nichts bekannt ist; wird bei Bedarf geholt. */
     fun nowOn(item: PlayItem): String?
+    /** Jetzt und danach auf diesem Sender, wie in den Listen (Programm des Servers, sonst das des Anbieters); leer = nichts bekannt. */
+    suspend fun programme(item: PlayItem): List<XtreamClient.EpgEntry>
     fun favoriteGroups(): List<String>
     /** -> Meldung für den Nutzer */
     fun addToFavorites(item: PlayItem, group: String): String

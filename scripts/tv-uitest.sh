@@ -485,7 +485,10 @@ if [ $TV = 1 ]; then key KEYCODE_DPAD_DOWN; else adb shell input swipe 600 800 6
 bis 25 '[ "$(letzter)" != "$n1" ]'; sleep 16; n2="$(letzter)"
 [ $TV = 1 ] || knopf "^Letzter Sender" 21-letzter-knopf
 zurueck_zum_letzten() { if [ $TV = 1 ]; then key KEYCODE_DPAD_RIGHT; else adb shell "input tap 500 500; sleep 1; input tap ${POS:-0 0}"; fi; }
-zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n1" ]'; n3="$(letzter)"; shot 21-letzter-sender; sleep 2; shot 21-letzter-hinweis; sleep 3
+zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n1" ]'; n3="$(letzter)"; shot 21-letzter-sender; sleep 4
+if [ $TV = 1 ]; then                                     # OK zeigt Sender, Sendung und die Tasten – auch ohne Programm vom Anbieter
+  key KEYCODE_DPAD_CENTER; sleep 1; tree has "▶ zurück zu" && ok "Hinweis sagt, wohin ▶ führt" || bad "Hinweis zum letzten Sender fehlt"; shot 21-letzter-hinweis
+fi
 zurueck_zum_letzten; bis 25 '[ "$(letzter)" = "$n2" ]'; n4="$(letzter)"; sleep 3
 say "Sender $n1 → $n2, letzter: $n3, nochmal: $n4 · vorne $(top) · Ton $(sound)"
 [ "$n1" != "$n2" ] && [ "$n3" = "$n1" ] && [ "$n4" = "$n2" ] && [ "$(top)" = ".PlayerActivity" ] && [ "$(sound)" -ge 1 ] && ok "hin und her zum letzten Sender" || bad "letzter Sender"

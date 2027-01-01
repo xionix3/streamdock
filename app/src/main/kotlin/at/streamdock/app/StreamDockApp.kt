@@ -45,6 +45,7 @@ class StreamDockApp : Application(), ImageLoaderFactory {
             // Der Player (eigenes Fenster) kann so Sender zu Favoriten hinzufügen
             PlaybackQueue.actions = object : PlayerActions {
                 override fun nowOn(item: PlayItem): String? = vm.nowOn(item)
+                override suspend fun programme(item: PlayItem) = vm.epgFor(item)
                 override fun favoriteGroups(): List<String> = vm.state.value.editableGroups()
                 override fun addToFavorites(item: PlayItem, group: String): String = vm.addPlayingToFavorites(item, group)
                 override fun canReplay(item: PlayItem): Boolean = vm.canReplay(item)

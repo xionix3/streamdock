@@ -232,7 +232,7 @@ class PlayerActivity : ComponentActivity() {
         Playback.onEpg = { item, lines ->
             val hint = if (isTv) (if (Playback.canZap()) "◀ Senderliste  ·  " else "") + Playback.last()?.let { "▶ zurück zu ${it.name}  ·  " }.orEmpty() + "lange OK: zu Favoriten"
             else (if (Playback.canZap()) "Wischen: anderer Sender  ·  " else "") + "lange tippen: zu Favoriten"
-            if (item === Playback.current() && list == null) showInfo(item.title + "\n" + lines.joinToString("\n") + "\n" + hint, 6000)
+            if (item === Playback.current() && list == null) showInfo((listOf(item.title) + lines + hint).joinToString("\n"), 6000)
         }
         Playback.onReminder = ::remind
         Playback.onFinished = { finish() }
