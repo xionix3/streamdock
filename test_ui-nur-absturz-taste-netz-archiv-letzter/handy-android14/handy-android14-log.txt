@@ -1,0 +1,113 @@
+Gerät: sdk_gphone64_x86_64 · Android 14
+installiert
+Benutzer-Nummer der App: 10192
+== 1. Start, Anbieter eintragen, laden
+== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
+  Fokus: 
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+vorher: vorne .MainActivity · Ton 1
+Bericht: 5756 Zeichen
+Absturz im System-Code (nativ)
+Zeit: 2027-01-01 08:42:35
+App: 1.1.1 (1, direct)
+Gerät: Google sdk_gphone64_x86_64, Android 14 (API 34)
+Speicher der App beim Beenden: PSS 108 MB, RSS 156 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+
+Signal: SIGABRT (SI_USER)
+App lief seit 2 min 30 s
+
+Abgestürzt in: .streamdock.app (3549)
+  #00 __epoll_pwait (libc.so)
+  #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
+  #03 art_quick_generic_jni_trampoline (libart.so)
+  #04 art_quick_invoke_stub (libart.so)
+  #05 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #06 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #07 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #08 ExecuteSwitchImplAsm (libart.so)
+  #09 android.os.MessageQueue.next (framework.jar)
+  #10 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #11 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #12 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #13 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #14 ExecuteSwitchImplAsm (libart.so)
+  #15 android.os.Looper.loopOnce (framework.jar)
+  #16 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #17 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #18 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #19 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #20 ExecuteSwitchImplAsm (libart.so)
+  #21 android.os.Looper.loop (framework.jar)
+  #22 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755
+  #23 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #24 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libar
+  #25 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #26 ExecuteSwitchImplAsm (libart.so)
+  #27 android.app.ActivityThread.main (framework.jar)
+OK     Bericht ist da
+OK     Bericht sagt, was lief
+OK     Bericht nennt Signal, Stelle und offene Dateien
+OK     nur lesbare Zeichen
+OK     OK schließt den Hinweis
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+Ton vorher 1, zu 0 · Prozess 6453
+6453 → 6453
+6453 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 1 · beendet: 6453
+6453 → keiner · nach der Taste: keiner · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste, nachdem Android die App beendet hat
+== 21. Netz weg und wieder da
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Hinweis „Kein Netz“ im Bild
+vorher Ton 1, ohne Netz Ton 0 · nach 0 s wieder verbunden, Ton 1
+OK     Netz wieder da: Sender läuft gleich weiter
+  Fokus: 
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     ohne Netz gestartet: Senderliste kommt von selbst nach
+== 22. Vergangene Sendungen
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-30 (-2987 s) 
+  Bild: verändert 10.1 %
+OK     gespeicherte Sendung läuft (HLS)
+nach dem Spulen: Ton 1
+vorne .MainActivity · gemerkt: 150 s
+OK     gespult, Stelle gemerkt
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4855 s) ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4856 s) ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4857 s) ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4860 s) ARCHIV 100000.ts 40 min ab 2027-01-01:13-00 (-4860 s) 
+  Bild: verändert 2.9 %
+OK     läuft auch als Strom ohne Spulen
+Spulen: beginnt 4855 s, dann 4714 s zurück · Ton 1
+OK     Spulen verbindet neu, ab der richtigen Minute
+  blind auf 2060 937
+Anbieter: ARCHIV 100000.ts 40 min ab 2027-01-01:14-00 (-1340 s)  · Ton 1 · seit Beginn 1354 s
+OK     laufende Sendung von Anfang an
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  blind auf 2060 937
+Verbindungen 9 → 10 → 11 · Ton 1
+OK     und zurück zum laufenden Bild
+OK     nicht mehr gespeichert: sagt es
+== Ergebnis: bestanden

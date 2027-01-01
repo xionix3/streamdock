@@ -1,0 +1,79 @@
+Gerät: sdk_gphone_x86_64 · Android 11
+installiert
+Benutzer-Nummer der App: 10167
+== 1. Start, Anbieter eintragen, laden
+== 16. Absturz im System-Code, während das kleine Bild läuft: Bericht beim nächsten Start
+  Fokus: 
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+vorher: vorne .MainActivity · Ton 1
+Bericht: 330 Zeichen
+Absturz im System-Code (nativ)
+Zeit: 2027-01-01 08:40:45
+App: 1.1.1 (1, direct)
+Gerät: Google sdk_gphone_x86_64, Android 11 (API 30)
+Speicher der App beim Beenden: PSS 107 MB, RSS 187 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+OK     Bericht ist da
+OK     Bericht sagt, was lief
+OK     nur lesbare Zeichen
+OK     OK schließt den Hinweis
+== 20b. Wiedergabetaste (Kopfhörer, Auto), obwohl nichts läuft
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+Ton vorher 1, zu 0 · Prozess 6235
+6235 → 6235
+6235 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste ohne Player: App läuft weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+im Hintergrund Ton 1 · beendet: 6235
+6235 → 6235
+6235 · nach der Taste: 6235
+6235 · vorne com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+OK     Wiedergabetaste, nachdem Android die App beendet hat
+== 21. Netz weg und wieder da
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     Hinweis „Kein Netz“ im Bild
+vorher Ton 1, ohne Netz Ton 0 · nach 0 s wieder verbunden, Ton 1
+OK     Netz wieder da: Sender läuft gleich weiter
+  Fokus: Senderlisten neu laden
+  Fokus: Kategorie|Alle|10
+  Fokus: Sender suchen …
+  (Tastatur offen)
+  Fokus: AT: Water Waldrich Steinburgkaung Sport Light HD|Nr. 2 · AT| Secret Woman 1
+OK     ohne Netz gestartet: Senderliste kommt von selbst nach
+== 22. Vergangene Sendungen
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-30 (-2875 s) 
+  Bild: verändert 0.5 %
+OK     gespeicherte Sendung läuft (HLS)
+nach dem Spulen: Ton 1
+vorne .MainActivity · gemerkt: 147 s
+OK     gespult, Stelle gemerkt
+vorne .PlayerActivity · Ton 1 · Anbieter: ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4743 s) ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4744 s) ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4745 s) ARCHIV 100000.m3u8 40 min ab 2027-01-01:13-00 (-4747 s) ARCHIV 100000.ts 40 min ab 2027-01-01:13-00 (-4748 s) 
+  Bild: verändert 4.3 %
+OK     läuft auch als Strom ohne Spulen
+Spulen: beginnt 4743 s, dann 4295 s zurück · Ton 1
+OK     Spulen verbindet neu, ab der richtigen Minute
+  blind auf 1934 1002
+Anbieter: ARCHIV 100000.ts 40 min ab 2027-01-01:14-00 (-1221 s)  · Ton 1 · seit Beginn 1234 s
+OK     laufende Sendung von Anfang an
+  (Oberfläche nicht lesbar: ERROR: could not get idle state.)
+  blind auf 1934 1002
+Verbindungen 16 → 17 → 18 · Ton 1
+OK     und zurück zum laufenden Bild
+OK     nicht mehr gespeichert: sagt es
+== Ergebnis: bestanden

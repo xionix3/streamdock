@@ -1,0 +1,65 @@
+Absturz im System-Code (nativ)
+Zeit: 2027-01-01 08:42:35
+App: 1.1.1 (1, direct)
+Gerät: Google sdk_gphone64_x86_64, Android 14 (API 34)
+Speicher der App beim Beenden: PSS 108 MB, RSS 156 MB · Java-Grenze 576 MB (192/576 MB) · Gerät 2475 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
+
+Signal: SIGABRT (SI_USER)
+App lief seit 2 min 30 s
+
+Abgestürzt in: .streamdock.app (3549)
+  #00 __epoll_pwait (libc.so)
+  #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #02 android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (libandroid_runtime.so)
+  #03 art_quick_generic_jni_trampoline (libart.so)
+  #04 art_quick_invoke_stub (libart.so)
+  #05 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #06 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #07 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #08 ExecuteSwitchImplAsm (libart.so)
+  #09 android.os.MessageQueue.next (framework.jar)
+  #10 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #11 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #12 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #13 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #14 ExecuteSwitchImplAsm (libart.so)
+  #15 android.os.Looper.loopOnce (framework.jar)
+  #16 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #17 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #18 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #19 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #20 ExecuteSwitchImplAsm (libart.so)
+  #21 android.os.Looper.loop (framework.jar)
+  #22 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #23 art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*) (libart.so)
+  #24 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #25 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  #26 ExecuteSwitchImplAsm (libart.so)
+  #27 android.app.ActivityThread.main (framework.jar)
+  #28 art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238) (libart.so)
+  #29 artQuickToInterpreterBridge (libart.so)
+  #30 art_quick_to_interpreter_bridge (libart.so)
+  #31 art_quick_invoke_static_stub (libart.so)
+  #32 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #33 _jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long) (libart.so)
+  #34 art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277) (libart.so)
+  #35 art_quick_generic_jni_trampoline (libart.so)
+  #36 art_quick_invoke_stub (libart.so)
+  #37 art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*) (libart.so)
+  #38 bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*) (libart.so)
+  #39 void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*) (libart.so)
+  … 14 weitere
+
+Grafik: RenderThread (3803)
+  #00 __epoll_pwait (libc.so)
+  #01 android::Looper::pollOnce(int, int*, int*, void**) (libutils.so)
+  #02 android::uirenderer::renderthread::RenderThread::threadLoop() (libhwui.so)
+  #03 android::Thread::_threadLoop(void*) (libutils.so)
+  #04 __pthread_start(void*) (libc.so)
+  #05 __start_thread (libc.so)
+
+Threads: 60 – binder:#_# ×8, DefaultDispatch ×7, ExoPlayer:Media ×4, CodecLooper ×3, MediaCodec_loop ×2, OkHttp Dispatch ×2, OkHttp TaskRunn ×2, Okio Watchdog ×2, hwuiTask# ×2, .streamdock.app, ADB-JDWP Connec, AudioPortEventH, AudioTrack, CCodecWatchdog
+Offene Dateien: 320 – /dev/goldfish_pipe_dprctd ×54, anon_inode:sync_file ×47, /dev/goldfish_address_space ×45, /dmabuf:system ×29, /dev/ashmem#f#f#-#-#-a#a-#efa#c#dc# ×23, anon_inode:[eventfd] ×18, socket:[#] ×18, anon_inode:[eventpoll] ×16, /dev/null ×10, ??? ×4
+Adressraum: 14356 MB – scudo:primary_reserve 8431 MB (34×), cfi shadow 2048 MB (15×), dalvik-main space (region space) 1152 MB, libwebview reservation 1024 MB, ohne Namen 911 MB (290×), /memfd:jit-cache 64 MB (2×), /memfd:jit-zygote-cache 64 MB (2×), stack_and_tls:# 59 MB (113×), dalvik-non moving space 57 MB (4×), icudt72l.dat 54 MB (2×)

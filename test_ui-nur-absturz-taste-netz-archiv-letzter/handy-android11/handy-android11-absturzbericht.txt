@@ -1,0 +1,7 @@
+Absturz im System-Code (nativ)
+Zeit: 2027-01-01 08:40:45
+App: 1.1.1 (1, direct)
+Gerät: Google sdk_gphone_x86_64, Android 11 (API 30)
+Speicher der App beim Beenden: PSS 107 MB, RSS 187 MB · Java-Grenze 512 MB (192/512 MB) · Gerät 1981 MB
+Grund: 5 · Wichtigkeit 100 · crash
+Lief gerade: 1.1.1 · kleines Bild · 1280×720 avc
