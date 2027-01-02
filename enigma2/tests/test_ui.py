@@ -268,7 +268,10 @@ plugin.cfg.last_group.value = "Österreich"
 plugin.cfg.plugin_update.value = "ask"
 FakeAccount.build = 999
 plugin._offered[0] = 999          # die Box hat schon einen Hinweis in der Warteschlange – trotzdem direkt fragen
-main = s.open(plugin.StreamDockMain)
+menu_closed = []
+start_from_menu = plugin.menu_entry("mainmenu")[0][1]
+start_from_menu(s, close=menu_closed.append)
+main = s.top
 settle(lambda: main.section == "live" and rows(main) and rows(main)[0]["t"] == "ch")
 assert main.group == "Österreich" and main.tabs[main.tab] == "Österreich", (main.group, main.tabs)
 assert "LIVE-TV" in main["brand"].getText() and "Patrick" in main["account"].getText()
@@ -372,8 +375,14 @@ ch = rows(main)[1]["c"]
 press(main, "ok")
 assert s.nav.live.toString() == box.ref(ch), s.nav.live.toString()
 assert "Läuft: %s" % ch.name in main["preview_label"].getText()
+assert not menu_closed and s.top is main
 press(main, "ok")
 assert s.top is not main and s.closed_log[-1] == ("StreamDockMain", ("watch",))
+assert menu_closed == [True], "Vollbild muss auch das Hauptmenü schließen"
+start_from_menu(s, close=menu_closed.append)
+settle(lambda: s.top.section == "live" and rows(s.top))
+press(s.top, "cancel")
+assert s.top is None and menu_closed == [True], "Exit muss zum Menü zurückkehren"
 
 # ------------------------------------------------------------------ Suche, markieren, mehrere hinzufügen
 main = s.open(plugin.StreamDockMain)
