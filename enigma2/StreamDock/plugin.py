@@ -3629,10 +3629,20 @@ def autostart(reason, **kwargs):
 
 def main(session, **kwargs):
     """Angemeldet bzw. eingerichtet -> Live-TV-Suche, sonst zuerst die Einstellungen."""
+    # OpenPLi übergibt beim Start aus dem Hauptmenü dessen close-Funktion.
+    close_menu = kwargs.get("close")
+
+    def home_closed(result=None):
+        if result == "watch" and callable(close_menu):
+            close_menu(True)
+
+    def open_home():
+        session.openWithCallback(home_closed, StreamDockHome)
+
     if is_configured():
-        session.open(StreamDockHome)
+        open_home()
     else:
-        session.openWithCallback(lambda res=None: res == "home" and session.open(StreamDockHome), StreamDockSetup)
+        session.openWithCallback(lambda res=None: res == "home" and open_home(), StreamDockSetup)
 
 
 def channel_context(session, service=None, **kwargs):
